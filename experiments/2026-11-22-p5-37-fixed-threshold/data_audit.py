@@ -21,8 +21,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-RAW = Path(r"C:\Users\zhang\bci-data\raw\willett-handwriting\extracted\handwritingBCIData\Datasets")
-P1441 = Path(r"C:\Users\zhang\bci-data\derived\p14-41")  # read only
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+RAW = DATA_ROOT / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
+P1441 = DATA_ROOT / "derived/p14-41"  # read only
 
 
 def main() -> int:

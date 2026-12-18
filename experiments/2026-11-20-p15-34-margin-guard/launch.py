@@ -7,10 +7,10 @@ then ``run.py analyse``. Each process holds a keep-awake (SetThreadExecutionStat
 
     .venv\\Scripts\\python.exe experiments/2026-11-20-p15-34-margin-guard/launch.py
 
-Check: tail results/run.log, or C:/Users/zhang/bci-data/derived/p15-34/chain.log; count the draw files in
-C:/Users/zhang/bci-data/derived/p15-34/t15/<arm>/; done when C:/Users/zhang/bci-data/derived/p15-34/DONE exists
+Check: tail results/run.log, or <bci-data>/derived/p15-34/chain.log; count the draw files in
+<bci-data>/derived/p15-34/t15/<arm>/; done when <bci-data>/derived/p15-34/DONE exists
 (written only if both workers and the analysis exit 0).
-Stop: create C:/Users/zhang/bci-data/derived/p15-34/STOP (each worker stops after its current draw); or stop the
+Stop: create <bci-data>/derived/p15-34/STOP (each worker stops after its current draw); or stop the
 python processes whose command line has ``p15-34-margin-guard``.
 Resume: delete STOP, run the same command again (finished draw files are skipped; caches persist).
 """
@@ -25,7 +25,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p15-34")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p15-34"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
@@ -39,6 +40,7 @@ def py() -> str:
 def env() -> dict:
     e = {k: v for k, v in os.environ.items() if not k.startswith("P1534_")}  # never a smoke setting
     e["PYTHONUNBUFFERED"] = "1"
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     return e
 
 

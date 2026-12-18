@@ -5,7 +5,7 @@ Process tree: this launcher (exits at once) -> ``python -m fidetype.utils.isolat
 
     .venv\Scripts\python.exe experiments/2026-11-16-p15-06-halluc-bound/launch_detached.py [arm names]
 
-Output: C:/Users/zhang/bci-data/derived/p15-06-halluc-bound/run-t15.out; progress in results/run.log.
+Output: <bci-data>/derived/p15-06-halluc-bound/run-t15.out; progress in results/run.log.
 Check: tail results/run.log. Resume: run the same command again (finished arms are skipped; base n-best and
 LLM scores come from the caches). Stop: stop the python process whose command line has ``p15-06-halluc-bound``.
 """
@@ -20,7 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p15-06-halluc-bound")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p15-06-halluc-bound"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
@@ -32,7 +33,7 @@ def main() -> int:
     cmd = [py, "-m", "fidetype.utils.isolation", "run", "--class", "background", "--threads", "4", "--",
            py, "-I", str(HERE / "run.py"), "arms", *sys.argv[1:]]
     out = open(OWN / "run-t15.out", "ab")
-    env = dict(os.environ, PYTHONUNBUFFERED="1")
+    env = dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT), PYTHONUNBUFFERED="1")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
     kw = dict(cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
     try:

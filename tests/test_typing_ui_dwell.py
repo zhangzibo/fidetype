@@ -52,8 +52,7 @@ def headless_page(tmp_path, url, *, init_script=None):
             if port.isdigit() and path.startswith("/devtools/browser/"):
                 return f"ws://127.0.0.1:{port}{path}"
 
-        # The port can appear before the startup tab or its renderer is ready.
-        # Use the browser endpoint to create our own tab within the startup budget.
+        # The debugging port can appear before the requested blank tab.
         startup = time.monotonic() + 30
         endpoint = wait_for(browser_endpoint, timeout=30)
         with ws.connect(endpoint, proxy=None, open_timeout=max(0, startup - time.monotonic())) as client:
@@ -83,7 +82,14 @@ def headless_page(tmp_path, url, *, init_script=None):
                         assert "error" not in reply, reply
                         return reply["result"]
 
-            target = command("Target.createTarget", url="about:blank")["targetId"]
+            # Wait for the tab we launched instead of starting a second renderer
+            # while the first is still initializing. Keep one startup deadline.
+            def blank_tab():
+                targets = command("Target.getTargets")["targetInfos"]
+                return next((t["targetId"] for t in targets
+                             if t["type"] == "page" and t["url"] == "about:blank"), None)
+
+            target = wait_for(blank_tab, timeout=max(0, startup - time.monotonic()))
             session = command("Target.attachToTarget", targetId=target, flatten=True)["sessionId"]
             command("Page.enable")
             command("Page.setLifecycleEventsEnabled", enabled=True)
@@ -100,6 +106,47 @@ def headless_page(tmp_path, url, *, init_script=None):
     finally:
         proc.terminate()
         proc.wait(timeout=10)
+
+
+def test_startup_uses_the_requested_blank_tab(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    ws = pytest.importorskip("websockets.sync.client")
+    monkeypatch.setattr(sys.modules[__name__], "_browser", lambda: "generated")
+    process = Mock()
+    process.poll.return_value = None
+    monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: process)
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    (tmp_path / "DevToolsActivePort").write_text("1234\n/devtools/browser/generated\n")
+    client = Mock()
+    monkeypatch.setattr(ws, "connect", lambda *args, **kwargs: nullcontext(client))
+    targets = iter([[{"type": "worker", "url": "about:blank", "targetId": "worker"}],
+                    [{"type": "page", "url": "about:blank", "targetId": "initial"}]])
+    replies = []
+
+    def send(raw):
+        msg = json.loads(raw)
+        method = msg["method"]
+        result = {}
+        if method == "Target.getTargets":
+            result = {"targetInfos": next(targets)}
+        elif method == "Target.attachToTarget":
+            assert msg["params"]["targetId"] == "initial"
+            result = {"sessionId": "session"}
+        elif method == "Page.navigate":
+            result = {"loaderId": "new"}
+            replies.append({"sessionId": "session", "method": "Page.lifecycleEvent",
+                            "params": {"name": "load", "loaderId": "new"}})
+        else:
+            assert method in ("Page.enable", "Page.setLifecycleEventsEnabled")
+        replies.append({"id": msg["id"], "result": result})
+
+    client.send.side_effect = send
+    client.recv.side_effect = lambda timeout: json.dumps(replies.pop(0))
+    with headless_page(tmp_path, "http://127.0.0.1:1234"):
+        assert not replies
+    process.terminate.assert_called_once()
 
 
 def test_pointer_dwell_and_decoder_scores_in_headless_browser(tmp_path):

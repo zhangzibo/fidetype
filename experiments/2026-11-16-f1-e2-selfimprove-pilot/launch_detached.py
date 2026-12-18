@@ -3,7 +3,7 @@
 Tree: this launcher (exits at once) -> ``python -m fidetype.utils.isolation run --class background --threads 4``
 -> ``C:/venvs/fidetype-rocm/Scripts/python.exe -u <stage script> [args]`` (CPU only; common.py hides the GPU).
 Flags: CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB (no visible window; never
-``Start-Process -WindowStyle Hidden``). Output: ``C:/Users/zhang/bci-data/derived/f1-e2-pilot/<name>.out``.
+``Start-Process -WindowStyle Hidden``). Output: ``<bci-data>/derived/f1-e2-pilot/<name>.out``.
 
     .venv/Scripts/python.exe experiments/2026-11-16-f1-e2-selfimprove-pilot/launch_detached.py train_base.py
     .venv/Scripts/python.exe experiments/2026-11-16-f1-e2-selfimprove-pilot/launch_detached.py replay.py --name replay-a -- frozen oracle
@@ -20,7 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path(os.environ.get("F1E2_LAUNCH_OWN", "C:/Users/zhang/bci-data/derived/f1-e2-pilot"))  # P15-02: -gated
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = Path(os.environ.get("F1E2_LAUNCH_OWN", DATA_ROOT / "derived/f1-e2-pilot")).expanduser()  # P15-02: -gated
 TORCH_PY = "C:/venvs/fidetype-rocm/Scripts/python.exe"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -34,7 +35,7 @@ def main() -> int:
     a, extra = ap.parse_known_args()
     name = a.name or Path(a.script).stem
     OWN.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, PYTHONUNBUFFERED="1", HIP_VISIBLE_DEVICES="-1", ROCR_VISIBLE_DEVICES="-1",
+    env = dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT), PYTHONUNBUFFERED="1", HIP_VISIBLE_DEVICES="-1", ROCR_VISIBLE_DEVICES="-1",
                CUDA_VISIBLE_DEVICES="-1")
     cmd = [sys.executable, "-m", "fidetype.utils.isolation", "run", "--class", "background", "--threads", "4", "--",
            TORCH_PY, "-u", str(HERE / a.script), *[x for x in extra if x != "--"]]

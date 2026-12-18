@@ -12,8 +12,8 @@ Process tree: this launcher (exits at once) -> a hidden driver (this file, ``--d
 Flags: CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB. run.py holds a keep-awake
 (SetThreadExecutionState).
 
-Check: tail results/run.log, or C:/Users/zhang/bci-data/derived/p11-07/run.out; done when
-C:/Users/zhang/bci-data/derived/p11-07/DONE exists.
+Check: tail results/run.log, or <bci-data>/derived/p11-07/run.out; done when
+<bci-data>/derived/p11-07/DONE exists.
 Resume: run the same command again (finished configs, sessions, arms and stages are skipped; per-unit files in
 derived/p11-07/).
 Stop: stop the python processes whose command line has ``p11-07-emg-beam-lm``.
@@ -29,7 +29,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p11-07")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p11-07"
 VENV = ROOT / ".venv" / "Scripts" / "python.exe"
 ROCM = Path("C:/venvs/fidetype-rocm/Scripts/python.exe")
 CREATE_NO_WINDOW = 0x08000000
@@ -43,7 +44,8 @@ def _log(msg: str) -> None:
 
 
 def drive(stages: list[str]) -> int:
-    base = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+    base = dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT),
+               PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
     rc = 0
     if not stages:
         if not (OWN / "modellat.json").exists():
@@ -70,7 +72,8 @@ def main() -> int:
     out = open(OWN / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
     cmd = [str(VENV), str(HERE / "launch.py"), "--drive", *stages]
-    kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
+    kw = dict(cwd=ROOT, env=dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT)),
+              stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
     try:
         p = subprocess.Popen(cmd, creationflags=flags | (CREATE_BREAKAWAY_FROM_JOB if os.name == "nt" else 0), **kw)
     except OSError:

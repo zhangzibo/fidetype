@@ -10,9 +10,9 @@ Process tree: this launcher (exits at once) -> a hidden driver (this file, ``--d
 4. ``... --class background --threads 1 -- python -I run.py score``, then the DONE file.
 The weights must be exported first (export_params.py, torch venv, CPU).
 
-Check: tail results/run.log or C:/Users/zhang/bci-data/derived/p3-13/run.out; done when
-C:/Users/zhang/bci-data/derived/p3-13/DONE exists.
-Stop: create C:/Users/zhang/bci-data/derived/p3-13/STOP (the stages stop between windows; the driver stops).
+Check: tail results/run.log or <bci-data>/derived/p3-13/run.out; done when
+<bci-data>/derived/p3-13/DONE exists.
+Stop: create <bci-data>/derived/p3-13/STOP (the stages stop between windows; the driver stops).
 Resume: delete STOP and run the same command (check resumes from its checkpoint; finished stages are skipped).
 """
 
@@ -27,7 +27,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p3-13")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p3-13"
 VENV = ROOT / ".venv" / "Scripts" / "python.exe"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -45,7 +46,8 @@ def _run(cls: str, threads: int, args: list[str], env_json: str | None = None) -
     if (OWN / "STOP").exists():
         _log(f"STOP file: skip {args}")
         return 3
-    env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", HIP_VISIBLE_DEVICES="",
+    env = dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT),
+               PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8", HIP_VISIBLE_DEVICES="",
                CUDA_VISIBLE_DEVICES="")
     cmd = [str(VENV), "-m", "fidetype.utils.isolation", "run", "--class", cls, "--threads", str(threads),
            "--wait", "1800", "--label", f"p3-13 {' '.join(args)}"]
@@ -124,7 +126,8 @@ def main() -> int:
     out = open(OWN / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
     cmd = [str(VENV), str(HERE / "launch.py"), "--drive"]
-    kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
+    kw = dict(cwd=ROOT, env=dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT)),
+              stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
     try:
         p = subprocess.Popen(cmd, creationflags=flags | (CREATE_BREAKAWAY_FROM_JOB if os.name == "nt" else 0), **kw)
     except OSError:

@@ -188,7 +188,8 @@ def main(argv=None):
     group.add_argument("--generated-null", action="store_true", help="paired false activation on generated idle windows")
     group.add_argument("--null-bank", type=Path, help="local annotated null windows and frozen n-best lists")
     p.add_argument("--null-profile", type=Path, help="matching local calibration profile for --null-bank")
-    p.add_argument("--data-root", type=Path, default=Path(os.environ.get("FIDETYPE_BCI_DATA", Path.home() / "bci-data")))
+    p.add_argument("--data-root", type=Path,
+                   default=Path(os.environ.get("FIDETYPE_BCI_DATA") or "~/bci-data"))
     p.add_argument("--expect-input-sha256", help="verify the entire ordered replay inventory before measurement")
     args = p.parse_args(argv)
     for var, expected in (("HIP_VISIBLE_DEVICES", "-1"), ("CUDA_VISIBLE_DEVICES", "-1"), ("OMP_NUM_THREADS", "1")):
@@ -210,7 +211,7 @@ def main(argv=None):
         report = paired_null.measure(bank, guard, deliver)
         print(json.dumps(dict(report, input_sha256=digest), allow_nan=False))
         return
-    inputs = generated_inputs() if args.generated else t15_inputs(args.speech_profile, args.data_root)
+    inputs = generated_inputs() if args.generated else t15_inputs(args.speech_profile, args.data_root.expanduser())
     if args.expect_input_sha256 and inventory_digest(inputs[0]) != args.expect_input_sha256:
         p.error("ordered replay inputs differ from the requested inventory")
     print(json.dumps(measure(*inputs), allow_nan=False))

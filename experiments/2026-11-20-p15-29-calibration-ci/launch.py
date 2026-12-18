@@ -7,8 +7,8 @@ then ``run.py analyse``. Each process holds a keep-awake (SetThreadExecutionStat
 
     .venv\\Scripts\\python.exe experiments/2026-11-20-p15-29-calibration-ci/launch.py
 
-Check: tail results/run.log, or C:/Users/zhang/bci-data/derived/p15-29/chain.log; count the draw files in
-C:/Users/zhang/bci-data/derived/p15-29/t15/ and t12/; done when C:/Users/zhang/bci-data/derived/p15-29/DONE exists
+Check: tail results/run.log, or <bci-data>/derived/p15-29/chain.log; count the draw files in
+<bci-data>/derived/p15-29/t15/ and t12/; done when <bci-data>/derived/p15-29/DONE exists
 (written only if both workers and the analysis exit 0).
 Resume: run the same command again (finished draws are skipped; caches persist). A sleep loses at most one draw.
 Stop: stop the python processes whose command line has ``p15-29-calibration-ci``.
@@ -24,7 +24,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p15-29")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p15-29"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
@@ -38,6 +39,7 @@ def py() -> str:
 def env() -> dict:
     e = {k: v for k, v in os.environ.items() if not k.startswith("P1529_")}  # never a smoke setting
     e["PYTHONUNBUFFERED"] = "1"
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     return e
 
 

@@ -7,7 +7,7 @@ its console children (the venv python, the supervisor) share it, so no window op
 new visible Windows Terminal window, and closing that window kills the run with 0xC000013A.) It also
 starts in a new process group and breaks away from the caller's job object when Windows allows it. Output goes to ``<run dir>/supervisor.out``.
 
-    python experiments/2026-11-13-m6-13-soak/launch_detached.py --run-dir C:/Users/zhang/bci-data/soak/m6-15 \
+    python experiments/2026-11-13-m6-13-soak/launch_detached.py --run-dir <bci-data>/soak/m6-15 \
         --results-dir experiments/2026-11-13-m6-13-soak/results-full [--resume] [-- extra supervise args]
 """
 
@@ -35,7 +35,7 @@ def main() -> int:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--label", default="M6-15 soak 7 h (M6-13 harness)")
     a, extra = ap.parse_known_args()
-    run, res = Path(a.run_dir), Path(a.results_dir)
+    run, res = Path(a.run_dir).expanduser().absolute(), Path(a.results_dir).expanduser()
     if not res.is_absolute():
         res = ROOT / res
     run.mkdir(parents=True, exist_ok=True)

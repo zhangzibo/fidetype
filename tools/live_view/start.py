@@ -10,6 +10,7 @@ Both processes write their pids to ~/bci-data/derived/live-view/
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
@@ -36,7 +37,7 @@ def spawn(args: list[str], log: Path) -> int:
     for flags in (base | CREATE_BREAKAWAY_FROM_JOB, base):
         try:
             p = subprocess.Popen(args, creationflags=flags, stdin=subprocess.DEVNULL, stdout=fh, stderr=fh,
-                                 cwd=str(J.LIVE), close_fds=True)
+                                 env=dict(os.environ, FIDETYPE_BCI_DATA=str(J.BCI)), cwd=str(J.LIVE), close_fds=True)
             return p.pid
         except OSError:
             continue
@@ -78,7 +79,7 @@ def main() -> None:
                     return
         except OSError:
             time.sleep(0.5)
-    print("the server did not answer; see ~/bci-data/derived/live-view/serve.log")
+    print(f"the server did not answer. See {J.LIVE / 'serve.log'}")
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ sys.path.insert(0, str(HERE))
 import logparse as LP  # noqa: E402
 
 HOME = Path(os.environ.get("USERPROFILE") or Path.home())
-BCI = HOME / "bci-data"
+BCI = Path(os.environ.get("FIDETYPE_BCI_DATA") or HOME / "bci-data").expanduser().absolute()
 DERIVED = BCI / "derived"
 RUNS = BCI / "runs"
 LIVE = DERIVED / "live-view"  # the ONLY folder the viewer writes to

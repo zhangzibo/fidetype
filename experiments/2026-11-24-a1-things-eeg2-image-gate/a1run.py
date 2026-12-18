@@ -16,7 +16,7 @@ Our own code, Apache-2.0. Stages (``all`` runs them in order per subject; finish
 Run (repo root, GPU venv), after the GPU is free:
   C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-24-a1-things-eeg2-image-gate\a1run.py all
 A file ``pause`` or ``stop`` in --out stops after the current epoch (exit code 3). Exit code 4 = the gate files
-wait for a commit + push. Derived outputs only go to --out (default C:/Users/zhang/bci-data/derived/a1-things-eeg2).
+wait for a commit + push. Derived outputs only go to --out (default <bci-data>/derived/a1-things-eeg2).
 ``--dry-run`` uses a few real trials, the CPU, 2 short epochs and never scores test units.
 """
 
@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -34,6 +35,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -41,8 +43,8 @@ import a1data as D  # noqa: E402
 from fidetype.utils.atomic import replace_retry  # noqa: E402
 import a1gate as G  # noqa: E402
 
-RAW = Path(r"C:\Users\zhang\bci-data\raw\things-eeg2")
-OUT = Path(r"C:\Users\zhang\bci-data\derived\a1-things-eeg2")
+RAW = DATA_ROOT / "raw/things-eeg2"
+OUT = DATA_ROOT / "derived/a1-things-eeg2"
 RESULTS = HERE / "results"
 CFG = {"lr": 3e-4, "batch": 1024, "epochs": 40, "weight_decay": 0.01, "seed": 0, "w_img": 0.99}
 LICENCE = {

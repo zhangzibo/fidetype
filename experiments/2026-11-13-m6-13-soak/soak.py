@@ -38,7 +38,8 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from common import JsonlWriter, log, now_iso  # noqa: E402
 
-RUN_DIR = Path(os.environ.get("SOAK_RUN_DIR", r"C:\Users\zhang\bci-data\soak\m6-13"))
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+RUN_DIR = Path(os.environ.get("SOAK_RUN_DIR", DATA_ROOT / "soak/m6-13")).expanduser().absolute()
 RESULTS = Path(os.environ.get("SOAK_RESULTS_DIR", str(HERE / "results")))
 
 

@@ -36,6 +36,7 @@ import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -45,8 +46,8 @@ import b1gate as G  # noqa: E402
 from scipy import stats  # noqa: E402
 from fidetype.utils.atomic import replace_retry  # noqa: E402
 
-RAW = Path(r"C:\Users\zhang\bci-data\raw\penn-ram-fr1")
-OUT = Path(r"C:\Users\zhang\bci-data\derived\b1-penn-ram-fr1")
+RAW = DATA_ROOT / "raw/penn-ram-fr1"
+OUT = DATA_ROOT / "derived/b1-penn-ram-fr1"
 RESULTS = HERE / "results"
 N_SUBJECTS = 30
 N_RANDOM_A0 = 300

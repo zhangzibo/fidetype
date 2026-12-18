@@ -1,12 +1,12 @@
 r"""Start a B1 job fully detached, with no visible window (the A1 / P15-50 launcher pattern).
 
-    python launch.py download     # download.py --out C:\Users\zhang\bci-data\raw\penn-ram-fr1
+    python launch.py download     # download.py --out <bci-data>\raw\penn-ram-fr1
     python launch.py run [args]   # b1run.py all [args], CPU only, 4 worker threads, low priority
 
-Check:  type C:\Users\zhang\bci-data\raw\penn-ram-fr1\download.log   (download)
-        type C:\Users\zhang\bci-data\derived\b1-penn-ram-fr1\b1.log    (run; and run.out)
+Check:  type <bci-data>\raw\penn-ram-fr1\download.log   (download)
+        type <bci-data>\derived\b1-penn-ram-fr1\b1.log    (run; and run.out)
 Stop:   download: taskkill /PID <pid in download.pid> /T /F (the next start resumes partial files)
-        run: create the file C:\Users\zhang\bci-data\derived\b1-penn-ram-fr1\stop (exits after the current session)
+        run: create the file <bci-data>\derived\b1-penn-ram-fr1\stop (exits after the current session)
 Resume: run this launcher again (finished files / sessions / stages skip).
 """
 
@@ -20,8 +20,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-RAW = Path(r"C:\Users\zhang\bci-data\raw\penn-ram-fr1")
-OUT = Path(r"C:\Users\zhang\bci-data\derived\b1-penn-ram-fr1")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+RAW = DATA_ROOT / "raw/penn-ram-fr1"
+OUT = DATA_ROOT / "derived/b1-penn-ram-fr1"
 PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -34,7 +35,7 @@ def main() -> int:
         print(__doc__)
         return 2
     job = sys.argv[1]
-    env = dict(os.environ)
+    env = dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT))
     if job == "download":
         work = RAW
         cmd = [str(PY), "-I", str(HERE / "download.py"), "--out", str(RAW), *sys.argv[2:]]
