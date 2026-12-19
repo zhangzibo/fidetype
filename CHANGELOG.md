@@ -21,7 +21,7 @@ Spec support (matrix in spec section 11.7):
 - NTS 1.0 RC5 (draft for public comment; [spec/nts-1.0-rc5.md](https://github.com/zhangzibo/fidetype/blob/main/spec/nts-1.0-rc5.md)): all RC4 rules, plus the commit extent of text trust decisions (the fields `complete`, `n_words_committed` and `n_words_top1`).
 - Profiles: `v0.1`, `fep-0001` … `fep-0005`.
 
-Pretrained weights for two models, `willett-hw-v2` and `toronto-semg-cnn`, will be published on Hugging Face. They are not part of the package. The package ships their manifests and model cards.
+Pretrained weights for two models, `willett-hw-v2` and `toronto-semg-cnn`, are on Hugging Face (https://huggingface.co/fidetype). They are not part of the package. The package ships their manifests, with download links pinned to one Hugging Face commit, and model cards.
 
 Tested on Python 3.12 to 3.14 (Linux), and on Windows and macOS.
 

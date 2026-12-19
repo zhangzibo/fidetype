@@ -13,22 +13,22 @@
    "name": "toronto-semg-cnn.weights.npz",
    "sha256": "3d50dfb78bb7f4f8aa22855d00357ab0f6cef67451e1554f8ee3fe9eaed98bb0",
    "size": 634098,
-   "url": null
+   "url": "https://huggingface.co/fidetype/toronto-semg-cnn/resolve/f958a0353aeba374c28427e958cede549718b4b5/toronto-semg-cnn.weights.npz"
   }
  ],
  "licence": {
   "data.licence": "CC-BY-4.0",
   "data.research_only": false,
   "weights": "CC-BY-4.0",
-  "weights_status": "CC BY 4.0 (keeps the dataset attribution). The owner added this model to the weights release under CC-BY-4.0 on 2026-11-29 (docs/weights-licence-audit.md). Not uploaded yet: the upload waits for the owner's look at the exact file list",
+  "weights_status": "CC BY 4.0 (keeps the dataset attribution). The owner added this model to the weights release under CC-BY-4.0 on 2026-11-29 (docs/weights-licence-audit.md). Published on Hugging Face (fidetype/toronto-semg-cnn) on 2026-12-19; the URLs pin one commit",
   "attribution": "Toronto sEMG: Achituve, Beutel, Eby, Fetaya, Koivisto, Zariffa, Sci Data 12:440 (2025), doi:10.5683/SP3/KV65VI, CC BY 4.0"
  },
  "trust": null,
  "results": "docs/pretrained-results.md#toronto-semg-cnn",
  "hosting": {
-  "host": null,
-  "release": null,
-  "notes": "no download URL yet; release approved (CC-BY-4.0), the upload waits for the owner's look at the exact file list (docs/publishing-checklist.md)"
+  "host": "huggingface",
+  "release": "https://huggingface.co/fidetype/toronto-semg-cnn/tree/f958a0353aeba374c28427e958cede549718b4b5",
+  "notes": "Hugging Face model repository fidetype/toronto-semg-cnn; files pinned to commit f958a0353aeba374c28427e958cede549718b4b5"
  },
  "input": {
   "kind": "forearm surface EMG, one window per key press (oracle key timing from the keylogger)",

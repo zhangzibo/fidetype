@@ -58,35 +58,35 @@
    "name": "willett-hw-v2.weights.npz",
    "sha256": "600e9fe1744b58e0e17dfdc7b3189a0177d911165443c825bcaa9f9848f43a0a",
    "size": 34369716,
-   "url": null
+   "url": "https://huggingface.co/fidetype/willett-hw-v2/resolve/91f1c74bae7543d54a2edc523bd606e85cdbeeac/willett-hw-v2.weights.npz"
   },
   {
    "role": "guard",
    "name": "willett-hw-v2.guard.json",
    "sha256": "f694e04b7d8ba3108d00c456c6e19cc144f9ef718d7dcba279f62d494590ab0f",
    "size": 8228,
-   "url": null
+   "url": "https://huggingface.co/fidetype/willett-hw-v2/resolve/91f1c74bae7543d54a2edc523bd606e85cdbeeac/willett-hw-v2.guard.json"
   },
   {
    "role": "guard",
    "name": "willett-hw-v2.lm.guard.json",
    "sha256": "fbe2550766f07df4b988a92f5321c83b3436c36fb08564036ddb499e2e26fd6f",
    "size": 8579,
-   "url": null
+   "url": "https://huggingface.co/fidetype/willett-hw-v2/resolve/91f1c74bae7543d54a2edc523bd606e85cdbeeac/willett-hw-v2.lm.guard.json"
   },
   {
    "role": "text",
    "name": "eng_tatoeba_6gram_mkn_noWillett.npz",
    "sha256": "849fbee0b6eda0f5e4b41b62ae654ef25fd2f448c7d572b18ed8be7a0710ace2",
    "size": 3351214,
-   "url": null
+   "url": "https://huggingface.co/fidetype/willett-hw-v2/resolve/91f1c74bae7543d54a2edc523bd606e85cdbeeac/eng_tatoeba_6gram_mkn_noWillett.npz"
   }
  ],
  "licence": {
   "data.licence": "CC0-1.0",
   "data.research_only": false,
   "weights": "CC0-1.0",
-  "weights_status": "CC0 1.0 (the terms of willett-hw v1: CC0 data, our own code and training). The owner approved the release on 2026-12-03. Not uploaded yet: the upload waits for the owner's look at the exact file list. Never in the wheel or the git repository",
+  "weights_status": "CC0 1.0 (the terms of willett-hw v1: CC0 data, our own code and training). The owner approved the release on 2026-12-03. Published on Hugging Face (fidetype/willett-hw-v2) on 2026-12-19; the URLs pin one commit. The bundled Tatoeba language-model file is CC BY 2.0 FR. Never in the wheel or the git repository",
   "attribution": "Data: Willett, Avansino, Hochberg, Henderson, Shenoy, Nature 593, 249-254 (2021), handwriting BCI dataset (CC0 1.0, Dryad doi:10.5061/dryad.wh70rxwmv)",
   "notes": "clean track: random init, trained on Willett CC0 data only (run licence record: research_only false). No emg2qwerty-derived trunk or text is used. The two guard files are our own calibration output on the CC0 data (CC0 1.0). The released guard files are release copies of the run's guards: only metadata names changed (new config_id), with byte-equal decisions on the 80 test inputs (experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json).",
   "text_files": {
@@ -368,8 +368,8 @@
  },
  "results": "docs/pretrained-results.md#willett-hw-v2",
  "hosting": {
-  "host": null,
-  "release": null,
-  "notes": "no download URL yet; release approved by the owner on 2026-12-03; the upload waits for the owner's look at the exact file list (release/weights/SHA256SUMS, docs/publishing-checklist.md)"
+  "host": "huggingface",
+  "release": "https://huggingface.co/fidetype/willett-hw-v2/tree/91f1c74bae7543d54a2edc523bd606e85cdbeeac",
+  "notes": "Hugging Face model repository fidetype/willett-hw-v2; files pinned to commit 91f1c74bae7543d54a2edc523bd606e85cdbeeac"
  }
 }

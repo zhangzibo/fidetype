@@ -92,7 +92,11 @@ def test_packaged_manifests_parse_and_flags():
         assert must in card, must
     tor = ms["toronto-semg-cnn"]
     assert tor.status == "available" and tor.runtime == "key-cnn" and tor.research_only is False
-    assert tor.weights_sha256 and all(f.url is None for f in tor.files) and tor.trust is None
+    assert tor.weights_sha256 and tor.trust is None
+    # hosted on Hugging Face (2026-12-19): every file has a resolve URL pinned to one commit
+    tor_pin = "https://huggingface.co/fidetype/toronto-semg-cnn/resolve/f958a0353aeba374c28427e958cede549718b4b5/"
+    assert tor.files and all(f.url and f.url.startswith(tor_pin) for f in tor.files)
+    assert tor.raw["hosting"]["host"] == "huggingface"
     # the packaged T12 guard: trust block written after the decision check (400 / 400 equal)
     t12 = ms["t12-v2"].trust
     assert t12 is not None and t12["config"] == "guards/t12-v2.guard.json"
@@ -544,7 +548,9 @@ def test_willett_hw_v2_manifest_equals_the_run_results():
     assert rel["byte_equal"] is True
     assert v2.version == "2" and v2.status == "available" and v2.runtime == "xbody-ctc" and v2.language == "en"
     assert v2.research_only is False and v2.licence["weights"] == "CC0-1.0"
-    assert all(f.url is None for f in v2.files) and v2.raw["hosting"]["host"] is None  # nothing hosted yet
+    # hosted on Hugging Face (2026-12-19): every file has a resolve URL pinned to one commit
+    v2_pin = "https://huggingface.co/fidetype/willett-hw-v2/resolve/91f1c74bae7543d54a2edc523bd606e85cdbeeac/"
+    assert v2.files and all(f.url and f.url.startswith(v2_pin) for f in v2.files) and v2.raw["hosting"]["host"] == "huggingface"
     by = {f.name: f for f in v2.files}
     assert set(by) == set(V2_LOCAL)
     w = by["willett-hw-v2.weights.npz"]
