@@ -52,8 +52,9 @@ sys.path.insert(0, str(P08_DIR))
 import e1  # noqa: E402
 import run as R8  # noqa: E402
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-50")
-DERIVED = Path(r"C:\Users\zhang\bci-data\derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-50"
+DERIVED = DATA_ROOT / "derived"
 SEL_REPO = HERE / "results" / "selection.json"
 PAUSED, WAITING = 3, 4
 LICENCE_I = {"data": ["Willett handwriting (CC0-1.0)", "T15 B2T'25 copy-task neural data (CC0-1.0)"],

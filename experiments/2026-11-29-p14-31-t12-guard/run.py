@@ -45,7 +45,8 @@ for _v in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
     os.environ[_v] = "-1"
 for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", r"C:\Users\zhang\bci-data\pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 
 import numpy as np  # noqa: E402
 
@@ -58,7 +59,7 @@ from fidetype.adapters import b2t25 as B  # noqa: E402
 
 _staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
-DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", r"C:\Users\zhang\bci-data"))
+DATA = DATA_ROOT
 CACHE = Path(os.environ["FIDETYPE_PRETRAINED_DIR"])
 T12 = REPO / "experiments/2026-11-13-confirmatory-t12-v2"
 P1403 = DATA / "derived/p14-03-replay-validation/decisions-t12-a0.05.json"

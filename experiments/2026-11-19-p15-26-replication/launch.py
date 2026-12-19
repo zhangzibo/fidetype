@@ -8,8 +8,8 @@ Each stage holds a keep-awake (SetThreadExecutionState). CPU only; no GPU.
     .venv\\Scripts\\python.exe experiments/2026-11-19-p15-26-replication/launch.py            # all stages
     .venv\\Scripts\\python.exe experiments/2026-11-19-p15-26-replication/launch.py c1 c2      # some stages
 
-Check: tail results/run.log, or C:/Users/zhang/bci-data/derived/p15-26/chain.log; done when
-C:/Users/zhang/bci-data/derived/p15-26/DONE exists (written only if every stage exits 0).
+Check: tail results/run.log, or <bci-data>/derived/p15-26/chain.log; done when
+<bci-data>/derived/p15-26/DONE exists (written only if every stage exits 0).
 Resume: run the same command again (finished arms and units are skipped; caches persist).
 A stage that dies (for example killed for low memory) is NOT restarted: the chain logs its exit code and goes on.
 Stop: stop the python processes whose command line has ``p15-26-replication``.
@@ -25,7 +25,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p15-26")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p15-26"
 ORDER = ["t12", "c0", "c1", "c2", "c3", "p1", "verdict"]
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -41,6 +42,7 @@ def py() -> str:
 def env() -> dict:
     e = {k: v for k, v in os.environ.items() if not k.startswith("P1526_")}  # never a smoke setting
     e["PYTHONUNBUFFERED"] = "1"
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     return e
 
 

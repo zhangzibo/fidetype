@@ -51,8 +51,9 @@ import f3s  # noqa: E402  (P15-54 runner, read only)
 import same_user_rules as SR  # noqa: E402  (frozen rules of plan.md)
 
 e1, R8 = f3s.e1, f3s.R8
-OUT = Path(r"C:\Users\zhang\bci-data\derived\f3-same-user")
-DERIVED = Path(r"C:\Users\zhang\bci-data\derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/f3-same-user"
+DERIVED = DATA_ROOT / "derived"
 RESULTS = HERE / "results"
 OWN = "f3-same-user"
 REFUSED, PAUSED, WAITING, DATA_STOP = 2, 3, 4, 5

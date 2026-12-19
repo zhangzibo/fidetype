@@ -4,7 +4,7 @@ Each stage loads a model with ``fidetype.pretrained.load`` (weights from the loc
 checked), decodes the public data files with ``decode_file`` and recomputes the metric of the
 model card. It also compares the log-probs with the stored outputs of the training runs (same
 weights, PyTorch) where they exist. Aggregates go to ``results/results.json``; per-trial records
-(decoded text, truth) go to ``C:\Users\zhang\bci-data\derived\p14-01-pretrained`` only (R-24).
+(decoded text, truth) go to ``<bci-data>\derived\p14-01-pretrained`` only (R-24).
 
 Stages: ``t15`` (val_eval 701, greedy PER + guard decisions vs P14-05), ``t12`` (test blocks of the
 10 test sessions, 400, greedy PER), ``kt`` (run28 key accuracy), ``e2q`` (generic model, prompt CER
@@ -22,7 +22,8 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", r"C:\Users\zhang\bci-data\pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 
 import numpy as np  # noqa: E402
 
@@ -35,7 +36,7 @@ import fidetype.pretrained as ftp  # noqa: E402
 from fidetype.adapters import b2t25 as B  # noqa: E402
 from fidetype.eval.metrics import ctc_greedy_decode, edit_distance  # noqa: E402
 
-DATA = Path(r"C:\Users\zhang\bci-data")
+DATA = DATA_ROOT
 DER = DATA / "derived"
 OWN = DER / "p14-01-pretrained"
 OUT = HERE / "results"

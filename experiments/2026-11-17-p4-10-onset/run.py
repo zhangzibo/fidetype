@@ -1,6 +1,6 @@
 """P4-10 evaluation: causal key-onset detectors on KT-sEMG (see plan.md, pre-registered).
 
-Stages (run in order; each writes to C:/Users/zhang/bci-data/derived/p4-10-onset/):
+Stages (run in order; each writes to <bci-data>/derived/p4-10-onset/):
 
     python run.py features --set dev     # train + tuning runs: cached step features and envelopes
     python run.py train                  # fit D-lin on the train runs
@@ -37,9 +37,10 @@ from fidetype.live.runner import LiveDecoder, nbest_of_frames
 from fidetype.live.sources import Chunk
 from fidetype.live.synthetic import KEYPRESS, SEGMENT_END
 
-DATA = Path(os.environ.get("P410_DATA", "C:/Users/zhang/bci-data/raw/kt-semg"))
-OUT = Path(os.environ.get("P410_OUT", "C:/Users/zhang/bci-data/derived/p4-10-onset"))
-KTDIR = Path("C:/Users/zhang/bci-data/derived/p14-04-live/kt")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DATA = Path(os.environ.get("P410_DATA", DATA_ROOT / "raw/kt-semg"))
+OUT = Path(os.environ.get("P410_OUT", DATA_ROOT / "derived/p4-10-onset"))
+KTDIR = DATA_ROOT / "derived/p14-04-live/kt"
 HERE = Path(__file__).resolve().parent
 FS = K.SAMPLE_RATE_HZ
 C = K.N_CHANNELS

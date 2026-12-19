@@ -35,9 +35,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import e1  # noqa: E402
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-08")
-RAW = Path(r"C:\Users\zhang\bci-data\raw\willett-handwriting\extracted\handwritingBCIData\Datasets")
-P11_CACHE = Path(r"C:\Users\zhang\bci-data\derived\p11-01-emg-decoder")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-08"
+RAW = DATA_ROOT / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
+P11_CACHE = DATA_ROOT / "derived/p11-01-emg-decoder"
 PAUSED = 3
 LICENCE = {"R": {"data": ["Willett handwriting (CC0-1.0)"], "research_only": False},
            "T": {"data": ["Willett handwriting (CC0-1.0)", "emg2qwerty key sequences (CC-BY-NC-SA-4.0)"],

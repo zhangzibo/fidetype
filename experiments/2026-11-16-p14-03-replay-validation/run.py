@@ -6,7 +6,7 @@ earlier experiments are passed as the user's own ``decode_fn``.
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-p14-03-replay-validation/run.py t15 t12
-Per-trial outputs: C:/Users/zhang/bci-data/derived/p14-03-replay-validation/ only. Repo: aggregates + guard files.
+Per-trial outputs: <bci-data>/derived/p14-03-replay-validation/ only. Repo: aggregates + guard files.
 """
 
 from __future__ import annotations
@@ -38,7 +38,8 @@ from fidetype.interact.simulated_user import SimulatedUser, UserConfig  # noqa: 
 from fidetype.streams.spec import NeuralTextStream  # noqa: E402
 from fidetype.trust.policy import Action, Decision  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p14-03-replay-validation"  # the only place this task writes per-trial files
 assert OWN.name == "p14-03-replay-validation"
 OWN.mkdir(parents=True, exist_ok=True)

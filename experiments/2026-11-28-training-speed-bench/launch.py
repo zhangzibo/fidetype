@@ -5,7 +5,7 @@ when Windows allows it, CREATE_BREAKAWAY_FROM_JOB. Never use Start-Process -Wind
 
 Run (repo root, only after the user approves the GPU run and no other GPU job runs):
   C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py
-Output folder: C:\Users\zhang\bci-data\derived\speed-bench (run.log, curve.jsonl, results.json, viewer.json, DONE).
+Output folder: <bci-data>\derived\speed-bench (run.log, curve.jsonl, results.json, viewer.json, DONE).
 A re-launch skips the finished variants. Remove a pause / stop file first. A FAILED marker is renamed FAILED.prev.
 A named run keeps the earlier results:
   launch.py --run NAME [--only A_base,A_repeat,G_hybrid_sync] [--cap-min 30]
@@ -23,7 +23,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = Path(r"C:\Users\zhang\bci-data\derived\speed-bench")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/speed-bench"
 GPU_PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -75,7 +76,7 @@ def start(OUT: Path, extra: list[str]) -> int:
     cmd = [str(GPU_PY), "-I", "-u", str(HERE / "bench.py")] + extra
     out = open(OUT / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
-    kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
+    kw = dict(cwd=ROOT, env=dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT)), stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
     try:
         p = subprocess.Popen(cmd, creationflags=flags | CREATE_BREAKAWAY_FROM_JOB, **kw)
         breakaway = True

@@ -45,7 +45,8 @@ import emg_seeds_rules as RU  # noqa: E402
 import f3s  # noqa: E402
 
 e1, F3, R8 = f3s.e1, f3s.F3, f3s.R8
-OUT = Path(r"C:\Users\zhang\bci-data\derived\f3-emg-seeds")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/f3-emg-seeds"
 DERIVED = f3s.DERIVED
 RESULTS = HERE / "results"
 OWN = "f3-emg-seeds"

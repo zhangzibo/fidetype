@@ -2,7 +2,7 @@ r"""P14-65: willett-hw v2 (tuned R recipe), a Tatoeba LM with the Willett blockl
 
 Pre-registration: plan.md (committed before any number of this work). Our own code (Apache-2.0). CPU only.
 
-Stages (each one writes a checkpoint in C:\Users\zhang\bci-data\derived\p14-65 and skips finished work):
+Stages (each one writes a checkpoint in <bci-data>\derived\p14-65 and skips finished work):
   select          the val-only checkpoint choice over the 10 stored R+ checkpoints of P15-50 (needs torch)
   export          the chosen checkpoint -> willett-hw-v2.weights.npz (local model cache); D1 parity (needs torch)
   lp              v2 log-probs: val / test real, time-shuffled (P14-41 generators), zero; pool real (781);
@@ -51,7 +51,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 RES = HERE / "results"
-DATA = Path(r"C:\Users\zhang\bci-data")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DATA = DATA_ROOT
 RAW = DATA / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
 RAW_ROOT = DATA / "raw/willett-handwriting/extracted/handwritingBCIData"
 DER = DATA / "derived"

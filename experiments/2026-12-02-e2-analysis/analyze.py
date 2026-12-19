@@ -27,7 +27,7 @@ Outputs (``--out``; aggregates only, no sentence text):
 Run (repo root, CPU only; torch is needed only because e2.py imports it):
   $env:HIP_VISIBLE_DEVICES="-1"; $env:CUDA_VISIBLE_DEVICES="-1"
   C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-02-e2-analysis\analyze.py `
-      --run C:\Users\zhang\bci-data\derived\p15-49 --out experiments\2026-12-02-e2-analysis\results
+      --run <bci-data>\derived\p15-49 --out experiments\2026-12-02-e2-analysis\results
 """
 
 from __future__ import annotations

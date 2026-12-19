@@ -211,7 +211,8 @@ def emission_dedicated(run0: str, run25: str) -> dict:
 
 
 DEADLINE = time.mktime(time.strptime("2026-11-15 08:30", "%Y-%m-%d %H:%M"))
-GATE = Path("C:/Users/zhang/bci-data/runs/latency-rerun.DONE")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+GATE = DATA_ROOT / "runs/latency-rerun.DONE"
 STATUS = {"complete": False, "skipped": []}
 
 

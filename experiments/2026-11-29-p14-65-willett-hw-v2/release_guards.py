@@ -40,7 +40,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 RES = HERE / "results"
-DATA = Path(r"C:\Users\zhang\bci-data")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DATA = DATA_ROOT
 OWN = DATA / "derived" / "p14-65"  # read only
 OUT = OWN / "release"  # new folder: the release copies
 WEIGHTS = DATA / "pretrained" / "willett-hw-v2" / "willett-hw-v2.weights.npz"

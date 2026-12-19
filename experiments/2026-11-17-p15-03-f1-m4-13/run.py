@@ -12,7 +12,7 @@ decides). Calibration of every candidate: val_select of that candidate's decoder
 
     run.py [--seeds 0 1] [--users oracle feedback-r0.3]     one JSON per (seed, user) run; resumable per run
 
-Per-trial outputs and ledgers: C:/Users/zhang/bci-data/derived/p15-03-f1-m4-13/ only. Repo: aggregates only.
+Per-trial outputs and ledgers: <bci-data>/derived/p15-03-f1-m4-13/ only. Repo: aggregates only.
 Dry run (plumbing only): TRUST_RERUN_DRY=1 TRUST_RERUN_SOURCE=m4-12 (both "decoders" then come from M4-12 files,
 so the better / worse labels mean nothing in a dry run).
 """

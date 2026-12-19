@@ -7,9 +7,9 @@ Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-18-p14-28-reading-cost/run.py
 
-Reads (read only): C:/Users/zhang/bci-data/derived/p5-24/decisions-p5-24-*-{sentence,prefix}.json and the trial
+Reads (read only): <bci-data>/derived/p5-24/decisions-p5-24-*-{sentence,prefix}.json and the trial
 durations (npy headers only: number of 20 ms bins) from the P5-24 data folders. Writes per-cell tables (no text) to
-C:/Users/zhang/bci-data/derived/p14-28/ and the aggregates to results/ here.
+<bci-data>/derived/p14-28/ and the aggregates to results/ here.
 """
 
 from __future__ import annotations
@@ -44,7 +44,8 @@ from fidetype.benchmark.safe_wpm import (  # noqa: E402
 
 _staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DER = DATA_ROOT / "derived"
 SRC = DER / "p5-24"  # read only
 OWN = DER / "p14-28"  # the only place this task writes per-cell files
 assert OWN.name == "p14-28" and SRC.name == "p5-24"

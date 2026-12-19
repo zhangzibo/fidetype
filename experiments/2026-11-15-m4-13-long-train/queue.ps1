@@ -2,21 +2,22 @@
 # Start / resume: .venv\Scripts\python.exe experiments\2026-11-15-m4-13-long-train\launch.py
 #         (CREATE_NO_WINDOW + new process group + job breakaway; children share the hidden console via -NoNewWindow.
 #          Never Start-Process -WindowStyle Hidden: it opens a visible window and closing it kills the run.)
-# Check:  Get-Content C:\Users\zhang\bci-data\runs\m4-13-queue.log -Tail 5
-#         Get-Content C:\Users\zhang\bci-data\runs\m4-13-long0\train.log -Tail 3 ; Get-Content C:\Users\zhang\bci-data\runs\m4-13-long0\metrics.jsonl
-# Pause:  New-Item C:\Users\zhang\bci-data\runs\m4-13-long0\pause   (latest.pt written after the current step, then exit; GPU free in seconds)
-# Resume: Remove-Item C:\Users\zhang\bci-data\runs\m4-13-long0\pause ; then the Start command (continues from latest.pt, exact step)
-# Stop:   New-Item C:\Users\zhang\bci-data\runs\m4-13-long0\stop    (same as pause, but status "stopped"; remove it to resume later)
-#         hard: taskkill /T /F /PID (Get-Content C:\Users\zhang\bci-data\runs\m4-13-queue.pid)  (loses at most 4 min)
-# Done:   C:\Users\zhang\bci-data\runs\m4-13-queue.DONE ("ok=True" / "ok=False"). Pause or stop does NOT write it.
+# Check:  Get-Content <bci-data>\runs\m4-13-queue.log -Tail 5
+#         Get-Content <bci-data>\runs\m4-13-long0\train.log -Tail 3 ; Get-Content <bci-data>\runs\m4-13-long0\metrics.jsonl
+# Pause:  New-Item <bci-data>\runs\m4-13-long0\pause   (latest.pt written after the current step, then exit; GPU free in seconds)
+# Resume: Remove-Item <bci-data>\runs\m4-13-long0\pause ; then the Start command (continues from latest.pt, exact step)
+# Stop:   New-Item <bci-data>\runs\m4-13-long0\stop    (same as pause, but status "stopped"; remove it to resume later)
+#         hard: taskkill /T /F /PID (Get-Content <bci-data>\runs\m4-13-queue.pid)  (loses at most 4 min)
+# Done:   <bci-data>\runs\m4-13-queue.DONE ("ok=True" / "ok=False"). Pause or stop does NOT write it.
 # Keep-awake: this powershell holds SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED) while it runs.
-$Repo='C:\Users\zhang\OneDrive\Documents\GitHub\stealth-project'
+$Repo=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Py='C:\venvs\fidetype-rocm\Scripts\python.exe'
 $VPy="$Repo\.venv\Scripts\python.exe"
 $Exp='experiments\2026-11-15-m4-13-long-train'
-$Root='C:\Users\zhang\bci-data\runs'
+$BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+$Root="$BciData\runs"
 $Run="$Root\m4-13-long0"
-$Own='C:\Users\zhang\bci-data\derived\m4-13'
+$Own="$BciData\derived\m4-13"
 $Log="$Root\m4-13-queue.log"
 Remove-Item "$Root\m4-13-queue.DONE" -ErrorAction SilentlyContinue
 $PID | Out-File "$Root\m4-13-queue.pid" -Encoding ascii

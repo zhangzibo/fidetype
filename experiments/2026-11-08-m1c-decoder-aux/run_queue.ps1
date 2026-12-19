@@ -4,14 +4,14 @@
 #   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',
 #       'experiments\2026-11-08-m1c-decoder-aux\run_queue.ps1','-Runs','r0-baseline,r1-small'
 #
-# Each name <n> uses config-<n>.json in this folder and run dir C:\Users\zhang\bci-data\runs\<run_name>.
+# Each name <n> uses config-<n>.json in this folder and run dir <bci-data>\runs\<run_name>.
 # Restart-safe: a run whose status.json says done/early_stopped is not trained again; a run with a
 # latest.pt is resumed. Inference is skipped when <streams>\<run_name>\metrics.json exists.
-# Queue log: C:\Users\zhang\bci-data\runs\m1c-queue.log ; PID: C:\Users\zhang\bci-data\runs\m1c-queue.pid
+# Queue log: <bci-data>\runs\m1c-queue.log ; PID: <bci-data>\runs\m1c-queue.pid
 param(
     [Parameter(Mandatory = $true)][string]$Runs,
-    [string]$RunsDir = "C:\Users\zhang\bci-data\runs",
-    [string]$StreamsDir = "C:\Users\zhang\bci-data\streams",
+    [string]$RunsDir = "$(if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' })\runs",
+    [string]$StreamsDir = "$(if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' })\streams",
     [string]$Python = "C:\venvs\fidetype-rocm\Scripts\python.exe"
 )
 $ErrorActionPreference = "Continue"

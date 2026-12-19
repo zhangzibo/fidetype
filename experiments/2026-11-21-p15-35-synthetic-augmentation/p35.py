@@ -2,7 +2,7 @@ r"""P15-35 runner: Willett-style synthetic sentences for the minutes-scale E1 re
 
 Plan: plan.md (pre-registered, committed before any result of this task). Reuses the P15-33 code (p33.py, which
 imports the P15-08 e1.py / run.py), the P15-08 Willett cache and the P15-33 recipe-A weights READ-ONLY.
-Writes only to C:\Users\zhang\bci-data\derived\p15-35\.
+Writes only to <bci-data>\derived\p15-35\.
 
 Stages (``all`` runs them in order and skips finished parts; every training run resumes exactly):
   textpool  Tatoeba English (CC BY 2.0 FR) -> filtered, blocked text pool (local only) + aggregate report
@@ -43,8 +43,9 @@ import p33  # noqa: E402
 
 e1, R8 = p33.e1, p33.R8
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-35")
-FORBIDDEN = [Path(r"C:\Users\zhang\bci-data\derived\p15-08"), Path(r"C:\Users\zhang\bci-data\derived\p15-33")]
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-35"
+FORBIDDEN = [DATA_ROOT / "derived/p15-08", DATA_ROOT / "derived/p15-33"]
 PAUSED = 3
 NEG = -1e30
 

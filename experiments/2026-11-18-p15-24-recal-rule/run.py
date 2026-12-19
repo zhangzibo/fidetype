@@ -1,7 +1,7 @@
 """P15-24: the P15-13 replay with the same-decoder re-calibration rule (plan: plan.md). Our own code.
 
 This file is a copy of experiments/2026-11-18-p15-13-gate-fix/run.py. Changes (fixed in plan.md): outputs go to
-C:/Users/zhang/bci-data/derived/p15-24/ and results/ here; the loop runs with the P15-24 code (the re-calibration
+<bci-data>/derived/p15-24/ and results/ here; the loop runs with the P15-24 code (the re-calibration
 rule ``recalibration_rule="absolute"``, the default; ``TrustGuardUpdater`` registers B4 / B6 as
 ``kind="recalibration"``); each row also records the proposal kind and, for decoder and broken proposals, what the
 re-calibration rule would decide on the same counts (rule R7). The P15-13 docstring follows.
@@ -23,7 +23,7 @@ decoder (time-reversed M4-13). Changes against P15-03a (fixed in plan.md):
 
     run.py [--seeds 0 1] [--users oracle feedback-r0.3] [--gate noninferiority|sign]
 
-Per-run JSON in results/results.json (resumable per run). Ledgers: C:/Users/zhang/bci-data/derived/p15-24/.
+Per-run JSON in results/results.json (resumable per run). Ledgers: <bci-data>/derived/p15-24/.
 Dry run (plumbing only; both "decoders" are M4-12, labels mean nothing): TRUST_RERUN_DRY=1 TRUST_RERUN_SOURCE=m4-12
 TRUST_RERUN_NCAL=160 TRUST_RERUN_NHELD=360 run.py --seeds 0 --users feedback-r0.3 --max-blocks 3
 """

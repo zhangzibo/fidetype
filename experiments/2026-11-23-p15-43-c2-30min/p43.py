@@ -3,7 +3,7 @@ r"""P15-43 runner: C2 budget range of the F-R20 recipe (gap 194) - our own code,
 Plan: plan.md (pre-registered, committed before any result of this task, bd673ae).
 Reuses READ-ONLY: P15-41 ``p41.py`` (and through it P15-36 ``p36.py``, P15-35b, P15-33, P15-08 code); the normal
 E test results of P15-35b / P15-36 / P15-41 and the old deranged test results (seeds 0, 1 at 30 min; 2-4 at 10 min).
-Writes only to C:\Users\zhang\bci-data\derived\p15-43\.
+Writes only to <bci-data>\derived\p15-43\.
 
 Order: stage S30 (E-b30-s{2,3,4}-labelshuf, always all 3), then stage S3 (E-b3-s{0..4}-labelshuf, stop at the
 first seed that fails C2). Each run: own deranged recipe-A aligner -> deranged library -> F-R20 run -> test readout.
@@ -34,8 +34,9 @@ P36, B, L = P41.P36, P41.B, P41.L
 p33, e1, R8 = P41.p33, P41.e1, P41.R8
 FR = P41.FR
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-43")
-FORBIDDEN = P41.FORBIDDEN + [Path(r"C:\Users\zhang\bci-data\derived\p15-41")]
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-43"
+FORBIDDEN = P41.FORBIDDEN + [DATA_ROOT / "derived/p15-41"]
 PAUSED = 3
 ARM = "E"
 ALL_BUDGETS = ["3", "10", "30"]

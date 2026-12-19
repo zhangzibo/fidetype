@@ -176,3 +176,99 @@ def test_e1_overlap_corpora_follow_lm_builder():
     stage, = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "stage_overlap"]
     corpora, = [n for n in ast.walk(stage) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "corpora"]
     assert ast.unparse(corpora.value) == "Path(B.DATA)"
+
+
+# P8-12 (remainder): module-level roots in older runners and launchers. Each entry maps the
+# names assigned from DATA_ROOT to their sub-path and says whether the script forwards the root.
+PORTED = {
+    "2026-11-08-m1c2-beam-lm/run.py": ({'RUN_DIR': 'runs/m1c-r4-small-aux0.5-pretrained', 'STREAM_DIR': 'streams/m1c-r4-small-aux0.5-pretrained', 'DATA_DIR': 'streams/m1c2-r4b-controls'}, False),
+    "2026-11-14-m4-12-decoder-retrain/launch_queue.py": ({'RUNS': 'runs'}, True),
+    "2026-11-15-m4-13-long-train/launch.py": ({'RUNS': 'runs'}, True),
+    "2026-11-15-m4-latency-quiet-rerun/launch.py": ({'RUNS': 'runs'}, True),
+    "2026-11-15-m4-latency-quiet-rerun/rerun.py": ({'GATE': 'runs/latency-rerun.DONE'}, False),
+    "2026-11-16-f2-e3-llm-grounding/launch_detached.py": ({'OWN': 'derived/f2-e3-llm-grounding'}, True),
+    "2026-11-16-f2-e3-llm-grounding/run.py": ({'DER': 'derived'}, False),
+    "2026-11-16-p11-01-emg-decoder/launch_prep.py": ({'DATA': 'raw/emg2qwerty/extracted/emg2qwerty-data-2021-08', 'OUT': 'derived/p11-01-emg-decoder'}, True),
+    "2026-11-16-p11-01-emg-decoder/launch_train.py": ({'OUT': 'derived/p11-01-emg-decoder/train'}, True),
+    "2026-11-16-p11-01-emg-decoder/train.py": ({'CACHE': 'derived/p11-01-emg-decoder'}, False),
+    "2026-11-16-p14-03-replay-validation/run.py": ({'DER': 'derived'}, False),
+    "2026-11-16-p14-05-safe-wpm/run.py": ({'DER': 'derived', 'TRUTH_DIR': 'benchmark', 'B2T_PKL': 'brain-to-text-25/t15_copyTask.pkl'}, False),
+    "2026-11-17-p14-15-retune/run.py": ({'DER': 'derived/p14-15-retune', 'SPLITS200': 'cache/paper1-r4/splits-b2t-200.json', 'MATCH': 'derived/t15-split-audit/match.json'}, False),
+    "2026-11-17-p14-21-edit8-rows/launch.py": ({'DER': 'derived/p14-21'}, True),
+    "2026-11-17-p4-10-onset/run.py": ({'KTDIR': 'derived/p14-04-live/kt'}, False),
+    "2026-11-17-trust-reruns-m4-13/launch.py": ({'Q': 'derived/trust-reruns-m4-13'}, True),
+    "2026-11-17-trust-reruns-m4-13/run_queue.py": ({'DER': 'derived', 'RUNS': 'runs'}, False),
+    "2026-11-18-p14-28-reading-cost/run.py": ({'DER': 'derived'}, False),
+    "2026-11-19-p14-01-pretrained/run.py": ({'DATA': ''}, False),
+    "2026-11-19-p15-08-e1-cross-body/launch.py": ({'OUT': 'derived/p15-08'}, True),
+    "2026-11-19-p15-08-e1-cross-body/run.py": ({'OUT': 'derived/p15-08', 'RAW': 'raw/willett-handwriting/extracted/handwritingBCIData/Datasets', 'P11_CACHE': 'derived/p11-01-emg-decoder'}, False),
+    "2026-11-19-p15-26-replication/launch.py": ({'OWN': 'derived/p15-26'}, True),
+    "2026-11-19-p5-28-hybrid-prefix/refcheck.py": ({}, False),
+    "2026-11-20-p15-33-low-data-recipe/launch.py": ({'OUT': 'derived/p15-33'}, True),
+    "2026-11-20-p15-33-low-data-recipe/p33.py": ({'OUT': 'derived/p15-33', 'P8_OUT': 'derived/p15-08'}, False),
+    "2026-11-21-p14-54-willett-order-gate/run.py": ({'DER': 'derived'}, False),
+    "2026-11-21-p15-35b-synthetic-on-top/launch.py": ({'OUT': 'derived/p15-35b'}, True),
+    "2026-11-21-p15-35b-synthetic-on-top/p35_lib.py": ({'OUT': 'derived/p15-35'}, False),
+    "2026-11-21-p15-35b-synthetic-on-top/p35b.py": ({'OUT': 'derived/p15-35b'}, False),
+    "2026-11-21-p15-35-synthetic-augmentation/launch.py": ({'OUT': 'derived/p15-35'}, True),
+    "2026-11-21-p15-35-synthetic-augmentation/p35.py": ({'OUT': 'derived/p15-35'}, False),
+    "2026-11-22-p15-36-budget-matched/launch.py": ({'OUT': 'derived/p15-36'}, True),
+    "2026-11-22-p15-41-more-seeds/launch.py": ({'OUT': 'derived/p15-41'}, True),
+    "2026-11-22-p15-41-more-seeds/p41.py": ({'OUT': 'derived/p15-41'}, False),
+    "2026-11-23-e2-self-teaching-t15/launch.py": ({'OUT': 'derived/p15-49'}, True),
+    "2026-11-23-f3-full-data-controls/f3.py": ({'OUT': 'derived/p15-50', 'DERIVED': 'derived'}, False),
+    "2026-11-23-f3-full-data-controls/launch.py": ({'OUT': 'derived/p15-50'}, True),
+    "2026-11-23-p15-43-c2-30min/launch.py": ({'OUT': 'derived/p15-43'}, True),
+    "2026-11-23-p15-43-c2-30min/p43.py": ({'OUT': 'derived/p15-43'}, False),
+    "2026-11-23-p15-45-c2-full-data/launch.py": ({'OUT': 'derived/p15-45'}, True),
+    "2026-11-23-p15-45-c2-full-data/p45.py": ({'OUT': 'derived/p15-45', 'DERIVED': 'derived'}, False),
+    "2026-11-25-f3-small-data-falcon/f3s.py": ({'OUT': 'derived/p15-54', 'DERIVED': 'derived'}, False),
+    "2026-11-25-f3-small-data-falcon/launch.py": ({'OUT': 'derived/p15-54'}, True),
+    "2026-11-28-f3-emg-vs-scratch-seeds/emgseeds.py": ({'OUT': 'derived/f3-emg-seeds'}, False),
+    "2026-11-28-f3-emg-vs-scratch-seeds/launch.py": ({'OUT': 'derived/f3-emg-seeds'}, True),
+    "2026-11-28-f3-same-user-pretraining/f3su.py": ({'OUT': 'derived/f3-same-user', 'DERIVED': 'derived'}, False),
+    "2026-11-28-f3-same-user-pretraining/launch.py": ({'OUT': 'derived/f3-same-user'}, True),
+    "2026-11-28-training-speed-bench/launch.py": ({'OUT': 'derived/speed-bench'}, True),
+    "2026-11-29-commit-guard-safety/cg.py": ({'DERIVED': 'derived'}, False),
+    "2026-11-29-commit-guard-safety/launch.py": ({'OUT': 'derived/p15-cg', 'E2_OUT': 'derived/p15-49'}, True),
+    "2026-11-29-conv-speed-bench/launch.py": ({'OUT': 'derived/conv-speed-bench'}, True),
+    "2026-11-29-p14-31-t12-guard/run.py": ({'DATA': ''}, False),
+    "2026-11-29-p14-32-toronto-cnn/run.py": ({'DATA': ''}, False),
+    "2026-11-29-p14-65-willett-hw-v2/release_guards.py": ({'DATA': ''}, False),
+    "2026-11-29-p14-65-willett-hw-v2/run.py": ({'DATA': ''}, False),
+}
+
+
+@pytest.mark.parametrize("script", PORTED)
+def test_ported_roots(script, data):
+    env, root = data
+    names, forwards = PORTED[script]
+    tree, scope = paths(EXP / script, env, " ".join(["DATA_ROOT", *names]))
+    assert scope["DATA_ROOT"] == root.absolute()
+    for name, sub in names.items():
+        assert scope[name] == (root.absolute() / sub if sub else root.absolute())
+    if forwards:
+        check_forwarded(tree, scope, root)
+
+
+PORTED_PS1 = [
+    "2026-11-08-m1b-decoder/launch.ps1",
+    "2026-11-08-m1c-decoder-aux/run_queue.ps1",
+    "2026-11-09-m1-15-sentence-context/launch.ps1",
+    "2026-11-11-emg-toronto/launch.ps1",
+    "2026-11-11-m1-09-async-full/queue.ps1",
+    "2026-11-11-m1-09-async-full/queue-r5.ps1",
+    "2026-11-12-paper1-r1-analyses/gpu-seeds/queue.ps1",
+    "2026-11-13-m4-01-02-lookahead/queue.ps1",
+    "2026-11-14-m4-12-decoder-retrain/queue.ps1",
+    "2026-11-15-m4-13-long-train/queue.ps1",
+]
+
+
+@pytest.mark.parametrize("script", PORTED_PS1)
+def test_ported_powershell_roots(script):
+    # Static check only: the data root comes from FIDETYPE_BCI_DATA with the ~/bci-data fallback.
+    text = (EXP / script).read_text(encoding="utf-8-sig")
+    assert "bci-data" in text and "else { Join-Path $HOME 'bci-data' }" in text
+    code = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#")]
+    assert not [ln for ln in code if "bci-data" in ln and "FIDETYPE_BCI_DATA" not in ln]

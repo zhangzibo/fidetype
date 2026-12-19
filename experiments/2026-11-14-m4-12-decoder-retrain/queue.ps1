@@ -1,23 +1,24 @@
 # M4-12 GPU queue: retrain the lookahead decoders one at a time, decode val_eval after each, then the CPU stages.
 # Phase 1: dedicated_0, dedicated_25, shared -> CPU stages (accuracy, emission, tables, figure) -> write m4-12-queue.PHASE1.
-# Hold:    no GPU or CPU work until C:\Users\zhang\bci-data\runs\latency-rerun.DONE exists or 2026-11-15 08:30 (whichever first),
+# Hold:    no GPU or CPU work until <bci-data>\runs\latency-rerun.DONE exists or 2026-11-15 08:30 (whichever first),
 #          so another agent can run a quiet-machine latency test. Keep-awake stays on. m4-12-queue.HOLDDONE marks the end of the hold.
 # Phase 2: dedicated_10 (200 ms), dedicated_15 (300 ms, plan addendum) -> CPU stages again -> m4-12-queue.DONE.
 # Start:  .venv\Scripts\python.exe experiments\2026-11-14-m4-12-decoder-retrain\launch_queue.py
 #         (CREATE_NO_WINDOW + new process group + job breakaway; all children share that one hidden console via -NoNewWindow.
 #          Do not use Start-Process -WindowStyle Hidden: Windows Terminal ignores it and closing its window kills the run.)
-# Check:  Get-Content C:\Users\zhang\bci-data\runs\m4-12-queue.log -Tail 5 ; Get-Content C:\Users\zhang\bci-data\runs\<run>\train.log -Tail 3
-# Stop:   New-Item C:\Users\zhang\bci-data\runs\m4-12-queue.stop ; New-Item C:\Users\zhang\bci-data\runs\<run>\stop (clean, at the next validation)
-#         hard: taskkill /T /F /PID (Get-Content C:\Users\zhang\bci-data\runs\m4-12-queue.pid)
+# Check:  Get-Content <bci-data>\runs\m4-12-queue.log -Tail 5 ; Get-Content <bci-data>\runs\<run>\train.log -Tail 3
+# Stop:   New-Item <bci-data>\runs\m4-12-queue.stop ; New-Item <bci-data>\runs\<run>\stop (clean, at the next validation)
+#         hard: taskkill /T /F /PID (Get-Content <bci-data>\runs\m4-12-queue.pid)
 # Resume: remove m4-12-queue.stop and start again (an unfinished run resumes from latest.pt; finished and decoded runs are skipped).
-# Done:   C:\Users\zhang\bci-data\runs\m4-12-queue.DONE is written only when the queue reaches its end ("ok=True") or a step fails
+# Done:   <bci-data>\runs\m4-12-queue.DONE is written only when the queue reaches its end ("ok=True") or a step fails
 #         ("ok=False"; read the log). A stop file (pause) does NOT write it.
 # Keep-awake: this powershell holds SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED) while it runs (no window).
-$Repo='C:\Users\zhang\OneDrive\Documents\GitHub\stealth-project'
+$Repo=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Py='C:\venvs\fidetype-rocm\Scripts\python.exe'
 $VPy="$Repo\.venv\Scripts\python.exe"  # runs fidetype.utils.isolation (background class, below normal)
 $Exp='experiments\2026-11-14-m4-12-decoder-retrain'
-$Root='C:\Users\zhang\bci-data\runs'
+$BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+$Root="$BciData\runs"
 $Log="$Root\m4-12-queue.log"
 $HoldUntil = Get-Date '2026-11-15T08:30:00'
 Remove-Item "$Root\m4-12-queue.DONE" -ErrorAction SilentlyContinue
@@ -68,7 +69,7 @@ foreach ($w in $runs.Keys) {
   $sf = "$Root\$run\status.json"
   $st = if (Test-Path $sf) { (Get-Content $sf | ConvertFrom-Json).status } else { '' }
   if ($st -in @('done','early_stopped')) {
-    $dm = "C:\Users\zhang\bci-data\derived\m4-01-02-lookahead\decode-$run.json"
+    $dm = "$BciData\derived\m4-01-02-lookahead\decode-$run.json"
     if ((Test-Path $dm) -and ((Get-Content $dm -Raw) -match '"limit": null')) { L "skip $w ($st, decoded)"; continue }
     L "skip training $w ($st)"; Decode $w $run; continue
   }

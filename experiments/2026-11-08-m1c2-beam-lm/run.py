@@ -49,10 +49,11 @@ _staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py")
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
-RUN_DIR = Path("C:/Users/zhang/bci-data/runs/m1c-r4-small-aux0.5-pretrained")
-STREAM_DIR = Path("C:/Users/zhang/bci-data/streams/m1c-r4-small-aux0.5-pretrained")
-DATA_DIR = Path("C:/Users/zhang/bci-data/streams/m1c2-r4b-controls")
-LM_PATH = "C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz"
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+RUN_DIR = DATA_ROOT / "runs/m1c-r4-small-aux0.5-pretrained"
+STREAM_DIR = DATA_ROOT / "streams/m1c-r4-small-aux0.5-pretrained"
+DATA_DIR = DATA_ROOT / "streams/m1c2-r4b-controls"
+LM_PATH = (DATA_ROOT / "lm/spa_tatoeba_6gram_mkn.npz").as_posix()
 SPLITS = ("val", "test")
 KINDS = ("real", "shuffled", "zeros")
 N_WORKERS = 3
@@ -401,9 +402,9 @@ def main() -> None:
     args = ap.parse_args()
     global RUN_DIR, STREAM_DIR, DATA_DIR, OUT, N_WORKERS, GRID_W, GRID_B, NO_CAL
     if args.run_name:
-        RUN_DIR = Path("C:/Users/zhang/bci-data/runs") / args.run_name
-        STREAM_DIR = Path("C:/Users/zhang/bci-data/streams") / args.run_name
-        DATA_DIR = Path("C:/Users/zhang/bci-data/streams") / f"{args.run_name}_beam-controls"
+        RUN_DIR = DATA_ROOT / "runs" / args.run_name
+        STREAM_DIR = DATA_ROOT / "streams" / args.run_name
+        DATA_DIR = DATA_ROOT / "streams" / f"{args.run_name}_beam-controls"
     if args.out:
         OUT = Path(args.out)
     if args.data_dir:

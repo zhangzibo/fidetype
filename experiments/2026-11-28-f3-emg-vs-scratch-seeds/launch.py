@@ -23,7 +23,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = Path(r"C:\Users\zhang\bci-data\derived\f3-emg-seeds")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/f3-emg-seeds"
 GPU_PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -92,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     fh_out = open(out / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | (
         NORMAL_PRIORITY_CLASS if stage == "all" else BELOW_NORMAL_PRIORITY_CLASS)
-    kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=fh_out, stderr=subprocess.STDOUT, close_fds=True)
+    kw = dict(cwd=ROOT, env=dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT)), stdin=subprocess.DEVNULL, stdout=fh_out, stderr=subprocess.STDOUT, close_fds=True)
     if stage != "all":  # CPU smoke: hide the GPU (an empty value does not hide it on this ROCm build; -1 does)
         kw["env"] = dict(os.environ, CUDA_VISIBLE_DEVICES="-1", HIP_VISIBLE_DEVICES="-1")
     try:

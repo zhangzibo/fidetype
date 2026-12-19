@@ -4,14 +4,14 @@
 #   .\launch.ps1 -Config experiments\2026-11-08-m1b-decoder\config-real.json -RunName m1-baseline-2026-11-08-1subj
 #   .\launch.ps1 -RunName m1-baseline-2026-11-08-1subj -Resume
 #
-# Output: C:\Users\zhang\bci-data\runs\<RunName>\ (train.log, metrics.jsonl, status.json,
+# Output: <bci-data>\runs\<RunName>\ (train.log, metrics.jsonl, status.json,
 # latest.pt, best.pt, stdout.log, stderr.log, pid.txt).
 param(
     [string]$Config = "",
     [Parameter(Mandatory = $true)][string]$RunName,
     [switch]$Resume,
     [double]$MaxMinutes = -1,
-    [string]$RunsDir = "C:\Users\zhang\bci-data\runs",
+    [string]$RunsDir = "$(if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' })\runs",
     [string]$Python = "C:\venvs\fidetype-rocm\Scripts\python.exe"
 )
 $ErrorActionPreference = "Stop"

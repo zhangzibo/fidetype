@@ -94,7 +94,8 @@ from fidetype.utils.binomial import clopper_pearson  # noqa: E402
 CG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 OUT = Path(CG["out"])
 E2_OUT = Path(CG["e2_out"])
-DERIVED = Path(r"C:\Users\zhang\bci-data\derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DERIVED = DATA_ROOT / "derived"
 RESULTS = HERE / "results"
 DONE_OK, REFUSED, PAUSED, WAITING, DATA_STOP = 0, 2, 3, 4, 5
 USER_ID = E.USER_ID

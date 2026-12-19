@@ -27,7 +27,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = Path(r"C:\Users\zhang\bci-data\derived\f3-same-user")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/f3-same-user"
 GPU_PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -89,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     out = OUT
     env = dict(os.environ)
+    env["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     if stage == "smoke":
         if "--out" not in extra:
             print("smoke needs --out DIR (never the result folder)", file=sys.stderr)

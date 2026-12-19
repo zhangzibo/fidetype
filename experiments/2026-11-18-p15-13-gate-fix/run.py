@@ -15,7 +15,7 @@ decoder (time-reversed M4-13). Changes against P15-03a (fixed in plan.md):
 
     run.py [--seeds 0 1] [--users oracle feedback-r0.3] [--gate noninferiority|sign]
 
-Per-run JSON in results/results.json (resumable per run). Ledgers: C:/Users/zhang/bci-data/derived/p15-13-gate-fix/.
+Per-run JSON in results/results.json (resumable per run). Ledgers: <bci-data>/derived/p15-13-gate-fix/.
 Dry run (plumbing only; both "decoders" are M4-12, labels mean nothing): TRUST_RERUN_DRY=1 TRUST_RERUN_SOURCE=m4-12
 TRUST_RERUN_NCAL=160 TRUST_RERUN_NHELD=360 run.py --seeds 0 --users feedback-r0.3 --max-blocks 3
 """

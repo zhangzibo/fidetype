@@ -2,7 +2,7 @@ r"""P15-33 runner: a low-data recipe for the E1 target (Willett handwriting) - o
 
 Plan: plan.md (pre-registered, committed before any result of this task). Reuses the P15-08 E1a code
 (e1.py, run.py) and its local Willett cache, text-only trunk and E checkpoint READ-ONLY. Writes only to
-C:\Users\zhang\bci-data\derived\p15-33\.
+<bci-data>\derived\p15-33\.
 
 Stages (``all`` runs them in order and skips finished parts; every training run resumes exactly):
   search   val-only recipe search: candidates A-D x arms R, E at 30 min, seed 0; a label-deranged run for
@@ -39,8 +39,9 @@ sys.path.insert(0, str(P8_DIR))
 import e1  # noqa: E402
 import run as R8  # noqa: E402
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-33")
-P8_OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-08")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-33"
+P8_OUT = DATA_ROOT / "derived/p15-08"
 PAUSED = 3
 
 

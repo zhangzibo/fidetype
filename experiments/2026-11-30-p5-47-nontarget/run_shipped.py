@@ -4,7 +4,7 @@ Plan: plan.md, stage 2. Run it only after the E2 job is DONE (it reads the local
 CPU only. It reuses the P15-56 runner (read only): the same sets, systems, word decoders, LLM caches and
 grounding. Templates = the held-out inputs of each set; blank 0; 300 segments per kind; seed 0. The swapped and
 near-miss language sides are not used: every system decides each segment with its own language side.
-New caches only in <bci-data>/derived/p5-47/ (C:/Users/zhang/bci-data on the run machine). Repo outputs (counts only): results/stage2/ and
+New caches only in <bci-data>/derived/p5-47/ (FIDETYPE_BCI_DATA, default ~/bci-data). Repo outputs (counts only): results/stage2/ and
 benchmark/results/halluc-nontarget-v0.1/.
 
 Run (repo root), detached, after E2:

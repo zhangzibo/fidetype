@@ -5,7 +5,7 @@ Plan: plan.md (pre-registered, committed before any result of this attempt). Att
 p35.py at 218d889). This file imports it as a library (text blocker, alignment, snippet library, rendering,
 aligners, selection rule). Attempt-1 files are never edited. P15-33 / P15-08 code, the Willett cache, the
 P15-33 recipe-A weights (aligners) and the attempt-1 text pool are read-only.
-Writes only to C:\Users\zhang\bci-data\derived\p15-35b\.
+Writes only to <bci-data>\derived\p15-35b\.
 
 Stages (``all`` runs them in order and skips finished parts; every training run resumes exactly):
   textpool  verify the attempt-1 text pool (SHA-256) and copy its aggregate report (no text)
@@ -46,9 +46,10 @@ import p35_lib as L  # noqa: E402  (verbatim copy of attempt-1 p35.py)
 
 p33, e1, R8 = L.p33, L.e1, L.R8
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-35b")
-FORBIDDEN = [Path(r"C:\Users\zhang\bci-data\derived\p15-08"), Path(r"C:\Users\zhang\bci-data\derived\p15-33"),
-             Path(r"C:\Users\zhang\bci-data\derived\p15-35")]
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-35b"
+FORBIDDEN = [DATA_ROOT / "derived/p15-08", DATA_ROOT / "derived/p15-33",
+             DATA_ROOT / "derived/p15-35"]
 PAUSED = 3
 
 

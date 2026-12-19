@@ -11,7 +11,7 @@ Stages (default: tracks t15-m4-12 t12; add t15-m4-13 when M4-13 has finished):
 Run (repo root), one command per new decoder:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-p14-05-safe-wpm/run.py t15-m4-13
-Per-trial files (with truth text): C:/Users/zhang/bci-data/derived/p14-05-safe-wpm/ only.
+Per-trial files (with truth text): <bci-data>/derived/p14-05-safe-wpm/ only.
 Repo: results/safe-wpm.json (aggregates only), results/guard-*.json (no signal, no text).
 """
 
@@ -49,13 +49,14 @@ from fidetype.benchmark.safe_wpm import (  # noqa: E402
 
 _staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p14-05-safe-wpm"  # the only place this task writes per-trial files
 assert OWN.name == "p14-05-safe-wpm"
 OUT = HERE / "results"
 RESULTS = REPO / "benchmark" / "results" / "v0.1"
-TRUTH_DIR = Path("C:/Users/zhang/bci-data/benchmark")
-B2T_PKL = Path("C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl")
+TRUTH_DIR = DATA_ROOT / "benchmark"
+B2T_PKL = DATA_ROOT / "brain-to-text-25/t15_copyTask.pkl"
 BIN_S = 0.02  # B2T '24 / '25 neural feature bins (fidetype.adapters.b2t25.BIN_S)
 ALPHA, DELTA, SEED = 0.05, 0.1, 0
 B = 2000

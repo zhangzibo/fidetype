@@ -22,6 +22,7 @@ import math
 import pickle
 import sys
 import time
+import os
 from pathlib import Path
 from runpy import run_path as _run_path
 
@@ -39,11 +40,12 @@ _staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py")
 C = K.C
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
-DER = Path("C:/Users/zhang/bci-data/derived/p14-15-retune")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DER = DATA_ROOT / "derived/p14-15-retune"
 DER.mkdir(parents=True, exist_ok=True)
 GRID_PKL = DER / "grid.pkl"
-SPLITS200 = Path("C:/Users/zhang/bci-data/cache/paper1-r4/splits-b2t-200.json")
-MATCH = Path("C:/Users/zhang/bci-data/derived/t15-split-audit/match.json")
+SPLITS200 = DATA_ROOT / "cache/paper1-r4/splits-b2t-200.json"
+MATCH = DATA_ROOT / "derived/t15-split-audit/match.json"
 PAPER = (1.0, 12.0, 3.0)
 ALPHA = 0.05
 

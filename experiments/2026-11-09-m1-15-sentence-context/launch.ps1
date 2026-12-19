@@ -4,14 +4,14 @@
 #   .\experiments\2026-11-09-m1-15-sentence-context\launch.ps1 -Config experiments\2026-11-09-m1-15-sentence-context\config.json -RunName m1-15-sentence-context-r1
 #   .\experiments\2026-11-09-m1-15-sentence-context\launch.ps1 -RunName m1-15-sentence-context-r1 -Resume
 #
-# Check:  Get-Content C:\Users\zhang\bci-data\runs\<RunName>\status.json ; Get-Content ...\train.log -Tail 5
-# Stop:   Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\<RunName>\pid.txt)
+# Check:  Get-Content <bci-data>\runs\<RunName>\status.json ; Get-Content ...\train.log -Tail 5
+# Stop:   Stop-Process -Id (Get-Content <bci-data>\runs\<RunName>\pid.txt)
 param(
     [string]$Config = "",
     [Parameter(Mandatory = $true)][string]$RunName,
     [switch]$Resume,
     [double]$MaxMinutes = -1,
-    [string]$RunsDir = "C:\Users\zhang\bci-data\runs",
+    [string]$RunsDir = "$(if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' })\runs",
     [string]$Python = "C:\venvs\fidetype-rocm\Scripts\python.exe"
 )
 $ErrorActionPreference = "Stop"

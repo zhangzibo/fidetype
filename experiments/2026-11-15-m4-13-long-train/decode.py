@@ -1,6 +1,6 @@
 """Stage decode (M4-13): run the trained decoder (best.pt) on one part (val_eval by default) at L 0.
 
-Writes log-probabilities (float32) and the NumPy parameters to OWN (C:/Users/zhang/bci-data/derived/m4-13) only:
+Writes log-probabilities (float32) and the NumPy parameters to OWN (<bci-data>/derived/m4-13) only:
   OWN/logprobs-<run>-<part>.npz   keys "<session>|<part>|<i>|L<bins>"
   OWN/params-<run>.npz            torch state dict as NumPy arrays (for the streaming NumPy decoder)
   OWN/decode-<run>-<part>.json    checkpoint hash, step, config

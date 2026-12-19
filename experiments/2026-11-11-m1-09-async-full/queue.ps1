@@ -8,24 +8,25 @@
 # Hard stop: $HardStop (07:00 on 2026-11-11).
 #
 # Start (detached, hidden):
-#   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09\queue.ps1'
-# Dry run (checks only): powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09\queue.ps1 -DryRun
-# Check: Get-Content C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09\queue.log -Tail 10
-# Stop:  Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09\queue.pid); then stop the job
-#        (Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\<run>\pid.txt), or the infer/beam python); then
+#   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','<bci-data>\runs\queue-2026-11-11-m1-09\queue.ps1'
+# Dry run (checks only): powershell -NoProfile -ExecutionPolicy Bypass -File <bci-data>\runs\queue-2026-11-11-m1-09\queue.ps1 -DryRun
+# Check: Get-Content <bci-data>\runs\queue-2026-11-11-m1-09\queue.log -Tail 10
+# Stop:  Stop-Process -Id (Get-Content <bci-data>\runs\queue-2026-11-11-m1-09\queue.pid); then stop the job
+#        (Stop-Process -Id (Get-Content <bci-data>\runs\<run>\pid.txt), or the infer/beam python); then
 #        powercfg /change standby-timeout-ac 30   (a hard kill skips the finally block)
 param([switch]$DryRun)
 
 $ErrorActionPreference = "Continue"
-$QDir      = "C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09"
+$BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+$QDir      = "$BciData\runs\queue-2026-11-11-m1-09"
 $QLog      = Join-Path $QDir "queue.log"
 $Repo      = "C:\Users\zhang\OneDrive\Documents\GitHub\stealth-project"
 $ExpDir    = "experiments\2026-11-11-m1-09-async-full"
 $Launch    = Join-Path $Repo "experiments\2026-11-08-m1b-decoder\launch.ps1"
 $BeamPy    = Join-Path $Repo "experiments\2026-11-08-m1c2-beam-lm\run.py"
 $Python    = "C:\venvs\fidetype-rocm\Scripts\python.exe"
-$RunsRoot  = "C:\Users\zhang\bci-data\runs"
-$StreamsRoot = "C:\Users\zhang\bci-data\streams"
+$RunsRoot  = "$BciData\runs"
+$StreamsRoot = "$BciData\streams"
 $SleepFile = Join-Path $QDir "sleep-ac-seconds.txt"
 $HardStop  = [datetime]"2026-11-11 07:00:00"
 $ExtraLatest = [datetime]"2026-11-11 03:30:00"
@@ -171,7 +172,7 @@ function Invoke-Stage($s) {
     Start-Sleep -Seconds 20
     $script:Stage = "$($s.Name)-infer"
     $metrics = Join-Path $StreamsRoot "$($s.B)\metrics.json"
-    $null = Invoke-Py "infer-$($s.B)" @("-m", "fidetype.decoders.infer", "--run-dir", "C:/Users/zhang/bci-data/runs/$($s.B)", "--control") $metrics 1.5
+    $null = Invoke-Py "infer-$($s.B)" @("-m", "fidetype.decoders.infer", "--run-dir", "$BciData/runs/$($s.B)", "--control") $metrics 1.5
     if (Test-HardStop) { return }
     if (-not (Test-Path (Join-Path $StreamsRoot "$($s.B)\test\labels.jsonl"))) { Log "no streams -> skip beam"; return }
     if ((Get-Date) -ge $BeamLatest) { Log "after $($BeamLatest.ToString('HH:mm')) -> skip beam for $($s.B)"; return }

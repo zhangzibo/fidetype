@@ -6,7 +6,7 @@ Start-Process -WindowStyle Hidden (it can open a visible terminal; closing it ki
 
 Run (repo root): .venv\Scripts\python.exe experiments\2026-11-16-p11-01-emg-decoder\launch_train.py [--wait-for FILE]
 --wait-for FILE: the hidden child first waits (polls every 60 s, no GPU use) until FILE exists, for
-example C:\Users\zhang\bci-data\runs\m4-13-queue.DONE (read only; this script never writes in runs\).
+example <bci-data>\runs\m4-13-queue.DONE (read only; this script never writes in runs\).
 Re-running resumes every stage from its latest.pt. Remove the pause / stop file first.
 """
 
@@ -16,11 +16,13 @@ import argparse
 import subprocess
 import sys
 import time
+import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p11-01-emg-decoder\train")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p11-01-emg-decoder/train"
 GPU_PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -51,7 +53,7 @@ def main() -> int:
         cmd = train
     out = open(OUT / "train.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
-    kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
+    kw = dict(cwd=ROOT, env=dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT)), stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
     try:
         p = subprocess.Popen(cmd, creationflags=flags | CREATE_BREAKAWAY_FROM_JOB, **kw)
         breakaway = True

@@ -58,8 +58,9 @@ import f3 as F3  # noqa: E402
 import run as R8  # noqa: E402
 
 ED = e1.ED
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-54")
-DERIVED = Path(r"C:\Users\zhang\bci-data\derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-54"
+DERIVED = DATA_ROOT / "derived"
 RESULTS = HERE / "results"
 OWN = "p15-54"
 PAUSED, WAITING, DATA_STOP = 3, 4, 5

@@ -9,13 +9,13 @@ Two file sets:
   features that the ATM authors publish on Hugging Face (dataset
   LidongYang/EEG_Image_decode, CC BY 4.0), pinned to one commit. A1's primary input.
 
-The files go to C:/Users/zhang/bci-data/raw/things-eeg2/<set>/. They are never committed.
+The files go to <bci-data>/raw/things-eeg2/<set>/. They are never committed.
 
 The script resumes partial files (curl -C -), retries, and checks the SHA-256 that OSF
 publishes. It writes a log and a DONE file. Run it detached:
 
-    python -I download.py --set osf --out C:/Users/zhang/bci-data/raw/things-eeg2
-    python -I download.py --set hf  --out C:/Users/zhang/bci-data/raw/things-eeg2
+    python -I download.py --set osf --out <bci-data>/raw/things-eeg2
+    python -I download.py --set hf  --out <bci-data>/raw/things-eeg2
 """
 
 from __future__ import annotations

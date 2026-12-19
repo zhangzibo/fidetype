@@ -2,7 +2,7 @@
 
 Same logic as the M4-12 accuracy stage (experiments/2026-11-14-m4-12-decoder-retrain/run.py) and the M2-19
 eval / controls stages (experiments/2026-11-15-m2-19-trust-retune/run.py, posthoc_gate.py); code copied
-here so that every per-trial file goes to C:/Users/zhang/bci-data/derived/m4-13 only.
+here so that every per-trial file goes to <bci-data>/derived/m4-13 only.
 
 - greedy PER (phonemes), word route WER / sentence exact / truth in n-best at T = 1 and at the frame T
   of the trust config

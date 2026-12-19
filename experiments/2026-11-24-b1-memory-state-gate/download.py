@@ -18,7 +18,7 @@ checks every size against the API, checks the EDF header (header bytes + records
 bytes = file size), writes a log and a DONE file. It stops if the free space on the target
 disk would fall below ``--min-free-gb``.
 
-    python -I download.py --out C:/Users/zhang/bci-data/raw/penn-ram-fr1
+    python -I download.py --out <bci-data>/raw/penn-ram-fr1
 
 Downloaded files are untrusted data. This script never imports or runs them.
 """

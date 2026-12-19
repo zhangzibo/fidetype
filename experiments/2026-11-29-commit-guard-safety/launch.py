@@ -5,7 +5,7 @@ it, CREATE_BREAKAWAY_FROM_JOB; the GPU run gets NORMAL_PRIORITY_CLASS. Never use
 
 Run (repo root): C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-commit-guard-safety\launch.py
 
-The launcher refuses (exit 4) until E2 has written C:\Users\zhang\bci-data\derived\p15-49\DONE. It checks only that
+The launcher refuses (exit 4) until E2 has written <bci-data>\derived\p15-49\DONE. It checks only that
 the file exists: it never opens a file in the E2 folder (so it also never reads the E2 pid file; DONE means E2 ended).
 Other GPU jobs in tools/gpu_queue/queue.json 'guard_pid_files' outside the E2 folder block the start (exit 2).
 Exit codes of cg.py (see run.log): 0 done or cap, 2 refused, 3 paused (pause / stop file), 4 waiting at the gate
@@ -26,8 +26,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-cg")
-E2_OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-49")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-cg"
+E2_OUT = DATA_ROOT / "derived/p15-49"
 GPU_PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -112,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     cmd = [str(GPU_PY), "-u", str(HERE / "cg.py"), "all"]
     out = open(OUT / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | NORMAL_PRIORITY_CLASS
-    kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
+    kw = dict(cwd=ROOT, env=dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT)), stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
     try:
         p = subprocess.Popen(cmd, creationflags=flags | CREATE_BREAKAWAY_FROM_JOB, **kw)
         breakaway = True

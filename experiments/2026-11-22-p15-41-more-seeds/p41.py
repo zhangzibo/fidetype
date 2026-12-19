@@ -3,7 +3,7 @@ r"""P15-41 runner: more seeds of the F-R20 recipe at minutes scale (gap 184) - o
 Plan: plan.md (pre-registered, committed before any result of this task, 043486f).
 Reuses READ-ONLY: P15-36 ``p36.py`` (F-R20 per-budget config, train_one) and through it the P15-35b / P15-33 /
 P15-08 code; the P15-36 and P15-35b test results of seeds 0 and 1. Writes only to
-C:\Users\zhang\bci-data\derived\p15-41\.
+<bci-data>\derived\p15-41\.
 
 Order: seed blocks 2, 3, 4. A block starts only if the GPU clock is <= block_start_max_hours (plan.md).
 Inside a block: budget 3, 10, 30 x arm T, E: recipe-A aligner (val only) -> library -> F-R20 run -> test readout;
@@ -37,8 +37,9 @@ B, L = P36.B, P36.L
 p33, e1, R8 = L.p33, L.e1, L.R8
 FR = P36.FR
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-41")
-FORBIDDEN = P36.FORBIDDEN + [Path(r"C:\Users\zhang\bci-data\derived\p15-36")]
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-41"
+FORBIDDEN = P36.FORBIDDEN + [DATA_ROOT / "derived/p15-36"]
 PAUSED = 3
 
 

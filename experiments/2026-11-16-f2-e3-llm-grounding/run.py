@@ -11,7 +11,7 @@ Stages (each resumes from its saved output):
 Run (repo root), detached: see launch_detached.py. Foreground:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-f2-e3-llm-grounding/run.py t15 prep arms
-Per-trial outputs and caches: C:/Users/zhang/bci-data/derived/f2-e3-llm-grounding/ only. Repo: aggregates.
+Per-trial outputs and caches: <bci-data>/derived/f2-e3-llm-grounding/ only. Repo: aggregates.
 """
 
 from __future__ import annotations
@@ -53,7 +53,8 @@ from fidetype.trust._align import align  # noqa: E402
 from fidetype.trust.grounding import GroundingCheck, fit_tau, lexicon_label_fn  # noqa: E402
 
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+DER = DATA_ROOT / "derived"
 OWN_ROOT = DER / "f2-e3-llm-grounding"  # the only place this task writes per-trial files and caches
 assert OWN_ROOT.name == "f2-e3-llm-grounding"
 OWN = OWN_ROOT  # set per data set by set_paths (t15: the root, as run; t12: the subfolder t12/)

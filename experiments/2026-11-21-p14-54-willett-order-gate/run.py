@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import ctypes
 import os
+from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", (DATA_ROOT / "pretrained").as_posix())
 import hashlib
 import json
 import math
@@ -33,7 +35,7 @@ _staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py")
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
-DER = Path("C:/Users/zhang/bci-data/derived")
+DER = DATA_ROOT / "derived"
 OWN = DER / "p14-54"
 LP = DER / "p14-41"  # read only (the p14-48 lp files are byte-identical)
 REC = {"builtin": DER / "p14-41" / "decisions.jsonl", "lm": DER / "p14-49" / "decisions.jsonl"}  # read only

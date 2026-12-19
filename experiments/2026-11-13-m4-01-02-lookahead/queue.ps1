@@ -1,13 +1,14 @@
 # M4-01 GPU queue: train the lookahead decoders one at a time (shared, dedicated_0, dedicated_25).
 # Start:  Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','experiments\2026-11-13-m4-01-02-lookahead\queue.ps1'
-# Check:  Get-Content C:\Users\zhang\bci-data\runs\m4-01-queue.log -Tail 5 ; Get-Content C:\Users\zhang\bci-data\runs\<run>\train.log -Tail 3
-# Stop:   New-Item C:\Users\zhang\bci-data\runs\m4-01-queue.stop ; New-Item C:\Users\zhang\bci-data\runs\<run>\stop (clean, after the epoch)
-#         hard: taskkill /T /F /PID (Get-Content C:\Users\zhang\bci-data\runs\m4-01-queue.pid)
+# Check:  Get-Content <bci-data>\runs\m4-01-queue.log -Tail 5 ; Get-Content <bci-data>\runs\<run>\train.log -Tail 3
+# Stop:   New-Item <bci-data>\runs\m4-01-queue.stop ; New-Item <bci-data>\runs\<run>\stop (clean, after the epoch)
+#         hard: taskkill /T /F /PID (Get-Content <bci-data>\runs\m4-01-queue.pid)
 # Resume: remove m4-01-queue.stop and start again (an unfinished run resumes from latest.pt; finished runs are skipped).
-$Repo='C:\Users\zhang\OneDrive\Documents\GitHub\stealth-project'
+$Repo=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Py='C:\venvs\fidetype-rocm\Scripts\python.exe'
 $VPy="$Repo\.venv\Scripts\python.exe"  # runs fidetype.utils.isolation (background class: CPUs 0-7, below normal)
-$Root='C:\Users\zhang\bci-data\runs'
+$BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+$Root="$BciData\runs"
 $Log="$Root\m4-01-queue.log"
 $PID | Out-File "$Root\m4-01-queue.pid" -Encoding ascii
 function L($m) { Add-Content $Log ("{0} {1}" -f (Get-Date -Format s), $m) -Encoding utf8 }
@@ -27,7 +28,7 @@ foreach ($w in @('shared','dedicated_0','dedicated_25')) {
   $sf = "$Root\$run\status.json"
   $st = if (Test-Path $sf) { (Get-Content $sf | ConvertFrom-Json).status } else { '' }
   if ($st -in @('done','early_stopped','stopped')) {
-    $dm = "C:\Users\zhang\bci-data\derived\m4-01-02-lookahead\decode-$run.json"
+    $dm = "$BciData\derived\m4-01-02-lookahead\decode-$run.json"
     if ((Test-Path $dm) -and ((Get-Content $dm -Raw) -match 'best\.pt') -and ((Get-Content $dm -Raw) -match '"limit": null')) { L "skip $w ($st, decoded)"; continue }
     L "skip training $w ($st)"; Decode $w $run; continue
   }

@@ -12,7 +12,7 @@ Stages (one process each; resumable: finished arms and units are saved in the de
 Run (repo root): launch.py (detached chain of all stages), or one stage in the foreground:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-19-p15-26-replication/run.py c1
-Per-trial files (with text) and caches: C:/Users/zhang/bci-data/derived/p15-26/ only. Repo: aggregates + guard files.
+Per-trial files (with text) and caches: <bci-data>/derived/p15-26/ only. Repo: aggregates + guard files.
 """
 
 from __future__ import annotations

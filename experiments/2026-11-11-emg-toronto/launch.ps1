@@ -3,14 +3,15 @@
 # Each run checkpoints every epoch (latest.pt) and resumes; finished runs are skipped.
 #
 # Start (detached, hidden):
-#   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\Users\zhang\OneDrive\Documents\GitHub\stealth-project\experiments\2026-11-11-emg-toronto\launch.ps1'
-# Check:  Get-Content C:\Users\zhang\bci-data\runs\emg-toronto\train.log -Tail 5   (ALL_DONE file = finished)
-# Stop:   Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\emg-toronto\launch.pid); Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\emg-toronto\pid.txt)
+#   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','<repo>\experiments\2026-11-11-emg-toronto\launch.ps1'
+# Check:  Get-Content <bci-data>\runs\emg-toronto\train.log -Tail 5   (ALL_DONE file = finished)
+# Stop:   Stop-Process -Id (Get-Content <bci-data>\runs\emg-toronto\launch.pid); Stop-Process -Id (Get-Content <bci-data>\runs\emg-toronto\pid.txt)
 #         then: powercfg /change standby-timeout-ac 30   (a hard kill skips the finally block)
 # Resume: start again (same command); runs resume from latest.pt.
 $ErrorActionPreference = "Continue"
-$Repo   = "C:\Users\zhang\OneDrive\Documents\GitHub\stealth-project"
-$RunDir = "C:\Users\zhang\bci-data\runs\emg-toronto"
+$Repo   = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+$RunDir = "$BciData\runs\emg-toronto"
 $Python = "C:\venvs\fidetype-rocm\Scripts\python.exe"
 $Log    = Join-Path $RunDir "launch.log"
 $SleepFile = Join-Path $RunDir "sleep-ac-seconds.txt"

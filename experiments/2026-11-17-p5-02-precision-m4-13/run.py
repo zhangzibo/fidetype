@@ -8,7 +8,7 @@ Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-17-p5-02-precision-m4-13/run.py
 Dry run (plumbing only, M4-12 subset): TRUST_RERUN_DRY=1 TRUST_RERUN_SOURCE=m4-12 ... run.py
-Per-trial outputs: C:/Users/zhang/bci-data/derived/p5-02-precision-m4-13/ only. Repo: aggregates only.
+Per-trial outputs: <bci-data>/derived/p5-02-precision-m4-13/ only. Repo: aggregates only.
 """
 
 from __future__ import annotations

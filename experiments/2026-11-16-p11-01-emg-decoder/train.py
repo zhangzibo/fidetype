@@ -11,7 +11,7 @@ Stages (``all`` runs them in order and skips finished ones; every stage resumes 
 
 Run (repo root, GPU venv):
   C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-16-p11-01-emg-decoder\train.py all
-Files: --out (default C:\Users\zhang\bci-data\derived\p11-01-emg-decoder\train). A file ``pause``
+Files: --out (default <bci-data>\derived\p11-01-emg-decoder\train). A file ``pause``
 or ``stop`` in --out makes the job save ``latest.pt`` after the current step and exit (code 3).
 Checkpoints: every ``ckpt_minutes`` and at each validation. Batch k and all random draws of step k
 depend only on (seed, k), so a resume from ``latest.pt`` repeats the same run.
@@ -39,7 +39,8 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 from fidetype.utils.atomic import replace_retry  # noqa: E402
 import emgdec as E  # noqa: E402
 
-CACHE = Path(r"C:\Users\zhang\bci-data\derived\p11-01-emg-decoder")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+CACHE = DATA_ROOT / "derived/p11-01-emg-decoder"
 PAUSED = 3
 
 

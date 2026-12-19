@@ -9,7 +9,7 @@ Stages (one process each):
 Run (repo root): launch.py (detached launcher: two workers, then analyse), or one stage in the foreground:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-20-p15-29-calibration-ci/run.py worker 0
-Per-trial files (with text) and caches: C:/Users/zhang/bci-data/derived/p15-29/ only. Repo: aggregates.
+Per-trial files (with text) and caches: <bci-data>/derived/p15-29/ only. Repo: aggregates.
 Read only: derived/p15-22/, derived/p15-26/ (decoder outputs, LLM scores, per-trial decisions).
 """
 

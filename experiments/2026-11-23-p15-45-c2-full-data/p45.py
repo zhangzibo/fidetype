@@ -3,7 +3,7 @@ r"""P15-45 runner: C2 (label-deranged control) at the full-data budget of E1 (ga
 Plan: plan.md (pre-registered, committed before any result of this task, 20f9f5b).
 Reuses READ-ONLY: P15-08 ``run.py`` / ``e1.py`` (``train_run`` unchanged, E1a recipe at budget "all", 3,000 steps),
 the P15-08 Willett cache, and the normal E-ball-s0 / E-ball-s1 test results of P15-08.
-Writes only to C:\Users\zhang\bci-data\derived\p15-45\.
+Writes only to <bci-data>\derived\p15-45\.
 
 Order (config.json ``new_runs_in_order``): deranged s0, s1; then normal + deranged for s2, s3, s4. No early stop on a
 fail. GPU cap checked before each run. Then summary.json and DONE.
@@ -31,8 +31,9 @@ sys.path.insert(0, str(P08_DIR))
 import e1  # noqa: E402
 import run as R8  # noqa: E402
 
-OUT = Path(r"C:\Users\zhang\bci-data\derived\p15-45")
-DERIVED = Path(r"C:\Users\zhang\bci-data\derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OUT = DATA_ROOT / "derived/p15-45"
+DERIVED = DATA_ROOT / "derived"
 PAUSED = 3
 
 

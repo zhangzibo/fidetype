@@ -10,7 +10,7 @@ output folders, and adds the variant (``<arm>@single``).
     run.py p15-06-t12        V-single arms on T12 v2 (P15-05 / P15-06 T12 caches, read only; copies in our folder)
 
 Dry run (plumbing only): TRUST_RERUN_DRY=1 TRUST_RERUN_SOURCE=m4-12 [TRUST_RERUN_STUB_LLM=1] run.py ...
-Per-trial outputs and caches: C:/Users/zhang/bci-data/derived/f2-reruns-m4-13/ only. Repo: aggregates only.
+Per-trial outputs and caches: <bci-data>/derived/f2-reruns-m4-13/ only. Repo: aggregates only.
 """
 
 from __future__ import annotations
