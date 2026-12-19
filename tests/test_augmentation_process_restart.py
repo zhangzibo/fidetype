@@ -41,7 +41,7 @@ class Paused(Exception):
 
 
 class LostSkippedCount(AssertionError):
-    """The historical loops reset skipped to zero after loading latest.pt."""
+    """The pre-P2-84 loops reset skipped to zero after loading latest.pt."""
 
 
 def read(path):
@@ -157,8 +157,7 @@ if __name__ == "__main__":
 @pytest.mark.parametrize("key", RUNNERS)
 @pytest.mark.parametrize("skip", [
     pytest.param(False, id="pause"),
-    pytest.param(True, id="stop-after-skipped-loss", marks=pytest.mark.xfail(
-        raises=LostSkippedCount, strict=True, reason="latest.pt omits the skipped-loss count")),
+    pytest.param(True, id="stop-after-skipped-loss"),
 ])
 def test_process_restart(tmp_path, key, skip):
     def launch(path, signal=""):

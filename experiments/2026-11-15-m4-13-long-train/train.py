@@ -12,7 +12,8 @@ optimiser, LR shape, augmentation and input dropout are the M4-12 recipe. Change
   one optimiser step. With CTC mean reduction this gives the gradient of the full batch.
 - validation on val_select at every ``eval_fraction`` of the budget; best.pt = lowest val_select PER
 - pause / stop files are checked after EVERY step: <run>/pause or <run>/stop -> write latest.pt, set
-  status "paused" / "stopped", exit 0. Resume with --resume (exact step and RNG position).
+  status "paused" / "stopped", exit 0. Resume with --resume (exact step and RNG position; latest.pt holds the
+  Torch RNG state for noise and dropout since 2026-12-18, P2-84).
 
 Run (repo root, detached; see queue.ps1 and HANDOFF.md):
   C:/venvs/fidetype-rocm/Scripts/python.exe -u experiments/2026-11-15-m4-13-long-train/train.py --which dedicated_0 [--resume]
@@ -262,6 +263,21 @@ def day_batch(by_day: dict, days: list, step: int):
     return out, rng
 
 
+def torch_rng_state() -> dict:
+    """Torch RNG state as bytes (noise and dropout draws). Saved in latest.pt so a resume continues exactly."""
+    cuda = [t.numpy().tobytes() for t in torch.cuda.get_rng_state_all()] if torch.cuda.is_available() else None
+    return {"torch": torch.get_rng_state().numpy().tobytes(), "cuda": cuda}
+
+
+def set_torch_rng_state(st: dict) -> None:
+    def tensor(raw):
+        return torch.frombuffer(bytearray(raw), dtype=torch.uint8)
+
+    torch.set_rng_state(tensor(st["torch"]))
+    if st.get("cuda") is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all([tensor(raw) for raw in st["cuda"]])
+
+
 def micro_chunks(b: list) -> list:
     """Sort by length and cut into chunks of at most micro_bins padded bins (compute only)."""
     b = sorted(b, key=lambda x: x[1].shape[0])
@@ -388,6 +404,10 @@ def main() -> None:
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         state = ck["state"]
+        if "rng" in ck:
+            set_torch_rng_state(ck["rng"])
+        else:  # checkpoints written before 2026-12-18: noise and dropout draws restart from the seed position
+            log("warning: latest.pt has no Torch RNG state; noise and dropout draws differ from an uninterrupted run")
         log(f"resumed {state}")
 
     def status(s):
@@ -401,7 +421,8 @@ def main() -> None:
 
     def save_latest():
         save_checkpoint({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions,
-                         "model_config": cfg.to_dict(), "train_config": TC, "which": args.which}, run / "latest.pt")
+                         "model_config": cfg.to_dict(), "train_config": TC, "which": args.which,
+                         "rng": torch_rng_state()}, run / "latest.pt")
 
     for f in ("pause", "stop"):
         if (run / f).exists():

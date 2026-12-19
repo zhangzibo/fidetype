@@ -145,7 +145,7 @@ def launch(out, stop_after=0, *, skip_attempt=0):
 
 
 class LostSkippedCount(AssertionError):
-    """Only the known counter mismatch may fail under the pinned trainer."""
+    """The pre-P2-84 trainer reset the skipped-loss count after loading latest.pt."""
 
 
 if __name__ == "__main__":
@@ -153,9 +153,7 @@ if __name__ == "__main__":
 else:
     @pytest.mark.parametrize("legacy", [
         pytest.param(True, id="legacy-checkpoint-skip-after-restart"),
-        pytest.param(False, id="skip-before-stop", marks=pytest.mark.xfail(
-            raises=LostSkippedCount, strict=True,
-            reason="F3 and P15-45 require the unchanged E1 train_run, which loses pre-stop skips")),
+        pytest.param(False, id="skip-before-stop"),
     ])
     def test_skipped_loss_restart(tmp_path, legacy):
         full, resumed = tmp_path / "full", tmp_path / "resumed"

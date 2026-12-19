@@ -124,12 +124,9 @@ def test_fresh_process_restores_and_continues(trajectories):
         assert {int(v["step"]) for v in load(run, "latest.pt")["opt"]["state"].values()} == {4}
 
 
-def test_final_checkpoint_matches_control(trajectories, request):
+def test_final_checkpoint_matches_control(trajectories):
     recipe, control, resumed = trajectories
     full, actual = [load(run, "latest.pt") for run in (control, resumed)]
-    if recipe == "stochastic":
-        request.node.add_marker(pytest.mark.xfail(strict=True, raises=AssertionError,
-                                reason="M4-13 checkpoints omit the Torch RNG state for noise and dropout"))
     for ck in (actual, full):
         del ck["state"]["train_sec"]  # Wall time differs between processes.
     for key in ("model", "opt"):

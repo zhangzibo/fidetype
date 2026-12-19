@@ -505,11 +505,15 @@ def train_syn(ctx: Ctx35, store, pool, cand: str, arm: str, seed: int, ls: bool,
     bc = R8.budget_code(budget)
     model = p33.init_model(ctx.c33, store, rec, arm, seed)
     opt = p33.make_optim(model, rec)
-    step, best = 0, {"cer": float("inf"), "step": -1}
+    step, best, skipped = 0, {"cer": float("inf"), "step": -1}, 0
     if (d / "latest.pt").exists():
         ck = torch.load(d / "latest.pt", map_location=ctx.c33.device, weights_only=True)
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
         step, best = int(ck["step"]), {"cer": float(ck["best_cer"]), "step": int(ck["best_step"])}
+        if "skipped" in ck:
+            skipped = int(ck["skipped"])
+        else:
+            log(ctx, f"[{name}] warning: latest.pt has no skipped-loss count (pre P2-84); skips before step {step} are not counted")
         log(ctx, f"[{name}] resume at step {step} (best val {best['cer']:.4f} @ {best['step']})")
         mp = d / "metrics.jsonl"
         if mp.exists():
@@ -522,12 +526,12 @@ def train_syn(ctx: Ctx35, store, pool, cand: str, arm: str, seed: int, ls: bool,
 
     def save_latest() -> None:
         R8.atomic_save({"model": model.state_dict(), "opt": opt.state_dict(), "step": step,
-                        "best_cer": best["cer"], "best_step": best["step"]}, d / "latest.pt")
+                        "best_cer": best["cer"], "best_step": best["step"], "skipped": skipped}, d / "latest.pt")
         clock_save(ctx)
 
     ectx = p33._ectx(ctx.c33, rec)
     end = total if max_steps is None else min(total, step + max_steps)
-    t_ck = t_log = time.time(); s_log = step; losses: list[float] = []; skipped = 0; n_syn = 0; n_all = 0
+    t_ck = t_log = time.time(); s_log = step; losses: list[float] = []; n_syn = 0; n_all = 0
     val_idx = store.splits["val"]
     dev = ctx.c33.device
     while step < end:

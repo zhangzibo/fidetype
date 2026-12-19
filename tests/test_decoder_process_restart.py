@@ -107,8 +107,6 @@ def test_decoder_cli_restart(restart):
     assert torch.equal(resumed["rng"]["torch"], control["rng"]["torch"])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="Mid-epoch resume resets the running loss sum and count")
 def test_decoder_running_means_survive_restart(restart):
     _, _, trace, actual = restart
     assert actual == trace

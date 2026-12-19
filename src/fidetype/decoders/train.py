@@ -335,12 +335,18 @@ def _train(keep_awake_on: bool, cfg: dict[str, Any], run_dir: str | Path | None 
     if ckpt is None and tcfg.get("init_from"):
         loaded, skipped = init_weights_from(model, tcfg["init_from"])
         log.log(f"init_from {tcfg['init_from']}: {len(loaded)} tensors loaded, skipped {skipped}")
+    resume_running: tuple[float, int] | None = None
+    run_loss, run_n = 0.0, 0
     if ckpt is not None:
         model.load_state_dict(ckpt["model"])
         opt.load_state_dict(ckpt["optimizer"])
         sched.load_state_dict(ckpt["scheduler"])
         state.update(ckpt["state"])
         set_rng_state(ckpt["rng"])
+        if state["step_in_epoch"] > 0 and "running" in ckpt:
+            resume_running = (float(ckpt["running"]["loss"]), int(ckpt["running"]["n"]))
+        elif state["step_in_epoch"] > 0:
+            log.log("warning: latest.pt has no running epoch loss (pre P2-84); this epoch's mean covers resumed steps only")
         log.log(f"resumed from {latest} at epoch {state['epoch']} step {state['global_step']}")
     else:
         (run_dir / "config.json").write_text(json.dumps({**cfg, "subject_map": subject_map}, indent=2))
@@ -355,7 +361,8 @@ def _train(keep_awake_on: bool, cfg: dict[str, Any], run_dir: str | Path | None 
         obj: dict[str, Any] = {"model": model.state_dict(), "config": cfg, "model_config": mcfg.to_dict(),
                                "subject_map": subject_map, "state": dict(state)}
         if full:
-            obj.update(optimizer=opt.state_dict(), scheduler=sched.state_dict(), rng=rng_state())
+            obj.update(optimizer=opt.state_dict(), scheduler=sched.state_dict(), rng=rng_state(),
+                       running={"loss": run_loss, "n": run_n})
         atomic_save(obj, path)
 
     def write_status(status: str) -> None:
@@ -386,7 +393,8 @@ def _train(keep_awake_on: bool, cfg: dict[str, Any], run_dir: str | Path | None 
                         persistent_workers=False,
                         generator=torch.Generator().manual_seed(tcfg["seed"] * 100003 + ep))
         t_ep = time.time()
-        run_loss, run_n = 0.0, 0
+        run_loss, run_n = resume_running or (0.0, 0)
+        resume_running = None
         for batch in dl:
             x = batch["x"].to(device, non_blocking=True)
             lengths = batch["lengths"].to(device)
