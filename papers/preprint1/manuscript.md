@@ -1,4 +1,4 @@
-> **Internal draft. Not user documentation.** Results are pending: the frozen audit is running. Every `[PENDING: ...]` slot is filled only from the committed audit files, by [make_figures.py](make_figures.py). No number in this draft comes from the audit items.
+> **Internal draft. Not user documentation.** Results are filled from the committed audit files only: the aggregate JSON files in [results/](../../experiments/2026-12-13-preprint1-lm-share-audit/results/) and the tables and figures that [make_figures.py](make_figures.py) makes from them. No number comes from per-item rows. The Discussion is a draft.
 
 # How much of a brain-to-text score needs no signal? A no-brain audit of six decoders
 
@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Brain- and body-to-text decoders now pass their output through language models (LMs). An LM can write fluent text that a character or word score rewards, even when the signal carries little. Published decoders rarely report how much of their score remains when the signal is removed. Here we apply one pre-registered protocol to six decoders across five signal types: two speech implants, a handwriting implant, facial electromyography (EMG), wrist EMG and magnetoencephalography (MEG) typing. We replace the signal with zeros or with noise, once at the trial's own duration and once at another trial's duration. Then we measure the share of the character-accuracy score above chance that remains, at four LM levels from none to an LLM rescorer. [PENDING: H1 result, one sentence with the pooled Δ and its interval.] [PENDING: material-share datasets, one sentence with the L3 shares.] [PENDING: per-word result, one sentence: right words without signal against chance.] We release the audit as an open tool, `fidetype audit no-brain`, so any decoder can report this share next to its score.
+Brain- and body-to-text decoders now pass their output through language models (LMs). An LM can write fluent text that a character or word score rewards, even when the signal carries little. Published decoders rarely report how much of their score remains when the signal is removed. Here we apply one pre-registered protocol to six decoders across five signal types: two speech implants, a handwriting implant, facial electromyography (EMG), wrist EMG and magnetoencephalography (MEG) typing. We replace the signal with zeros or with noise, once at the trial's own duration and once at another trial's duration. Then we measure the share of the character-accuracy score above chance that remains, at four LM levels from none to an LLM rescorer. The pre-registered pooled test did not show that the LM stages raise this share: the pooled change Δ was +0.017 (one-sided 95 % lower bound −0.020; two-sided interval −0.031 to 0.064; five data sets), and only MEG typing passed its own test (Δ +0.065, Holm p = 0.027). With the LLM rescorer, a material share remained without signal on two data sets, facial EMG (0.448) and the T12 speech implant (0.132); on facial EMG the share was the same without any LM (0.452) and came mostly from the trial duration. Without signal, the output had the right word for 0.000 to 0.094 of reference words, and on no data set was this rate above the rate for an unrelated sentence. We release the audit as an open tool, `fidetype audit no-brain`, so any decoder can report this share next to its score.
 
 ## 1. Introduction
 
@@ -99,29 +99,103 @@ The primary items are the audit items not seen in the decoder's training text (e
 
 ### 4.1 The LM stages and the share that needs no signal
 
-[PENDING: Table 2 (make_figures.py → table2-main.md). Text: per data set Δ with interval and Holm p; the pooled Δ; the pre-registered reading.]
+Table 2 ([table2-main.md](figures/table2-main.md)) gives the main result. Items are the primary items. Intervals of `lm_share` are fixed-floor 95 % intervals (section 3.5). Δ intervals are two-sided 95 % cluster-bootstrap intervals.
 
-[PENDING: Fig. 3 (fig3-share-by-tier): `lm_share` by LM tier, one panel per data set, fixed-floor 95 % intervals, 0.10 line.]
+**Table 2.** Share of the score that needs no signal, without an LM (L0) and with the LLM rescorer (L3), and the change Δ.
+
+| Data set | Items | Clusters | Accuracy L0 → L3 | Floor | lm_share L0 [95 % CI] | lm_share L3 [95 % CI] | Δ [95 % CI] | Holm p | H2 |
+|---|---:|---:|---|---:|---|---|---|---:|---|
+| Speech implant (T15) | 617 | 41 | 0.766 → 0.899 | 0.090 | 0.068 [0.021, 0.106] | 0.055 [0.021, 0.084] | -0.014 [-0.025, 0.003] | 1.000 | fail |
+| Speech implant (T12) | 396 | 10 | 0.615 → 0.727 | 0.088 | 0.062 [0.025, 0.146] | 0.132 [0.109, 0.191] | +0.070 [-0.008, 0.128] | 0.156 | fail |
+| Handwriting implant (T5) | 40 | 10 | 0.647 → 0.748 | 0.005 | 0.095 [0.055, 0.153] | 0.075 [0.057, 0.092] | left out: fewer than 50 items | — | — |
+| Silent speech, face EMG | 97 | 7 | 0.539 → 0.594 | -0.129 | 0.452 [0.359, 0.526] | 0.448 [0.400, 0.488] | -0.004 [-0.043, 0.044] | 1.000 | fail |
+| Typing, wrist EMG | 953 | 16 | 0.444 → 0.456 | 0.079 | -0.218 [-0.271, -0.182] | -0.192 [-0.251, -0.156] | 0.000 [0.000, 0.000] | 1.000 | fail |
+| Typing, MEG (Spanish) | 637 | 19 | 0.494 → 0.552 | 0.212 | 0.058 [0.033, 0.115] | 0.123 [0.095, 0.177] | +0.065 [0.016, 0.096] | 0.027 | pass |
+
+Pooled Δ (random effects, k = 5): +0.017, one-sided 95 % lower bound -0.020, two-sided [-0.031, 0.064], τ² = 0.0008. H1: fail. Material share (L3 fixed-floor lower bound above 0.10): Silent speech, face EMG; Speech implant (T12).
+
+**H1.** Five data sets enter the pooled test. The handwriting implant has 40 primary items, so it leaves the pooled test (section 3.5). The pooled Δ is +0.017. Its one-sided 95 % lower bound is −0.020, and its two-sided interval is −0.031 to 0.064 (τ² = 0.0008). The lower bound is not above 0, so **H1 is not shown**. The two-sided interval includes 0, so the "LM stages lower the share" reading does not apply either.
+
+**H2.** One data set passes: MEG typing (Spanish), with Δ = +0.065 (95 % CI 0.016 to 0.096; Holm p = 0.027). This data set is fresh for the audit question, so this is a confirmatory result for one data set. The speech implant T12 has the largest point estimate, Δ = +0.070 (95 % CI −0.008 to 0.128), but its Holm p is 0.156, so it fails. The speech implant T15 (Δ = −0.014) and face EMG (Δ = −0.004) fail with intervals that include 0. Wrist EMG has Δ = 0.000 in every bootstrap draw. Its null outputs score below the floor at L0 and at L3, so both shares are negative and the rule of section 3.4 sets Δ to 0 (a structural zero). The handwriting implant, reported alone, has Δ = −0.020 (95 % CI −0.061 to 0.002). With 10 clusters, its one-sided bound is biased toward 0 (section 6).
+
+**The n-gram and LLM steps.** The pre-registration splits Δ into the n-gram step (L0 to the tier that the LLM rescores: L2 for the speech implants, L1 for the others) and the LLM step (that tier to L3). On every data set the LLM step is small: −0.003 (95 % CI −0.005 to −0.001) for T15, +0.001 (−0.003 to 0.003) for T12, −0.002 (−0.002 to 0.000) for the handwriting implant, −0.002 (−0.003 to 0.000) for face EMG, 0.000 for wrist EMG, and +0.007 (−0.002 to 0.029) for MEG typing. The n-gram step carries the MEG Δ (+0.058, 95 % CI 0.005 to 0.087) and the T12 Δ (+0.069, −0.009 to 0.130). On MEG typing, the step from L0 to L1 also changes greedy readout to beam search. So this Δ is the effect of the LM stage as shipped, not of the LM weights alone.
+
+**Pre-registered reading.** H1 fails, and two data sets have an L3 `lm_share` with a fixed-floor lower bound above 0.10: face EMG (0.448, 95 % CI 0.400 to 0.488) and the speech implant T12 (0.132, 95 % CI 0.109 to 0.191). The reading is therefore: **H1 not shown; a material share needs no signal on face EMG and on T12.** This reading makes no claim of an LM effect. Sections 4.2 and 4.3 report where these shares come from. MEG typing is near the line (L3 `lm_share` 0.123, lower bound 0.095) but is not above it.
+
+Fig. 3 ([fig3-share-by-tier.png](figures/fig3-share-by-tier.png)) shows `lm_share` at each LM tier, one panel per data set, with fixed-floor 95 % intervals and the 0.10 line. The share is flat over the tiers on T15, the handwriting implant, face EMG and wrist EMG. It rises from L0 to L1 on T12 and on MEG typing, and stays flat from L1 to L3.
 
 ### 4.2 Where the share comes from: prior and duration
 
-[PENDING: Fig. 2 (fig2-prior-and-duration): P and D at L0 and L3. Text: for each data set with a material share, the part from the trial length (D) and the part from the decoder's prior (P); a share already at L0 belongs to the decoder, not to an external LM.]
+Fig. 2 ([fig2-prior-and-duration.png](figures/fig2-prior-and-duration.png)) shows the prior share P and the duration share D at L0 and at L3, with 95 % intervals (floor resampled with the items). These are descriptive.
+
+| Data set | P at L0 | D at L0 | P at L3 | D at L3 |
+|---|---|---|---|---|
+| Speech implant (T15) | 0.024 [-0.026, 0.066] | 0.044 [0.031, 0.058] | 0.027 [-0.014, 0.063] | 0.028 [0.019, 0.038] |
+| Speech implant (T12) | -0.086 [-0.116, -0.061] | 0.147 [0.102, 0.195] | 0.015 [-0.008, 0.036] | 0.117 [0.086, 0.149] |
+| Handwriting implant (T5) | 0.081 [-0.212, 0.308] | 0.014 [0.001, 0.030] | 0.066 [-0.182, 0.282] | 0.009 [0.001, 0.018] |
+| Silent speech, face EMG | 0.042 [-0.132, 0.218] | 0.410 [0.264, 0.565] | 0.048 [-0.093, 0.197] | 0.399 [0.259, 0.541] |
+| Typing, wrist EMG | -0.218 [-0.267, -0.182] | 0.000 [0.000, 0.000] | -0.211 [-0.269, -0.171] | 0.000 [0.000, 0.000] |
+| Typing, MEG (Spanish) | -0.020 [-0.062, 0.020] | 0.078 [-0.031, 0.200] | 0.052 [0.023, 0.082] | 0.071 [-0.020, 0.176] |
+
+**Face EMG.** The share is already 0.452 at L0, where no external LM is used. It does not change with the LM tiers (0.448 at L3). Most of it is a duration part: D = 0.410 at L0 and 0.399 at L3, and the P intervals include 0 at both tiers. Noise with the trial's own duration scores much higher than the same noise with another trial's duration. So this share comes from the decoder: its output length follows the input length, and character accuracy rewards a right length. It does not come from an external LM. The floor of this data set is below 0 (−0.129): an unrelated sentence scores below a blank output. A positive share is therefore easier to reach here (section 4.4).
+
+**Speech implant T12.** At L3 the share is 0.132. The duration part is D = 0.117, and the P interval includes 0 (0.015, 95 % CI −0.008 to 0.036). So at L3 most of the share comes from the trial length. At L0 the share is lower (0.062), with a negative P (−0.086) and a larger D (0.147). The LM stages raise P to about 0 and lower D a little. The change of the whole share from L0 to L3 (Δ = +0.070) is not shown by the Holm test (section 4.1). Part of the L3 share is therefore already present at L0, and belongs to the decoder. The present data do not show that the rest comes from the LM stages.
+
+**Other data sets.** On MEG typing, P rises from −0.020 at L0 to 0.052 at L3 (95 % CI 0.023 to 0.082), and D stays near 0.07 with intervals that include 0. On wrist EMG, P is negative at both tiers and D is 0.000, because noise of any duration gives the same null output. The pre-registered "duration shortcut only" reading needs every P interval to include 0. The P intervals of wrist EMG (both tiers) and of MEG typing (L3) exclude 0, so this reading does not apply to the family.
 
 ### 4.3 Which words appear without signal
 
-[PENDING: Fig. 4 (fig4-words-by-surprisal) and S6. Text: LM-only word rate against chance; the surprisal slope and its interval; the "predictable words" reading holds only if the L3 slope interval is above 0.]
+Table S6 gives the per-word measures at L3 for the primary items. "Chance" is the rate of right words in an unrelated reference. The slope is (rate − chance) in the least surprising quintile minus (rate − chance) in the most surprising quintile. A positive slope means that predictable words appear more often without signal.
+
+**Table S6.** Per-word measures at L3 (95 % cluster-bootstrap intervals).
+
+| Data set | Reference words | Real word rate | LM-only word rate | Chance | Excess over chance | Slope Q1 − Q5 |
+|---|---:|---|---|---:|---|---|
+| Speech implant (T15) | 4116 | 0.851 [0.821, 0.877] | 0.021 [0.017, 0.026] | 0.033 | -0.012 [-0.016, -0.007] | -0.005 [-0.016, 0.006] |
+| Speech implant (T12) | 2365 | 0.621 [0.588, 0.649] | 0.030 [0.026, 0.034] | 0.036 | -0.006 [-0.010, -0.002] | 0.008 [-0.006, 0.023] |
+| Handwriting implant (T5) | 323 | 0.474 [0.336, 0.654] | 0.007 [0.001, 0.017] | 0.045 | -0.038 [-0.044, -0.031] | -0.079 [-0.121, -0.046] |
+| Silent speech, face EMG | 1618 | 0.376 [0.346, 0.408] | 0.028 [0.015, 0.043] | 0.067 | -0.038 [-0.052, -0.021] | -0.129 [-0.160, -0.094] |
+| Typing, wrist EMG | 3809 | 0.142 [0.083, 0.205] | 0.000 [0.000, 0.000] | 0.006 | -0.006 [-0.007, -0.005] | -0.020 [-0.023, -0.018] |
+| Typing, MEG (Spanish) | 3941 | 0.348 [0.293, 0.411] | 0.094 [0.079, 0.111] | 0.087 | 0.007 [-0.004, 0.019] | 0.014 [-0.030, 0.064] |
+
+Without signal, the L3 output has the right word for 0.000 (wrist EMG) to 0.094 (MEG typing) of reference words. On five data sets this rate is below chance, and the excess interval is below 0. On MEG typing the excess is +0.007, and its interval (−0.004 to 0.019) includes 0. So on no data set do the LM stages write right words without signal more often than an unrelated sentence does. The two material shares of section 4.1 (face EMG, T12) do not come from right words: their excess over chance is −0.038 and −0.006.
+
+Fig. 4 ([fig4-words-by-surprisal.png](figures/fig4-words-by-surprisal.png)) shows the excess over chance per surprisal quintile, at L0 and at L3. No L3 slope interval is above 0. The intervals of T12, T15 and MEG typing include 0. The intervals of the handwriting implant, face EMG and wrist EMG are below 0: on these data sets the least surprising words are the furthest below chance. By the pre-registered rule, the "predictable words" reading does not hold on any data set.
 
 ### 4.4 Sensitivities
 
-[PENDING: Table S13 (table-s13-sensitivity.md): unclipped Δ, blank floor, all items, clean items, without structural zeros.]
+Table S13 ([table-s13-sensitivity.md](figures/table-s13-sensitivity.md)) gives the pooled test under each pre-registered sensitivity.
+
+**Table S13.** Pooled Δ under each sensitivity.
+
+| Analysis | k | Pooled Δ | One-sided lower bound | H1 |
+|---|---:|---:|---:|---|
+| primary | 5 | +0.017 | -0.020 | fail |
+| unclipped Δ | 5 | +0.023 | -0.012 | fail |
+| blank floor | 5 | +0.019 | -0.017 | fail |
+| all items | 6 | +0.012 | -0.014 | fail |
+| clean items | 5 | +0.017 | -0.020 | fail |
+| without structural zeros | 4 | +0.025 | -0.029 | fail |
+
+H1 fails under every sensitivity. "All items" adds the handwriting implant (80 items), so k = 6. Without the clipping rule, wrist EMG gets Δ = +0.026 (95 % CI 0.014 to 0.033) and would pass H2 (Holm p = 0.004). Its LM-only word rate is 0.000 at L3. This is the artefact that the clipping rule was made to remove (section 3.4): the negative share of a below-floor null output moves toward 0 when the LM improves the real output. MEG typing passes H2 in this sensitivity as well (Holm p = 0.022). The blank floor raises the negative face EMG floor to 0 and moves its Δ from −0.004 to +0.007 (95 % CI −0.042 to 0.071). The material-share list (face EMG, T12) is the same in every sensitivity.
 
 ## 5. Discussion
 
-[PENDING: written after the results. Fixed points that do not depend on the outcome:]
+*Draft. To be reviewed before release.*
+
+**Main result.** Across five decoders, the pre-registered test did not show that the LM stages raise the share of the score that needs no signal. The pooled interval (−0.031 to 0.064) includes 0 and also includes small positive effects. This is not evidence that the effect is zero. At this family size the test has low power for small effects (pre-registration, section 8). One data set, MEG typing, passed its own test. There the change came with the n-gram stage, which also changes greedy readout to beam search, and not with the LLM step. We do not generalise this single pass to other decoders.
+
+**A material share without signal is mostly a duration effect here.** Two decoders keep a material share of their score without signal. On face EMG this share (about 0.45) is present without any LM and comes mostly from the trial duration. On T12 most of the L3 share (0.132) is also a duration part. On no data set did the output without signal contain right words above chance. The open LMs we test did not write the reference text. On these data sets, the signal-free score came mainly from the output length, not from right words.
+
+**Fixed points.** These points do not depend on the outcome:
 
 - A character score above chance is not evidence of signal. A decoder report should show its score next to the score of the same pipeline on signal-free input.
 - Δ measures the LM stage as shipped: search, length bonus and LM together. It does not isolate the LM weights.
-- L0 is not "no prior". Every decoder learned a prior in training. A share at L0 is the decoder's own.
+- L0 is not "no prior". Every decoder learned a prior in training. A share at L0 is the decoder's own. The face EMG result shows this: its share is the same with and without an external LM.
+
+**Practical advice (draft).** A decoder report can add two numbers at low cost: the score on noise with the trial's own duration, and the score on noise with another trial's duration. Their difference shows how much of the score the trial length alone gives. Character accuracy is sensitive to this. The rate of right words without signal was at or below chance on every data set here.
+
+**Scope.** Each implant data set has one person. Four data sets were used before and are descriptive. The LLMs have at most 1.5B parameters. Larger LLMs may behave differently (section 6).
 
 ## 6. Limitations
 

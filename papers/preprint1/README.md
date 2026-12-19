@@ -4,7 +4,7 @@
 
 | File | What it holds |
 |---|---|
-| [manuscript.md](manuscript.md) | Draft v0. Methods from the frozen pre-registration; results are `[PENDING]` slots |
+| [manuscript.md](manuscript.md) | Draft v0. Methods from the frozen pre-registration; results filled from the committed audit files; Discussion is a draft |
 | [make_figures.py](make_figures.py) | Fig. 2–4, Table 2 and Table S13 from the aggregate result files only |
 
 Study: [experiments/2026-12-13-preprint1-lm-share-audit](../../experiments/2026-12-13-preprint1-lm-share-audit/prereg.md).
