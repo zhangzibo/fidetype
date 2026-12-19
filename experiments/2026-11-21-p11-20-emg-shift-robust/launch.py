@@ -1,7 +1,7 @@
 """Start P11-20 fully detached and hidden (pattern: P11-18 launch.py). CPU only; no GPU; at most 4 threads.
 
 The run uses a ``git archive`` snapshot of a committed revision (default HEAD) in
-C:/Users/zhang/bci-data/derived/p11-20/code/, because other agents may change ``src/fidetype/``. The log and
+<bci-data>/derived/p11-20/code/, because other agents may change ``src/fidetype/``. The log and
 results.json go to this folder's ``results/`` (env ``P1120_OUT``).
 
 Chain (each step through ``python -m fidetype.utils.isolation run --class background``):
@@ -15,8 +15,8 @@ Every step must exit 0 before the next starts. Each Python step holds a keep-awa
 
     .venv\\Scripts\\python.exe experiments/2026-11-21-p11-20-emg-shift-robust/launch.py [rev]
 
-Check: tail results/run.log or C:/Users/zhang/bci-data/derived/p11-20/chain.log; done when
-C:/Users/zhang/bci-data/derived/p11-20/DONE exists (FAILED holds the exit codes otherwise).
+Check: tail results/run.log or <bci-data>/derived/p11-20/chain.log; done when
+<bci-data>/derived/p11-20/DONE exists (FAILED holds the exit codes otherwise).
 Resume: run the same command again (finished log-prob files and draws are skipped; memos persist). A sleep loses at
 most one draw per worker. Stop: stop the python processes whose command line has ``p11-20-emg-shift-robust``.
 """
@@ -33,7 +33,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p11-20")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p11-20"
 CODE = OWN / "code"
 REL = HERE.relative_to(ROOT)
 TORCH_PY = Path("C:/venvs/fidetype-rocm/Scripts/python.exe")
@@ -50,6 +51,7 @@ def py() -> str:
 
 def env() -> dict:
     e = dict(os.environ)
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     e["PYTHONUNBUFFERED"] = "1"
     e["P1120_OUT"] = str(HERE / "results")
     return e

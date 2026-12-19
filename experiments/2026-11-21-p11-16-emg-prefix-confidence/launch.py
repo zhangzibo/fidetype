@@ -1,7 +1,7 @@
 """Start P11-16 fully detached and hidden (pattern: P11-17 launch.py).
 
 The run uses a ``git archive`` snapshot of a committed revision (default HEAD) in
-C:/Users/zhang/bci-data/derived/p11-16/code/, because other agents may change ``src/fidetype/``. The log and
+<bci-data>/derived/p11-16/code/, because other agents may change ``src/fidetype/``. The log and
 results.json go to this folder's ``results/`` (env ``P1116_OUT``).
 
 Process tree: this launcher (exits at once) -> ``launch.py --chain`` (detached) ->
@@ -10,8 +10,8 @@ run.py holds a keep-awake (SetThreadExecutionState). CPU only; no GPU.
 
     .venv\\Scripts\\python.exe experiments/2026-11-21-p11-16-emg-prefix-confidence/launch.py [rev]
 
-Check: tail results/run.log, or C:/Users/zhang/bci-data/derived/p11-16/chain.log; count the draw-k*.json files in
-C:/Users/zhang/bci-data/derived/p11-16/; done when C:/Users/zhang/bci-data/derived/p11-16/DONE exists (FAILED on a
+Check: tail results/run.log, or <bci-data>/derived/p11-16/chain.log; count the draw-k*.json files in
+<bci-data>/derived/p11-16/; done when <bci-data>/derived/p11-16/DONE exists (FAILED on a
 non-zero exit).
 Resume: run the same command again (finished stages, arms and draws are skipped; the memo persists).
 Stop: stop the python processes whose command line has ``p11-16-emg-prefix-confidence``.
@@ -29,7 +29,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p11-16")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p11-16"
 CODE = OWN / "code"
 REL = HERE.relative_to(ROOT)
 CREATE_NO_WINDOW = 0x08000000
@@ -44,6 +45,7 @@ def py() -> str:
 
 def env() -> dict:
     e = dict(os.environ)
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     e["PYTHONUNBUFFERED"] = "1"
     e["P1116_OUT"] = str(HERE / "results")
     e["HIP_VISIBLE_DEVICES"] = ""

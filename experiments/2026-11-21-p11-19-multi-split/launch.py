@@ -1,7 +1,7 @@
 """Start P11-19 fully detached and hidden (pattern: P11-20 launch.py). CPU only; no GPU; at most 2 threads.
 
 The run uses a ``git archive`` snapshot of a committed revision (default HEAD) in
-C:/Users/zhang/bci-data/derived/p11-19/code/, because other agents may change ``src/fidetype/``. The log and
+<bci-data>/derived/p11-19/code/, because other agents may change ``src/fidetype/``. The log and
 results.json go to this folder's ``results/`` (env ``P1119_OUT``).
 
 Chain (each step through ``python -m fidetype.utils.isolation run --class background``):
@@ -13,10 +13,10 @@ Every step must exit 0 before the next starts. Each Python step holds a keep-awa
 
     .venv\\Scripts\\python.exe experiments/2026-11-21-p11-19-multi-split/launch.py [rev]
 
-Check: tail results/run.log or C:/Users/zhang/bci-data/derived/p11-19/chain.log; done when
-C:/Users/zhang/bci-data/derived/p11-19/DONE exists (FAILED holds the exit codes otherwise).
+Check: tail results/run.log or <bci-data>/derived/p11-19/chain.log; done when
+<bci-data>/derived/p11-19/DONE exists (FAILED holds the exit codes otherwise).
 Resume: run the same command again (finished draws are skipped; memos persist). A sleep loses at
-most one draw per worker. Stop: create C:/Users/zhang/bci-data/derived/p11-19/STOP (workers stop after the current
+most one draw per worker. Stop: create <bci-data>/derived/p11-19/STOP (workers stop after the current
 draw; the chain then writes FAILED), or stop the python processes whose command line has ``p11-19-multi-split``.
 A sleep loses at most one split guard per worker.
 """
@@ -33,7 +33,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p11-19")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p11-19"
 CODE = OWN / "code"
 REL = HERE.relative_to(ROOT)
 NW = 2
@@ -49,6 +50,7 @@ def py() -> str:
 
 def env() -> dict:
     e = dict(os.environ)
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     e["PYTHONUNBUFFERED"] = "1"
     e["P1119_OUT"] = str(HERE / "results")
     return e

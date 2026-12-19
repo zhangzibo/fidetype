@@ -175,11 +175,11 @@ def stage_overlap() -> dict:
 
     from fidetype.streams.vocab import normalize_text
 
-    corpora = Path("C:/Users/zhang/bci-data")
     bl = importlib.util.spec_from_file_location("build_lms_p1525", REPO / "experiments" / "2026-11-08-lm-beam" /
                                                 "build_lms.py")
     B = importlib.util.module_from_spec(bl)
     bl.loader.exec_module(B)
+    corpora = Path(B.DATA)
     path = B.CORPORA / "eng_sentences.tsv.bz2"
     tat: set[str] = set()
     with bz2.open(path, "rt", encoding="utf-8") as fh:

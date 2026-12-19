@@ -1,7 +1,7 @@
 """Start P11-18 fully detached and hidden: 4 workers (z0, P01-P40, E01-E40), then the analysis (pattern: P11-17 launch.py).
 
 The run uses a ``git archive`` snapshot of a committed revision (default HEAD) in
-C:/Users/zhang/bci-data/derived/p11-18/code/, because other agents may change ``src/fidetype/``. The log and
+<bci-data>/derived/p11-18/code/, because other agents may change ``src/fidetype/``. The log and
 results.json go to this folder's ``results/`` (env ``P1118_OUT``).
 
 Process tree: this launcher (exits at once) -> ``launch.py --chain`` (detached) ->
@@ -10,8 +10,8 @@ Process tree: this launcher (exits at once) -> ``launch.py --chain`` (detached) 
 
     .venv\\Scripts\\python.exe experiments/2026-11-21-p11-18-emg-above-alpha/launch.py [rev]
 
-Check: tail results/run.log, or C:/Users/zhang/bci-data/derived/p11-18/chain.log; count the draw-*.json files in
-C:/Users/zhang/bci-data/derived/p11-18/; done when C:/Users/zhang/bci-data/derived/p11-18/DONE exists (written
+Check: tail results/run.log, or <bci-data>/derived/p11-18/chain.log; count the draw-*.json files in
+<bci-data>/derived/p11-18/; done when <bci-data>/derived/p11-18/DONE exists (written
 only if all workers and the analysis exit 0).
 Resume: run the same command again (finished draws are skipped; the memo persists). A sleep loses at most one draw per worker.
 Stop: stop the python processes whose command line has ``p11-18-emg-above-alpha``.
@@ -29,7 +29,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p11-18")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p11-18"
 CODE = OWN / "code"
 REL = HERE.relative_to(ROOT)
 NW = 4
@@ -45,6 +46,7 @@ def py() -> str:
 
 def env() -> dict:
     e = dict(os.environ)
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     e["PYTHONUNBUFFERED"] = "1"
     e["P1118_OUT"] = str(HERE / "results")
     return e

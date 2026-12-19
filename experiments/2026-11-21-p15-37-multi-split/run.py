@@ -11,10 +11,10 @@ Stages (one process each):
 Run (repo root), for example:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 2 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-21-p15-37-multi-split/run.py select
-Per-trial files (with text) and caches: C:/Users/zhang/bci-data/derived/p15-37/ only. Repo: aggregates.
+Per-trial files (with text) and caches: <bci-data>/derived/p15-37/ only. Repo: aggregates.
 Read only: derived/p15-22/, derived/p15-26/ (decoder outputs, LLM scores, P15-22 decisions); derived/p15-29/t15/ and
 derived/p15-34/t15/a0.050-d0.100/ (R120 only).
-Stop file: C:/Users/zhang/bci-data/derived/p15-37/STOP (a worker stops after its current draw).
+Stop file: <bci-data>/derived/p15-37/STOP (a worker stops after its current draw).
 """
 
 from __future__ import annotations

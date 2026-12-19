@@ -8,10 +8,10 @@ Stages (one process each):
   analyse     code checks, cell SDs, log-log fit, bootstrap of the exponent, revised n*
   smoke       calibration subsets only (P1540_SMOKE=1); never loads val_eval
 
-Per-trial files (with text) and caches: C:/Users/zhang/bci-data/derived/p15-40/ only. Repo: aggregates.
+Per-trial files (with text) and caches: <bci-data>/derived/p15-40/ only. Repo: aggregates.
 Read only: derived/p15-22/, derived/p15-26/ (caches); derived/p15-37/t15/draw-k01.json, draw-k02.json (X1);
 the committed P15-37 results/results.json (R120 draw values).
-Stop file: C:/Users/zhang/bci-data/derived/p15-40/STOP (the worker stops after its current draw).
+Stop file: <bci-data>/derived/p15-40/STOP (the worker stops after its current draw).
 """
 
 from __future__ import annotations

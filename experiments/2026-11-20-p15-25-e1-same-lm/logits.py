@@ -1,7 +1,7 @@
 """P15-25 stage `logits`: log-probs of the 41 E1a `final.pt` models on the Willett test (and val) sentences.
 
 Runs in the ROCm venv (torch). GPU if available. Our own code (Apache-2.0); it imports the P15-08 modules
-(``e1``, ``run``) read only and writes only to ``C:/Users/zhang/bci-data/derived/p15-25/lp/``.
+(``e1``, ``run``) read only and writes only to ``<bci-data>/derived/p15-25/lp/``.
 
 Per run folder ``lp/<run>/``: ``<split>.npy`` = float32 (sum of frames, 98) log-probs, sentences concatenated in
 split order; ``<split>.json`` = offsets, sentence indices, model step. Splits: ``test`` (all runs), ``val`` (Fv

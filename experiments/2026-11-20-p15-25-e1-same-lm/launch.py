@@ -2,7 +2,7 @@
 
     .venv\\Scripts\\python.exe experiments/2026-11-20-p15-25-e1-same-lm/launch.py
 
-It refuses to start while ``C:/Users/zhang/bci-data/derived/p3-12/DONE`` is missing (P3-12 needs a quiet machine).
+It refuses to start while ``<bci-data>/derived/p3-12/DONE`` is missing (P3-12 needs a quiet machine).
 
 Process tree: this launcher (exits at once) -> a hidden driver (this file, ``--drive``) ->
 1. ``python -m fidetype.utils.isolation run --class background --threads 1 -- <ROCm python> -I logits.py``
@@ -11,8 +11,8 @@ Process tree: this launcher (exits at once) -> a hidden driver (this file, ``--d
    (CPU; run.py starts 6 single-thread worker processes).
 Flags: CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB. Both stages hold a keep-awake.
 
-Check: tail results/run.log; done when C:/Users/zhang/bci-data/derived/p15-25/DONE exists.
-Stop: create C:/Users/zhang/bci-data/derived/p15-25/STOP (workers finish their unit and exit), or stop the python
+Check: tail results/run.log; done when <bci-data>/derived/p15-25/DONE exists.
+Stop: create <bci-data>/derived/p15-25/STOP (workers finish their unit and exit), or stop the python
 processes whose command line has ``p15-25-e1-same-lm``.
 Resume: delete STOP, run the same command again (finished runs and units are skipped).
 """
@@ -27,8 +27,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p15-25")
-P3_12_DONE = Path("C:/Users/zhang/bci-data/derived/p3-12/DONE")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p15-25"
+P3_12_DONE = DATA_ROOT / "derived/p3-12/DONE"
 VENV = ROOT / ".venv" / "Scripts" / "python.exe"
 ROCM = Path("C:/venvs/fidetype-rocm/Scripts/python.exe")
 CREATE_NO_WINDOW = 0x08000000
@@ -42,7 +43,7 @@ def _log(msg: str) -> None:
 
 
 def drive() -> int:
-    base = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+    base = dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT), PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
     rc = 0
     if not (OWN / "lp" / "DONE.json").exists():
         cmd = [str(VENV), "-m", "fidetype.utils.isolation", "run", "--class", "background", "--threads", "1", "--",
@@ -71,7 +72,8 @@ def main() -> int:
     out = open(OWN / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
     cmd = [str(VENV), str(HERE / "launch.py"), "--drive"]
-    kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
+    kw = dict(cwd=ROOT, env=dict(os.environ, FIDETYPE_BCI_DATA=str(DATA_ROOT)), stdin=subprocess.DEVNULL, stdout=out,
+              stderr=subprocess.STDOUT, close_fds=True)
     try:
         p = subprocess.Popen(cmd, creationflags=flags | (CREATE_BREAKAWAY_FROM_JOB if os.name == "nt" else 0), **kw)
     except OSError:

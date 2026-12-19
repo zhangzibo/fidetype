@@ -34,6 +34,21 @@ LAUNCH = {
     "2026-11-23-p14-60-ship-direction-gate": "p14-60",
     "2026-11-23-p5-38-fast-direction-gate": "p5-38",
     "2026-11-24-p5-41-fast-builtin-direction-gate": "p5-41",
+    "2026-11-19-p11-09-emg-trust": "p11-09",
+    "2026-11-19-p11-11-emg-nonvacuous": "p11-11",
+    "2026-11-20-p11-12-emg-nosignal-gate": "p11-12",
+    "2026-11-20-p15-25-e1-same-lm": "p15-25",
+    "2026-11-20-p15-38-e1-lm-willett-blocked": "p15-38",
+    "2026-11-21-p11-16-emg-prefix-confidence": "p11-16",
+    "2026-11-21-p11-17-emg-calibration-ci": "p11-17",
+    "2026-11-21-p11-18-emg-above-alpha": "p11-18",
+    "2026-11-21-p11-19-multi-split": "p11-19",
+    "2026-11-21-p11-20-emg-shift-robust": "p11-20",
+    "2026-11-21-p11-21-lx-margin": "p11-21",
+    "2026-11-21-p11-23-shift-margin-steps": "p11-23",
+    "2026-11-21-p15-37-multi-split": "p15-37",
+    "2026-11-21-p15-40-sqrt-n-check": "p15-40",
+    "2026-11-22-p11-28-bx3-headroom": "p11-28",
 }
 
 
@@ -74,9 +89,11 @@ def test_launcher(folder, data):
     env, root = data
     script = "launch_detached.py" if folder.startswith("2026-11-16") else "launch.py"
     path = EXP / folder / script
-    tree, scope = paths(path, env, "DATA_ROOT OWN DER")
+    tree, scope = paths(path, env, "DATA_ROOT OWN DER P3_12_DONE")
     assert scope.get("OWN", scope.get("DER")) == root.absolute() / "derived" / LAUNCH[folder]
     check_forwarded(tree, scope, root)
+    if "P3_12_DONE" in scope:
+        assert scope["P3_12_DONE"] == root.absolute() / "derived/p3-12/DONE"
     if "pilot" in folder:
         _, override = paths(path, dict(env, F1E2_LAUNCH_OWN="custom"), "DATA_ROOT OWN")
         assert override["OWN"] == Path("custom")
@@ -141,3 +158,21 @@ def test_paired_guard_root(data):
     for args, expected in [([], root), (["--data-root", "manual root"], Path("manual root"))]:
         scope["args"] = parser.parse_args(args)
         assert eval(compile(ast.Expression(call.args[1]), "<root>", "eval"), scope) == expected
+
+
+@pytest.mark.parametrize("folder,own", [
+    ("2026-11-20-p15-25-e1-same-lm", "p15-25"),
+    ("2026-11-20-p15-38-e1-lm-willett-blocked", "p15-38"),
+])
+def test_e1_common_roots(data, folder, own):
+    env, root = data
+    _, scope = paths(EXP / folder / "common.py", env, "DATA_ROOT DER OWN")
+    assert scope["DER"] == root / "derived"
+    assert scope["OWN"] == root / "derived" / own
+
+
+def test_e1_overlap_corpora_follow_lm_builder():
+    tree = ast.parse((EXP / "2026-11-20-p15-25-e1-same-lm/run.py").read_bytes())
+    stage, = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "stage_overlap"]
+    corpora, = [n for n in ast.walk(stage) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "corpora"]
+    assert ast.unparse(corpora.value) == "Path(B.DATA)"

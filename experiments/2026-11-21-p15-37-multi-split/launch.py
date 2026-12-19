@@ -12,7 +12,7 @@ The run uses the code of the folder this file is in (a git archive snapshot, see
 Check: tail <OWN>/chain.log and results/run.log (in the snapshot); count <OWN>/t15/draw-*.json.
 Stop: create <OWN>/STOP (each worker stops after its current draw).
 Resume: delete STOP and run ``launch.py main`` again (finished draws are skipped; caches persist).
-OWN = C:/Users/zhang/bci-data/derived/p15-37
+OWN = <bci-data>/derived/p15-37
 """
 
 from __future__ import annotations
@@ -25,7 +25,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p15-37")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser().absolute()
+OWN = DATA_ROOT / "derived/p15-37"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
@@ -38,6 +39,7 @@ def py() -> str:
 
 def env() -> dict:
     e = {k: v for k, v in os.environ.items() if not k.startswith("P1537_")}  # never a smoke setting
+    e["FIDETYPE_BCI_DATA"] = str(DATA_ROOT)
     e["PYTHONUNBUFFERED"] = "1"
     return e
 
