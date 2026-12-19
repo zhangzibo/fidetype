@@ -31,6 +31,8 @@ from typing import Any, Iterable, Mapping
 
 import numpy as np
 
+from fidetype.utils.atomic import replace_retry
+
 __all__ = ["SCHEMA", "BOS", "EOS", "WordTrigramLM", "save_word3", "arrays_from_counts", "arrays_from_wordkn3"]
 
 SCHEMA = "fidetype.word3-kn/1"
@@ -59,7 +61,7 @@ def save_word3(arrays: Mapping[str, np.ndarray], path: str | PathLike[str]) -> P
     p = Path(path)
     tmp = p.with_name(p.name + ".tmp.npz")
     np.savez(tmp, **dict(arrays))
-    tmp.replace(p)
+    replace_retry(tmp, p)  # Windows: a reader can hold the target
     return p
 
 

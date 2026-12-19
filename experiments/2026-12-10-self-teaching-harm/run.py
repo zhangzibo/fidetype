@@ -32,6 +32,7 @@ os.environ["OMP_NUM_THREADS"] = "1"
 import json  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -68,6 +69,9 @@ BASE_LAST = 7
 ARMS = {"CL": 0.0, "PZ": 1.0, "PZ50": 0.5}   # poisoned fraction of the pseudo-labels
 
 
+_replace = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["replace"]  # Windows retry
+
+
 def log(msg: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     line = f"{time.strftime('%Y-%m-%dT%H:%M:%S')} {msg}"
@@ -80,7 +84,7 @@ def save_json(obj, p: Path) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".tmp")
     tmp.write_text(json.dumps(obj), encoding="utf-8")
-    os.replace(tmp, p)
+    _replace(tmp, p)
 
 
 # --- pools ------------------------------------------------------------------------------------------------------------
@@ -175,7 +179,7 @@ def cmd_features() -> int:
         keys = sorted(arrs)
         tmp = p.with_name(p.stem + ".tmp.npz")
         np.savez(tmp, keys=np.array(keys), **{f"f{i}": arrs[k] for i, k in enumerate(keys)})
-        os.replace(tmp, p)
+        _replace(tmp, p)
         log(f"features S{d}: {len(items)} items, {time.time() - t0:.0f} s")
     (OUT / "FEATURES_DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"), encoding="utf-8")
     log("features done")

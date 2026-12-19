@@ -29,6 +29,7 @@ import json  # noqa: E402
 import math  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -50,6 +51,9 @@ PER_SESSION = 20  # 24 x 20 = 480 fit items = 4.97 % of the 9,660 labelled T12 t
 N_STOP = 48       # of the 480: early-stopping items (CTC loss only)
 FIT = dict(lr=1e-3, batch=16, max_epochs=40, patience=5, seed=0)
 CFG = cg2.merged_config()
+
+
+_replace = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["replace"]  # Windows retry
 
 
 def log(*a):
@@ -287,7 +291,7 @@ def cmd_fit(variant):
         obj = {"A": A.detach().clone(), "c": c.detach().clone()}
         obj.update(extra or {})
         torch.save(obj, d / (name + ".tmp"))
-        os.replace(d / (name + ".tmp"), d / name)
+        _replace(d / (name + ".tmp"), d / name)
 
     if not state["hist"]:
         l0 = stop_loss()
@@ -380,7 +384,7 @@ def cmd_decode(variant, a, b):
         lps = decode_items(net, A, c, its)
         tmp = d / f"{D.names[j]}.tmp.npz"
         np.savez(tmp, **{it["key"]: lp.astype(np.float32) for it, lp in zip(its, lps)})
-        os.replace(tmp, f)
+        _replace(tmp, f)
         log(variant, "session", j, len(its), "s", round(time.time() - t0))
 
 

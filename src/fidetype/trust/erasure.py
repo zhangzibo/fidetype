@@ -54,6 +54,9 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+from fidetype.trust._quiet_save import quiet_retry_log
+from fidetype.utils.atomic import replace_retry
+
 INDEX_SCHEMA = "fidetype.subject-index/1.0"
 SESSION_PLACEHOLDER = "{session}"
 _SAFE = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$")
@@ -121,7 +124,7 @@ def _rewrite(path: Path, lines: list[str]) -> None:
             f.writelines(lines)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, path)
+        replace_retry(tmp, path, log=quiet_retry_log("erasure", __name__))
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)

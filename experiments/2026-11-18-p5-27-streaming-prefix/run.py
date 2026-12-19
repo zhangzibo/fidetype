@@ -31,6 +31,7 @@ import pickle  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -64,6 +65,9 @@ N_NULL = 300
 CHUNK = 50
 P524_DEC = DER / "p5-24" / "decisions-p5-24-t15-m4-13-prefix.json"
 P524_CONFIG = "tcfg-e9758d5133d07fa6"
+
+
+_replace = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["replace"]  # Windows retry
 
 
 def log(*a) -> None:
@@ -170,7 +174,7 @@ def compute_views(d: dict, base, part: str, xs: list, scales: list | None = None
         tmp = p.with_suffix(".tmp")
         with open(tmp, "wb") as f:
             pickle.dump(out, f, protocol=4)
-        os.replace(tmp, p)
+        _replace(tmp, p)
         nv = sum(len(v) for v in out)
         log(f"views {part} chunk {j + 1}/{n_chunks}: {len(out)} items, {nv} checkpoints in {time.time() - t0:.0f} s; "
             f"peak {peak_mb():.0f} MB")

@@ -47,6 +47,9 @@ import os
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from fidetype.trust._quiet_save import quiet_retry_log
+from fidetype.utils.atomic import replace_retry
+
 ANCHOR_SCHEMA = "fidetype.ledger-anchor/1.0"
 SIG_ALG = "ed25519"
 
@@ -397,7 +400,7 @@ class AutoAnchor:
             p = self.directory / f"{AUTO_ANCHOR_PREFIX}{int(anc['seq']):010d}.json"
             tmp = p.with_name(p.name + ".tmp")
             tmp.write_text(json.dumps(anc, indent=1) + "\n", encoding="utf-8")
-            os.replace(tmp, p)
+            replace_retry(tmp, p, log=quiet_retry_log("anchor", __name__))
             self.last_seq = int(anc["seq"])
             self._last_t = self._clock()
             self.written += 1

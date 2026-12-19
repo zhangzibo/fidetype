@@ -27,6 +27,7 @@ import pickle  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -56,6 +57,9 @@ NI_MARGIN = 0.25  # secondary non-inferiority margin (WPM)
 P527_BASE = "tcfg-e9758d5133d07fa6"
 P527_STREAM = "scfg-9171461e4f8cf0c2"
 P524_THR = 0.94
+
+
+_replace = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["replace"]  # Windows retry
 
 
 def log(*a) -> None:
@@ -314,7 +318,7 @@ def main() -> None:
         allr["stages"][st] = {"seconds": round(time.time() - t0, 1), "result": out}
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(to_jsonable(allr), indent=1, default=str) + "\n", encoding="utf-8")
-        os.replace(tmp, path)
+        _replace(tmp, path)
         log(f"stage {st} done in {time.time() - t0:.0f} s")
 
 

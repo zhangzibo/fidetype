@@ -34,6 +34,7 @@ import shutil
 import sys
 from dataclasses import replace
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -42,6 +43,9 @@ N_FIT = 340
 ALPHA = 0.05
 DELTA = 0.1
 DROP = "frames_per_char"
+
+
+_replace = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["replace"]  # Windows retry
 
 
 def bci_data() -> Path:
@@ -138,7 +142,7 @@ def main(argv=None) -> int:
     out_p.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_p.with_suffix(".tmp")
     tmp.write_bytes(b)
-    os.replace(tmp, out_p)
+    _replace(tmp, out_p)
     print(json.dumps({"out": str(out_p), "sha256": hashlib.sha256(b).hexdigest(), "rows": str(rows_p),
                       "rows_sha256": sha256(rows_p), **info}, indent=1))
     return 0

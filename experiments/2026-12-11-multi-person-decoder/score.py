@@ -9,6 +9,7 @@ import tempfile
 import time
 import zipfile
 from pathlib import Path
+from runpy import run_path as _run_path
 
 for name, value in (("OMP_NUM_THREADS", "1"), ("HIP_VISIBLE_DEVICES", "-1"), ("CUDA_VISIBLE_DEVICES", "-1")):
     os.environ[name] = value
@@ -27,6 +28,9 @@ CONTROL = "6c149820f42198f0950ee1d4206ae66029c20f7a2512260f51b13343d0eba60d"
 DROP = "1dffd6e5e58103d6eb58f2970ea49a86a67831e6770bfe7266d065d1ab9b77a2"
 # Canonical JSON of the runner's session_roles.json at 96d2474b (plan sections 4 and 9c).
 SESSION_ROLES = "d5048f7f29320947ec49051b185e29a67654f77fe083031944a84f38d936878a"
+
+
+_replace = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["replace"]  # Windows retry
 
 
 class ScoreFault(ValueError):
@@ -487,7 +491,7 @@ def main(argv=None):
             tmp.unlink(missing_ok=True)
             raise
     try:
-        os.replace(tmp, args.summary)
+        _replace(tmp, args.summary)
     finally:
         tmp.unlink(missing_ok=True)
     return status

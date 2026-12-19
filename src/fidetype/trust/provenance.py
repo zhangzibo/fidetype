@@ -148,6 +148,9 @@ from typing import Any, Callable, Literal, Mapping, Sequence
 
 import numpy as np
 
+from fidetype.trust._quiet_save import quiet_retry_log
+from fidetype.utils.atomic import replace_retry
+
 SCHEMA = "fidetype.provenance/0.1"
 SCHEMA_VERSION = "0.1"
 GENESIS_PREV = "0" * 64
@@ -1120,7 +1123,7 @@ class ProvenanceLedger:
                     f.write(canonical_json(e) + "\n")
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(tmp, p)
+            replace_retry(tmp, p, log=quiet_retry_log("ledger", __name__))
         except BaseException:
             if os.path.exists(tmp):
                 os.unlink(tmp)

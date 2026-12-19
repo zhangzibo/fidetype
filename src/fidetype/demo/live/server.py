@@ -17,7 +17,6 @@ counts. A background thread per track computes the full-set numbers
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import socket
 import tempfile
@@ -29,6 +28,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from fidetype.demo.live.tracks import Track, category
+from fidetype.utils.atomic import replace_retry
 
 STATE_SCHEMA = "fidetype.live-demo-state/0.1"
 
@@ -130,7 +130,7 @@ class DemoServer:
         with self.lock:
             tmp = self.state_dir / "state.json.tmp"
             tmp.write_text(json.dumps(self.state(), ensure_ascii=False), encoding="utf-8")
-            os.replace(tmp, self.state_dir / "state.json")
+            replace_retry(tmp, self.state_dir / "state.json")  # Windows: a reader can hold the target
 
     # --- lifecycle ----------------------------------------------------------------------
     def start(self) -> "DemoServer":

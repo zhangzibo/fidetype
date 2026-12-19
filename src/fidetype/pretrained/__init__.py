@@ -53,6 +53,7 @@ import numpy as np
 
 from fidetype import __version__ as _FIDETYPE_VERSION
 from fidetype.pretrained.manifest import FileEntry, Manifest, ManifestError, all_manifests, load_manifest
+from fidetype.utils.atomic import replace_retry
 
 __all__ = ["PretrainedError", "ModelNotAvailable", "WeightsNotFound", "WeightsMismatch", "ResearchOnlyRefused",
            "NoTrustConfig", "Manifest", "ManifestError", "PretrainedDecoder", "default_cache_dir", "list_models",
@@ -182,7 +183,7 @@ def download(name: str, *, cache_dir: str | PathLike[str] | None = None, roles: 
         except WeightsMismatch:
             tmp_path.unlink(missing_ok=True)
             raise
-        os.replace(tmp_path, dst)
+        replace_retry(tmp_path, dst)  # Windows: a reader can hold the target
         out[f.name] = dst
     return out
 
