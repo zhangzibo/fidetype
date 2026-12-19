@@ -1098,7 +1098,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-84 Restore equivalent results in seven failing restart cases
 - **Gap:** 547 of the [open-gap list](open-gaps.md). Follow-up of P2-27.
-- **Status:** `todo` (2026-12-17, R-110). M4-13 diverges under stochastic continuation. E1 and P15-35/35b/36 lose skipped-loss counts. Both SDK decoder trainers reset cumulative epoch loss.
+- **Status:** `done` Done 2026-12-18 (95d38d57).
 - **Priority:** high.
 - **Serves:** trainers that resume after interruption.
 - **Depends on:** preserve frozen and pinned sources. Use reviewed successor versions where needed.
