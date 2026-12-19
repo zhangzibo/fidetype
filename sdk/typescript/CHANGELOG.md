@@ -4,20 +4,38 @@ This file lists the changes of the TypeScript SDK (npm package `@fidetype/sdk`).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+Second public release (npm). In 0.x, pin the minor version: `"@fidetype/sdk": "~0.2.0"`.
+
+Spec support (matrix in spec section 11.7):
+- NeuralTextStream v0.1 streams: read, write, check. The default written `spec_version` stays `"0.1"`.
+- NTS 1.0 RC5 (draft for public comment; [nts-1.0-rc5.md](https://github.com/zhangzibo/fidetype/blob/main/spec/nts-1.0-rc5.md)): all RC4 rules, plus the commit extent of text trust decisions (the fields `complete`, `n_words_committed` and `n_words_top1`).
+- Profiles: `v0.1`, `fep-0001` … `fep-0005` (`fep-0002` structural).
+
+Install: `npm install @fidetype/sdk`. ESM only; Node 18 or later, and browsers.
+
 ### Added
-- **NTS 1.0 RC5 commit extent.** `fep0001.committedText(decision)` returns the text a bridge may type for a final text COMMIT: the first `n_words_committed` words of `shown[0]`, or `null` (withhold). `fep0001.EXTENT_COUNTS` names the two count fields. The `fep0001` validator now refuses a wrong-typed `complete`, `n_words_committed` or `n_words_top1` on a text decision (for example `null`, `"2"`, `1.0` or a count above 2^53 - 1), so `DecisionTracker` marks such a decision `invalid`. The `acted` lists of `fep0001.consume` and the text part of `fep0003` and `fep0005` follow the new rule: a final text COMMIT without a valid count gives `null`.
-- **Local text corrections (opt-in).** `LocalCorrections`, `CorrectionError`, `CorrectionScope`, `CorrectionGrant`, `encodeCorrection` and `decodeCorrection` (also from `@fidetype/sdk/node`) give private feedback for complete segments that the host actually inserted. See the [local text correction convention](https://github.com/zhangzibo/fidetype/blob/main/spec/feps/0011-local-text-corrections.md).
-- **`textToForward(decision)`.** Returns the text that the tracker certified when it handled the decision, or `null` if the decision has no text to send.
-- **`parseJson(text, { rejectDuplicateKeys: true })`.** Opt-in: an object with a repeated key gives a parse error (`Duplicate key`). The default does not change.
-- **`commitExtent(event)` (P2-76): full commit or prefix commit.** Returns `"full"`, `"prefix"` or `null` (not a final text COMMIT), with the same rules as Python `fidetype.commits.commit_extent` for an event: the `complete` mark first (a value that is not a boolean gives `"prefix"`, fail-safe), then `n_words_committed` < `n_words_top1`, then `commit_unit`; a streaming commit event (`schema` = `STREAM_EVENT_SCHEMA`) is full only with `complete: true`. Also `isPrefixCommit`, `isFullCommit`, `FULL_COMMIT`, `PREFIX_COMMIT`, `STREAM_EVENT_SCHEMA` and the type `CommitExtent`.
-- **`HandledDecision.extent`.** `DecisionTracker` sets it on every decision: the `commitExtent` of a text COMMIT, else `null`. The field is optional in the type, so objects built by hand stay valid.
-- **Fixed: large word counts never give a full commit.** Two different integer counts above 2^53 - 1 can round to the same JavaScript number, so a prefix commit could read as full. Now such a count gives `"prefix"` (fail-safe). Counts written as float literals (for example `1e300`) still compare as in Python. `bigint` counts are exact integers and compare exactly, also with `number` counts.
-- **Fixed: `parseJson` reads numbers of any length.** Before, a number longer than 400 characters gave a parse error. Now integer literals are accepted up to 4300 digits and refused above, as Python `json.loads` does (`sys.int_max_str_digits`); float literals have no limit.
-- **Docs:** the README now says when a commit is final, and how `commitExtent` differs from `HandledDecision.extent` (the tracker sets `extent` only on an accepted final text COMMIT).
-- **Fixed: a word count of the wrong type no longer gives a full commit.** Before, a count that was set but was not an integer (for example `"n_words_top1": "5"`, `5.5`, `true` or NaN) was ignored, and the event fell to the default `"full"`. Now a count that is set (not null) but is not a valid word count (an integer >= 0) gives `"prefix"` (fail-safe), in TypeScript and in Python `fidetype.commits.commit_extent`. Infinity and negative counts also give `"prefix"`. Python raised `OverflowError` on an infinite count before (in `commit_extent`, `describe_commit` and the AAC bridge); now it does not, so this difference is gone. Whole floats (`5.0`, `1e300`) are valid counts and compare exactly, as before. A null or missing count is still absent.
-- **`hasInvalidWordCount(event)`: withhold a commit with an invalid word count.** True if `n_words_committed` or `n_words_top1` is set but is not a valid word count. Such a commit is a prefix commit, and nobody knows how many words the guard committed, so a consumer must type no words of it. `@fidetype/react` now shows it as withheld (nothing typed); the Python AAC bridge and typing page do the same.
-- Parity: 79 shared vectors (`test/commit-extent-vectors.json`); `npm run extent-parity` checks TypeScript = Python = expected on each one (CI job `typescript-parity`).
-- **Fixed: intent, control and segment checks match the Python reference again.** An armed OFFER (`confirm_required: true`) below its threshold is refused (INT-S3). An irreversible COMMIT must confirm an armed OFFER of the same intent in the unit just before it (INT-S4). An undo COMMIT needs `undo_of` (INT-S5). A 1.x decision has no threshold tolerance, and its feedback COMMIT needs a null `p_top1`. A control stop latch keeps the highest stop engagement across a re-engagement (CTL-S5, CTL-S7). The full-authority speed check (rule 6) also applies when `raw` is zero. Speeds use `hypot`, so large finite components no longer give an overflow error. `segment_end` compares only with the frames of its own segment (SEG-4). `boundary_markers` in the LSL settings is read as Python `tuple()` (a string or an object no longer throws). Found by the fuzz parity check.
+- NTS 1.0 RC5 commit extent: `fep0001.committedText(decision)` returns the text that a bridge may type for a final text COMMIT (the first `n_words_committed` words of `shown[0]`), or `null`. `fep0001.EXTENT_COUNTS` names the two count fields.
+- `commitExtent(event)` tells a full commit from a prefix commit. It returns `"full"`, `"prefix"` or `null`, with the same rules as the Python SDK. Also `isPrefixCommit`, `isFullCommit`, `FULL_COMMIT`, `PREFIX_COMMIT`, `STREAM_EVENT_SCHEMA` and the type `CommitExtent`.
+- `HandledDecision.extent`: `DecisionTracker` sets it on every decision. The field is optional in the type, so objects built by hand stay valid.
+- `hasInvalidWordCount(event)`: true if a word count is set but is not a valid count. A consumer must type no words of such a commit.
+- `textToForward(decision)` returns the text that the tracker certified, or `null`.
+- Local text corrections (opt-in): `LocalCorrections`, `CorrectionError`, `CorrectionScope`, `CorrectionGrant`, `encodeCorrection` and `decodeCorrection` give private feedback for complete segments that the host actually inserted.
+- `parseJson(text, { rejectDuplicateKeys: true })`: an object with a repeated key gives a parse error. The default does not change.
+- A shared set of 79 commit-extent vectors. CI checks that TypeScript and Python give the expected result on each one.
+
+### Changed
+- The `fep0001` validator refuses a wrong-typed `complete`, `n_words_committed` or `n_words_top1` on a text decision (for example `null`, `"2"`, `1.0` or a count above 2^53 - 1). `DecisionTracker` marks such a decision `invalid`. These values were accepted in 0.1.0.
+- The `acted` lists of `fep0001.consume` and of the text part of `fep0003` and `fep0005` hold only the committed words. A final text COMMIT without a valid word count gives `null`.
+- The README says when a commit is final, and how `commitExtent` differs from `HandledDecision.extent`.
+
+### Fixed
+- Intent, control and segment checks match the Python reference again. Before, some armed offers, irreversible commits without a confirmed offer, undo commits without `undo_of`, and control stop latches passed in TypeScript but failed in Python. A fuzz parity check found these cases.
+- A word count of the wrong type (for example `"5"`, `5.5`, `true` or NaN) no longer gives a full commit. It gives a prefix commit (fail-safe).
+- Large word counts above 2^53 - 1 can no longer make a prefix commit look full.
+- `parseJson` reads numbers of any length. Integers are accepted up to 4300 digits, as in Python.
+- Speeds use `hypot`, so large finite components no longer overflow. `segment_end` compares only with the frames of its own segment. `boundary_markers` in the LSL settings no longer throws on a string or an object.
 
 ## [0.1.0] - 2026-11-21
 

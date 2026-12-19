@@ -152,10 +152,10 @@ These limits of the Python SDK are true today. The TypeScript and Rust SDKs list
 
 | Area | Limit |
 |---|---|
-| API stability | The package is at 0.x. A minor release can break the API, after the [deprecation rule](versioning.md) (one minor release with a warning). Pin the minor version, for example `fidetype~=0.1.0`. |
+| API stability | The package is at 0.x. A minor release can break the API, after the [deprecation rule](versioning.md) (one minor release with a warning). Pin the minor version, for example `fidetype~=0.2.0`. |
 | API checks | `tests/test_sdk.py` checks that each name in `fidetype.__all__` imports. No test fails when a public name is renamed or removed (there is no API snapshot). |
 | Type hints | The package ships `py.typed`. CI compares mypy diagnostics with a reviewed baseline. Existing type errors remain. |
-| Spec version | The writer writes `spec_version` `"0.1"` by default. NTS 1.0 is a release candidate (RC4), not a final spec, so the 1.0 rules that the SDK implements can still change ([spec](../spec/README.md)). |
+| Spec version | The writer writes `spec_version` `"0.1"` by default. NTS 1.0 is a release candidate (RC5), not a final spec, so the 1.0 rules that the SDK implements can still change ([spec](../spec/README.md)). |
 | Python versions | Python 3.12 or later. CI tests Python 3.12, 3.13 and 3.14 on Linux, 3.12 and 3.13 on Windows, and 3.13 on macOS. Python 3.15 is not tested, because `h5py` has no wheel for it yet. |
 | Extras | CI installs the `dev` extra (with `ws`, `emg2qwerty` = `hdf5`, and `sign`) and, in some jobs, `lsl` and `brainflow`, from the source checkout. The clean install test of the built wheel installs no extra. The `data` (`mne`, `scipy`) and `llm` extras are not installed in CI, so their code paths are not tested there. |
 | Devices | No adapter has run on a real EEG, EMG or MEG device. The device inputs are tested with synthetic and replayed data only ([device support](device-support.md)). |

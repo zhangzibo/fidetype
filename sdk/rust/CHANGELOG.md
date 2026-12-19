@@ -4,20 +4,37 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+Second public release (crates.io). In 0.x, pin the minor version: `fidetype = "0.2"`.
+
+Spec support (matrix in spec section 11.7):
+- NeuralTextStream v0.1 streams: read, write, check. The default written `spec_version` stays `"0.1"`.
+- NTS 1.0 RC5 (draft for public comment; [nts-1.0-rc5.md](https://github.com/zhangzibo/fidetype/blob/main/spec/nts-1.0-rc5.md)): all RC4 rules, plus the commit extent of text trust decisions (the fields `complete`, `n_words_committed` and `n_words_top1`).
+- Profiles: `v0.1`, `fep-0001` … `fep-0005` (`fep-0002`, `fep-0004` structural / sans-IO).
+
+Install: `cargo add fidetype`. MSRV 1.81. `no_std` + `alloc` core with `default-features = false`.
+
 ### Added
-- NTS 1.0 RC5 commit extent: `profiles::fep0001::committed_text` returns the text a bridge may type for a final text COMMIT (the first `n_words_committed` words of `shown[0]`, or null), and `profiles::fep0001::EXTENT_COUNTS` names the two count fields. The `fep0001` validator refuses a wrong-typed `complete`, `n_words_committed` or `n_words_top1` on a text decision, so `trust::DecisionTracker` marks such a decision invalid. The `acted` lists of `fep0001::consume` and the text part of `fep0003` and `fep0005` follow the new rule: a final text COMMIT without a valid count gives null.
-- `trust::HandledDecision::extent` reports `Full` or `Prefix` for final text commits. The `trust` module exposes `CommitExtent`, `commit_extent` and `has_invalid_word_count`. Downstream struct literals and exhaustive destructuring must account for the added field.
-- `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a `fidetype.trust-core/0.1` bundle (exported from a calibrated Python guard by `python -m fidetype.trust.core_export`); `decide` returns commit (whole text or longest certified word prefix), offer or withhold for one n-best list, equal to `TrustGuard.decide` on the 368 golden vectors in `tests/trust_core/` (numbers within 1e-12). Quantised input: `QuantHypothesis`, `decide_quantized`, `quantize_score`, `quantize_conf`.
-- Example `trust_core_bench` (latency per decision).
-- Example `first_stream`: writes a two-frame generated NTS stream with `writer::to_jsonl`.
+- NTS 1.0 RC5 commit extent: `profiles::fep0001::committed_text` returns the text that a bridge may type for a final text COMMIT (the first `n_words_committed` words of `shown[0]`), or null. `profiles::fep0001::EXTENT_COUNTS` names the two count fields.
+- The `trust` module exposes `CommitExtent`, `commit_extent` and `has_invalid_word_count`.
+- `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a bundle exported from a calibrated Python guard (`python -m fidetype.trust.core_export`). `decide` returns commit (the whole text or the longest certified word prefix), offer or withhold for one n-best list. It gives the same decisions as the Python `TrustGuard` on 368 golden vectors. Quantised input is supported (`QuantHypothesis`, `decide_quantized`).
+- `TrustCore::with_max_commit_words` and `TrustCore::max_commit_words`: a word cap for prefix commits, the same as the Python `TrustGuard.max_commit_words`. The default is no cap.
 - `TrustCore::needs_n_frames`.
-- `TrustCore::with_max_commit_words(Option<usize>)` and `TrustCore::max_commit_words()`: a word cap for the commits of a prefix bundle (`Some(1)`: the first word only), equal to the Python `TrustGuard.max_commit_words`. Golden vectors `tests/trust_core/*-cap1.json`. Default `None`: no change. `Some(0)` or a bundle without a prefix score is an error.
+- Examples `first_stream` (writes a small NTS stream) and `trust_core_bench` (latency per decision).
 
 ### Changed
-- The public API snapshot now covers commit extents in both the default and `no_std` builds. The word-offer boundary checks use portable absolute values on Rust 1.81.
-- `trust_core` loader is strict: it refuses an unknown key at any level (also inside nested objects), a value of the wrong type (for example `"use_guard": "false"`), and a bundle without a commit gate, or with a gate that allows a blank commit (`min_chars` 0) or has no `max_guard_risk`. Before, such a bundle loaded and could commit a blank text at guard risk 1.
-- `TrustCore::decide` returns an error when a logits bundle with a learned commit score gets no `n_frames` (or an n-best bundle with a learned score gets one). Before, the score silently changed.
-- **Fixed: intent, control and segment checks match the Python reference again.** An armed OFFER (`confirm_required: true`) below its threshold is refused (INT-S3). An irreversible COMMIT must confirm an armed OFFER of the same intent in the unit just before it (INT-S4). An undo COMMIT needs `undo_of` (INT-S5). A 1.x decision has no threshold tolerance, and its feedback COMMIT needs a null `p_top1`. A control stop latch keeps the highest stop engagement across a re-engagement (CTL-S5, CTL-S7). The full-authority speed check (rule 6) also applies when `raw` is zero. Speeds use `hypot`, so large finite components no longer give an overflow error. `segment_end` compares only with the frames of its own segment (SEG-4). Found by the fuzz parity check.
+- **Breaking (0.x):** `trust::HandledDecision` has a new field `extent` (`Full` or `Prefix` for final text commits). Code that builds this struct with a literal, or destructures it exhaustively, must add the field. There was no way to add it without a break.
+- The `fep0001` validator refuses a wrong-typed `complete`, `n_words_committed` or `n_words_top1` on a text decision, so `trust::DecisionTracker` marks such a decision invalid. These values were accepted in 0.1.0.
+- The `acted` lists of `fep0001::consume` and of the text part of `fep0003` and `fep0005` hold only the committed words. A final text COMMIT without a valid word count gives null.
+- The `trust_core` loader is strict. It refuses an unknown key, a value of the wrong type, and a bundle whose commit gate is missing, allows a blank commit, or has no maximum guard risk.
+- `TrustCore::decide` returns an error when a bundle with a learned commit score gets the wrong frame-count input. Before, the score changed without a warning.
+- The public API snapshot covers commit extents in the default and `no_std` builds.
+
+### Fixed
+- Intent, control and segment checks match the Python reference again. Before, some armed offers, irreversible commits without a confirmed offer, undo commits without `undo_of`, and control stop latches passed in Rust but failed in Python. A fuzz parity check found these cases.
+- Speeds use `hypot`, so large finite components no longer overflow. `segment_end` compares only with the frames of its own segment.
+- The word-offer boundary checks build on Rust 1.81.
 
 ## [0.1.0] - 2026-11-21
 

@@ -1,6 +1,6 @@
 [package]
 name = "fidetype"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 # Oldest Rust that builds the crate (lib, bin, no_std core). CI checks it (job rust-msrv).
 rust-version = "1.81"

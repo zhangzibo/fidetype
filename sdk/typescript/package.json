@@ -1,6 +1,6 @@
 {
   "name": "@fidetype/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open-source toolkit for brain and body-signal typing: TypeScript SDK for the NeuralTextStream (NTS) format",
   "keywords": [
     "bci",

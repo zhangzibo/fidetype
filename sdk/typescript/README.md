@@ -6,7 +6,7 @@ The TypeScript SDK reads, writes and checks NeuralTextStream (NTS) in Node and i
 
 [Versions and deprecation](https://github.com/zhangzibo/fidetype/blob/main/docs/versioning.md)
 
-> Part of [Fidetype](https://github.com/zhangzibo/fidetype/blob/main/README.md). Status: NTS 1.0 is a draft RC ([RC4](https://github.com/zhangzibo/fidetype/blob/main/spec/nts-1.0-rc4.md)); this SDK is at version 0.1.0 (from 0.1.0: `npm install @fidetype/sdk`). All three SDKs side by side: [docs/sdks.md](https://github.com/zhangzibo/fidetype/blob/main/docs/sdks.md).
+> Part of [Fidetype](https://github.com/zhangzibo/fidetype/blob/main/README.md). Status: NTS 1.0 is a draft RC ([RC5](https://github.com/zhangzibo/fidetype/blob/main/spec/nts-1.0-rc5.md)); this SDK is at version 0.2.0 (from 0.1.0: `npm install @fidetype/sdk`). All three SDKs side by side: [docs/sdks.md](https://github.com/zhangzibo/fidetype/blob/main/docs/sdks.md).
 
 TypeScript SDK for **NeuralTextStream (NTS) v0.1** and the draft FEP profiles. It works in Node (>= 18) and in the browser (ESM). The core has **zero runtime dependencies** and no Node API.
 
@@ -264,7 +264,7 @@ Scope changes require a new explicit grant. Revocation and expiry discard the SD
 
 ## Open items
 
-- **npm publishing.** Version 0.1.0 is on npm. A maintainer publishes each release. `npm pack` and a clean install pass in CI (job `packaging`). Versioning, the release checklist and trusted publishing: [docs/RELEASING.md](https://github.com/zhangzibo/fidetype/blob/main/docs/RELEASING.md).
+- **npm publishing.** Releases from 0.1.0 on are on npm. A maintainer publishes each release. `npm pack` and a clean install pass in CI (job `packaging`). Versioning, the release checklist and trusted publishing: [docs/RELEASING.md](https://github.com/zhangzibo/fidetype/blob/main/docs/RELEASING.md).
 - Optional: an IIFE bundle for the offline demo (`demo/index.html` works from `file://`, which cannot load ES modules).
 - FEP-0002: a full TypeScript trust layer (decoding and policy) is not part of this SDK.
 - The parity fuzz mutates JSON vectors only, not NPZ files.

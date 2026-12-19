@@ -74,7 +74,7 @@ The Rust loader is strict, so a device never applies a newer or damaged bundle i
 
 ## Step 2: decide on the device
 
-Add the crate (`fidetype = { version = "0.1", default-features = false }` for firmware; see the [Rust SDK](../sdk/rust/README.md)):
+Add the crate (`fidetype = { version = "0.2", default-features = false }` for firmware; see the [Rust SDK](../sdk/rust/README.md)):
 
 ```rust
 use fidetype::trust_core::{Action, Hypothesis, TrustCore};

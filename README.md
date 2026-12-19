@@ -173,7 +173,7 @@ print(guard(my_decoder("", signal=False)).action)       # withhold
 | **Collector** | Alpha | One service that connects inputs, processing and outputs from one config file |
 | **AAC bridge** | Development | `fidetype aac-bridge` sends committed text to a local AAC app and marks partial sentences. See the [replay demo and AsTeRICS Grid setup](docs/aac-bridge.md). |
 | **Benchmark** | Alpha | Scores neural text entry from NTS files on public datasets, with a leaderboard |
-| **NTS format and conformance suite** | Release Candidate | The NTS 1.0 RC4 draft, open for comment, with test vectors |
+| **NTS format and conformance suite** | Release Candidate | The NTS 1.0 RC5 draft, open for comment, with test vectors |
 | **Pretrained decoders** | Development | The loader and model cards work; the weights are not downloadable yet |
 
 **NTS** (NeuralTextStream) is the open file and stream format that Fidetype uses for decoder output. The levels are defined in the [glossary](docs/glossary.md#status-levels). The checks for each level are in [maturity levels](docs/maturity-levels.md).
@@ -209,7 +209,7 @@ Use [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button),
 @software{fidetype,
   author  = {Zhang, Zibo},
   title   = {Fidetype: open-source toolkit for brain and body-signal typing},
-  version = {0.1.0},
+  version = {0.2.0},
   year    = {2026},
   url     = {https://github.com/zhangzibo/fidetype},
   license = {Apache-2.0}

@@ -23,7 +23,7 @@ Each SDK has its own [semver](https://semver.org/) version. One SDK can release 
 | **1.x and later** | a breaking API change | a new feature, a new spec minor version or profile | a bug fix |
 
 - A breaking change to a public name follows the deprecation rule of [versioning.md](versioning.md#3-the-deprecation-rule-for-0x): the old name keeps working, with a warning, for at least one minor release before it is removed. The changelog marks the deprecation in `### Deprecated` and the removal with **Breaking (0.x):** ([versioning.md section 5](versioning.md#5-changelog-entries)).
-- In 0.x, users must pin the minor version (`fidetype~=0.1.0`, `"@fidetype/sdk": "~0.1.0"`, `fidetype = "0.1"` in Cargo, which Cargo reads as `>=0.1.0, <0.2.0`).
+- In 0.x, users must pin the minor version (`fidetype~=0.2.0`, `"@fidetype/sdk": "~0.2.0"`, `fidetype = "0.2"` in Cargo, which Cargo reads as `>=0.2.0, <0.3.0`).
 - A change in a verdict on a golden vector is a **breaking** change, unless the spec changed the rule (then it follows section 1.2).
 - Pre-releases use the registry form: Python `0.2.0rc1`, npm and Cargo `0.2.0-rc.1`.
 - A version number is never reused. To fix a bad release, publish a new patch version. Yank (PyPI, crates.io) or deprecate (npm) the bad one; do not delete it.
@@ -31,7 +31,7 @@ Each SDK has its own [semver](https://semver.org/) version. One SDK can release 
 ### 1.2 SDK versions and spec versions
 SDK versions are separate from spec versions (spec section 11.7). The rules:
 
-- **SDK-V1.** Each SDK release lists, in its changelog entry, the spec versions it reads and writes and the profiles it claims. The matrix in spec section 11.7 ([spec/nts-1.0-rc4.md](../spec/nts-1.0-rc4.md#117-sdk-and-spec-compatibility-matrix)) is updated in the same pull request.
+- **SDK-V1.** Each SDK release lists, in its changelog entry, the spec versions it reads and writes and the profiles it claims. The matrix in spec section 11.7 ([spec/nts-1.0-rc5.md](../spec/nts-1.0-rc5.md#117-sdk-and-spec-compatibility-matrix)) is updated in the same pull request.
 - **SDK-V2.** Support for a new spec **minor** version (for example 1.1) is an SDK **minor** release. Readers already accept `"1.<minor>"` (VER-3), so old SDKs keep working on new streams.
 - **SDK-V3.** Support for a new spec **major** version (for example 2.0) is an SDK **major** release (or a minor release while the SDK is 0.x).
 - **SDK-V4.** A change of the **default written** `spec_version` (today `"0.1"`; later `"1.0"`) is a breaking change: it is a minor release in 0.x and a major release from 1.0.
