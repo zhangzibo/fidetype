@@ -6,14 +6,42 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-19 09:30 PST (records R-113: work done, publishing day, then a pause)
+
+**Where we are.** P19-19 is finished. The GPU is idle. No long-running jobs are active (the P19-19 launcher and `train-all` job ended; nothing to check, stop or resume). Main CI is green: the tests workflow passed at 3dca8a82 (run 50513910653).
+
+Done 2026-12-18/19:
+- **P19-19** (3dca8a82, [results](experiments/2026-12-18-p19-19-front-end/results.md)). Training 2026-12-18 23:08 to 2026-12-19 02:30, 3.332 GPU h of the 4.5 h cap. CPU eval 08:11-08:54. Arm A2 selected. H1 passes: H PER 0.3648 against 0.3861 (A0), difference -0.0213, upper bound -0.0165. Control C1 fails for A1-s1, A2-s0 and A2-s1 (shuffled PER 0.89, 0.84, 0.85; rule > 0.9). The next step (end-to-end on H, with an amendment that states how the C1 failure is handled) is parked until the owner re-evaluates.
+- **P19-21 / P19-07** (preprint 1 audit). Frozen pre-registration 11777ba7, results f616a8f7 on six data sets (includes the measured T15 audit that P19-07 waited for). Manuscript 8686dc9f. Paper fixes becfffbe (Table 1 related work, Fig. 1, supplement, references checked).
+- **P2-24** (1ea1b254): retry saves in the remaining writers. Pinned, self-hashing and audit-folder writers are left unchanged by design.
+- **P18-10** (525f3e18 CI causes; 32eda75a stale `sdk/c/Cargo.lock` after the 0.2.0 bump). Closed on the green run.
+- **P8-12** partial (038f0873, 15 launchers and 6 helpers). Stays open.
+- Publishing prepared, not yet published: release 0.2.0 (adcd8cea), Hugging Face model cards and uploader (0f1d29e6, D-60 c41f88d8), venues page and bioRxiv package (39d2dca3).
+
+**Owner steps today (2026-12-19), in order:**
+1. Upload the two pretrained models to Hugging Face.
+2. Claude commits the model URLs, updates `tests/test_pretrained.py` (willett manifest test) and `weights_status`, before any tag.
+3. Wait for green CI on that commit.
+4. Push the tags as in [docs/RELEASING](docs/RELEASING.md).
+5. Owner reviews the preprint 1 Discussion.
+6. Rebuild the preprint PDF (`papers/preprint1/biorxiv/`).
+7. Post to bioRxiv (submission sheet in the same folder).
+
+**Then a planned pause** to re-evaluate direction. Do not start new work during the pause unless the owner asks.
+
+Parked groups (do not start without the owner):
+- New GPU studies: P19-10 (UBM front end on SpanishBCBL) and the other D-53 runs; P19-19 next step.
+- Stronger-decoder rows.
+- Outside-data rows: P19-20 needs the CSL-EMG data.
+- PR and hosted-check rows (installer PR #4, proposal #5 after 2026-12-25, DCO, Pages).
+- P8-12 remainder.
+- Quiet-machine timing tests.
+
 ## Update 2026-12-18 11:20 PST (depth lane: P19-17 done, P19-19 queued)
 
 - Done today: P19-22, P19-18, P19-17 (word-level commit: test precision 0.735 at coverage 0.262). D-53: owner approved three GPU runs (P19-19, P19-10, P19-20 front end), one at a time after the preprint 1 audit.
 - Claude now also does breadth items (owner, 2026-12-18).
-- **Queued job: P19-19** (frozen `01363b69`). A detached launcher (`D:\bci-data\derived\p19-19-front-end\launch.ps1`) waits for the audit `DONE`, then runs `run.py train-all` on the GPU: 6 runs, cap 0.75 GPU h each.
-  - Check: `Get-Content D:\bci-data\derived\p19-19-front-end\launch.log`, and `<arm>-s<seed>\run.log`. Done when `TRAIN-DONE` exists; then run `run.py eval` (CPU, 1 thread).
-  - Stop: create a file `stop` in the running `<arm>-s<seed>` folder (checkpoint at the epoch end, exit 3).
-  - Resume: `C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-18-p19-19-front-end\run.py train-all` (skips finished runs; resumes from `ckpt.pt`). Remove the `stop` file first.
+- P19-19 job: finished 2026-12-19 (see the update above). The job entry was removed.
 
 ## Update 2026-12-17 23:50 PST (records R-112)
 

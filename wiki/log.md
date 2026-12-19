@@ -3412,3 +3412,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - bioRxiv: no endorsement; an affiliation is asked at registration (an independent-researcher rule is not stated); reanalysis of public data is in scope; licence CC BY 4.0 recommended; no posting of a paper already on another preprint server. The bioRxiv site rate-limited our fetches, so some rules come from its search-index text.
 - Plan: preprint 1 on bioRxiv now, then NeurIPS 2027 E&D (backup J Neural Eng, subscription route free); Paper 1 to TMLR (no arXiv needed); toolkit to JOSS after six months of public history.
 - Added a bioRxiv package for preprint 1: `papers/preprint1/biorxiv/` (PDF build script, 9-page PDF, owner submission sheet with seven items to fix before posting).
+
+## [2026-12-19] query | Records R-113: P19-19 results, preprint 1 audit closed, CI green
+
+- P19-19 done (3dca8a82): H1 passes (H PER 0.3648 against 0.3861, upper bound -0.0165). Control C1 fails for 3 of 6 runs (shuffled PER 0.89, 0.84, 0.85; rule > 0.9). 3.332 GPU h of 4.5. Next step parked.
+- P19-21 and P19-07 done: frozen audit results f616a8f7 on six data sets, including the measured T15 audit. Manuscript 8686dc9f; fixes becfffbe.
+- P2-24 done (1ea1b254). P18-10 done (525f3e18, 32eda75a; tests run 50513910653 passed). P8-12 partial (038f0873), open.
+- Gaps 281, 518, 525, 540 and 542 closed. Publishing prepared (adcd8cea, 0f1d29e6, 39d2dca3); owner publishes 2026-12-19, then a planned pause.

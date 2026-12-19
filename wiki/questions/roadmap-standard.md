@@ -534,7 +534,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **2026-12-17.** 1566ad03 (14:05:48 PST) adds bounded Windows replacement retries to six save paths across four historical runners. All 17 generated CPU review tests passed. fdd99843 protects EMG and logits saves. Review passed 23 generated EMG tests after repairs for missing labels and truncated markers, and five focused logits tests. 6500d29a protects shared parallel checkpoints, preprocessing and five historical runners. Review passed 21 shared publication tests after rollback and writer contention fixes, plus 28 historical tests. e870ae83 deferred retry imports in P11-09/11 so archived SDK reads still work. 8e69be38 covered seven EMG runners and dataset cache writes (26 generated tests). bdd49019 covered six CPU replay runners (18 tests), including two that load the checkout save helper by path without replacing the archived SDK. b4bbb455 covered profile and soak saves (nine tests). Re-review confirmed soak retry messages omit private paths and errors, and broken logging no longer reports failure after a successful save. Remaining work includes the M4-13 periodic evaluation cache and legacy one-shot helpers whose retirement is unconfirmed. Preserve pinned P11-14, P15-35/35b, F2-E3 for P15-26, P5-57, P13-24, P4-12 and P6-06 versions. Protect new versions before reuse, including the onset fit cache. Review direct training status writes separately and preserve exclusive directory renames. The static audit excluded depth studies and cannot establish full coverage.
 - **2026-12-15.** The P14-65 retry race fix in 6eff744a passed 16 tests and 12 independent probes. Automatic review rejected the local commit citing a prior Git hold. The owner later lifted the hold and the fix landed on main. The onset fit cache remains frozen under P4-12.
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. 0ffedd44 protects shared replay checkpoint publication. 9b14b727 extends bounded Windows retries to historical trainers and speed benchmarks. The onset fit cache still requires a separately reviewed change.
+- **Status:** `done` (2026-12-18). 1ea1b254 adds the bounded Windows retry to the remaining library and experiment writers. Pinned, self-hashing and audit-folder writers stay unchanged by design.
 - **2026-12-17 (R-109).** 8698eed2. Six legacy CPU writers use logged atomic replacement retries. The shared suite passed 32 generated checks. Remaining runners and frozen M4-13 coverage stay open.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
@@ -5801,7 +5801,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P18-07** | Speech synthesis output under the guard | P12-04, P17-01, P14-03 | parked |
 | **P18-08** | Standards submission package for NTS | P1 (1.0 Stable), P7-02, P9-01, P9-03 | todo |
 | **P18-09** | Standards body work item | P18-08, outside sponsors | **externally blocked** |
-| **P18-10** | Make main CI green before release (D-32) | all other roadmap work | in_progress |
+| **P18-10** | Make main CI green before release (D-32) | all other roadmap work | done |
 | **P18-11** | Cross-body model design note on the UBM code (D-34) | P18-04 | in_progress |
 
 #### P18-01 Open low-cost EMG wristband reference design
@@ -5856,7 +5856,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P18-10 Make main CI green before release
 - **2026-12-17 (R-110).** bcdb510c reuses the blank Chromium startup tab. One generated check and two probes passed. Hosted verification remains pending. Run 50194672542 also exposed parity vector e07-motion-after-stop-m3, deferred to P1.
 - **Gap:** 518 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records). Follow-up of P2-31.
-- **Status:** `in_progress` (2026-12-15). Fixes in 6bcc8bbc address the ACK closure race and guard against invalid welcome and ACK messages. All 58 focused checks and both independent sets (33 and 12) passed locally. The WebSocket typing fix passed 672 independent comparisons. Isolated mypy reported zero new and zero stale diagnostics against the 855-entry baseline. Hosted verification remains open. End-of-roadmap item. **Progress 2026-12-13:** `00cdc335` (2026-12-12) fixes the four remaining failures of the tests workflow. The macOS fix is not verified. The item is done only when CI shows every job green on `main`.
+- **Status:** `done` (2026-12-19). 525f3e18 fixes the causes of the red main CI. 32eda75a refreshes the stale `sdk/c/Cargo.lock` after the 0.2.0 version bump. The tests workflow passed on `main` at 3dca8a82 (run 50513910653).
 - **2026-12-17 (R-109).** 8698eed2. Separate decision output fixes the TD-4 live-kt and macOS failures seen in run 50177965132. Two failed reviews found output aliases, then Windows trailing dots and spaces. Both fixes passed review and 18 local checks. Chromium startup and hosted verification remain open.
 - **Priority:** high (for the end phase).
 - **Serves:** maintainers, release managers, outside contributors.
@@ -5955,7 +5955,7 @@ Current depth and showcase queue, in order:
 | **P19-04** | One real path end to end | P19-01, P19-02 | todo |
 | **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06 (done), D-36 (decided), runner (done), P19-12 (done), P19-13 (done), owner final GPU OK (given) | done (D1; T15 control C-V) |
 | **P19-06** | Per-person input layer on the frozen T15 decoder (under P19-01) | P19-01 | done |
-| **P19-07** | No-brain audit tool and Gaussian-noise control (under P19-02) | P15-16 | in_progress |
+| **P19-07** | No-brain audit tool and Gaussian-noise control (under P19-02) | P15-16 | done |
 | **P19-08** | Label-free self-teaching behind the update gate (under P19-03) | P15-91, pre-registration | in_progress |
 | **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | download (done), P19-07, D-37 (decided), P19-15 (done) | done |
 | **P19-10** | Frozen UBM front end on SpanishBCBL (under P19-02) | pre-registration | todo |
@@ -5967,9 +5967,9 @@ Current depth and showcase queue, in order:
 | **P19-16** | Length-matched null in the no-brain audit (under P19-07; gap 537) | P19-07, P19-09 step 3 | done |
 | **P19-17** | Word- or phrase-level commit on the Gaddy path (under P19-09; gap 538) | P19-09 step 3, pre-registration | done |
 | **P19-18** | Context-aware guard risk (under P19-09; gap 539) | P19-09 step 3, pre-registration | done |
-| **P19-19** | Stronger Gaddy front end under a new pre-registration (under P19-09; gap 540) | P19-09 step 3, P19-16, pre-registration, owner GPU approval | todo |
+| **P19-19** | Stronger Gaddy front end under a new pre-registration (under P19-09; gap 540) | P19-09 step 3, P19-16, pre-registration, owner GPU approval | done |
 | **P19-20** | Second person or second dataset for the EMG path (under P19-09; gap 541) | P19-09 step 3, pre-registration, data choice | todo |
-| **P19-21** | Preprint 1: signal vs language-model share audit across datasets (gap 542) | P19-07, P19-16, pre-registration | in_progress |
+| **P19-21** | Preprint 1: signal vs language-model share audit across datasets (gap 542) | P19-07, P19-16, pre-registration | done |
 | **P19-22** | Error/surprise signal pilot on Podcast ECoG (gap 543) | Podcast ECoG download, pre-registration | done |
 | **P19-23** | Optional: MEG-MASC subset download (gap 544) | owner decision | todo |
 | **P19-24** | Wiki: research briefings 2026-12-13 ingested (gap 545) | none | done |
@@ -6035,7 +6035,7 @@ Current depth and showcase queue, in order:
 
 #### P19-07 No-brain audit tool and Gaussian-noise control
 - **Gap:** 525 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-02.
-- **Status:** `in_progress` (2026-12-10). `dfce93cf` (2026-12-10) adds the tool `fidetype audit no-brain` (`src/fidetype/benchmark/no_brain.py`, `docs/no-brain-audit.md`, tests; the cold review passed after fixes). It runs six conditions: real, zeroed, Gaussian noise, phase-randomised, shuffled and context-swapped. It reports CER, WER, BLEU-1, retrieval against chance, guard rates and the language-model-only share. First run ([results](../../experiments/2026-12-10-no-brain-audit/results.md), exploratory): `willett-hw` handwriting decoder, 80 test sentences, three pipelines (greedy, LM beam, LM-readout guard). All three pass: `lm_share` -0.026 / -0.029 / -0.116; no null-condition retrieval interval is above 0.5; the guard withholds on all 240 zeroed, noise and phase items. The hallucination benchmark page links to the audit. 2026-12-12. The Gaussian-noise control in the hallucination benchmark passed final independent review for word overlap and retrieval. The T15 adapter passed synthetic tests and independent review. The measured T15 CPU audit is waiting for a quiet RAM window. [T15 run instructions](../../experiments/2026-12-10-no-brain-audit/t15-run.md). Follow-up from the results page: an LLM-backed pipeline (word- or sentence-level LLM rescorer), where the motivating papers show high no-signal scores. 2026-12-12: the P19-09 step-3 audit shows a length shortcut (`noise` retrieval 0.704); the length-matched null is the new item [P19-16](#p19-16-length-matched-null-in-the-no-brain-audit).
+- **Status:** `done` (2026-12-18). The measured T15 audit ran inside the frozen preprint 1 audit ([P19-21](#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets)); f616a8f7 commits `t15-tool.json`, `t15-report.json` and `t15-words.json`. The Gaussian-noise control and the tool reviews passed earlier (2026-12-11 and 2026-12-12).
 - **Review update (2026-12-12).** The SQLite checkpoint hard-link fix passed synthetic recheck for the database and sidecars in rollback-journal and WAL modes. The measured T15 CPU audit awaits a quiet RAM window. [Checkpoint review](../../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-t15-checkpoint-review.md)
 - **Review update (2026-12-12).** Bounded-memory T15 mode passed review on generated CPU inputs. All 13 focused rechecks passed, with identical eager and streamed reports on valid inputs. The checkpoint privacy recheck passed. In both rollback-journal and WAL modes, the guard rejected hard links on the database and each journal, WAL and shared-memory sidecar before opening SQLite. All eight outside files kept their original bytes. The generated suite had 14 passes. Eight file-symlink cases skipped because the Windows account lacked the required privilege. The real T15 audit has not launched. Production peak memory remains unmeasured. [Bounded-mode review](../../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-bounded-t15-review.md) [Checkpoint review](../../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-t15-checkpoint-review.md)
 - **Priority:** high.
@@ -6152,7 +6152,7 @@ Current depth and showcase queue, in order:
 
 #### P19-19 Stronger Gaddy front end under a new pre-registration
 - **Gap:** 540 of the [open-gap list](open-gaps.md) (added 2026-12-12 by records). Under P19-09.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-19). 3dca8a82, [results](../../experiments/2026-12-18-p19-19-front-end/results.md). 6 runs, 3.332 GPU h of the 4.5 h cap. Selected arm A2. **H1 passes**: H PER 0.3648 against 0.3861 for A0 (difference -0.0213, one-sided 95 % upper bound -0.0165). **Control C1 fails** for 3 of 6 runs (time-shuffled H PER 0.89, 0.84 and 0.85 against the rule > 0.9). One speaker. The next step (end-to-end path on H, under a dated amendment that states how the C1 failure is handled) is parked until the owner re-evaluates direction.
 - **Priority:** medium.
 - **Depends on:** P19-09 step 3; [P19-16](#p19-16-length-matched-null-in-the-no-brain-audit) (so that C3 is interpretable); a new pre-registration; owner GPU approval (D-37 covered about 5 GPU h for F1g only; the larger front end, 36-72 GPU h, is still an open option in the [plan](../../experiments/2026-12-11-gaddy-emg-path/plan.md)); a held-out set that is not the used test split.
 - **Source:** P19-09 step-3 [results](../../experiments/2026-12-11-gaddy-emg-path/results-step3.md), section 5, next step 4. Test PER 0.3639 is the main limit on WER and on exact sentences.
@@ -6169,7 +6169,7 @@ Current depth and showcase queue, in order:
 
 #### P19-21 Preprint 1: signal vs language-model share audit across datasets
 - **Gap:** 542 of the [open-gap list](open-gaps.md) (added 2026-12-13 by records, D-39). Showcase target 1.
-- **Status:** `in_progress` (plan and pilot stage started 2026-12-15). Work order position (b). Done so far: plan `a346cd99`, owner answers [D-40](decision-queue.md#decided) (`cce705db`), literature check `094d7467` (novelty holds in a narrowed form), adapters for T12, emg2qwerty and SpanishBCBL MEG `8094883b`. Next: update the plan with the narrowed claim, re-review the adapters, run a pilot on non-test items, then freeze the pre-registration.
+- **Status:** `done` (2026-12-18). Frozen pre-registration 11777ba7 (amendment A1 f6d98572). f616a8f7 commits the audit results on six data sets (T15, T12, handwriting, Gaddy EMG, emg2qwerty, SpanishBCBL MEG). H1 is not shown (pooled delta +0.017, 95 % CI [-0.031, 0.064]). H2 holds for MEG typing (delta +0.065, Holm p 0.027). Manuscript 8686dc9f; paper fixes becfffbe. Posting is on the paper track.
 - **Priority:** high.
 - **Depends on:** [P19-07](#p19-07-no-brain-audit-tool-and-gaussian-noise-control) (audit tool), [P19-16](#p19-16-length-matched-null-in-the-no-brain-audit) (length-matched null); a pre-registration first; data on disk (T15, T12, Gaddy, `willett-hw`, SpanishBCBL) and the new perceived-speech data ([Podcast ECoG](../entities/podcast-ecog-dataset.md); [MEG-MASC](../entities/meg-masc-dataset.md) only if [P19-23](#p19-23-optional-meg-masc-subset-download) is approved).
 - **Source:** [D-39](decision-queue.md#decided); `references/briefings/2026-12-13-landscape-and-error-signals.md`, `references/briefings/2026-12-13-ubm-datasets-for-niche.md`.
