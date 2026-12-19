@@ -66,19 +66,8 @@ const isIntentTd = (e: Record<string, unknown>): boolean => get(e, "type") === "
 const lineOf = (e: Record<string, unknown>): unknown => (has(e, "_line") ? e._line : "?");
 const sessionKey = (e: Record<string, unknown>): string => JSON.stringify(has(e, "session") ? e.session : "");
 
-/**
- * Python `math.sqrt(sum(float(v) ** 2 for v in xs))`. Python raises OverflowError when a square
- * overflows (any exception is a rejection); here that gives null.
- */
-function norm(xs: number[]): number | null {
-  let s = 0;
-  for (const v of xs) {
-    const q = v * v;
-    if (!Number.isFinite(q)) return null;
-    s += q;
-  }
-  return Math.sqrt(s);
-}
+/** Python `math.hypot(*xs)`: no overflow on large finite components (an overflowing result is Infinity). */
+const norm = (xs: number[]): number => Math.hypot(...xs);
 
 /** The parsed form of a valid declaration (only the fields the event rules need). */
 export interface ControlDeclaration {
@@ -355,7 +344,7 @@ export function engagedAfter(e: Record<string, unknown>, stopEng: number | null)
   const reasons = Array.isArray(get(e, "reasons")) ? (e.reasons as unknown[]) : [];
   // VER-8: an unknown state or action is a no-motion decision; the control is not engaged; the latch is kept.
   if (isUnknown(get(e, "state"), STATES) || isUnknown(get(e, "action"), TRUST_ACTIONS)) return [false, stopEng];
-  if (get(e, "state") === "stop") return [false, isInt(e, "engagement") ? (eng as number) : -1];
+  if (get(e, "state") === "stop") return [false, Math.max(stopEng ?? -1, isInt(e, "engagement") ? (eng as number) : -1)];
   if (!isInt(e, "engagement") || (eng as number) < 1 || reasons.includes("not_engaged") || reasons.includes("disengaged")) return [false, stopEng];
   if (stopEng !== null && (eng as number) <= stopEng) return [false, stopEng];
   return [true, null];
@@ -368,16 +357,17 @@ export function engagedAfter(e: Record<string, unknown>, stopEng: number | null)
  * checks (`safetyErrors` adds them).
  */
 export class ControlSafety {
-  // session -> engagement of the latched stop (-1 if not an integer); absent = not stopped (Python None).
+  // session -> highest engagement of a latched stop (-1 if not an integer); absent = never stopped (Python None).
+  // The latch is kept across a re-engagement: a stale counter authorizes neither motion (CTL-S5) nor a click (CTL-S7).
   private stopped = new Map<string, number>();
   // CTL-S7: session -> engaged after its last control decision. Absent = no control decision yet (no check).
   private engaged = new Map<string, boolean>();
-  private s7Stop = new Map<string, number | null>();
 
   /** The errors of one event (a `trust_decision` of any profile; other events give no error). */
   push(e: Record<string, unknown>): string[] {
     const errs: string[] = [];
     if (get(e, "type") !== "trust_decision") return errs;
+    if (has(e, "session") && typeof e.session !== "string") return errs; // Reported by the format check.
     const sid = sessionKey(e);
     const n = lineOf(e);
     if (!isControl(e)) {
@@ -386,17 +376,13 @@ export class ControlSafety {
       }
       return errs;
     }
-    const [eg, ls] = engagedAfter(e, this.s7Stop.has(sid) ? (this.s7Stop.get(sid) as number | null) : null);
-    this.engaged.set(sid, eg);
-    this.s7Stop.set(sid, ls);
     const stopped = this.stopped;
+    const [eg, ls] = engagedAfter(e, stopped.has(sid) ? (stopped.get(sid) as number) : null);
+    this.engaged.set(sid, eg);
+    if (ls !== null) stopped.set(sid, ls);
     const vel = get(e, "velocity");
     if (!(Array.isArray(vel) && vel.every(isFinNum))) return errs;
     const sp = norm(vel as number[]);
-    if (sp === null) {
-      errs.push(`line ${n}: velocity too large (Python OverflowError)`);
-      return errs;
-    }
     const act = get(e, "action");
     const st = get(e, "state");
     const eng = get(e, "engagement");
@@ -410,22 +396,16 @@ export class ControlSafety {
       const vmax = get(e, "v_max");
       if (isFinNum(vmax) && sp > vmax * (1 + SPEED_TOL) + SPEED_TOL) errs.push(`line ${n}: speed ${sp} above v_max ${vmax} (rule 3)`);
       if (sp === 0) errs.push(`line ${n}: a COMMIT with zero velocity (use hold) (rule 1)`);
-      if (stopped.has(sid) && numEq(eng, stopped.get(sid) as number)) errs.push(`line ${n}: motion after a stop without a new engagement (rule 5)`);
+      if (stopped.has(sid) && isInt(e, "engagement") && (eng as number) <= (stopped.get(sid) as number)) errs.push(`line ${n}: motion after a stop without a new engagement (rule 5)`);
       const raw = get(e, "raw");
       if (has(e, "raw") && Array.isArray(raw) && raw.every(isFinNum) && isFinNum(gain)) {
         const rs = norm(raw as number[]);
-        if (rs === null) {
-          errs.push(`line ${n}: raw too large (Python OverflowError)`);
-          return errs;
-        }
         const auth = has(e, "authority") ? e.authority : 1.0;
-        if (rs > 0 && numEq(auth, 1) && sp > rs * (1 + SPEED_TOL) + SPEED_TOL) {
+        if (numEq(auth, 1) && sp > rs * (1 + SPEED_TOL) + SPEED_TOL) {
           errs.push(`line ${n}: output faster than the decoder output at full authority (rule 6)`);
         }
       }
     }
-    if (st === "stop") stopped.set(sid, isInt(e, "engagement") ? (eng as number) : -1);
-    else if (act === "COMMIT" && isInt(e, "engagement") && stopped.has(sid) && eng !== stopped.get(sid)) stopped.delete(sid);
     return errs;
   }
 }

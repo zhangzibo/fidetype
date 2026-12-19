@@ -185,7 +185,7 @@ def publication_lock(target: Path) -> Iterator[None]:
     """
     lock = target.with_name("." + target.name + ".lock")
     with lock.open("a+b") as fh:
-        if os.name == "nt":
+        if sys.platform == "win32":  # Same test as os.name == "nt"; type checkers narrow on it.
             import msvcrt
 
             fh.seek(0)

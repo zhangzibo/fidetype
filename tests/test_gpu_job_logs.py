@@ -107,7 +107,8 @@ def test_other_jobs_and_foreground_exceptions():
     core = config(key)
     assert core["cap_core_h"] == 10
     assert 2 + len(core["seeds"]) * (3 * len(core["ks"]) + 1) + 3 == 31 and "**31**" in row(key)
-    assert "for attempt in (0, 1)" in entry(key).with_name("mpd.py").read_text(encoding="utf-8")
+    # One retry at most, counted across restarts (49d3c013 persists broken_count).
+    assert 'for attempt in range(progress["broken_count"], 2)' in entry(key).with_name("mpd.py").read_text(encoding="utf-8")
     key = "p2-67-plan-b-resume-01"
     probe = entry(key).with_name("check_resume.py").read_text(encoding="utf-8")
     assert "STEPS = 4" in probe and "fixture.f3s.slot_run(" in probe

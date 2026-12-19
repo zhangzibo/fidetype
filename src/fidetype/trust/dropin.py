@@ -2720,12 +2720,12 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
         lp = g0._last_lp
         st = H.GroundingStats(0.0, ())
         if grounding is not None:
+            got: H.GroundingStats | None
             if strict_evidence:
-                st = grounding.stats(lp, r0.text, strict_evidence=True) if lp is not None else None
+                got = grounding.stats(lp, r0.text, strict_evidence=True) if lp is not None else None
             else:
-                st = grounding.stats(lp, r0.text) if lp is not None else None
-            if st is None:
-                st = H.UNGROUNDED
+                got = grounding.stats(lp, r0.text) if lp is not None else None
+            st = H.UNGROUNDED if got is None else got
         wrong = _bound_wrong(g0, r0.text, t)
         fluent = H.is_fluent(r0.text, llm, thr) if wrong else False
         fb = g_inf._decide_quiet(x)

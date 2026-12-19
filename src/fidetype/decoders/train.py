@@ -343,9 +343,10 @@ def _train(keep_awake_on: bool, cfg: dict[str, Any], run_dir: str | Path | None 
         sched.load_state_dict(ckpt["scheduler"])
         state.update(ckpt["state"])
         set_rng_state(ckpt["rng"])
-        if state["step_in_epoch"] > 0 and "running" in ckpt:
+        mid_epoch = int(state["step_in_epoch"] or 0) > 0
+        if mid_epoch and "running" in ckpt:
             resume_running = (float(ckpt["running"]["loss"]), int(ckpt["running"]["n"]))
-        elif state["step_in_epoch"] > 0:
+        elif mid_epoch:
             log.log("warning: latest.pt has no running epoch loss (pre P2-84); this epoch's mean covers resumed steps only")
         log.log(f"resumed from {latest} at epoch {state['epoch']} step {state['global_step']}")
     else:

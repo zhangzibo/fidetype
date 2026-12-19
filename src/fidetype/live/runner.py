@@ -56,7 +56,7 @@ import math
 import sys
 import time
 from dataclasses import dataclass, field
-from typing import IO, Any, Callable
+from typing import IO, Any, Callable, cast
 
 import numpy as np
 
@@ -670,8 +670,9 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
                        decoder_name=model.name, decoder_version=model.version, causal=True,
                        lookahead_s=model.post_s, weights_sha256=model.weights_sha256 or None, stream_id=new_recording_id(),
                        adapter_name=ADAPTER_NAME, adapter_version=__version__, extra=extra)
-    kw = dict(vocab=list(KEY_VOCAB), source=f"fidetype.live/{source_kind}", vocab_type="key", blank_id=None,
-              latency=model.post_s, meta=meta)
+    kw: dict[str, Any] = dict(vocab=list(KEY_VOCAB), source=f"fidetype.live/{source_kind}", vocab_type="key",
+                              blank_id=None, latency=model.post_s, meta=meta)
+    tee: EventTee | None
     if hasattr(target, "write"):
         tee = target if isinstance(target, EventTee) else None
         own = False
@@ -698,7 +699,7 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
                 if own and tee is not None:
                     tee.finish()
 
-    sw = _SplitWriter(tee if tee is not None else target, **kw)
+    sw = _SplitWriter(cast(IO[str], tee) if tee is not None else target, **kw)  # EventTee is a text sink
     sw.stream_id = meta.get("stream.id")
     sw.stream_id_kind = "recording"
     return sw

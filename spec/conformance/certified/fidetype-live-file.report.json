@@ -2,7 +2,7 @@
  "schema": "fidetype.nts-conform.report/1",
  "tool": "nts-conform",
  "tool_version": "0.2.0",
- "spec": "NTS 1.0 RC4 (draft)",
+ "spec": "NTS 1.0 RC5 (draft)",
  "kit_version": "0.2.0",
  "level": "core",
  "ok": true,
@@ -43,7 +43,7 @@
     "pass": 50,
     "fail": 0,
     "warn": 0,
-    "skip": 19
+    "skip": 20
    },
    "rules": {
     "CNF-3": "pass",
@@ -80,6 +80,7 @@
     "HYP-5": "pass",
     "MET-1": "pass",
     "MET-11": "pass",
+    "MET-12": "pass",
     "MET-2": "pass",
     "MET-3": "pass",
     "MET-4": "pass",
@@ -399,7 +400,8 @@
      "rules": [
       "MET-1",
       "MET-7",
-      "MET-11"
+      "MET-11",
+      "MET-12"
      ],
      "check": "NTS-META-TYPES",
      "profile": "v0.1",

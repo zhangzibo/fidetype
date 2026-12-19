@@ -123,6 +123,7 @@ pub fn segment_errors(events: &[Map]) -> Vec<String> {
                         errs.push(format!("line {}: segment_end reason must be a string (SEG-6)", n));
                     }
                 }
+                last_frame_t = f64::NEG_INFINITY; // SEG-4 compares only against frames of this segment.
             }
             _ => {}
         }

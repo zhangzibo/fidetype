@@ -80,6 +80,7 @@ export function segmentErrors(events: Ev[]): string[] {
         errs.push(`line ${n}: segment_end unit ${repr(e.unit)} is not one of ${repr(SEGMENT_UNITS)}`);
       }
       if (has(e, "reason") && typeof e.reason !== "string") errs.push(`line ${n}: segment_end reason must be a string (SEG-6)`);
+      lastFrameT = -Infinity; // SEG-4 compares only against frames of this segment.
     }
   }
   return errs;

@@ -313,19 +313,20 @@ test("commitExtent follows the reference rules", () => {
 
 // --- review fixes -------------------------------------------------------------------------------------------
 
-test("a commit with an invalid word count is withheld: nothing typed", () => {
+test("a commit with an invalid word count is rejected: nothing typed", () => {
   const { push, box, container } = setup();
-  const bad = ["2", 2.5, -1, true, Infinity, [2]];
+  // NTS 1.0 RC5 types the counts (TD-F2, vectors F70-F76): an invalid count makes the decision invalid.
+  const bad = ["2", 2.5, -1, true, Infinity, [2], null];
   bad.forEach((k, i) => push(commit(i + 1, "please call my mother", { n_words_committed: k, n_words_top1: 4 })));
   push(commit(bad.length + 1, "turn on the light", { n_words_committed: 4, n_words_top1: "4" }));
   // even a complete: true mark does not make the unknown count safe to type
   push(commit(bad.length + 2, "open the door", { complete: true, n_words_committed: "3", n_words_top1: 3 }));
   assert.equal(box.state.text, "");
-  assert.equal(box.state.entries.length, bad.length + 2);
-  for (const e of box.state.entries) assert.equal(e.kind, "withheld");
+  assert.equal(box.state.entries.length, 0);
+  assert.equal(box.state.ignored, bad.length + 2);
   assert.doesNotMatch(container.textContent, /please call|turn on|open the door/);
-  // a null count is absent: the commit is typed
-  push(commit(bad.length + 3, "hello there", { n_words_committed: null }));
+  // an absent count: the commit is typed
+  push(commit(bad.length + 3, "hello there"));
   assert.equal(box.state.text, "hello there");
 });
 
@@ -381,10 +382,15 @@ test("a bigint word count is valid: the commit is cut to it, even with complete:
   assert.equal(box.state.entries[2].wordsTotal, 3);
 });
 
-test("an unknown extent is read as a prefix, not a full sentence", () => {
+test("an unknown extent is never typed as a full sentence", () => {
   const { push, box } = setup();
+  // NTS 1.0 RC5 (TD-F2): complete must be a boolean, so the decision is invalid and nothing is typed.
   push(commit(1, "maybe this", { complete: "unknown" }));
-  assert.equal(box.state.entries[0].kind, "prefix");
+  assert.equal(box.state.entries.length, 0);
+  assert.equal(box.state.ignored, 1);
+  assert.equal(box.state.text, "");
+  // commitExtent alone still reads an unknown mark as a prefix.
+  assert.equal(commitExtent({ type: "trust_decision", action: "COMMIT", is_final: true, complete: "unknown" }), "prefix");
 });
 
 test("a push and a user action in one batch both survive", () => {
@@ -522,11 +528,13 @@ test("words are counted with the Python white-space set", () => {
   assert.equal(box.state.text, "call a b");
 });
 
-test("large word counts that round to the same number are shown as a prefix, never a full sentence", () => {
+test("large word counts that round to the same number are never shown as a full sentence", () => {
   const { push, box } = setup();
   // Python: 9007199254740992 < 9007199254740993, a prefix commit; JavaScript rounds both to 2^53.
+  // NTS 1.0 RC5 (GEN-10, TD-F2, vector F75): counts above 2^53 - 1 are invalid, so nothing is typed.
   push(JSON.stringify(commit(1, "please call")).replace("}", ', "n_words_committed": 9007199254740992, "n_words_top1": 9007199254740993}'));
-  assert.equal(box.state.entries[0].kind, "prefix");
+  assert.equal(box.state.entries.length, 0);
+  assert.equal(box.state.text, "");
   assert.equal(commitExtent(JSON.parse('{"type": "trust_decision", "action": "COMMIT", "is_final": true, "n_words_committed": 9007199254740992, "n_words_top1": 9007199254740993}')), "prefix");
 });
 

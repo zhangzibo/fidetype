@@ -273,9 +273,9 @@ class CommitGrounding:
             top_two = np.partition(lp, -2, axis=1)[:, -2:]
             peaks = top_two[:, 1] - top_two[:, 0] > 1e-6
             supported = set()
-            for t in np.flatnonzero(peaks & (path % 2 == 1)):
-                k = int(path[t] // 2)
-                if lp[t, labels[k]] == top_two[t, 1]:
+            for i in np.flatnonzero(peaks & (path % 2 == 1)):
+                k = int(path[i] // 2)
+                if lp[i, labels[k]] == top_two[i, 1]:
                     supported.add(k)
             if any(k not in supported for k, word in enumerate(widx) if word >= 0):
                 return UNGROUNDED

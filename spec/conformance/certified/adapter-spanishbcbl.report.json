@@ -2,7 +2,7 @@
  "schema": "fidetype.nts-conform.report/1",
  "tool": "nts-conform",
  "tool_version": "0.2.0",
- "spec": "NTS 1.0 RC4 (draft)",
+ "spec": "NTS 1.0 RC5 (draft)",
  "kit_version": "0.2.0",
  "level": "core",
  "ok": true,
@@ -36,10 +36,10 @@
    "stream_level": "provenance",
    "covers": [],
    "counts": {
-    "pass": 52,
+    "pass": 53,
     "fail": 0,
     "warn": 0,
-    "skip": 16
+    "skip": 17
    },
    "rules": {
     "CNF-3": "pass",
@@ -74,6 +74,7 @@
     "HDR-9": "pass",
     "MET-1": "pass",
     "MET-11": "pass",
+    "MET-12": "pass",
     "MET-2": "pass",
     "MET-3": "pass",
     "MET-5": "pass",
@@ -392,7 +393,8 @@
      "rules": [
       "MET-1",
       "MET-7",
-      "MET-11"
+      "MET-11",
+      "MET-12"
      ],
      "check": "NTS-META-TYPES",
      "profile": "v0.1",
@@ -400,7 +402,7 @@
      "keyword": "MUST",
      "clause": "4.1 / 4.2",
      "location": "",
-     "message": "21 defined key(s) checked"
+     "message": "23 defined key(s) checked"
     },
     {
      "outcome": "pass",
@@ -525,6 +527,19 @@
      "clause": "3.8",
      "location": "",
      "message": "absent (default trial)"
+    },
+    {
+     "outcome": "pass",
+     "rules": [
+      "TD-4"
+     ],
+     "check": "NTS-TD-INPUT",
+     "profile": "v0.1",
+     "level": "core",
+     "keyword": "MUST",
+     "clause": "1.0 RC4 6.1 (TD-4)",
+     "location": "",
+     "message": ""
     },
     {
      "outcome": "pass",
@@ -797,10 +812,10 @@
    "stream_level": "provenance",
    "covers": [],
    "counts": {
-    "pass": 52,
+    "pass": 53,
     "fail": 0,
     "warn": 0,
-    "skip": 16
+    "skip": 17
    },
    "rules": {
     "CNF-3": "pass",
@@ -835,6 +850,7 @@
     "HDR-9": "pass",
     "MET-1": "pass",
     "MET-11": "pass",
+    "MET-12": "pass",
     "MET-2": "pass",
     "MET-3": "pass",
     "MET-4": "pass",
@@ -1154,7 +1170,8 @@
      "rules": [
       "MET-1",
       "MET-7",
-      "MET-11"
+      "MET-11",
+      "MET-12"
      ],
      "check": "NTS-META-TYPES",
      "profile": "v0.1",
@@ -1162,7 +1179,7 @@
      "keyword": "MUST",
      "clause": "4.1 / 4.2",
      "location": "",
-     "message": "22 defined key(s) checked"
+     "message": "24 defined key(s) checked"
     },
     {
      "outcome": "pass",
@@ -1300,6 +1317,19 @@
      "clause": "3.8",
      "location": "",
      "message": "absent (default trial)"
+    },
+    {
+     "outcome": "pass",
+     "rules": [
+      "TD-4"
+     ],
+     "check": "NTS-TD-INPUT",
+     "profile": "v0.1",
+     "level": "core",
+     "keyword": "MUST",
+     "clause": "1.0 RC4 6.1 (TD-4)",
+     "location": "",
+     "message": ""
     },
     {
      "outcome": "pass",

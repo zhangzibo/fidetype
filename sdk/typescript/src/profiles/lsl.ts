@@ -283,7 +283,8 @@ export function makeMapping(settings: Record<string, unknown>, fixed: Partial<LS
   for (const [k, v] of Object.entries(settings)) {
     if (!Object.prototype.hasOwnProperty.call(MAPPING_DEFAULTS, k)) throw new TypeError(`LSLMapping got an unexpected keyword argument '${k}'`);
     if (Object.prototype.hasOwnProperty.call(fixed, k)) throw new TypeError(`LSLMapping got multiple values for keyword argument '${k}'`);
-    (m as unknown as Record<string, unknown>)[k] = k === "boundary_markers" && Array.isArray(v) ? [...v] : v;
+    // Python tuple(settings["boundary_markers"]): list items, string characters or object keys.
+    (m as unknown as Record<string, unknown>)[k] = k === "boundary_markers" ? [...pyIter(v)] : v;
   }
   if (!["auto", "log_probs", "probs", "logits"].includes(m.values)) throw new RangeError(`unknown values kind '${m.values}'`);
   if (!["receiver", "sender"].includes(m.clock)) throw new RangeError(`unknown clock '${m.clock}'`);

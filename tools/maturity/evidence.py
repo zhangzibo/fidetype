@@ -22,9 +22,11 @@ PYTHON_COMPONENTS = {"trust-layer", "python-sdk", "collector", "benchmark", "pre
 POLICY = "docs/versioning.md"
 DECLARATION = "A deprecated public name keeps working, with a warning, for at least one minor release before it is removed."
 KIT = "spec/conformance/kit"
-# At the commit that produced the three reports (ce7e0854), the index and the 36 tested
-# inputs had this digest. The reports themselves do not contain input digests.
-REPORTED_KIT = "2678a8ce021c5ac788902119271790c83e1a33260875a48765ecb0288b03b8a1"
+# When tools/conformance/certify.py last produced the three reports (NTS 1.0 RC5 kit of
+# 3d102a2f, re-certified for P18-10), the index and the 36 tested inputs had this digest.
+# The reports themselves do not contain input digests. A kit change makes the derived
+# state unknown until the reports are produced again and this digest is updated.
+REPORTED_KIT = "4883def91e88f2cd0795f46163b301dd1504d6262432adca32f5ecc45b25eaf3"
 # These signatures bind the local guide executions to their reviewed test bodies.
 # Guide and workflow placement are checked separately. Unrelated test edits are ignored.
 REVIEWED_TESTS = {
@@ -240,7 +242,7 @@ def quickstart(root, comp, workflow):
         test_body = re.search(r'(?ms)^test\("README writer quick start([^\n]*\n.*?^}\);)', text(root, path))
         enabled = ("npm run ci" in commands and "npm test" in [s.strip() for s in scripts["ci"].split("&&")]
                    and scripts["test"].startswith("node --test ") and "test/core.test.mjs" in scripts["test"].split()
-                   and test_body and sha256(test_body[0].encode()).hexdigest() == "09b5b636cbf4dbc611b5cdbd23cf96275f91eb4ba618ca133101c8deefb6b62c"
+                   and test_body and sha256(test_body[0].encode()).hexdigest() == "e8095fee413a5b404f094c3ad94cff6db62304e9e6bbe951adb90801f2f357f2"
                    and "### Write a stream" in contents)
     else:
         path = "tests/test_maturity_quickstarts.py"

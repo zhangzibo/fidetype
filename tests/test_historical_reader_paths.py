@@ -360,6 +360,11 @@ def test_replay_entry_cache_isolation(tmp_path, monkeypatch):
     for directory, name in ((replay, "run.py"), (common, "common.py")):
         directory.mkdir(parents=True)
         shutil.copyfile(EXPERIMENTS / directory.name / name, directory / name)
+    # run.py loads the shared publication helper (22be0b11), which loads the atomic replace helper.
+    shutil.copyfile(EXPERIMENTS / "_publication.py", replay.parent / "_publication.py")
+    atomic = tmp_path / "src/fidetype/utils/atomic.py"
+    atomic.parent.mkdir(parents=True)
+    shutil.copyfile(EXPERIMENTS.parent / "src/fidetype/utils/atomic.py", atomic)
     explicit = PureWindowsPath("D:/", "Users", "fixture", "bci-data", ROUNDED_SUFFIX).as_posix()
     (replay / "config.json").write_text(json.dumps({"rounded_streams": explicit}), encoding="utf-8")
     root = tmp_path / "data"

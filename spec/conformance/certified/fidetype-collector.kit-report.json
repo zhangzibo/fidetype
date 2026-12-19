@@ -3,7 +3,7 @@
  "tool": "nts-conform",
  "tool_version": "0.2.0",
  "validator": "fidetype-collector consume -q --profile {profile} --level {level} {path}",
- "spec": "NTS 1.0 RC4 (draft)",
+ "spec": "NTS 1.0 RC5 (draft)",
  "kit": "./spec/conformance/kit",
  "kit_version": "0.2.0",
  "passed": 36,

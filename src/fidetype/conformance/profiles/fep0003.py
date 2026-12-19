@@ -24,7 +24,7 @@ from __future__ import annotations
 import math
 from os import PathLike
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, TypeGuard
 
 from fidetype.conformance.checks import FAIL, PASS, SKIP, CheckResult
 from fidetype.conformance.io import StreamRejected
@@ -74,11 +74,11 @@ HOW_TO_USE = ("FEP-0003 profile. For each vector, load the file with your consum
               "actuate (final intent COMMITs only) and 'acted_texts' the FEP-0001 texts.")
 
 
-def _num(x: Any) -> bool:
+def _num(x: Any) -> TypeGuard[int | float]:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def _int(x: Any) -> bool:
+def _int(x: Any) -> TypeGuard[int]:
     return isinstance(x, int) and not isinstance(x, bool)
 
 
@@ -263,10 +263,11 @@ def td_final_errors(events: list[dict[str, Any]]) -> list[str]:
 def safety_errors(events: list[dict[str, Any]], *, check_history: bool = True) -> list[str]:
     """Section 6: null, threshold, confirmation and undo rules on final intent decisions."""
     errs = []
-    offers: dict[tuple[str, int], list[str]] = {}
-    used: set[tuple[str, int]] = set()
-    commits: dict[tuple[str, int], str] = {}
-    previous: dict[str, int] = {}
+    # Keys hold a session string and a JSON value (a non-integer reference never matches an integer unit).
+    offers: dict[tuple[str, Any], list[str]] = {}
+    used: set[tuple[str, Any]] = set()
+    commits: dict[tuple[str, Any], Any] = {}
+    previous: dict[str, Any] = {}
     for e in events:
         if not _is_intent(e) or e.get("is_final") is not True:
             continue

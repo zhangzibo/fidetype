@@ -427,6 +427,9 @@ pub fn td_intent_format_errors(e: &Map) -> Vec<String> {
     if act == Some("COMMIT") && !e.get("intent").is_str() {
         x.push("a COMMIT needs the committed intent (rule 3)".into());
     }
+    if !is_v01(e) && act == Some("COMMIT") && e.get("confirmed_via").as_str() == Some("feedback") && !e.get("p_top1").is_null() {
+        x.push("an explicit feedback COMMIT requires null p_top1 (NTS 7.3.5)".into());
+    }
     if let Some(i) = e.get_opt("intent") {
         if !i.is_str() {
             x.push("intent must be a string".into());
@@ -541,12 +544,18 @@ pub fn td_final_errors(events: &[Map]) -> Vec<String> {
     errs
 }
 
+/// The governing version of a decision is `"0.1"` (its `spec_version` is absent or `"0.1"`, VER-2).
+fn is_v01(e: &Map) -> bool {
+    e.get_opt("spec_version").map_or(true, |v| v.as_str() == Some("0.1"))
+}
+
 /// Section 6: null, threshold, confirmation and undo rules on final intent decisions.
 pub fn safety_errors(events: &[Map]) -> Vec<String> {
     let mut errs = Vec::new();
     let mut offers: BTreeMap<String, Vec<Value>> = BTreeMap::new();
     let mut used: BTreeSet<String> = BTreeSet::new();
     let mut commits: BTreeMap<String, Value> = BTreeMap::new();
+    let mut previous: BTreeMap<String, Value> = BTreeMap::new();
     let empty_sid = Value::str("");
     for e in events {
         if !is_intent(e) || !is_true(e.get("is_final")) {
@@ -555,11 +564,27 @@ pub fn safety_errors(events: &[Map]) -> Vec<String> {
         let n = line_of(e);
         let sid = e.get_opt("session").unwrap_or(&empty_sid);
         let unit = e.get("unit");
+        let sid_text = match sid.as_str() {
+            Some(s) if unit.is_int() => s.to_string(),
+            _ => continue, // Reported by the format check.
+        };
+        let prior = previous.insert(sid_text, unit.clone());
         let act = e.get("action").as_str();
-        if act == Some("OFFER") {
+        let armed = act == Some("OFFER") && is_true(e.get("confirm_required"));
+        if armed {
             if let Value::Arr(o) = e.get("offered") {
-                offers.insert(tuple_key(&[sid, unit]), o.clone());
+                // An armed OFFER arms only the offered entries equal to its intent (all of them when intent is absent).
+                let kept = o.iter().filter(|iid| e.get_opt("intent").map_or(true, |i| py_eq(i, iid))).cloned().collect();
+                offers.insert(tuple_key(&[sid, unit]), kept);
             }
+        }
+        let tolerance = if is_v01(e) { 1e-12 } else { 0.0 };
+        let below = match (e.get("p_top1"), e.get("threshold")) {
+            (Value::Num(p, _), Value::Num(thr, _)) => p.is_finite() && thr.is_finite() && *p < *thr - tolerance,
+            _ => false,
+        };
+        if armed && below {
+            errs.push(format!("line {}: armed OFFER below its threshold (INT-S3)", n));
         }
         if act != Some("COMMIT") {
             continue;
@@ -568,10 +593,9 @@ pub fn safety_errors(events: &[Map]) -> Vec<String> {
             errs.push(format!("line {}: COMMIT of a null intent (rule 1)", n));
         }
         let via_feedback = e.get("confirmed_via").as_str() == Some("feedback");
-        if let (Value::Num(p, _), Value::Num(thr, _)) = (e.get("p_top1"), e.get("threshold")) {
-            if !via_feedback && p.is_finite() && thr.is_finite() && *p < *thr - 1e-12 {
-                errs.push(format!("line {}: COMMIT with p_top1 {} below its threshold {} (rule 3)", n, num_text(*p), num_text(*thr)));
-            }
+        if !via_feedback && below {
+            let (p, thr) = (e.get("p_top1").as_f64().unwrap_or(0.0), e.get("threshold").as_f64().unwrap_or(0.0));
+            errs.push(format!("line {}: COMMIT with p_top1 {} below its threshold {} (rule 3)", n, num_text(p), num_text(thr)));
         }
         let sem = e.get("input").get("score_semantics");
         if str_in(sem, &["none", "power", "strength"]) && !via_feedback {
@@ -584,30 +608,34 @@ pub fn safety_errors(events: &[Map]) -> Vec<String> {
                 errs.push(format!("line {}: irreversible COMMIT without confirmation_of (rule 4)", n));
             } else if !offers.get(&key).map_or(false, |o| o.iter().any(|x| py_eq(x, e.get("intent")))) {
                 errs.push(format!(
-                    "line {}: confirmation_of {} is not an earlier final OFFER of {} (rule 4)",
+                    "line {}: confirmation_of {} is not an earlier armed OFFER of {} (INT-S4)",
                     n,
                     repr(rf),
                     repr(e.get("intent"))
                 ));
             } else if used.contains(&key) {
                 errs.push(format!("line {}: OFFER unit {} is confirmed twice (rule 4)", n, repr(rf)));
+            } else if !prior.as_ref().map_or(false, |p| py_eq(p, rf)) {
+                errs.push(format!("line {}: OFFER unit {} expired before confirmation (INT-S4)", n, repr(rf)));
             } else {
                 used.insert(key);
             }
         }
-        if let Some(u) = e.get_opt("undo_of") {
-            let key = tuple_key(&[sid, u]);
+        let undo = e.get("undo_of");
+        if e.get("role").as_str() == Some("undo") && !undo.is_int() {
+            errs.push(format!("line {}: undo COMMIT without undo_of (INT-S5)", n));
+        }
+        if undo.is_int() {
+            let key = tuple_key(&[sid, undo]);
             match commits.get(&key) {
-                None => errs.push(format!("line {}: undo_of {} is not an earlier final COMMIT (rule 5)", n, repr(u))),
+                None => errs.push(format!("line {}: undo_of {} is not an earlier final COMMIT (rule 5)", n, repr(undo))),
                 Some(rc) if rc.as_str() == Some("irreversible") => {
-                    errs.push(format!("line {}: undo_of {} targets an irreversible COMMIT (rule 5)", n, repr(u)))
+                    errs.push(format!("line {}: undo_of {} targets an irreversible COMMIT (rule 5)", n, repr(undo)))
                 }
                 _ => {}
             }
         }
-        if unit.is_int() {
-            commits.insert(tuple_key(&[sid, unit]), e.get("risk_class").clone());
-        }
+        commits.insert(tuple_key(&[sid, unit]), e.get("risk_class").clone());
     }
     errs
 }

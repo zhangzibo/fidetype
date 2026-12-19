@@ -253,6 +253,10 @@ export function tdIntentFormatErrors(e: Record<string, unknown>): string[] {
   if (!(isInt(e, "unit") && (e.unit as number) >= 0)) x.push("unit must be an integer >= 0");
   if (!(INTENT_ACTIONS as readonly unknown[]).includes(action) && !(newer && isUnknown(action, TRUST_ACTIONS))) x.push(`intent action ${repr(action)} is not one of ${repr(INTENT_ACTIONS)}`);
   if (action === "COMMIT" && typeof get(e, "intent") !== "string") x.push("a COMMIT needs the committed intent (rule 3)");
+  if ((has(e, "spec_version") ? e.spec_version : "0.1") !== "0.1" && action === "COMMIT"
+      && get(e, "confirmed_via") === "feedback" && get(e, "p_top1") !== null) {
+    x.push("an explicit feedback COMMIT requires null p_top1 (NTS 7.3.5)");
+  }
   if (has(e, "intent") && typeof e.intent !== "string") x.push("intent must be a string");
   if (has(e, "offered") && !(Array.isArray(e.offered) && e.offered.every((i) => typeof i === "string"))) x.push("offered must be a list of strings");
   const off = get(e, "offered");
@@ -314,18 +318,28 @@ export function safetyErrors(events: Record<string, unknown>[]): string[] {
   const offers = new Map<string, unknown[]>();
   const used = new Set<string>();
   const commits = new Map<string, unknown>();
+  const previous = new Map<string, unknown>();
   for (const e of events) {
     if (!isIntent(e) || get(e, "is_final") !== true) continue;
     const n = has(e, "_line") ? e._line : "?";
     const sid = has(e, "session") ? e.session : "";
     const unit = get(e, "unit");
+    if (typeof sid !== "string" || !isInt(e, "unit")) continue; // Reported by the format check.
+    const prior = previous.has(sid) ? previous.get(sid) : null;
+    previous.set(sid, unit);
     const act = get(e, "action");
-    if (act === "OFFER" && Array.isArray(get(e, "offered"))) offers.set(pk2(sid, unit), [...(e.offered as unknown[])]);
-    if (act !== "COMMIT") continue;
-    if (get(e, "role") === "null") errs.push(`line ${n}: COMMIT of a null intent (rule 1)`);
+    if (act === "OFFER" && get(e, "confirm_required") === true && Array.isArray(get(e, "offered"))) {
+      // An armed OFFER arms only the offered entries equal to its intent (all of them when intent is absent).
+      offers.set(pk2(sid, unit), (e.offered as unknown[]).filter((iid) => !has(e, "intent") || e.intent === iid));
+    }
     const p = get(e, "p_top1");
     const thr = get(e, "threshold");
-    if (get(e, "confirmed_via") !== "feedback" && isFinNum(p) && isFinNum(thr) && p < thr - 1e-12) {
+    const tolerance = (has(e, "spec_version") ? e.spec_version : "0.1") === "0.1" ? 1e-12 : 0.0;
+    const below = isFinNum(p) && isFinNum(thr) && p < thr - tolerance;
+    if (act === "OFFER" && get(e, "confirm_required") === true && below) errs.push(`line ${n}: armed OFFER below its threshold (INT-S3)`);
+    if (act !== "COMMIT") continue;
+    if (get(e, "role") === "null") errs.push(`line ${n}: COMMIT of a null intent (rule 1)`);
+    if (get(e, "confirmed_via") !== "feedback" && below) {
       errs.push(`line ${n}: COMMIT with p_top1 ${p} below its threshold ${thr} (rule 3)`);
     }
     const inp = get(e, "input");
@@ -338,16 +352,18 @@ export function safetyErrors(events: Record<string, unknown>[]): string[] {
       const key = pk2(sid, ref);
       if (!isInt(e, "confirmation_of")) errs.push(`line ${n}: irreversible COMMIT without confirmation_of (rule 4)`);
       else if (!offers.has(key) || !(offers.get(key) as unknown[]).includes(get(e, "intent"))) {
-        errs.push(`line ${n}: confirmation_of ${ref} is not an earlier final OFFER of ${repr(get(e, "intent"))} (rule 4)`);
+        errs.push(`line ${n}: confirmation_of ${ref} is not an earlier armed OFFER of ${repr(get(e, "intent"))} (INT-S4)`);
       } else if (used.has(key)) errs.push(`line ${n}: OFFER unit ${ref} is confirmed twice (rule 4)`);
+      else if (ref !== prior) errs.push(`line ${n}: OFFER unit ${ref} expired before confirmation (INT-S4)`);
       else used.add(key);
     }
-    if (has(e, "undo_of")) {
+    if (get(e, "role") === "undo" && !isInt(e, "undo_of")) errs.push(`line ${n}: undo COMMIT without undo_of (INT-S5)`);
+    if (isInt(e, "undo_of")) {
       const key = pk2(sid, e.undo_of);
       if (!commits.has(key)) errs.push(`line ${n}: undo_of ${repr(e.undo_of)} is not an earlier final COMMIT (rule 5)`);
       else if (commits.get(key) === "irreversible") errs.push(`line ${n}: undo_of ${repr(e.undo_of)} targets an irreversible COMMIT (rule 5)`);
     }
-    if (isInt(e, "unit")) commits.set(pk2(sid, unit), get(e, "risk_class"));
+    commits.set(pk2(sid, unit), get(e, "risk_class"));
   }
   return errs;
 }

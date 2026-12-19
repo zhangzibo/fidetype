@@ -87,18 +87,14 @@ fn fin_list(v: &Value) -> Option<Vec<f64>> {
         _ => None,
     }
 }
-/// Python `math.sqrt(sum(float(v) ** 2 for v in xs))`. Python raises OverflowError when a square
-/// overflows (any exception is a rejection); here that gives `None`.
-fn norm(xs: &[f64]) -> Option<f64> {
-    let mut s = 0.0;
-    for v in xs {
-        let q = v * v;
-        if !q.is_finite() {
-            return None;
-        }
-        s += q;
+/// Python `math.hypot(*xs)`: scaled by the largest component, so large finite components do not
+/// overflow (an overflowing result is infinity).
+fn norm(xs: &[f64]) -> f64 {
+    let m = xs.iter().fold(0.0_f64, |a, v| a.max(libm::fabs(*v)));
+    if m == 0.0 || !m.is_finite() {
+        return m;
     }
-    Some(libm::sqrt(s))
+    m * libm::sqrt(xs.iter().map(|v| (v / m) * (v / m)).sum::<f64>())
 }
 fn units_for(q: &str) -> &'static [&'static str] {
     if q == "velocity" {
@@ -579,7 +575,8 @@ pub fn engaged_after(e: &Map, stop_eng: Option<f64>) -> (bool, Option<f64>) {
         return (false, stop_eng);
     }
     if e.get("state").as_str() == Some("stop") {
-        return (false, Some(if eng.is_int() { eng.as_f64().unwrap_or(-1.0) } else { -1.0 }));
+        let this = if eng.is_int() { eng.as_f64().unwrap_or(-1.0) } else { -1.0 };
+        return (false, Some(stop_eng.unwrap_or(-1.0).max(this)));
     }
     let n = if eng.is_int() { eng.as_f64() } else { None };
     let n = match n {
@@ -600,11 +597,12 @@ pub fn engaged_after(e: &Map, stop_eng: Option<f64>) -> (bool, Option<f64>) {
 /// does not run the FEP-0003 intent safety checks ([`safety_errors`] adds them).
 #[derive(Debug, Default, Clone)]
 pub struct ControlSafety {
-    /// session -> engagement of the latched stop (-1 if not an integer); absent = not stopped (Python None).
-    stopped: BTreeMap<String, Value>,
+    /// session -> highest engagement of a latched stop (-1 if not an integer); absent = never stopped (Python
+    /// None). The latch is kept across a re-engagement: a stale counter authorizes neither motion (CTL-S5)
+    /// nor a click (CTL-S7).
+    stopped: BTreeMap<String, f64>,
     /// CTL-S7: session -> engaged after its last control decision. Absent = no control decision yet (no check).
     engaged: BTreeMap<String, bool>,
-    s7_stop: BTreeMap<String, Option<f64>>,
 }
 
 impl ControlSafety {
@@ -619,7 +617,11 @@ impl ControlSafety {
             return errs;
         }
         let empty_sid = Value::str("");
-        let sid = tuple_key(&[e.get_opt("session").unwrap_or(&empty_sid)]);
+        let session = e.get_opt("session").unwrap_or(&empty_sid);
+        if !session.is_str() {
+            return errs; // Reported by the format check.
+        }
+        let sid = tuple_key(&[session]);
         let n = line_of(e);
         if !is_control(e) {
             if is_intent_td(e)
@@ -631,21 +633,17 @@ impl ControlSafety {
             }
             return errs;
         }
-        let (eg, ls) = engaged_after(e, self.s7_stop.get(&sid).copied().flatten());
+        let (eg, ls) = engaged_after(e, self.stopped.get(&sid).copied());
         self.engaged.insert(sid.clone(), eg);
-        self.s7_stop.insert(sid.clone(), ls);
-        let stopped = &mut self.stopped;
+        if let Some(l) = ls {
+            self.stopped.insert(sid.clone(), l);
+        }
+        let stopped = &self.stopped;
         let vel = match fin_list(e.get("velocity")) {
             Some(v) => v,
             None => return errs,
         };
-        let sp = match norm(&vel) {
-            Some(s) => s,
-            None => {
-                errs.push(format!("line {}: velocity too large (Python OverflowError)", n));
-                return errs;
-            }
-        };
+        let sp = norm(&vel);
         let act = e.get("action").as_str();
         let st = e.get("state");
         let eng = e.get("engagement");
@@ -676,35 +674,19 @@ impl ControlSafety {
             if sp == 0.0 {
                 errs.push(format!("line {}: a COMMIT with zero velocity (use hold) (rule 1)", n));
             }
-            if let Some(s) = stopped.get(&sid) {
-                if py_eq(eng, s) {
+            if let (Some(s), true) = (stopped.get(&sid), eng.is_int()) {
+                if eng.as_f64().map_or(false, |x| x <= *s) {
                     errs.push(format!("line {}: motion after a stop without a new engagement (rule 5)", n));
                 }
             }
             if let (Some(raw), Some(_)) = (e.get_opt("raw").and_then(fin_list), gain) {
-                let rs = match norm(&raw) {
-                    Some(r) => r,
-                    None => {
-                        errs.push(format!("line {}: raw too large (Python OverflowError)", n));
-                        return errs;
-                    }
-                };
+                let rs = norm(&raw);
                 let full = match e.get_opt("authority") {
                     None => true,
                     Some(a) => py_eq(a, &Value::float(1.0)),
                 };
-                if rs > 0.0 && full && sp > rs * (1.0 + SPEED_TOL) + SPEED_TOL {
+                if full && sp > rs * (1.0 + SPEED_TOL) + SPEED_TOL {
                     errs.push(format!("line {}: output faster than the decoder output at full authority (rule 6)", n));
-                }
-            }
-        }
-        if st.as_str() == Some("stop") {
-            let v = if eng.is_int() { eng.clone() } else { Value::int(-1.0) };
-            stopped.insert(sid, v);
-        } else if act == Some("COMMIT") && eng.is_int() {
-            if let Some(s) = stopped.get(&sid) {
-                if !py_eq(eng, s) {
-                    stopped.remove(&sid);
                 }
             }
         }

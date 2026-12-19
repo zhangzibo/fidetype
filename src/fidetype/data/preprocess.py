@@ -476,7 +476,7 @@ def process_block(
         log, al.key_samples, sfreq_raw, cfg.sfreq_out, n_times, cfg.seg_pre_s, cfg.seg_post_s, al.key_matched
     )
     dht = raw.info["dev_head_t"]
-    sidecar = {
+    sidecar: dict[str, Any] = {
         "schema": SIDECAR_SCHEMA,
         "subject": spec.subject,
         "participant": spec.participant,

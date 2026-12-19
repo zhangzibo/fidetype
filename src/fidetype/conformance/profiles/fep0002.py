@@ -462,7 +462,7 @@ def _std(desc: str, T: int = 6, seed: int = 0, fmt: str = "float32", frames_xml:
 
 
 def _td(**kw: Any) -> dict[str, Any]:
-    ev = {"type": "trust_decision", "session": "lsl", "seq": 0, "utterance": 0, "is_final": True, "action": "COMMIT",
+    ev: dict[str, Any] = {"type": "trust_decision", "session": "lsl", "seq": 0, "utterance": 0, "is_final": True, "action": "COMMIT",
           "shown": ["ab"], "p_top1": 0.93, "score_semantics": "calibrated_prob", "set_size": 1, "guard_risk": 0.12,
           "config_id": "tcfg-0123456789abcdef",
           "lsl": {"streams": [{"name": "acme.nts", "type": "NTS", "source_id": "acme-1"}], "clock": "receiver",
