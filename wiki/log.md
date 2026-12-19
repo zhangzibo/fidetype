@@ -3405,3 +3405,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - At 8ca5fb09, registered gaps 548 to 559 in order. Parent to outside task mappings are P17-03 to P17-12, P12-09 to P12-10, P14-89 to P14-140, P14-37 to P14-141, P13-03 to P13-36, P6-07 to P6-19, P1-01 to P1-28, P4-47 to P4-56, P4-46 to P4-57, P15-57 to P15-104, P9-01 to P9-05 and P9-06.
 - Only P9-01 local delivery closed (6c7fbbbf, 45 generated cases, independent recheck and GitHub registration checks). P9-05 awaits the owner licence and patent decision. P9-06 independently awaits hosted DCO verification. 739/846 countable tasks done, 71 externally blocked and 28 parked.
 - The other ten parents retain their acceptance checks. P17-04 owns ethics approval. P15-57 recurs. No installer or scoring verification, policy adoption or study. Holds unchanged.
+
+## [2026-12-19] query | Publishing venues
+
+- Filed [publishing venues](questions/publishing-venues.md): preprint servers, journals and conferences for preprint 1, Paper 1 and the toolkit, with cost, timing and affiliation rules. Official-page facts carry URLs; the rest is marked unverified.
+- bioRxiv: no endorsement; an affiliation is asked at registration (an independent-researcher rule is not stated); reanalysis of public data is in scope; licence CC BY 4.0 recommended; no posting of a paper already on another preprint server. The bioRxiv site rate-limited our fetches, so some rules come from its search-index text.
+- Plan: preprint 1 on bioRxiv now, then NeurIPS 2027 E&D (backup J Neural Eng, subscription route free); Paper 1 to TMLR (no arXiv needed); toolkit to JOSS after six months of public history.
+- Added a bioRxiv package for preprint 1: `papers/preprint1/biorxiv/` (PDF build script, 9-page PDF, owner submission sheet with seven items to fix before posting).

@@ -57,3 +57,4 @@ arXiv first (endorsement: externally blocked, the user owns it). Then *Journal o
 - [Trust core v0 results](trust-core-v0-results.md)
 - [Reading list](reading-list.md)
 - [Error metrics](../concepts/error-metrics.md)
+- [Publishing venues](publishing-venues.md): TMLR as a route that needs no arXiv endorsement
