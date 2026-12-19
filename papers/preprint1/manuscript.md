@@ -1,4 +1,4 @@
-> **Internal draft. Not user documentation.** Results are filled from the committed audit files only: the aggregate JSON files in [results/](../../experiments/2026-12-13-preprint1-lm-share-audit/results/) and the tables and figures that [make_figures.py](make_figures.py) makes from them. No number comes from per-item rows. The Discussion is a draft.
+> **Internal draft. Not user documentation.** Results are filled from the committed audit files only: the aggregate JSON files in [results/](../../experiments/2026-12-13-preprint1-lm-share-audit/results/) and the tables and figures that [make_figures.py](make_figures.py) makes from them. Fig. 1 is a schematic from [make_fig1.py](figures/make_fig1.py). Tables S1 and S2 are in [supplement.md](supplement.md). No number comes from per-item rows. The Discussion is a draft.
 
 # How much of a brain-to-text score needs no signal? A no-brain audit of six decoders
 
@@ -18,17 +18,30 @@ We ask two questions. First, do the LM stages raise the share of the score that 
 
 ## 2. Related work
 
-[Table 4: published controls per work. Source: plan §1d. Rows: Brain2Qwerty v1 and v2, UBM (Banville 2026), Jayalath and Parker Jones 2026, Careil 2026, Card 2026 home use, Gorenshtein 2026, Zhang and Liu 2026, Jo 2024/2026, Tang 2023.]
+Table 1 lists the published controls of related decoders. Each control covers one decoder and one signal type. None crosses a signal-free input with LM levels.
+
+**Table 1.** Published controls for the LM stage or for output without signal, per work. Numbers as the sources give them.
+
+| Work | Signal and task | What it reports | Separates the share that needs no signal? |
+|---|---|---|---|
+| Brain2Qwerty v1 (Lévy et al. 2026) | MEG, typing | LM ablation on real input: CER 0.67 → 0.36 → 0.29 (convolution → + transformer → + LM; Fig. 2) | No |
+| Jayalath and Parker Jones (2026), control of Brain2Qwerty v1 | MEG, typing (re-run by another lab) | Synthetic input with the same aligned windows and no brain data: 6.8 % balanced character accuracy against 34.9 % with real MEG (test); chance 3.45 % (App. A.7) | Timing part only; no LM levels |
+| Jayalath and Parker Jones (2026) | MEG, perceived speech | Synthetic no-brain input 22.0 % against real MEG 22.3 % balanced word accuracy (Fig. 1b). WER with the LM: noise 97.1 %, shuffled MEG 88.3 %, real MEG 36.6 % (Table 2b) | Timing part, one decoder; no LM levels |
+| Brain2Qwerty v2 (Zhang et al. 2026) | MEG, typing | The LLM reads only the encoder's text, without MEG tokens: CER 0.38, WER 0.49, worse than the full model (Fig. S4). With a weak signal, the LLM writes fluent but wrong sentences | No: the encoder text still carries the signal |
+| Universal Brain Model (Banville et al. 2026) | MEG, typing, oracle key times | Median character accuracy 0.71 against 0.63 for Brain2Qwerty v1 in the same pipeline, both with Llama-3.2-3B beam search (p. 9; App. A.6) | Not reported |
+| Brain Perception Decoder (Careil et al. 2026) | fMRI, perceived movies | A decoder trained and tested on Gaussian noise: BLEU-1 0.185 against 0.247 for the real decoder; retrieval at chance, 0.501 (App. K) | Partly: one decoder, no LM levels |
+| Card et al. (2026), home use | intracortical, attempted speech | n-gram beam search with LLM rescoring, in daily use for nearly two years | Not reported |
+| This work | five signal types, six decoders | zeroed, noise and lengthswap inputs through each decoder at four LM levels | Yes: `lm_share`, prior part P, duration part D, and Δ over LM levels |
 
 The closest work is Gorenshtein et al. (2026). It measures a prior share in a P300 speller and finds no link between the prior share and the LM size. We borrow its per-word measures (phantom agreement, prior overturn). We add signal-free nulls, a duration split and sequence decoders.
 
 ## 3. Methods
 
-All rules below were frozen before any audit item was read. Section 14 of the pre-registration lists each rule that changed after the dev data were seen, and the direction of each change.
+Fig. 1 ([fig1-method.png](figures/fig1-method.png)) shows the audit. All rules below were frozen before any audit item was read. Section 14 of the pre-registration lists each rule that changed after the dev data were seen, and the direction of each change.
 
 ### 3.1 Decoders and data
 
-[Table 1: dataset and decoder inventory. Columns: data set, signal, people, audit items, primary items, clusters, LM tiers, licence.]
+**Table 2.** Data sets and decoders. Audit items before the exposure filter of section 3.6.
 
 | Data set | Signal | Decoder | Audit items | Cluster |
 |---|---|---|---|---|
@@ -43,6 +56,8 @@ Every decoder is our own code and our own training from a random start on the pu
 
 ### 3.2 LM tiers
 
+**Table 3.** LM tiers.
+
 | Tier | Meaning |
 |---|---|
 | L0 | no external LM: greedy readout, or a lexicon beam with LM weight 0 |
@@ -53,6 +68,8 @@ Every decoder is our own code and our own training from a random start on the pu
 Each L3 weight was chosen on dev items before the freeze (prereg §3c). L3 runs at that weight even where it is worse than L1 on dev.
 
 ### 3.3 Conditions
+
+**Table 4.** Input conditions. The null conditions are zeroed, noise and lengthswap.
 
 | Condition | Input |
 |---|---|
@@ -68,6 +85,8 @@ The audit scores the top hypothesis before any confidence guard.
 
 Score *s* = character accuracy = 1 − corpus CER. The floor is the mean score of another item's reference, over 50 derangements. For a condition *c*, share(*c*) = (*s*(*c*) − floor) / (*s*(real) − floor).
 
+**Table 5.** Measures.
+
 | Measure | Definition |
 |---|---|
 | `lm_share` | the largest share over zeroed, noise and lengthswap |
@@ -81,7 +100,9 @@ A blank null output scores below a positive floor. So its share is negative, and
 
 ### 3.5 Statistics
 
-We resample clusters (session or participant; two-way participant × sentence for MEG) with 10,000 bootstrap draws. H2: a one-sided test of Δ > 0 per data set, Holm-adjusted over the family. H1: the random-effects mean of Δ (DerSimonian–Laird τ², Hartung–Knapp–Sidik–Jonkman interval), with a one-sided 95 % lower bound above 0. A data set with fewer than 50 primary items leaves the pooled test and is reported alone. The readings of each outcome were fixed in advance (prereg §9):
+We resample clusters (session or participant; two-way participant × sentence for MEG) with 10,000 bootstrap draws. H2: a one-sided test of Δ > 0 per data set, Holm-adjusted over the family. H1: the random-effects mean of Δ (DerSimonian–Laird τ², Hartung–Knapp–Sidik–Jonkman interval), with a one-sided 95 % lower bound above 0. A data set with fewer than 50 primary items leaves the pooled test and is reported alone. The readings of each outcome were fixed in advance (prereg §9; Table 6).
+
+**Table 6.** Pre-registered readings of the outcomes.
 
 | Result | Reading |
 |---|---|
@@ -99,9 +120,9 @@ The primary items are the audit items not seen in the decoder's training text (e
 
 ### 4.1 The LM stages and the share that needs no signal
 
-Table 2 ([table2-main.md](figures/table2-main.md)) gives the main result. Items are the primary items. Intervals of `lm_share` are fixed-floor 95 % intervals (section 3.5). Δ intervals are two-sided 95 % cluster-bootstrap intervals.
+Table 7 ([table7-main.md](figures/table7-main.md)) gives the main result. Items are the primary items. Intervals of `lm_share` are fixed-floor 95 % intervals (section 3.5). Δ intervals are two-sided 95 % cluster-bootstrap intervals.
 
-**Table 2.** Share of the score that needs no signal, without an LM (L0) and with the LLM rescorer (L3), and the change Δ.
+**Table 7.** Share of the score that needs no signal, without an LM (L0) and with the LLM rescorer (L3), and the change Δ.
 
 | Data set | Items | Clusters | Accuracy L0 → L3 | Floor | lm_share L0 [95 % CI] | lm_share L3 [95 % CI] | Δ [95 % CI] | Holm p | H2 |
 |---|---:|---:|---|---:|---|---|---|---:|---|
@@ -122,11 +143,13 @@ Pooled Δ (random effects, k = 5): +0.017, one-sided 95 % lower bound -0.020, tw
 
 **Pre-registered reading.** H1 fails, and two data sets have an L3 `lm_share` with a fixed-floor lower bound above 0.10: face EMG (0.448, 95 % CI 0.400 to 0.488) and the speech implant T12 (0.132, 95 % CI 0.109 to 0.191). The reading is therefore: **H1 not shown; a material share needs no signal on face EMG and on T12.** This reading makes no claim of an LM effect. Sections 4.2 and 4.3 report where these shares come from. MEG typing is near the line (L3 `lm_share` 0.123, lower bound 0.095) but is not above it.
 
-Fig. 3 ([fig3-share-by-tier.png](figures/fig3-share-by-tier.png)) shows `lm_share` at each LM tier, one panel per data set, with fixed-floor 95 % intervals and the 0.10 line. The share is flat over the tiers on T15, the handwriting implant, face EMG and wrist EMG. It rises from L0 to L1 on T12 and on MEG typing, and stays flat from L1 to L3.
+Fig. 2 ([fig2-share-by-tier.png](figures/fig2-share-by-tier.png)) shows `lm_share` at each LM tier, one panel per data set, with fixed-floor 95 % intervals and the 0.10 line. The share is flat over the tiers on T15, the handwriting implant, face EMG and wrist EMG. It rises from L0 to L1 on T12 and on MEG typing, and stays flat from L1 to L3.
 
 ### 4.2 Where the share comes from: prior and duration
 
-Fig. 2 ([fig2-prior-and-duration.png](figures/fig2-prior-and-duration.png)) shows the prior share P and the duration share D at L0 and at L3, with 95 % intervals (floor resampled with the items). These are descriptive.
+Fig. 3 ([fig3-prior-and-duration.png](figures/fig3-prior-and-duration.png)) and Table 8 show the prior share P and the duration share D at L0 and at L3, with 95 % intervals (floor resampled with the items). These are descriptive.
+
+**Table 8.** Prior share P and duration share D at L0 and at L3 (95 % intervals).
 
 | Data set | P at L0 | D at L0 | P at L3 | D at L3 |
 |---|---|---|---|---|
@@ -145,18 +168,7 @@ Fig. 2 ([fig2-prior-and-duration.png](figures/fig2-prior-and-duration.png)) show
 
 ### 4.3 Which words appear without signal
 
-Table S6 gives the per-word measures at L3 for the primary items. "Chance" is the rate of right words in an unrelated reference. The slope is (rate − chance) in the least surprising quintile minus (rate − chance) in the most surprising quintile. A positive slope means that predictable words appear more often without signal.
-
-**Table S6.** Per-word measures at L3 (95 % cluster-bootstrap intervals).
-
-| Data set | Reference words | Real word rate | LM-only word rate | Chance | Excess over chance | Slope Q1 − Q5 |
-|---|---:|---|---|---:|---|---|
-| Speech implant (T15) | 4116 | 0.851 [0.821, 0.877] | 0.021 [0.017, 0.026] | 0.033 | -0.012 [-0.016, -0.007] | -0.005 [-0.016, 0.006] |
-| Speech implant (T12) | 2365 | 0.621 [0.588, 0.649] | 0.030 [0.026, 0.034] | 0.036 | -0.006 [-0.010, -0.002] | 0.008 [-0.006, 0.023] |
-| Handwriting implant (T5) | 323 | 0.474 [0.336, 0.654] | 0.007 [0.001, 0.017] | 0.045 | -0.038 [-0.044, -0.031] | -0.079 [-0.121, -0.046] |
-| Silent speech, face EMG | 1618 | 0.376 [0.346, 0.408] | 0.028 [0.015, 0.043] | 0.067 | -0.038 [-0.052, -0.021] | -0.129 [-0.160, -0.094] |
-| Typing, wrist EMG | 3809 | 0.142 [0.083, 0.205] | 0.000 [0.000, 0.000] | 0.006 | -0.006 [-0.007, -0.005] | -0.020 [-0.023, -0.018] |
-| Typing, MEG (Spanish) | 3941 | 0.348 [0.293, 0.411] | 0.094 [0.079, 0.111] | 0.087 | 0.007 [-0.004, 0.019] | 0.014 [-0.030, 0.064] |
+Table S1 (supplement) gives the per-word measures at L3 for the primary items. "Chance" is the rate of right words in an unrelated reference. The slope is (rate − chance) in the least surprising quintile minus (rate − chance) in the most surprising quintile. A positive slope means that predictable words appear more often without signal.
 
 Without signal, the L3 output has the right word for 0.000 (wrist EMG) to 0.094 (MEG typing) of reference words. On five data sets this rate is below chance, and the excess interval is below 0. On MEG typing the excess is +0.007, and its interval (−0.004 to 0.019) includes 0. So on no data set do the LM stages write right words without signal more often than an unrelated sentence does. The two material shares of section 4.1 (face EMG, T12) do not come from right words: their excess over chance is −0.038 and −0.006.
 
@@ -164,20 +176,7 @@ Fig. 4 ([fig4-words-by-surprisal.png](figures/fig4-words-by-surprisal.png)) show
 
 ### 4.4 Sensitivities
 
-Table S13 ([table-s13-sensitivity.md](figures/table-s13-sensitivity.md)) gives the pooled test under each pre-registered sensitivity.
-
-**Table S13.** Pooled Δ under each sensitivity.
-
-| Analysis | k | Pooled Δ | One-sided lower bound | H1 |
-|---|---:|---:|---:|---|
-| primary | 5 | +0.017 | -0.020 | fail |
-| unclipped Δ | 5 | +0.023 | -0.012 | fail |
-| blank floor | 5 | +0.019 | -0.017 | fail |
-| all items | 6 | +0.012 | -0.014 | fail |
-| clean items | 5 | +0.017 | -0.020 | fail |
-| without structural zeros | 4 | +0.025 | -0.029 | fail |
-
-H1 fails under every sensitivity. "All items" adds the handwriting implant (80 items), so k = 6. Without the clipping rule, wrist EMG gets Δ = +0.026 (95 % CI 0.014 to 0.033) and would pass H2 (Holm p = 0.004). Its LM-only word rate is 0.000 at L3. This is the artefact that the clipping rule was made to remove (section 3.4): the negative share of a below-floor null output moves toward 0 when the LM improves the real output. MEG typing passes H2 in this sensitivity as well (Holm p = 0.022). The blank floor raises the negative face EMG floor to 0 and moves its Δ from −0.004 to +0.007 (95 % CI −0.042 to 0.071). The material-share list (face EMG, T12) is the same in every sensitivity.
+Table S2 (supplement) gives the pooled test under each pre-registered sensitivity. H1 fails under every sensitivity. "All items" adds the handwriting implant (80 items), so k = 6. Without the clipping rule, wrist EMG gets Δ = +0.026 (95 % CI 0.014 to 0.033) and would pass H2 (Holm p = 0.004). Its LM-only word rate is 0.000 at L3. This is the artefact that the clipping rule was made to remove (section 3.4): the negative share of a below-floor null output moves toward 0 when the LM improves the real output. MEG typing passes H2 in this sensitivity as well (Holm p = 0.022). The blank floor raises the negative face EMG floor to 0 and moves its Δ from −0.004 to +0.007 (95 % CI −0.042 to 0.071). The material-share list (face EMG, T12) is the same in every sensitivity.
 
 ## 5. Discussion
 
@@ -199,6 +198,8 @@ H1 fails under every sensitivity. "All items" adds the handwriting implant (80 i
 
 ## 6. Limitations
 
+**Table 9.** Limitations and their effect on the results.
+
 | Limitation | Effect |
 |---|---|
 | One person per implant data set | per-data-set claims are per person. Cross-person claims rest on wrist EMG and MEG only |
@@ -211,14 +212,14 @@ H1 fails under every sensitivity. "All items" adds the handwriting implant (80 i
 
 ## 7. Data and code
 
-The audit tool, the adapters and the frozen harness are open (Apache-2.0) in the Fidetype repository. The committed results hold counts and scores only, never text, signals or weights. Every figure and table is made by [make_figures.py](make_figures.py) from those files. The data sets are public under their own licences.
+The audit tool, the adapters and the frozen harness are open (Apache-2.0) in the Fidetype repository. The committed results hold counts and scores only, never text, signals or weights. Every result figure and table is made by [make_figures.py](make_figures.py) from those files. The data sets are public under their own licences.
 
 ## References
 
-- Banville H., d'Ascoli S., Dahan S., et al. (2026). Universal Brain Model: a unified architecture to scale with human brain activity. Meta FAIR preprint, December 2026.
-- Card N. S., et al. (2024). An accurate and rapidly calibrating speech neuroprosthesis. *N. Engl. J. Med.* 391, 609–618. Data: Brain-to-Text '25, Dryad doi:10.5061/dryad.dncjsxm85 (CC0). [CHECK: page numbers against the paper]
+- Banville H., d'Ascoli S., Dahan S., et al. (2026). Universal Brain Model: a unified architecture to scale with human brain activity. Meta FAIR preprint, December 2026. https://github.com/facebookresearch/universal-brain (paper/universal_brain_model.pdf).
+- Card N. S., et al. (2024). An accurate and rapidly calibrating speech neuroprosthesis. *N. Engl. J. Med.* 391(7), 609–618. doi:10.1056/NEJMoa2314132. Data: Brain-to-Text '25, Dryad doi:10.5061/dryad.dncjsxm85 (CC0).
 - Card N. S., Singer-Clark T., et al. (2026). Long-term independent use of an intracortical brain–computer interface for speech and cursor control. *Nat. Med.* 32(7), 2504–2510. doi:10.1038/s41591-026-04414-6.
-- Careil M., Raugel J., et al. (2026). Brain Perception Decoder: reconstructing long-form videos, sounds and language from fMRI. Meta FAIR manuscript.
+- Careil M., Raugel J., et al. (2026). Brain Perception Decoder: reconstructing long-form videos, sounds and language from fMRI. Meta FAIR, unpublished manuscript. https://github.com/facebookresearch/brain-perception-decoder (paper/brain_perception_decoder.pdf).
 - DerSimonian R., Laird N. (1986). Meta-analysis in clinical trials. *Control. Clin. Trials* 7, 177–188.
 - Gaddy D., Klein D. (2020). Digital voicing of silent speech. *Proc. EMNLP 2020*, 5521–5530. doi:10.18653/v1/2020.emnlp-main.445.
 - Gorenshtein A., Omar M., et al. (2026). Quantifying large language model influence in brain computer interface communication for amyotrophic lateral sclerosis. medRxiv. doi:10.64898/2026.08.20.26360941.
@@ -227,11 +228,11 @@ The audit tool, the adapters and the frozen harness are open (Apache-2.0) in the
 - Jayalath D., Parker Jones O. (2026). Removing timing shortcuts improves non-invasive brain-to-text. arXiv:2609.40359.
 - Jo H., Yang Y., et al. (2024). Are EEG-to-text models working? arXiv:2405.06459.
 - Jo H., Yang Y., et al. (2026). Evaluating EEG-to-text models through noise-based performance analysis. *Sci. Rep.* 16, 350. doi:10.1038/s41598-025-29587-x.
-- Lévy J., Zhang M., Pinet S., et al. (2026). Noninvasive decoding of typed sentences from human brain activity. *Nat. Neurosci.* 29, 2438–2444. doi:10.1038/s41593-026-02303-2.
+- Lévy J., Zhang M., Pinet S., et al. (2026). Noninvasive decoding of typed sentences from human brain activity. *Nat. Neurosci.* 29(10), 2438–2444. doi:10.1038/s41593-026-02303-2.
 - Qwen Team (2024). Qwen2.5 technical report. arXiv:2412.15115.
 - Sivakumar V., Seely J., et al. (2024). emg2qwerty: a large dataset with baselines for touch typing using surface electromyography. *NeurIPS 2024 Datasets and Benchmarks*.
 - Tang J., LeBel A., Jain S., Huth A. G. (2023). Semantic reconstruction of continuous language from non-invasive brain recordings. *Nat. Neurosci.* 26, 858–866. doi:10.1038/s41593-023-01304-9.
 - Willett F. R., Avansino D. T., Hochberg L. R., Henderson J. M., Shenoy K. V. (2021). High-performance brain-to-text communication via handwriting. *Nature* 593, 249–254. Data: Dryad doi:10.5061/dryad.wh70rxwmv (CC0).
 - Willett F. R., et al. (2023). A high-performance speech neuroprosthesis. *Nature* 620, 1031–1036. doi:10.1038/s41586-023-06377-x. Data: Dryad doi:10.5061/dryad.x69p8czpq (CC0).
-- Zhang M., Lévy J., et al. (2026). Accurate decoding of natural sentences from non-invasive brain recordings. arXiv:2608.18114.
+- Zhang M., Lévy J., et al. (2026). Accurate decoding of natural sentences from non-invasive brain recordings. arXiv:2608.18114. doi:10.48550/arXiv.2608.18114.
 - Zhang, Liu, Lu, Woolgar, Wang (2026). What are we actually decoding? Source attribution for non-invasive brain-to-language retrieval. arXiv:2605.24524.

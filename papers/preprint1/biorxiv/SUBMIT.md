@@ -10,8 +10,8 @@ Only the owner registers, submits and answers e-mail from bioRxiv. Agents never 
 
 | File | What it is |
 |---|---|
-| `preprint1-biorxiv.pdf` | **Upload this file** as the manuscript. 9 A4 pages, Fig. 2-4 in the text |
-| `build_pdf.py` | Rebuilds the PDF from `../manuscript.md` and `../figures/*.png` (Edge headless print) |
+| `preprint1-biorxiv.pdf` | **Upload this file** as the manuscript. 11 A4 pages: 10 pages of paper with Fig. 1-4 in the text, then 1 page of supplement (Tables S1 and S2) |
+| `build_pdf.py` | Rebuilds the PDF from `../manuscript.md`, `../supplement.md` and `../figures/*.png` (Edge headless print) |
 | `SUBMIT.md` | This sheet |
 
 Rebuild after any change to the manuscript (repo root):
@@ -20,7 +20,7 @@ Rebuild after any change to the manuscript (repo root):
 .venv\Scripts\python.exe -I papers\preprint1\biorxiv\build_pdf.py
 ```
 
-The build does not change `manuscript.md`. In the build input only, it removes the internal banner, the words "Draft v0", the Discussion draft marker, the `[CHECK: ...]` note and the Table 4 placeholder. It replaces the Table 1 placeholder with a short caption. It turns repository links into GitHub links pinned to the current commit, so **commit first, then build**.
+The build does not change `manuscript.md` or `supplement.md`. In the build input only, it removes the internal banners, the words "Draft v0" and the Discussion draft marker. It adds the supplement after the references, on a new page. It turns repository links into GitHub links pinned to the current commit, so **commit first, then build**.
 
 ## Before you submit: fix these in manuscript.md
 
@@ -29,12 +29,8 @@ A posted preprint cannot be removed, only withdrawn with a label. So fix these f
 | # | Item | Where |
 |---|---|---|
 | 1 | The Discussion is marked "Draft. To be reviewed before release." Review it. | section 5 |
-| 2 | Table 4 (published controls per work) is only a placeholder. The build drops it. Write it, or drop the reference to it. | section 2 |
-| 3 | Figure order: there is no Fig. 1, and Fig. 3 comes before Fig. 2 in the text. Renumber (or add Fig. 1). | sections 4.1, 4.2 |
-| 4 | Tables S6 and S13 sit in the main text, but there is no supplement. Rename them, or move them to a supplement file. The LM-tier and condition tables have no number. | sections 3, 4 |
-| 5 | Card et al. 2024: page numbers still carry a `[CHECK]` note. | References |
-| 6 | Two references are Meta FAIR manuscripts without a DOI or URL (Banville 2026, Careil 2026). Add a link or "unpublished manuscript". | References |
-| 7 | Optional: add short "Competing interests", "Funding" and "Ethics" sections to the PDF with the text below. The form asks for them anyway. | end of paper |
+| 2 | Optional: Table 1 (related work) holds only works with a source page in the wiki. Gorenshtein et al. 2026 (LLM influence), Zhang and Liu 2026, Jo et al. 2024/2026 and Tang et al. 2023 are in the reference list but not in the table. Add rows after their sources are ingested. | section 2 |
+| 3 | Optional: add short "Competing interests", "Funding" and "Ethics" sections to the PDF with the text below. The form asks for them anyway. | end of paper |
 
 Check after the rebuild: the PDF must contain no internal task codes, no local paths and no e-mail addresses. Command (Git Bash): `pdftotext -enc UTF-8 papers/preprint1/biorxiv/preprint1-biorxiv.pdf - | grep -n -E "P1[0-9]-|D-[0-9]|gap|@|Users"` must print nothing.
 
@@ -73,7 +69,7 @@ If the form does not take Greek letters or the minus sign, write `Delta` and `-`
 ### 6. Upload
 
 - Manuscript: `preprint1-biorxiv.pdf` (one PDF, figures included).
-- Supplementary files: none.
+- Supplementary files: none. The supplement (Tables S1 and S2) is inside the PDF, after the references.
 
 ### 7. Licence
 
@@ -112,7 +108,7 @@ Do not tick a box that claims our own IRB approval. If the form insists on an ap
 
 ### 9. Check the preview and approve
 
-bioRxiv makes a preview PDF. Check: title, author, abstract, all 9 pages, the three figures, the links. Approve. Screening usually takes 24 to 48 hours. Then bioRxiv assigns a DOI.
+bioRxiv makes a preview PDF. Check: title, author, abstract, all 11 pages, the four figures, the supplement page, the links. Approve. Screening usually takes 24 to 48 hours. Then bioRxiv assigns a DOI.
 
 ## After posting
 

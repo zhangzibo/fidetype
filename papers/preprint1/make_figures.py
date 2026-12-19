@@ -81,7 +81,7 @@ def grid(n: int):
 
 
 def fig_tiers(rep: dict, out: Path, dev: bool) -> None:
-    """Fig. 3: share of the score without signal, by LM tier (fixed-floor 95 % intervals)."""
+    """Fig. 2: share of the score without signal, by LM tier (fixed-floor 95 % intervals)."""
     fig, axes = grid(len(rep))
     for ax, ds in zip(axes, ORDER):
         if ds not in rep:
@@ -105,11 +105,11 @@ def fig_tiers(rep: dict, out: Path, dev: bool) -> None:
     fig.supxlabel("Language-model stages added", fontsize=7)
     fig.tight_layout()
     stamp(fig, dev)
-    save(fig, out, "fig3-share-by-tier")
+    save(fig, out, "fig2-share-by-tier")
 
 
 def fig_parts(rep: dict, out: Path, dev: bool) -> None:
-    """Fig. 2: prior share P (lengthswap) and duration share D at L0 and L3, with 95 % intervals."""
+    """Fig. 3: prior share P (lengthswap) and duration share D at L0 and L3, with 95 % intervals."""
     fig, ax = plt.subplots(figsize=(7.0, 2.4))
     ds_list = [ds for ds in ORDER if ds in rep]
     for i, ds in enumerate(ds_list):
@@ -128,7 +128,7 @@ def fig_parts(rep: dict, out: Path, dev: bool) -> None:
     ax.legend(ncol=4, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.30))
     fig.tight_layout()
     stamp(fig, dev)
-    save(fig, out, "fig2-prior-and-duration")
+    save(fig, out, "fig3-prior-and-duration")
 
 
 def fig_words(words: dict, out: Path, dev: bool) -> None:
@@ -170,7 +170,7 @@ def ci(q) -> str:
 
 
 def table_main(rep: dict, fam: dict) -> str:
-    """Table 2: per-dataset scores, shares and the primary contrast; H1 below."""
+    """Table 7: per-dataset scores, shares and the primary contrast; H1 below."""
     prim = fam.get("primary", {})
     rows = ["| Data set | Items | Clusters | Accuracy L0 → L3 | Floor | lm_share L0 [95 % CI] | lm_share L3 [95 % CI] "
             "| Δ [95 % CI] | Holm p | H2 |", "|---|---:|---:|---|---:|---|---|---|---:|---|"]
@@ -202,13 +202,31 @@ def table_main(rep: dict, fam: dict) -> str:
 
 
 def table_sens(fam: dict) -> str:
-    """Table S13: the pooled contrast under each pre-registered sensitivity."""
+    """Table S2: the pooled contrast under each pre-registered sensitivity."""
     rows = ["| Analysis | k | Pooled Δ | One-sided lower bound | H1 |", "|---|---:|---:|---:|---|"]
     for key, v in fam.items():
         if isinstance(v, dict) and "h1" in v:
             h = v["h1"]
             rows.append(f"| {key} | {h['k']} | {f3(h['mean'])} | {f3(h['lower_one_sided'])} | "
                         f"{'pass' if h['pass'] else 'fail'} |")
+    return "\n".join(rows) + "\n"
+
+
+def table_words(words: dict) -> str:
+    """Table S1: per-word measures at L3 (or the top tier), with 95 % cluster-bootstrap intervals."""
+    rows = ["| Data set | Reference words | Real word rate | LM-only word rate | Chance | Excess over chance "
+            "| Slope Q1 − Q5 |", "|---|---:|---|---|---:|---|---|"]
+    for ds in ORDER:
+        if ds not in words:
+            continue
+        w = words[ds]
+        t = w["tiers"]["L3" if "L3" in w["tiers"] else max(w["tiers"])]
+        def rc(q, key="rate"):
+            return f"{q[key]:.3f} {ci(q['ci95'])}"
+        rows.append(f"| {NAME[ds]} | {w['words']} | {rc(t['real_word_rate'])} | {rc(t['lm_only_word_rate'])} | "
+                    f"{w['hit_floor']['rate']:.3f} | {t['excess_over_chance']['rate']:.3f} "
+                    f"{ci(t['excess_over_chance']['ci95'])} | {t['slope_q1_minus_q5']['value']:.3f} "
+                    f"{ci(t['slope_q1_minus_q5']['ci95'])} |")
     return "\n".join(rows) + "\n"
 
 
@@ -224,9 +242,11 @@ def main(src: str, dst: str) -> None:
     if words:
         fig_words(words, out, dev)
     head = "> DEV ITEMS - NOT A RESULT\n\n" if dev else ""
-    (out / "table2-main.md").write_text(head + table_main(rep, fam), encoding="utf-8")
+    (out / "table7-main.md").write_text(head + table_main(rep, fam), encoding="utf-8")
+    if words:
+        (out / "table-s1-words.md").write_text(head + table_words(words), encoding="utf-8")
     if fam:
-        (out / "table-s13-sensitivity.md").write_text(head + table_sens(fam), encoding="utf-8")
+        (out / "table-s2-sensitivity.md").write_text(head + table_sens(fam), encoding="utf-8")
     print(f"wrote {len(list(out.iterdir()))} files to {out} (dev={dev})")
 
 

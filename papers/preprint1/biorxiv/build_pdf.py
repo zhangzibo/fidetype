@@ -1,9 +1,10 @@
-"""Build the bioRxiv PDF of preprint 1 from manuscript.md and the figure PNGs.
+"""Build the bioRxiv PDF of preprint 1 from manuscript.md, supplement.md and the figure PNGs.
 
-The build does not change manuscript.md. It only cleans the build input:
-- it removes the internal banner, the draft markers and the placeholder lines,
+The build does not change manuscript.md or supplement.md. It only cleans the build input:
+- it removes the internal banners, the draft markers and any placeholder lines,
 - it turns repository-relative links into GitHub links at a fixed commit,
-- it puts Fig. 2-4 into the text, after the paragraph that first cites each figure.
+- it puts Fig. 1-4 into the text, after the paragraph that first cites each figure,
+- it adds the supplement (Tables S1 and S2) after the references, on a new page.
 
 Then Microsoft Edge (headless) prints the HTML to PDF, without the browser
 header and footer (they would show a local path).
@@ -36,13 +37,19 @@ AUTHOR = "Zibo Zhang"
 AFFILIATION = "Independent researcher"
 
 FIGURES = {
-    "fig3-share-by-tier.png": (
-        "Fig. 3",
+    "fig1-method.png": (
+        "Fig. 1",
+        "The audit. Each decoder reads the real signal and three no-brain inputs. The same "
+        "decoder and LM stage run at each LM tier. The score of each input gives its share of the "
+        "real score above the floor; <code>lm_share</code>, P, D and Δ follow from these shares.",
+    ),
+    "fig2-share-by-tier.png": (
+        "Fig. 2",
         "<code>lm_share</code> at each LM tier, one panel per data set, with fixed-floor "
         "95 % intervals and the 0.10 line. Primary items.",
     ),
-    "fig2-prior-and-duration.png": (
-        "Fig. 2",
+    "fig3-prior-and-duration.png": (
+        "Fig. 3",
         "Prior share P and duration share D at L0 and at L3, with 95 % intervals "
         "(floor resampled with the items). Descriptive.",
     ),
@@ -75,6 +82,7 @@ figcaption { font-size: 9pt; margin-top: 3pt; }
 a { color: #1a4f8b; text-decoration: none; word-break: break-all; }
 .tbl { break-inside: avoid; }
 .refs li { font-size: 9pt; text-align: left; }
+.supp { break-before: page; }
 """
 
 
@@ -92,15 +100,10 @@ def clean(md: str, commit: str) -> tuple[str, list[str]]:
     for line in md.splitlines():
         s = line.strip()
         if s.startswith("> **Internal draft"):
-            notes.append("removed internal banner")
+            notes.append("removed an internal banner")
             continue
         if s == "*Draft. To be reviewed before release.*":
             notes.append("removed Discussion draft marker")
-            continue
-        if re.fullmatch(r"\[Table 1:.*\]", s):
-            out.append("**Table 1.** Data sets and decoders.")
-            out.append("")
-            notes.append("Table 1 placeholder -> short caption")
             continue
         if re.fullmatch(r"\[Table \d+:.*\]", s):
             notes.append(f"removed placeholder: {s[:40]}...")
@@ -171,6 +174,11 @@ def main() -> int:
         ["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True
     ).strip()
     md, notes = clean((PAPER / "manuscript.md").read_text(encoding="utf-8"), commit)
+    supp = PAPER / "supplement.md"
+    if supp.is_file():
+        smd, snotes = clean(supp.read_text(encoding="utf-8"), commit)
+        md += '\n<div class="supp"></div>\n\n' + smd
+        notes += [f"supplement: {n}" for n in snotes]
     page = to_html(md)
     edge = next((p for p in EDGE_CANDIDATES if p.exists()), None)
     if edge is None:
