@@ -1,0 +1,82 @@
+{
+ "study": "P19-19",
+ "note": "aggregates only; per-item errors stay outside the repo",
+ "h_items": 150,
+ "selected": "A2",
+ "arms": {
+  "A0": {
+   "dev_per_mean": 0.38505481823427584,
+   "h_per_seed_pooled": 0.3860609441461544
+  },
+  "A1": {
+   "dev_per_mean": 0.36266589728793996,
+   "h_per_seed_pooled": 0.36953489993724287
+  },
+  "A2": {
+   "dev_per_mean": 0.3610213502596653,
+   "h_per_seed_pooled": 0.364758385049857
+  }
+ },
+ "primary": {
+  "diff": -0.021302559096297358,
+  "upper95_one_sided": -0.016480557707019793,
+  "n_items": 150
+ },
+ "h1_pass": true,
+ "runs": {
+  "A0-s0": {
+   "best_epoch": 50,
+   "dev_per": 0.3846508944027698,
+   "gpu_hours": 0.5754,
+   "capped": false,
+   "h_per": 0.38240011156823095,
+   "h_per_timeshuffled": 0.9912140018129838,
+   "c1_pass": true
+  },
+  "A0-s1": {
+   "best_epoch": 45,
+   "dev_per": 0.3854587420657819,
+   "gpu_hours": 0.5668,
+   "capped": false,
+   "h_per": 0.3897217767240778,
+   "h_per_timeshuffled": 0.9336169025869884,
+   "c1_pass": true
+  },
+  "A1-s0": {
+   "best_epoch": 39,
+   "dev_per": 0.3660126947489902,
+   "gpu_hours": 0.5484,
+   "capped": false,
+   "h_per": 0.37103409804058296,
+   "h_per_timeshuffled": 0.9301303953699184,
+   "c1_pass": true
+  },
+  "A1-s1": {
+   "best_epoch": 43,
+   "dev_per": 0.3593190998268898,
+   "gpu_hours": 0.5477,
+   "capped": false,
+   "h_per": 0.3680357018339028,
+   "h_per_timeshuffled": 0.8898961020849313,
+   "c1_pass": false
+  },
+  "A2-s0": {
+   "best_epoch": 43,
+   "dev_per": 0.3597807270628967,
+   "gpu_hours": 0.5476,
+   "capped": false,
+   "h_per": 0.3641308137507845,
+   "h_per_timeshuffled": 0.8394114775817586,
+   "c1_pass": false
+  },
+  "A2-s1": {
+   "best_epoch": 48,
+   "dev_per": 0.3622619734564339,
+   "gpu_hours": 0.5461,
+   "capped": false,
+   "h_per": 0.3653859563489296,
+   "h_per_timeshuffled": 0.8509866815424308,
+   "c1_pass": false
+  }
+ }
+}
