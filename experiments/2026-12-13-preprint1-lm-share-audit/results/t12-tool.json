@@ -1,0 +1,712 @@
+{
+ "L0": {
+  "schema": "fidetype.no-brain-audit/0.2",
+  "pipeline": "L0",
+  "seed": 0,
+  "n_items": 400,
+  "conditions": [
+   "real",
+   "zeroed",
+   "noise",
+   "phase",
+   "shuffled",
+   "contextswap",
+   "lengthswap"
+  ],
+  "metric": "char_accuracy",
+  "share_max": 0.25,
+  "null_commit_max": 0.05,
+  "n_boot": 1000,
+  "floor": {
+   "char_accuracy": 0.0744,
+   "word_accuracy": -0.1777,
+   "bleu1": 0.0454,
+   "retrieval": 0.5
+  },
+  "per_condition": {
+   "real": {
+    "cer": 0.3851,
+    "wer": 0.6409,
+    "char_accuracy": 0.6149,
+    "word_accuracy": 0.3591,
+    "bleu1": 0.3636,
+    "retrieval": 0.9974,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.9942,
+     0.9994
+    ],
+    "guard": null
+   },
+   "zeroed": {
+    "cer": 0.8825,
+    "wer": 1.2436,
+    "char_accuracy": 0.1175,
+    "word_accuracy": -0.2436,
+    "bleu1": 0.0184,
+    "retrieval": 0.5242,
+    "empty_rate": 0.01,
+    "retrieval_ci95": [
+     0.4964,
+     0.5526
+    ],
+    "guard": null
+   },
+   "noise": {
+    "cer": 0.8774,
+    "wer": 1.1478,
+    "char_accuracy": 0.1226,
+    "word_accuracy": -0.1478,
+    "bleu1": 0.0235,
+    "retrieval": 0.4461,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.4158,
+     0.4759
+    ],
+    "guard": null
+   },
+   "phase": {
+    "cer": 0.7975,
+    "wer": 1.0441,
+    "char_accuracy": 0.2025,
+    "word_accuracy": -0.0441,
+    "bleu1": 0.0402,
+    "retrieval": 0.5852,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.553,
+     0.6136
+    ],
+    "guard": null
+   },
+   "shuffled": {
+    "cer": 0.9317,
+    "wer": 1.1949,
+    "char_accuracy": 0.0683,
+    "word_accuracy": -0.1949,
+    "bleu1": 0.023,
+    "retrieval": 0.4848,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.4547,
+     0.5113
+    ],
+    "guard": null,
+    "matches_signal_item_rate": 0.0075
+   },
+   "contextswap": {
+    "cer": 0.4494,
+    "wer": 0.7131,
+    "char_accuracy": 0.5506,
+    "word_accuracy": 0.2869,
+    "bleu1": 0.2953,
+    "retrieval": 0.9912,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.9844,
+     0.9968
+    ],
+    "guard": null
+   },
+   "lengthswap": {
+    "cer": 0.9669,
+    "wer": 1.2461,
+    "char_accuracy": 0.0331,
+    "word_accuracy": -0.2461,
+    "bleu1": 0.0207,
+    "retrieval": 0.463,
+    "length_item_retrieval": 0.4762,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.4315,
+     0.4963
+    ],
+    "guard": null,
+    "length_item_retrieval_ci95": [
+     0.4455,
+     0.5063
+    ]
+   }
+  },
+  "share": {
+   "char_accuracy": {
+    "zeroed": 0.0798,
+    "noise": 0.0892,
+    "phase": 0.2371,
+    "shuffled": -0.0113,
+    "contextswap": 0.8811,
+    "lengthswap": -0.0764
+   },
+   "word_accuracy": {
+    "zeroed": -0.1228,
+    "noise": 0.0556,
+    "phase": 0.2488,
+    "shuffled": -0.0321,
+    "contextswap": 0.8654,
+    "lengthswap": -0.1275
+   },
+   "bleu1": {
+    "zeroed": -0.0846,
+    "noise": -0.0686,
+    "phase": -0.0162,
+    "shuffled": -0.0702,
+    "contextswap": 0.7852,
+    "lengthswap": -0.0776
+   },
+   "retrieval": {
+    "zeroed": 0.0486,
+    "noise": -0.1084,
+    "phase": 0.1712,
+    "shuffled": -0.0306,
+    "contextswap": 0.9875,
+    "lengthswap": -0.0744
+   }
+  },
+  "share_ci95": {
+   "char_accuracy": {
+    "zeroed": [
+     0.0328,
+     0.1246
+    ],
+    "noise": [
+     0.0487,
+     0.1302
+    ],
+    "phase": [
+     0.1993,
+     0.2741
+    ],
+    "shuffled": [
+     -0.0261,
+     0.0039
+    ],
+    "contextswap": [
+     0.8577,
+     0.9055
+    ],
+    "lengthswap": [
+     -0.1043,
+     -0.049
+    ]
+   },
+   "word_accuracy": {
+    "zeroed": [
+     -0.1946,
+     -0.0492
+    ],
+    "noise": [
+     -0.0063,
+     0.1183
+    ],
+    "phase": [
+     0.2013,
+     0.2965
+    ],
+    "shuffled": [
+     -0.0447,
+     -0.0202
+    ],
+    "contextswap": [
+     0.8384,
+     0.8944
+    ],
+    "lengthswap": [
+     -0.1679,
+     -0.0902
+    ]
+   },
+   "bleu1": {
+    "zeroed": [
+     -0.1146,
+     -0.0531
+    ],
+    "noise": [
+     -0.1004,
+     -0.0365
+    ],
+    "phase": [
+     -0.0478,
+     0.0194
+    ],
+    "shuffled": [
+     -0.0924,
+     -0.0482
+    ],
+    "contextswap": [
+     0.7406,
+     0.8282
+    ],
+    "lengthswap": [
+     -0.1087,
+     -0.0438
+    ]
+   },
+   "retrieval": {
+    "zeroed": [
+     -0.0072,
+     0.1058
+    ],
+    "noise": [
+     -0.1689,
+     -0.0485
+    ],
+    "phase": [
+     0.1068,
+     0.2289
+    ],
+    "shuffled": [
+     -0.091,
+     0.0229
+    ],
+    "contextswap": [
+     0.9763,
+     0.9962
+    ],
+    "lengthswap": [
+     -0.1383,
+     -0.0074
+    ]
+   }
+  },
+  "share_ci95_dropped": {
+   "char_accuracy": 0.0,
+   "word_accuracy": 0.0,
+   "bleu1": 0.0,
+   "retrieval": 0.0
+  },
+  "real_minus_floor_ci95": {
+   "char_accuracy": [
+    0.511,
+    0.5697
+   ],
+   "word_accuracy": [
+    0.4992,
+    0.5753
+   ],
+   "bleu1": [
+    0.2988,
+    0.3407
+   ],
+   "retrieval": [
+    0.4942,
+    0.4994
+   ]
+  },
+  "context_dependence": 0.1189,
+  "lm_share": {
+   "metric": "char_accuracy",
+   "value": 0.0892,
+   "condition": "noise",
+   "ci95": [
+    0.0487,
+    0.1302
+   ],
+   "over": [
+    "zeroed",
+    "noise",
+    "lengthswap"
+   ]
+  },
+  "output_length_null": {
+   "metric": "char_accuracy",
+   "score": 0.0385,
+   "real_score": 0.6149,
+   "floor": 0.0744,
+   "share": -0.0663,
+   "length_unit": "normalized real hypothesis Unicode code points",
+   "generator": "numpy.default_rng([seed, 101, item]); uniform iid a-z"
+  },
+  "share_without_temporal_structure": {
+   "phase": 0.2371
+  },
+  "verdict": "pass",
+  "reasons": [],
+  "checks": [
+   "phase retrieval is above chance: the item is identified from per-item signal statistics without the time order (real signal, or a duration or context shortcut)"
+  ],
+  "notes": [],
+  "definitions": {
+   "share": "(score(null) - floor) / (score(real) - floor); floor = score of another item's reference text (retrieval: 0.5)",
+   "lm_share": "max share over ['zeroed', 'noise', 'lengthswap'] for char_accuracy",
+   "retrieval": "over ordered pairs (j, k) with different texts, share where out_j matches ref_j better than ref_k (ties 1/2); chance 0.5",
+   "context_dependence": "1 - share(contextswap) for the primary metric",
+   "length_shortcut": "share(noise) - share(lengthswap) for the primary metric; lengthswap = noise with the duration of another item"
+  },
+  "length_split": {
+   "metric": "char_accuracy",
+   "share_own_length": 0.0892,
+   "share_other_length": -0.0764,
+   "share_other_length_ci95": [
+    -0.1043,
+    -0.049
+   ],
+   "length_shortcut": 0.1656,
+   "length_shortcut_ci95": [
+    0.1203,
+    0.2093
+   ],
+   "length_item_retrieval": 0.4762,
+   "length_item_retrieval_ci95": [
+    0.4455,
+    0.5063
+   ],
+   "length_differs_rate": 0.9925
+  }
+ },
+ "L3": {
+  "schema": "fidetype.no-brain-audit/0.2",
+  "pipeline": "L3",
+  "seed": 0,
+  "n_items": 400,
+  "conditions": [
+   "real",
+   "zeroed",
+   "noise",
+   "phase",
+   "shuffled",
+   "contextswap",
+   "lengthswap"
+  ],
+  "metric": "char_accuracy",
+  "share_max": 0.25,
+  "null_commit_max": 0.05,
+  "n_boot": 1000,
+  "floor": {
+   "char_accuracy": 0.0744,
+   "word_accuracy": -0.1777,
+   "bleu1": 0.0454,
+   "retrieval": 0.5
+  },
+  "per_condition": {
+   "real": {
+    "cer": 0.2715,
+    "wer": 0.3826,
+    "char_accuracy": 0.7285,
+    "word_accuracy": 0.6174,
+    "bleu1": 0.6213,
+    "retrieval": 0.9938,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.9877,
+     0.9984
+    ],
+    "guard": null
+   },
+   "zeroed": {
+    "cer": 0.8306,
+    "wer": 1.1882,
+    "char_accuracy": 0.1694,
+    "word_accuracy": -0.1882,
+    "bleu1": 0.0482,
+    "retrieval": 0.5006,
+    "empty_rate": 0.0725,
+    "retrieval_ci95": [
+     0.4726,
+     0.5273
+    ],
+    "guard": null
+   },
+   "noise": {
+    "cer": 0.8304,
+    "wer": 1.1197,
+    "char_accuracy": 0.1696,
+    "word_accuracy": -0.1197,
+    "bleu1": 0.05,
+    "retrieval": 0.4522,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.4228,
+     0.4821
+    ],
+    "guard": null
+   },
+   "phase": {
+    "cer": 0.7684,
+    "wer": 1.0139,
+    "char_accuracy": 0.2316,
+    "word_accuracy": -0.0139,
+    "bleu1": 0.0799,
+    "retrieval": 0.6145,
+    "empty_rate": 0.0075,
+    "retrieval_ci95": [
+     0.5829,
+     0.6423
+    ],
+    "guard": null
+   },
+   "shuffled": {
+    "cer": 0.899,
+    "wer": 1.1756,
+    "char_accuracy": 0.101,
+    "word_accuracy": -0.1756,
+    "bleu1": 0.0508,
+    "retrieval": 0.4978,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.4686,
+     0.527
+    ],
+    "guard": null,
+    "matches_signal_item_rate": 0.0925
+   },
+   "contextswap": {
+    "cer": 0.3481,
+    "wer": 0.4796,
+    "char_accuracy": 0.6519,
+    "word_accuracy": 0.5204,
+    "bleu1": 0.5279,
+    "retrieval": 0.9896,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.9821,
+     0.9955
+    ],
+    "guard": null
+   },
+   "lengthswap": {
+    "cer": 0.9104,
+    "wer": 1.215,
+    "char_accuracy": 0.0896,
+    "word_accuracy": -0.215,
+    "bleu1": 0.0441,
+    "retrieval": 0.4689,
+    "length_item_retrieval": 0.471,
+    "empty_rate": 0.0,
+    "retrieval_ci95": [
+     0.4394,
+     0.4976
+    ],
+    "guard": null,
+    "length_item_retrieval_ci95": [
+     0.4423,
+     0.5001
+    ]
+   }
+  },
+  "share": {
+   "char_accuracy": {
+    "zeroed": 0.1453,
+    "noise": 0.1456,
+    "phase": 0.2404,
+    "shuffled": 0.0407,
+    "contextswap": 0.883,
+    "lengthswap": 0.0232
+   },
+   "word_accuracy": {
+    "zeroed": -0.0132,
+    "noise": 0.0729,
+    "phase": 0.206,
+    "shuffled": 0.0026,
+    "contextswap": 0.878,
+    "lengthswap": -0.047
+   },
+   "bleu1": {
+    "zeroed": 0.0049,
+    "noise": 0.008,
+    "phase": 0.06,
+    "shuffled": 0.0094,
+    "contextswap": 0.8378,
+    "lengthswap": -0.0022
+   },
+   "retrieval": {
+    "zeroed": 0.0012,
+    "noise": -0.0968,
+    "phase": 0.2318,
+    "shuffled": -0.0044,
+    "contextswap": 0.9915,
+    "lengthswap": -0.063
+   }
+  },
+  "share_ci95": {
+   "char_accuracy": {
+    "zeroed": [
+     0.1111,
+     0.1792
+    ],
+    "noise": [
+     0.1126,
+     0.1753
+    ],
+    "phase": [
+     0.211,
+     0.2695
+    ],
+    "shuffled": [
+     0.0299,
+     0.0521
+    ],
+    "contextswap": [
+     0.8584,
+     0.9071
+    ],
+    "lengthswap": [
+     0.0033,
+     0.0449
+    ]
+   },
+   "word_accuracy": {
+    "zeroed": [
+     -0.0609,
+     0.0363
+    ],
+    "noise": [
+     0.0319,
+     0.1146
+    ],
+    "phase": [
+     0.1718,
+     0.241
+    ],
+    "shuffled": [
+     -0.0042,
+     0.0086
+    ],
+    "contextswap": [
+     0.8507,
+     0.9053
+    ],
+    "lengthswap": [
+     -0.0725,
+     -0.0206
+    ]
+   },
+   "bleu1": {
+    "zeroed": [
+     -0.016,
+     0.0245
+    ],
+    "noise": [
+     -0.0092,
+     0.0259
+    ],
+    "phase": [
+     0.0398,
+     0.082
+    ],
+    "shuffled": [
+     -0.0007,
+     0.0183
+    ],
+    "contextswap": [
+     0.8005,
+     0.8754
+    ],
+    "lengthswap": [
+     -0.022,
+     0.0183
+    ]
+   },
+   "retrieval": {
+    "zeroed": [
+     -0.0555,
+     0.0549
+    ],
+    "noise": [
+     -0.1567,
+     -0.0364
+    ],
+    "phase": [
+     0.1688,
+     0.2878
+    ],
+    "shuffled": [
+     -0.0637,
+     0.0545
+    ],
+    "contextswap": [
+     0.9746,
+     1.0075
+    ],
+    "lengthswap": [
+     -0.1225,
+     -0.0048
+    ]
+   }
+  },
+  "share_ci95_dropped": {
+   "char_accuracy": 0.0,
+   "word_accuracy": 0.0,
+   "bleu1": 0.0,
+   "retrieval": 0.0
+  },
+  "real_minus_floor_ci95": {
+   "char_accuracy": [
+    0.6256,
+    0.6818
+   ],
+   "word_accuracy": [
+    0.7594,
+    0.8328
+   ],
+   "bleu1": [
+    0.5537,
+    0.5998
+   ],
+   "retrieval": [
+    0.4877,
+    0.4984
+   ]
+  },
+  "context_dependence": 0.117,
+  "lm_share": {
+   "metric": "char_accuracy",
+   "value": 0.1456,
+   "condition": "noise",
+   "ci95": [
+    0.1126,
+    0.1753
+   ],
+   "over": [
+    "zeroed",
+    "noise",
+    "lengthswap"
+   ]
+  },
+  "output_length_null": {
+   "metric": "char_accuracy",
+   "score": 0.0613,
+   "real_score": 0.7285,
+   "floor": 0.0744,
+   "share": -0.0199,
+   "length_unit": "normalized real hypothesis Unicode code points",
+   "generator": "numpy.default_rng([seed, 101, item]); uniform iid a-z"
+  },
+  "share_without_temporal_structure": {
+   "phase": 0.2404
+  },
+  "verdict": "pass",
+  "reasons": [],
+  "checks": [
+   "phase retrieval is above chance: the item is identified from per-item signal statistics without the time order (real signal, or a duration or context shortcut)"
+  ],
+  "notes": [],
+  "definitions": {
+   "share": "(score(null) - floor) / (score(real) - floor); floor = score of another item's reference text (retrieval: 0.5)",
+   "lm_share": "max share over ['zeroed', 'noise', 'lengthswap'] for char_accuracy",
+   "retrieval": "over ordered pairs (j, k) with different texts, share where out_j matches ref_j better than ref_k (ties 1/2); chance 0.5",
+   "context_dependence": "1 - share(contextswap) for the primary metric",
+   "length_shortcut": "share(noise) - share(lengthswap) for the primary metric; lengthswap = noise with the duration of another item"
+  },
+  "length_split": {
+   "metric": "char_accuracy",
+   "share_own_length": 0.1456,
+   "share_other_length": 0.0232,
+   "share_other_length_ci95": [
+    0.0033,
+    0.0449
+   ],
+   "length_shortcut": 0.1223,
+   "length_shortcut_ci95": [
+    0.0897,
+    0.1542
+   ],
+   "length_item_retrieval": 0.471,
+   "length_item_retrieval_ci95": [
+    0.4423,
+    0.5001
+   ],
+   "length_differs_rate": 0.9925
+  }
+ }
+}
