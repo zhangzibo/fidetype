@@ -1,0 +1,36 @@
+== bigP3BCI (Study A subset)
+  edf files present: 130
+  file: <bci-data>/raw/bigp3bci/bigP3BCI-data/StudyA/A_01/SE001/Test/RC/A_01_SE001_RC_Test06.edf
+  fs: 256.00009366571 Hz; samples: 34984 (136.7 s)
+  channels: 114 [EEG_F3, EEG_Fz, EEG_F4, EEG_T7, EEG_C3, EEG_Cz, EEG_C4, EEG_T8, ...]
+  EEG_ channels: 32; other channels (stimulus / state): 82
+  first 2 s array: (114, 512); annotations: 1
+  annotation labels: ['Begin recording']
+== PhysioNet EEGMMI
+  edf files present: 1526
+  file: <bci-data>/raw/eegmmidb/extracted/files/S001/S001R04.edf
+  fs: 160.0 Hz; samples: 20000 (125.0 s)
+  channels: 64 [Fc5., Fc3., Fc1., Fcz., Fc2., Fc4., Fc6., C5.., ...]
+  first 2 s array: (64, 320); annotations: 30
+  annotation labels: ['T0', 'T1', 'T2']
+== BNCI 013-2015 ErrP
+  file: <bci-data>/raw/bnci-013-2015/Subject01_s1.mat; top-level keys: ['run']
+    run: cell (10,)
+        run[0]: struct fields ['eeg', 'header']
+            eeg: array (91648, 64) float64
+            header: struct fields ['Subject', 'Session', 'SampleRate', 'Label', 'EVENT']
+                Subject: int = 1
+                Session: int = 1
+                SampleRate: int = 512
+                Label: cell (65,)
+                EVENT: struct fields ['POS', 'TYP']
+  runs: 10; fs: 512 Hz; run 0 eeg: (91648, 64) (samples x channels)
+  labels: 65 (last = 'Status')
+  event TYP codes over all runs: {1: 66, 2: 71, 4: 37, 5: 180, 6: 64, 8: 47, 9: 54, 10: 191}
+== KT-sEMG
+  file: <bci-data>/raw/kt-semg/run1.csv
+  fs: 2000 Hz (dataset paper; the adapter uses row index / 2000)
+  columns: 33 = Time + 32 [i1 1, i1 2, i1 3, i1 4, i1 5, i1 6, i1 7, i1 8, ...]
+  first 2 s array: (4000, 32); est. rows in file: 1381308 (~691 s)
+== not local: EEGEyeNet (OSF download links dead), STEW (IEEE DataPort login)
+result: 4/4 loaded

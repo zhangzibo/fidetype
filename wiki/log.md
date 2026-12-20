@@ -1525,3 +1525,12 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - New [ghost recall test protocol](questions/ghost-recall-test-protocol.md) (P21-14): 60-min desktop session with 12 planted targets; next-day free recall, cued recall and search; five arms (record-everything, gaze-only, ghost webcam-only, ghost + EEG, random null) at a matched budget; primary outcome is human cued-recall accuracy, not system QA accuracy; owner pilot then the externally blocked study.
 - New [ghost self-recording protocol](questions/ghost-self-recording-protocol.md) (P21-17): owner-only kit C sessions (ErrP, P300, n-back, optional EMG), photodiode timing gate, artefact blocks for the artefact-only nulls, session log fields, local-only data, safety and ethics notes. Running it waits for the kit purchase (P21-15).
 - Both are drafts; each is frozen as an experiment pre-registration before its first session. Index rows added.
+
+## [2026-12-19] ingest | Ghost layer Phase 0 datasets
+
+- Card C1 (P21-04). Licence and size checked on each official page before any download.
+- Downloaded (new folders under `<bci-data>/raw/`, about 5.4 GB over the network): [PhysioNet EEGMMI](entities/eegmmidb-dataset.md) (ODC-By 1.0, 3,058 files pass the PhysioNet SHA-256 list) and [BNCI 013-2015 ErrP](entities/bnci-013-2015-errp-dataset.md) (CC BY-NC-ND 4.0, 12 .mat, SHA-256 recorded; internal benchmark only).
+- Reused, not downloaded again: [bigP3BCI](entities/bigp3bci-dataset.md) Study A RC subset (130 EDF, SHA-256 match PhysioNet) and [KT-sEMG](entities/kt-semg-dataset.md) (88 files, MD5 verified in P4-01).
+- Not downloaded, owner action: [EEGEyeNet](entities/eegeyenet-dataset.md) (OSF data folders list 0 files; download link reported dead) and [STEW](entities/stew-dataset.md) (IEEE DataPort login).
+- New `experiments/2026-12-19-ghost-datasets/`: `provenance.json` (licence, commercial flag, NC set marked "internal benchmark only, never in shipped weights", files, checksums), `smoke_load.py` and `smoke_output.txt` (4 of 4 local sets load).
+- New entity pages: EEGMMI, BNCI 013-2015, EEGEyeNet, STEW. Updated: bigP3BCI (local subset), KT-sEMG (ghost card C4). Index rows added.

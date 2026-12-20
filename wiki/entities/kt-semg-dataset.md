@@ -1,9 +1,9 @@
 ---
 title: KT-sEMG dataset (Nokia, keyboard typing sEMG)
 type: entity
-tags: [dataset, emg, typing, cc-by, licence-clean]
+tags: [dataset, emg, typing, cc-by, licence-clean, ghost-layer]
 sources: []
-updated: 2026-11-14
+updated: 2026-12-19
 ---
 
 # KT-sEMG (Keyboard Typing via Surface Electromyography)
@@ -17,6 +17,11 @@ updated: 2026-11-14
 - **Participants**: one "nonprofessional typist" doing natural typing (paper).
 - **Volume**: "over 148,000 labeled gestures" (keystrokes). The paper used 1,960 valid 15-second blocks. Hours: not stated (unverified).
 - **Paper result**: CTC-trained conv + LSTM, "almost 91% character-level accuracy", processing time under 100 ms.
+
+## Ghost layer use (P21-04, 2026-12-19)
+- **Card:** [P21-09 "yes" detector](../questions/ghost-layer-work-split.md) (card C4): a confirm gesture from wrist / forearm sEMG.
+- The local copy below is reused; nothing was downloaded again. It is listed in the [ghost dataset provenance file](../../experiments/2026-12-19-ghost-datasets/provenance.json) and loads in the [smoke script](../../experiments/2026-12-19-ghost-datasets/smoke_load.py) (`run1.csv`: 32 channels, about 691 s).
+- **Limit for C4:** one typist only, so "held-out people" is not possible with this set alone.
 
 ## Local copy (P4-01, 2026-11-14)
 - **Source**: Harvard Dataverse `doi:10.7910/DVN/AV6XIR`, version 1.1 (released 2021-09-28). Public: no login, no guestbook, no restricted files (Dataverse API, 2026-11-14). Terms: CC BY 4.0, copyright 2021 Nokia.

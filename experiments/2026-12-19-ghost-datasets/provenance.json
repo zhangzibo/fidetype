@@ -1,0 +1,209 @@
+{
+  "card": "C1 (P21-04)",
+  "created": "2026-12-19",
+  "data_root": "<bci-data> = $FIDETYPE_BCI_DATA, else ~/bci-data (on this machine a junction to D:/bci-data). Paths below are relative to <bci-data>.",
+  "rule": "Raw data stays outside the repo. Contents are untrusted data; no script from a download is ever run.",
+  "datasets": [
+    {
+      "name": "bigP3BCI",
+      "entity_page": "wiki/entities/bigp3bci-dataset.md",
+      "source": "https://physionet.org/content/bigp3bci/1.0.0/",
+      "doi": "10.13026/0byy-ry86",
+      "licence": "CC BY 4.0",
+      "licence_checked": "PhysioNet page, 2026-12-19",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "local (subset, downloaded before 2026-12-19; not downloaded again)",
+      "subset": "Study A, RC (row-column) paradigm, Train + Test, 13 participants; full set is 44.6 GB (10.3 GB zip), 14 studies",
+      "path": "raw/bigp3bci/bigP3BCI-data/StudyA/",
+      "files": 130,
+      "bytes": 1068674412,
+      "checksums": {
+        "kind": "sha256 per file",
+        "list": "raw/bigp3bci/studyA-rc.sha256",
+        "list_sha256": "c9cb7c9f9f4cd2d98e4e96146bcf3bf00e127da1130e06c7f03e9a0c7063f443",
+        "verified": "2026-12-19: sha256sum -c passes; all 130 hashes appear in PhysioNet SHA256SUMS.txt (raw/bigp3bci/SHA256SUMS.txt, sha256 75ce052ae8626a73b43887c994c4c0d17e5b0d775ad3083f759af20028e32fbb)"
+      },
+      "cards": [
+        "C3 (P21-08) surprise / P300"
+      ]
+    },
+    {
+      "name": "PhysioNet EEG Motor Movement/Imagery (EEGMMI)",
+      "entity_page": "wiki/entities/eegmmidb-dataset.md",
+      "source": "https://physionet.org/content/eegmmidb/1.0.0/",
+      "doi": "10.13026/C28G6P",
+      "licence": "ODC-By 1.0",
+      "licence_checked": "PhysioNet page, 2026-12-19",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "local (downloaded 2026-12-19)",
+      "path": "raw/eegmmidb/extracted/files/",
+      "files": 3059,
+      "edf_files": 1526,
+      "bytes": 3614967988,
+      "archive": {
+        "file": "raw/eegmmidb/eegmmidb-1.0.0.zip",
+        "bytes": 1997435063,
+        "sha256": "0ff5f7f38d1d14b8e485581ad4cf5b327e6494bc2ac7c7d7d4f7e9518a950cbe"
+      },
+      "checksums": {
+        "kind": "sha256 per file (PhysioNet SHA256SUMS.txt)",
+        "list": "raw/eegmmidb/SHA256SUMS.physionet.txt",
+        "list_sha256": "7f5d16957d8ee7bce86cc7ccba0e5994f63f33781607eb3f838392d49311a208",
+        "verified": "2026-12-19: sha256sum -c of all 3058 listed files passes (raw/eegmmidb/verify.log)"
+      },
+      "cards": [
+        "intent / rest reference (no C card yet); P12-09 action guard (owner clearance P12-10 still open)"
+      ]
+    },
+    {
+      "name": "BNCI 013-2015 monitoring ErrP",
+      "entity_page": "wiki/entities/bnci-013-2015-errp-dataset.md",
+      "source": "http://bnci-horizon-2020.eu/database/data-sets",
+      "doi": "10.1109/TNSRE.2010.2053387 (paper)",
+      "licence": "CC BY-NC-ND 4.0",
+      "licence_checked": "BNCI Horizon 2020 data-sets page, 2026-12-19",
+      "commercial_use": false,
+      "use_restriction": "internal benchmark only, never in shipped weights",
+      "status": "local (downloaded 2026-12-19)",
+      "path": "raw/bnci-013-2015/",
+      "files": 13,
+      "bytes": 3417087689,
+      "checksums": {
+        "kind": "sha256 per file (computed locally; host gives none; sizes match server Content-Length)",
+        "list": "raw/bnci-013-2015/SHA256SUMS.local.txt",
+        "list_sha256": "5ac9f3ca74cceb8094c65a2890e7caa56573746544a40179a0b9834ba6171a31",
+        "files": [
+          {
+            "file": "Subject01_s1.mat",
+            "sha256": "eec75a59a3cb316fad923b7446a1c2fc4dcfc800a1647130063105f9d528594b",
+            "bytes": 269644558
+          },
+          {
+            "file": "Subject01_s2.mat",
+            "sha256": "d0678aa638772753283b174c118b00e8b639b7fef367ccb03bf0ef28c63fe34a",
+            "bytes": 261040751
+          },
+          {
+            "file": "Subject02_s1.mat",
+            "sha256": "a13d90606901f65f9a5c234d0228bfc7f4133082b6c652949f97dd4d2817f70a",
+            "bytes": 265085116
+          },
+          {
+            "file": "Subject02_s2.mat",
+            "sha256": "33a1afd23bdd96486732c89a4888f8a7fc1fcb609bc654b8a64604f10e24ca14",
+            "bytes": 259522116
+          },
+          {
+            "file": "Subject03_s1.mat",
+            "sha256": "d167e37f96ece6c9101b009ef09adfdd6588993b8100138161a21b2c48029b63",
+            "bytes": 240489597
+          },
+          {
+            "file": "Subject03_s2.mat",
+            "sha256": "d86d93f926df183c7948e0ee7cd07c87d6bd72f3a914fa1fc1a8c4646a446200",
+            "bytes": 255208946
+          },
+          {
+            "file": "Subject04_s1.mat",
+            "sha256": "c9a3195462c12ac84c94b1996d1ee85ee6a7da0099d772f1c6fdd9dde8a7a97f",
+            "bytes": 362356809
+          },
+          {
+            "file": "Subject04_s2.mat",
+            "sha256": "90b8dc5a558695b88f9c3e11bef3f38ccc4d25dded64bfac0508c747827a02e8",
+            "bytes": 299789088
+          },
+          {
+            "file": "Subject05_s1.mat",
+            "sha256": "b9f39fb8de7646e2082a083c9a5a140a8dfd50e8545bf0e90e486a762aaa0a95",
+            "bytes": 256008782
+          },
+          {
+            "file": "Subject05_s2.mat",
+            "sha256": "bf8d3ee17c27e96aa0b93d0fcd049d22beb92354b2f2fc038795d3bcaec2476c",
+            "bytes": 280920562
+          },
+          {
+            "file": "Subject06_s1.mat",
+            "sha256": "a73a615d0491653638868f54f379f7183d233f9bff8d1d5ee35496b5c18c04b4",
+            "bytes": 281694891
+          },
+          {
+            "file": "Subject06_s2.mat",
+            "sha256": "e199a960456be67b02c2c47d0bd3c845f47f08bf7373862dcb8414cfe1c5d189",
+            "bytes": 385236535
+          },
+          {
+            "file": "description.pdf",
+            "sha256": "2d474874c41b3fe547a73ec1aacb985c1de06e865dc7152cfe3e224985a8b268",
+            "bytes": 89938
+          }
+        ]
+      },
+      "cards": [
+        "C2 (P21-07) error detector",
+        "C6 (P21-11) deciding experiment"
+      ]
+    },
+    {
+      "name": "KT-sEMG (Nokia)",
+      "entity_page": "wiki/entities/kt-semg-dataset.md",
+      "source": "https://doi.org/10.7910/DVN/AV6XIR",
+      "doi": "10.7910/DVN/AV6XIR",
+      "licence": "CC BY 4.0",
+      "licence_checked": "Harvard Dataverse terms, 2026-11-10",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "local (downloaded 2026-11-14 for P4-01; not downloaded again)",
+      "path": "raw/kt-semg/",
+      "files": 88,
+      "bytes": 20982743251,
+      "checksums": {
+        "kind": "md5 per file (Dataverse)",
+        "list": "raw/kt-semg.manifest.tsv",
+        "list_sha256": "2e29efd94b82125c0cfda9feefe507c04dc6026e2c04b4608453f29d832df061",
+        "verified": "2026-11-14: 88 of 88 files match size and MD5 (P4-01)"
+      },
+      "cards": [
+        "C4 (P21-09) confirm / yes detector"
+      ]
+    },
+    {
+      "name": "EEGEyeNet",
+      "entity_page": "wiki/entities/eegeyenet-dataset.md",
+      "source": "https://doi.org/10.17605/OSF.IO/KTV7M",
+      "licence": "CC BY 4.0",
+      "licence_checked": "arXiv 2111.05100, 2026-12-19",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "not downloaded: OSF data folders (linked Google Drive) list 0 files through the OSF API; GitHub issue ardkastrati/EEGEyeNet#4 reports the link no longer allows download. Owner must ask the authors or pick a substitute.",
+      "path": null,
+      "files": 0,
+      "bytes": null,
+      "cards": [
+        "C6 (P21-11) deciding experiment"
+      ]
+    },
+    {
+      "name": "STEW",
+      "entity_page": "wiki/entities/stew-dataset.md",
+      "source": "https://ieee-dataport.org/open-access/stew-simultaneous-task-eeg-workload-dataset",
+      "doi": "10.21227/44r8-ya50",
+      "licence": "Creative Commons Attribution (IEEE DataPort metadata; version to confirm after login)",
+      "licence_checked": "2026-12-19",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "not downloaded: IEEE DataPort needs a (free) IEEE account login. Owner action. Target folder raw/stew/.",
+      "path": null,
+      "files": 0,
+      "bytes": null,
+      "cards": [
+        "C5 (P21-10) workload"
+      ]
+    }
+  ],
+  "new_download_total_bytes": 9029490740,
+  "download_script": "<bci-data>/scripts/ghost-p0-download.sh (resumable); log <bci-data>/raw/ghost-p0.download.log"
+}
