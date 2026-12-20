@@ -128,5 +128,5 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | X10 | Codex | done (2026-12-20) |
 | X11 | Codex | done (2026-12-20) |
 | X12 | Codex | done (2026-12-20) |
-| X13 | Codex | in progress. Ghost, tools, Rust and MNE passed. [Windows shortcut fixture failed](https://github.com/zhangzibo/fidetype/actions/runs/50652028254/job/156295523125). |
+| X13 | Codex | done (2026-12-20). [All four jobs passed](https://github.com/zhangzibo/fidetype/actions/runs/50655131691), including the default shortcut and custom group transitions. [MNE replay passed](https://github.com/zhangzibo/fidetype/actions/runs/50653652123). |
 | X14 | Codex | done (2026-12-20) |
