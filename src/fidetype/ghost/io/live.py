@@ -111,12 +111,13 @@ def _timing(board, stamps, counters, fs, previous):
     return {}, stamps
 
 
-def _receive(board, desc, rows, pair, count, deadline, offset):
+def _receive(board, desc, rows, pair, count, deadline, offset=0., *, synthetic_origin=None):
     """Relay samples as they arrive. Only the inlet's rows go to the detector."""
     outlet, inlet = pair
     values: list[list[float]] = []
     stamps: list[float] = []
     counters: list[float] = []
+    tick_zero = None
     while len(values) < count and time.monotonic() < deadline:
         available = board.get_board_data_count()
         if not available:
@@ -124,7 +125,17 @@ def _receive(board, desc, rows, pair, count, deadline, offset):
             continue
         batch = board.get_board_data(min(available, count - len(values)))
         for sample in batch.T:
-            stamp = float(sample[desc["timestamp_channel"]]) + offset
+            native = float(sample[desc["timestamp_channel"]])
+            if synthetic_origin is not None:
+                # A triggered generator starts at tick zero. Preserve its
+                # measured intervals, including bursts and dropped ticks.
+                if not math.isfinite(native) or native <= 0:
+                    return values, stamps, counters
+                if tick_zero is None:
+                    tick_zero = native
+                stamp = synthetic_origin + (native - tick_zero)
+            else:
+                stamp = native + offset
             if not math.isfinite(stamp) or stamp <= 0:
                 return values, stamps, counters
             outlet.push_sample(sample[rows].tolist(), stamp)
@@ -136,6 +147,19 @@ def _receive(board, desc, rows, pair, count, deadline, offset):
             counter = desc.get("package_num_channel")
             counters.append(sample[counter] if counter is not None else math.nan)
     return values, stamps, counters
+
+
+def _deliver(event, states, events, deadline=None):
+    """Require a matching StateEvent from the receiving side of LSL."""
+    states.push_sample([dumps(event)], event.t_emit)
+    timeout = 1. if deadline is None else max(0., min(1., deadline - time.monotonic()))
+    row, when = events.pull_sample(timeout=timeout)
+    if row is None or when != event.t_emit:
+        raise RuntimeError("missing state event")
+    delivered = loads(row[0])
+    if delivered != event:
+        raise RuntimeError("mismatched state event")
+    return delivered
 
 
 def _run(device, desc, board, seconds, detector, consent, lsl, stack):
@@ -189,14 +213,7 @@ def _run(device, desc, board, seconds, detector, consent, lsl, stack):
         time.sleep(max(0., epoch.t1 - clock()))
         event = pipeline.evaluate(detector, epoch, consent, clock, {"input": source, "mode": "live"},
                                   timestamps=measured, eeg_stream=True)
-        states.push_sample([dumps(event)], event.t_emit)
-        timeout = 1. if finished else max(0., min(1., deadline - time.monotonic()))
-        row, when = events.pull_sample(timeout=timeout)
-        if row is None or when != event.t_emit:
-            raise RuntimeError("missing state event")
-        delivered = loads(row[0])
-        if delivered != event:
-            raise RuntimeError("mismatched state event")
+        delivered = _deliver(event, states, events, None if finished else deadline)
         decision = pipeline.guard(delivered)
         done = clock()
         results.append(pipeline.Result(delivered, decision, max(0., done - epoch.t1) * 1000,
