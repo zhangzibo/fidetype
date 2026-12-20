@@ -1,0 +1,6 @@
+{
+  "file": "prereg.md",
+  "sha256": "292e56c7cff008affdb6cb0789f0046dba63fa6ac7e1550f0154a6a46a4d8b93",
+  "frozen_at": "2026-12-20T06:12:11Z",
+  "note": "Frozen before run.py fitted anything on real bigP3BCI data. run.py refuses to run if prereg.md no longer matches."
+}

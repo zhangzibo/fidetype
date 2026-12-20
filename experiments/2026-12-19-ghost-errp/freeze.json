@@ -1,0 +1,8 @@
+{
+ "frozen": "2026-12-19",
+ "sha256": {
+  "prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69"
+ },
+ "note": "prereg frozen before any ErrP analysis; run.py written after the freeze and hashed into results/summary.json",
+ "amendments": []
+}
