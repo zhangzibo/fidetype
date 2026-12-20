@@ -83,7 +83,16 @@ Order inside the lane: X1 through X4 precede X5. Complete X6 through X9 in order
 
 ## Contract change requests
 
-None yet.
+### X12 recall protocol questions before a real session
+
+These questions concern the [recall protocol](ghost-recall-test-protocol.md).
+They do not require changes to the frozen detector contract. The rehearsal
+uses generated signals and a simulated judge. Its choices are provisional.
+
+- Which ghost score, confidence weights and calibration labels should we freeze?
+- How should the app handle manual keeps above K or above a smaller sensitivity budget?
+- Should cued recall have a time limit? How should a missed evening review affect scoring?
+- Which judge prompt and summary length should we freeze? Should the 20% manual check round to seven of 34 judgments per session?
 
 ## Status
 
@@ -109,6 +118,6 @@ None yet.
 | X9 | Codex | done (2026-12-20) |
 | X10 | Codex | in progress (hosted checks pending) |
 | X11 | Codex | done (2026-12-20) |
-| X12 | Codex | todo |
+| X12 | Codex | done (2026-12-20) |
 | X13 | Codex | in progress (hosted checks pending) |
 | X14 | Codex | done (2026-12-20) |
