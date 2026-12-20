@@ -86,7 +86,10 @@ None yet.
 | C1 | Claude | done (2026-12-19): 4 of 6 sets; EEGEyeNet link dead, STEW needs owner login |
 | C2 | Claude | done (2026-12-19): PASS, AUC 0.81 (internal benchmark) |
 | C3 | Claude | done (2026-12-19): PASS 5/5, AUC 0.84 |
-| C4–C7 | Claude | todo (C5 waits on STEW, C6 on an EEG + eye dataset) |
+| C4 | Claude | done (2026-12-19): FAIL on held-out people (false-confirm 0.59); reviewed, genuine |
+| C5 | Claude | todo (waits on STEW, owner login) |
+| C6 | Claude | todo (datasets downloading; see ghost-c6-dataset-options.md) |
+| C7 | Claude | todo |
 | C8 | Claude | done (2026-12-19) |
 | X1 | Codex | done (2026-12-19) |
 | X2 | Codex | done (2026-12-19) |

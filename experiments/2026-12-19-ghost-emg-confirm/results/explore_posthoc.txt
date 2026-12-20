@@ -1,0 +1,16 @@
+space energy median 0.032
+letter energy median 0.042
+rest energy median -0.087
+noise energy median -0.464
+AUC press vs rest by energy, per-person mean: 0.7103
+two-stage auc 0.6597 [0.6285, 0.6917]
+two-stage auc_letter 0.7035 [0.6706, 0.7359]
+two-stage fcr_letter 0.5135 [0.4321, 0.5936]
+two-stage fcr_rest 0.6774 [0.6105, 0.7436]
+two-stage det 0.7701 [0.6988, 0.8338]
+two-stage fcr_noise 0.1574 [0.0521, 0.2889]
+within-person auc 0.776 [0.7314, 0.8172]
+within-person auc_letter 0.7813 [0.7369, 0.8209]
+within-person det 0.794 [0.7689, 0.819]
+within-person fcr_letter 0.3898 [0.3179, 0.467]
+within-person fcr_rest 0.4151 [0.3307, 0.5011]

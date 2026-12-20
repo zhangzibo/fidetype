@@ -1548,3 +1548,20 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - New detector `src/fidetype/ghost/detectors/errp.py` (`ErrPDetector`, state `"error"`, window 0-0.8 s, FCz/Cz cluster referenced to P9/P10): xDAWN + Riemannian tangent space + logistic regression (numpy/scipy only), Platt scaling and abstain band on a separate calibration split. New `detectors/__init__.py`. Synthetic tests in `tests/test_ghost_detectors_errp.py` (9).
 - Result PASS (internal benchmark, BNCI 013-2015 CC BY-NC-ND): AUC 0.8146 [0.7965, 0.8331] subject-specific (session 1 -> session 2), 0.7607 LOSO, 0.7958 generic; all three beat shuffled-label, eye-proxy and pre-marker nulls with non-overlapping CIs. No weights saved.
 - New [results page](questions/ghost-errp-results.md); index row added.
+
+## [2026-12-19] query | Ghost EMG "confirm" detector (C4)
+
+- Card C4 (P21-09). Pre-registered in `experiments/2026-12-19-ghost-emg-confirm/prereg.md`, SHA-256 frozen in `freeze.json` before any window was cut; no amendments.
+- Data: Toronto sEMG typing (CC BY 4.0, 19 people), chosen over KT-sEMG (one typist) so held-out people are possible. Confirm = space-bar press; negatives = letter presses and rest.
+- New detector `src/fidetype/ghost/detectors/emg_confirm.py` (`EmgConfirmDetector`, state `"confirm"`, sources `("emg",)`): band-pass + notch per window, label-free session baseline, log RMS/MAV/WL features, shrinkage LDA, Platt scaling, abstain band and 80 %/90 % detection thresholds on a separate calibration split. Synthetic tests in `tests/test_ghost_detectors_emg_confirm.py` (11).
+- Result FAIL (6/10 checks): held-out people, detection 0.793, false-confirm rate 0.593 on letter presses and 0.527 on rest, AUC 0.692 [0.659, 0.726], ECE 0.057, abstain rate 0.974; synthetic noise false-confirm 0.684. Nulls pass: shuffled 0.500, timing-shifted 0.525, real minus shifted +0.152 [+0.120, +0.184].
+- Post-hoc (not pre-registered): rest windows have nearly the same EMG energy as presses; person-specific fitting still gives a false-confirm rate of about 0.4. A designed confirm gesture and own recordings are needed.
+- New [results page](questions/ghost-emg-confirm-results.md); index row added.
+
+## [2026-12-19] query | Ghost C6 dataset options (deciding experiment)
+
+- Card C6 (P21-11) needs EEG + eye data on one clock with error or surprise labels; EEGEyeNet failed. Checked 12 candidates on their primary pages and APIs (OSF, OpenNeuro, PhysioNet S3, Zenodo, figshare, Hugging Face). Nothing downloaded.
+- bigP3BCI: EDF headers of all studies read by range request. Only Study H has Tobii channels (14 `ET*` channels, 256 Hz, same EDF record; 16 people, 1 session, 1.54 GB). Its Test phase has online speller errors (`SelectedTarget` vs `CurrentTarget`).
+- EEGEyeNet: no full mirror. OpenNeuro ds005872 / ds007338 hold one subject (42 MB, CC0); eegeye.net timed out.
+- Recommendation: ds006593 (0.46 GB, CC0) + bigP3BCI Study H (1.54 GB) + Study C (3.10 GB) + Eye-BCI P300 4-letter on Zenodo (35.16 GB, CC0, 1–3 sessions); total 40.26 GB. Owner decisions: ZuCo 1/2 in full (over 50 GB), Synapse originals (login), contacting the EEGEyeNet authors.
+- New [question page](questions/ghost-c6-dataset-options.md); index row added.
