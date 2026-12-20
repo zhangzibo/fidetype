@@ -102,10 +102,10 @@ Prototypes of each app already exist. The pattern over 15 years: state detection
 
 | Work | What it does | Gap it leaves (briefing) |
 |---|---|---|
-| NeuroSkill (MIT Media Lab, 2026) | EXG state from Muse / OpenBCI drives LLM agent skills | No user study or baseline numbers on the abstract page; GPLv3 code. Read the full text before positioning |
-| Gaze Archive (2025) | Gaze + ring trigger choose what to remember; recall 0.85 vs 0.63 for record-everything [S] | Explicit trigger; no implicit brain signal |
-| Memento (UMAP 2025) | EEG + GSR + PPG give recall cues | Short-term recall only; no calibrated per-user signal |
-| NeuroChat (2025) | EEG engagement adapts an LLM tutor | Engagement up; learning gain not significant (n=24) |
+| [NeuroSkill](../sources/kosmyna-2026-neuroskill.md) (MIT Media Lab, 2026) | EXG state from Muse / OpenBCI drives LLM agent skills | No user study or baseline numbers on the abstract page; GPLv3 code. Read the full text before positioning |
+| [Gaze Archive](../sources/ren-2025-gaze-archive.md) (2025) | Gaze + ring trigger choose what to remember; recall 0.85 vs 0.63 for record-everything [S] | Explicit trigger; no implicit brain signal |
+| [Memento](../sources/ghosh-2025-memento.md) (UMAP 2025) | EEG + GSR + PPG give recall cues | Short-term recall only; no calibrated per-user signal |
+| [NeuroChat](../sources/baradari-2025-neurochat.md) (2025) | EEG engagement adapts an LLM tutor | Engagement up; learning gain not significant (n=24) |
 | [Gorenshtein et al. 2026](../sources/gorenshtein-agents-bci.md) | P300 replay (47 people with ALS) → LLM agents | A deterministic gate outside the LLM beat the LLM arms at matched coverage. No EMG, no action-risk axis |
 | Tai 2026, "Brain-Prompt Injection" | EEG command → LLM router → stub tools; split-conformal confirm | The bound fails if an attacker owns the confirm channel |
 

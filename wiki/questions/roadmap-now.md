@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 55 in progress, 53 to do, 78 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (168 of 214). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 55 in progress, 52 to do, 78 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (167 of 213). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -275,7 +275,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| [P21-01](roadmap-standard.md#p21-01-competitors-in-full-text-and-a-differentiation-note) | Competitors in full text and a differentiation note |
 | [P21-02](roadmap-standard.md#p21-02-state-event-schema-in-the-stream-format) | State-event schema in the stream format (state, probability, abstain, source sensors, window, provenance) |
 | [P21-03](roadmap-standard.md#p21-03-privacy-defaults-and-data-flow-page) | Privacy defaults and data-flow page (local only, opt-in per signal, delete-all, no emotion outputs) |
 | [P21-04](roadmap-standard.md#p21-04-phase-0-datasets-download-and-licence-notes) | Phase 0 datasets: download and licence notes |

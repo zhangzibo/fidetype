@@ -1511,3 +1511,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - The 2026-11-15 north star moved under "History" unchanged; its section anchors still resolve.
 - Added D-61 to the [decision queue](questions/decision-queue.md); preprint 1 on hold. Updated the [overview](overview.md) opening, the [index](index.md) entry and HANDOFF.
 - Inputs: local briefings `references/briefings/2026-12-19-ghost-layer-components.md` and `2026-12-19-brain-to-agent-safety.md`.
+
+## [2026-12-19] ingest | Ghost-layer competitors: NeuroSkill, Memento, Gaze Archive, NeuroChat
+
+- Read the four full texts (local copies, git-ignored). New source pages: [NeuroSkill](sources/kosmyna-2026-neuroskill.md), [Memento](sources/ghosh-2025-memento.md), [Gaze Archive](sources/ren-2025-gaze-archive.md), [NeuroChat](sources/baradari-2025-neurochat.md).
+- New question page: [ghost-layer competitors](questions/ghost-layer-competitors.md) (comparison table, where they stop, how the ghost layer differs, what to reuse or cite).
+- Findings: NeuroSkill has no evaluation at all but already ships the open brain-to-agent plumbing (GPLv3). None of the four gives calibrated per-signal confidence, null controls or a gaze-only comparison. Gaze Archive's 0.85 vs 0.63 is system QA accuracy from 3 people; Memento's EEG-only cues ≈ CV baseline; NeuroChat's control prompt differs.
+- Contradictions noted: NeuroChat licence (paper CC BY-NC-SA vs README CC BY-NC-ND); Memento text vs Table 3 (Campus vs Downtown Baltimore).
+- Linked the four names in the north-star "Closest work" table; added index rows.
