@@ -39,7 +39,7 @@ import io
 from typing import Sequence
 
 import numpy as np
-from scipy import signal
+from scipy import signal  # type: ignore[import]  # no stubs in the pinned checker
 
 from fidetype.ghost.contract import Epoch
 from fidetype.ghost.detectors.p300 import choose_abstain, ledoit_wolf, platt_fit
@@ -160,7 +160,12 @@ class EmgConfirmDetector:
         Give either raw ``blocks`` ``(n, C, S)`` or their precomputed ``rms`` ``(n, C)``
         from :meth:`window_rms`. Uses no labels and no event times.
         """
-        r = self.window_rms(blocks) if rms is None else np.asarray(rms, dtype=np.float64)
+        if rms is None:
+            if blocks is None:
+                raise ValueError("set_baseline needs blocks or rms")
+            r = self.window_rms(blocks)
+        else:
+            r = np.asarray(rms, dtype=np.float64)
         if r.ndim != 2 or r.shape[1] != len(self.channels) or len(r) == 0:
             raise ValueError("baseline needs (n, C) RMS values with C = len(channels)")
         b = np.median(r, axis=0)
@@ -175,7 +180,7 @@ class EmgConfirmDetector:
     # --- scores ------------------------------------------------------------------
     def score_features(self, X: np.ndarray) -> np.ndarray:
         """LDA score of feature rows (higher = more confirm-like)."""
-        if self.w is None:
+        if self.w is None or self.mu is None or self.sd is None:
             raise RuntimeError("detector is not fitted")
         return ((np.asarray(X, dtype=np.float64) - self.mu) / self.sd) @ self.w + self.b
 
@@ -274,7 +279,7 @@ class EmgConfirmDetector:
 
     # --- identity ----------------------------------------------------------------
     def to_bytes(self) -> bytes:
-        if self.w is None:
+        if self.w is None or self.mu is None or self.sd is None:
             raise RuntimeError("detector is not fitted")
         buf = io.BytesIO()
         rates = sorted(self.thresholds)

@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
-from scipy import linalg, optimize, signal
+from scipy import linalg, optimize, signal  # type: ignore[import]  # no stubs in the pinned checker
 
 from fidetype.ghost.contract import Epoch
 

@@ -90,6 +90,8 @@ the engineering lane. Can the detector owner resolve the five in
 `emg_confirm.py`, three in `p300.py` and one in `errp.py`? The Codex
 lane left the detector files and contract v1 unchanged.
 
+**Resolved (2026-12-20, Claude lane):** all nine fixed in the detector files (scipy import ignores, fitted-state guards, explicit `set_baseline` argument check). The pinned checker reports 0 new, 0 stale.
+
 ### X12 recall protocol questions before a real session
 
 These questions concern the [recall protocol](ghost-recall-test-protocol.md).
@@ -112,7 +114,7 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | C4 | Claude | done (2026-12-19): FAIL on held-out people (false-confirm 0.59); reviewed, genuine |
 | C5 | Claude | todo (waits on STEW, owner login) |
 | C6 | Claude | Stages 1-2 done (2026-12-20): FAIL, EEG adds nothing over eyes + machine on screen tasks (no error signal in Study H; ceiling in ds006593); reviewed. Stage 3 pending download |
-| C7 | Claude | todo |
+| C7 | Claude | done (2026-12-20): [calibration report](ghost-calibration-report.md) generated; workload pending (STEW); no per-bin data, so no reliability curves (gap) |
 | C8 | Claude | done (2026-12-19) |
 | X1 | Codex | done (2026-12-19) |
 | X2 | Codex | done (2026-12-19) |

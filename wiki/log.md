@@ -1581,3 +1581,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Stage 2, ds006593 (6 of 21 people pass the pre-specified sync check; eye stream lags EEG by about 0.58 s): AUC A 0.583, B 0.994, C 0.994; C − B −0.0002 (CI −0.0008 to +0.0004): **FAIL**. Dry EEG alone adds +0.172 over stimulus features. Post-hoc all 21 people at a fixed lag: same verdict.
 - Stage 3 (Eye-BCI, ≥ 2 sessions): pending download and a parse-only amendment. Study C not used (feedback rule unconfirmed).
 - Meaning: on overt-attention screen tasks, eyes + machine are enough; the layer ships eye-first with EEG optional. ErrP-beyond-eyes stays untested (no ErrP in Study H); own data (P21-18) is the real test.
+
+## [2026-12-20] query | Ghost calibration report (C7)
+
+- Card C7 (P21-12). New [build.py](../experiments/2026-12-20-ghost-calibration-report/build.py) reads only the committed aggregate results of C2, C3, C4 and C6 and generates [ghost calibration report](questions/ghost-calibration-report.md) (do not edit by hand; `--check` tests that the page is current).
+- error (ErrP, BNCI, internal benchmark): AUC 0.815 [0.796, 0.833], ECE 0.062, abstain 26.5 %, PASS. surprise (P300, bigP3BCI A): AUC 0.843 [0.806, 0.880], ECE 0.022, abstain 36.1 %, PASS. confirm (EMG, Toronto sEMG): AUC 0.692 [0.659, 0.726], ECE 0.057, abstain 97.4 %, FAIL. workload: pending, STEW not available.
+- Deciding line: C − B −0.0011 (stage 1) and −0.0002 (stage 2), both FAIL; stage 3 pending.
+- Gap: no result file holds per-bin reliability data, so no reliability curves; only ECE.

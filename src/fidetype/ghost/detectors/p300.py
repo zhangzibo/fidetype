@@ -150,7 +150,7 @@ class P300Detector:
 
     def score_features(self, X: np.ndarray) -> np.ndarray:
         """LDA score of feature rows (higher = more P300-like)."""
-        if self.w is None:
+        if self.w is None or self.mu is None or self.sd is None:
             raise RuntimeError("detector is not fitted")
         return ((np.asarray(X, dtype=np.float64) - self.mu) / self.sd) @ self.w + self.b
 
@@ -233,7 +233,7 @@ class P300Detector:
 
     # --- identity --------------------------------------------------------------
     def to_bytes(self) -> bytes:
-        if self.w is None:
+        if self.w is None or self.mu is None or self.sd is None:
             raise RuntimeError("detector is not fitted")
         buf = io.BytesIO()
         np.savez(buf, w=self.w, b=np.float64(self.b), mu=self.mu, sd=self.sd,
