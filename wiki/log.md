@@ -1588,3 +1588,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - error (ErrP, BNCI, internal benchmark): AUC 0.815 [0.796, 0.833], ECE 0.062, abstain 26.5 %, PASS. surprise (P300, bigP3BCI A): AUC 0.843 [0.806, 0.880], ECE 0.022, abstain 36.1 %, PASS. confirm (EMG, Toronto sEMG): AUC 0.692 [0.659, 0.726], ECE 0.057, abstain 97.4 %, FAIL. workload: pending, STEW not available.
 - Deciding line: C − B −0.0011 (stage 1) and −0.0002 (stage 2), both FAIL; stage 3 pending.
 - Gap: no result file holds per-bin reliability data, so no reliability curves; only ECE.
+
+## [2026-12-20] query | Ghost kit C buying guide
+
+- New [ghost kit buying guide](questions/ghost-kit-buying-guide.md) for [P21-15](questions/roadmap-standard.md#p21-15-kit-c-purchase-and-setup) and [P21-16](questions/roadmap-standard.md#p21-16-timing-validation-with-a-photodiode). Prices read on 2026-12-20 from vendor pages (OpenBCI shop feed, Adafruit, SparkFun, EEG Info, Logitech, MindRove). Nothing bought.
+- Minimum (Ganglion): EXG Experiment Bundle 499.00, Gold Cup Electrodes 1 m 44.99, Ten20 8 oz 24.99, 2 × ALS-PT19 5.00, Arduino UNO R4 Minima 20.00, NuPrep 3-pack 35.95 = USD 629.93 verified; about 646 with pads, tape and small parts (not verified). Webcam +54.99 if needed.
+- Upgrade (Cyton 1,249.00): about USD 1,436; optional trigger kit +199. Kit D MindRove armband +679 (sale), only for designed gestures.
+- The Ganglion price conflict (499 vs 624.99) is resolved: 624.99 is the board alone, 499.00 is the bundle that includes it.
