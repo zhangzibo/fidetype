@@ -110,5 +110,5 @@ None yet.
 | X10 | Codex | in progress (hosted checks pending) |
 | X11 | Codex | done (2026-12-20) |
 | X12 | Codex | todo |
-| X13 | Codex | todo |
+| X13 | Codex | in progress (hosted checks pending) |
 | X14 | Codex | done (2026-12-20) |

@@ -1,0 +1,172 @@
+name: Ghost and tools
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+env:
+  HIP_VISIBLE_DEVICES: "-1"
+  CUDA_VISIBLE_DEVICES: "-1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  ghost:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
+        with:
+          python-version: "3.12"
+      - run: python -I -B -m pip install -e '.[dev,sign,ws,lsl,brainflow]'
+      - name: Require native LSL and BrainFlow with the synthetic board
+        run: |
+          python -I -B - <<'PY'
+          import pylsl
+          from brainflow.board_shim import BoardIds, BoardShim
+          print("liblsl", pylsl.library_version())
+          print("Synthetic board Hz", BoardShim.get_sampling_rate(BoardIds.SYNTHETIC_BOARD.value))
+          PY
+      - name: Run all ghost tests and reject skips or missing integrations
+        run: |
+          report="$RUNNER_TEMP/ghost.xml"
+          python -I -B -m pytest -q -rs -p no:cacheprovider --basetemp "$(mktemp -d)" \
+            --junitxml="$report" tests/test_ghost*.py apps/ghost-*/test*.py
+          python -I -B - "$report" <<'PY'
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          required = {"test_lsl_recording", "test_synthetic_acquisition",
+                      "test_synthetic_replay_uses_both_boards_and_removes_file",
+                      "test_generated_replay_command", "test_generated_local_bridge",
+                      "test_only_constant_stub_and_encrypted_search"}
+          if Path("tests/test_ghost_io_live.py").is_file():
+              required.add("test_synthetic_live_end_to_end")
+          missing = required - {c.get("name") for c in cases}
+          skipped = [c.get("name") for c in cases if c.find("skipped") is not None]
+          if missing or skipped:
+              sys.exit(f"Missing integration tests {sorted(missing)}, skipped tests {skipped}")
+          PY
+
+  rust-ghost:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      # The ghost crate is outside the parent SDK workspace and has no tracked lockfile.
+      - run: cargo test --manifest-path sdk/rust/ghost/Cargo.toml --jobs 1
+        env:
+          RUST_TEST_THREADS: "1"
+
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the SDK compiler and tools dependencies
+        run: |
+          npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+          python -I -B -m pip install -e '.[dev]' PyYAML
+          python -I -B -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.9.1+cpu'
+          # The site tests build rustdoc offline.
+          cargo fetch --locked --manifest-path sdk/rust/Cargo.toml
+      - name: Run JavaScript tools tests
+        shell: bash
+        run: |
+          node --test --test-concurrency=1 --test-reporter=tap 'tools/**/test-*.js' | tee "$RUNNER_TEMP/tools.tap"
+          grep -Eq '^# tests [1-9][0-9]*$' "$RUNNER_TEMP/tools.tap"
+          grep -Fxq '# skipped 0' "$RUNNER_TEMP/tools.tap"
+      - name: Run Python tools tests
+        run: |
+          python -I -B - <<'PY'
+          from collections import defaultdict
+          from pathlib import Path
+          import subprocess
+          import sys
+          from tempfile import TemporaryDirectory
+          import xml.etree.ElementTree as ET
+
+          # Several directories contain test_check.py and import siblings by name.
+          groups = defaultdict(list)
+          sphinx = Path("tools/site/test_sphinx_reference.py")
+          for path in sorted(Path("tools").rglob("test_*.py")):
+              if path != sphinx:
+                  groups[path.parent].append(path)
+          if not groups:
+              sys.exit("No Python tools tests found")
+
+          def run(files):
+              print("Testing", *files, flush=True)
+              with TemporaryDirectory() as tmp:
+                  report = Path(tmp) / "report.xml"
+                  subprocess.run([sys.executable, "-I", "-B", "-m", "pytest", "-q", "-rs",
+                                  "-p", "no:cacheprovider", "--basetemp", Path(tmp) / "pytest",
+                                  "--junitxml", report, *files], check=True)
+                  for case in ET.parse(report).findall(".//testcase[skipped]"):
+                      name = case.get("name")
+                      # Local release files stay off CI. The Windows job covers Inno Setup.
+                      if name.startswith("test_dry_run_on_the_real_release_files[") or name == "test_generated_shortcut_transitions":
+                          print(f"::notice::Expected Linux skip {name}")
+                      else:
+                          sys.exit(f"Unexpected skip {name}")
+
+          for files in groups.values():
+              run(files)
+          # Test the inspect-only SDK preview before enabling Sphinx.
+          subprocess.run([sys.executable, "-I", "-B", "-m", "pip", "install", "sphinx==8.2.3"], check=True)
+          run([sphinx])
+          PY
+
+  installer-shortcuts:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
+        with:
+          python-version: "3.12"
+      - name: Exercise generated shortcuts on a disposable Windows runner
+        shell: pwsh
+        run: |
+          python -I -B -m pip install pytest
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Match the portable compiler and release digest in tools/installer/build_windows.ps1.
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $setup
+          if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') {
+            throw 'Unexpected compiler digest'
+          }
+          $dest = Join-Path $env:RUNNER_TEMP 'inno'
+          $proc = Start-Process -FilePath $setup -WindowStyle Hidden -Wait -PassThru -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/PORTABLE=1', '/NOICONS', "/DIR=`"$dest`"")
+          if ($proc.ExitCode) { throw 'Compiler installation failed' }
+          $env:FIDETYPE_TEST_ISCC = (Get-Item -LiteralPath (Join-Path $dest 'ISCC.exe')).FullName
+          $tmp = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid())
+          $report = Join-Path $env:RUNNER_TEMP 'shortcuts.xml'
+          python -I -B -m pytest -q -rs -p no:cacheprovider --basetemp $tmp --junitxml $report tools/installer/tests/test_model_component.py::test_generated_shortcut_transitions
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          [xml]$results = Get-Content -LiteralPath $report -Raw
+          $cases = $results.SelectNodes('//testcase')
+          if ($cases.Count -ne 1 -or $cases[0].name -ne 'test_generated_shortcut_transitions' -or
+              $cases[0].SelectSingleNode('skipped|failure|error')) {
+            throw 'The generated shortcut test must run and pass'
+          }
