@@ -297,7 +297,7 @@
       "verdict": "FAIL"
     }
   },
-  "runtime_s_last": 246.5,
+  "runtime_s_last": 178.6,
   "stage2_targets_ds006593": {
     "dataset": "OpenNeuro ds006593 v1.0.0 (CC0)",
     "n_people_total": 21,
@@ -667,6 +667,92 @@
     "verdict": "FAIL"
   },
   "stage3_eye_bci": {
+    "status": "not a valid test",
+    "reason": "amendment 2 group guard: median L* within +-0.05 s of 0 (or no accepted session); only 1 people with >= 2 included sessions (< 10)",
+    "amendment": "amendment-2026-12-20-stage3-parser.md",
+    "amendment_sha256": "5832ac7d8a5e531139b64efa76bae5371867fa860bb11be4da9f77dcbab2ecbb",
+    "timebase": {
+      "amendment": "amendment-2026-12-20-stage3-timebase.md",
+      "amendment_sha256": "070424b0e8d5516084ffcb24335a0b3a908c92ccd6d2fc6210bee1876d10ca0b",
+      "n_sessions_in_zips": 63,
+      "n_timebase_accepted": 61,
+      "n_eye_passed": 9,
+      "n_included": 9,
+      "n_people_included": 8,
+      "n_people_2plus_included": 1,
+      "L_median_s": 0.0,
+      "L_range_s": [
+        -0.01,
+        4.32
+      ],
+      "eye_residual_lag_median_s": -0.05,
+      "eye_residual_lag_range_s": [
+        -0.13333333333333333,
+        1.0
+      ],
+      "excluded": {
+        "S01/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S02/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S02/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S03/Sess01": "no flash cues, anchors or valid gaze",
+        "S03/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S03/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S04/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S04/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S04/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S05/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S05/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S05/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S06/Sess01": "no flash cues, anchors or valid gaze",
+        "S07/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S07/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S07/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S08/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S08/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S08/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S09/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S09/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S09/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S10/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S10/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S12/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S12/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S12/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S13/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S13/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S14/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S15/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S15/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S15/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S16/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S16/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S17/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S17/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S17/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S18/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S18/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S19/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S20/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S21/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S22/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S23/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S23/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S23/Sess03": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S24/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S25/Sess02": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S26/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S27/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S29/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S30/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)",
+        "S31/Sess01": "eye check failed (halves > 0.1 s apart or |r| < 0.10)"
+      },
+      "group_guard_tripped": [
+        "median L* within +-0.05 s of 0 (or no accepted session)",
+        "only 1 people with >= 2 included sessions (< 10)"
+      ]
+    }
+  },
+  "stage3_eye_bci_run1_invalid": {
     "status": "done",
     "dataset": "Eye-BCI P300 speller 4-letter, Zenodo 18980192 (CC0)",
     "amendment": "amendment-2026-12-20-stage3-parser.md",
@@ -1078,6 +1164,7 @@
         "S25": 1
       }
     },
-    "verdict": "FAIL"
+    "verdict": "FAIL",
+    "history_note": "first run (amendment 1 only): event times off by about 3.9 s (post-hoc check); not a valid test; kept as history"
   }
 }

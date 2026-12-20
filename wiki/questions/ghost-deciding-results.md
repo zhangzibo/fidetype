@@ -16,12 +16,12 @@ updated: 2026-12-20
 |---|---|---|---|---|---|---|
 | 1. Machine errors | [bigP3BCI Study H](../entities/bigp3bci-study-h-dataset.md), 16 people, 1,926 online selections, 232 errors (12.0 %) | **FAIL** | 0.665 | 0.896 | 0.895 | −0.0011 (−0.0020 to −0.0001) |
 | 2. Target events | [ds006593](../entities/ds006593-cbci-matrix-multimodal-dataset.md), 6 of 21 people pass the sync check, 6,000 flashes, 540 targets | **FAIL** | 0.583 | 0.994 | 0.994 | −0.0002 (−0.0008 to +0.0004) |
-| 3. Two or more sessions | [Eye-BCI P300 4-letter](../entities/eye-bci-p300-speller-dataset.md), 30 people, 61 sessions, 43,290 flashes, 7,215 targets | **FAIL**, but **not valid as a test** (event times are off by about 4 s, see Stage 3) | 0.499 | 0.605 | 0.603 | −0.0028 (−0.0061 to +0.0006) |
+| 3. Two or more sessions | [Eye-BCI P300 4-letter](../entities/eye-bci-p300-speller-dataset.md), run 1: 30 people, 61 sessions, 43,290 flashes, 7,215 targets | **Not a valid test** (run 1: FAIL with event times off by about 4 s; run 2: the time-base rule's group guard tripped, models not fitted) | run 1: 0.499 | run 1: 0.605 | run 1: 0.603 | run 1: −0.0028 (−0.0061 to +0.0006) |
 
 **On these public overt-attention tasks, EEG showed no measurable gain beyond eyes + machine. Neither Stage 1 nor Stage 2 could show one.** The stages fail for different reasons:
 - **Stage 1 FAIL = error signal not detectable in this set.** It does not mean "an error signal adds nothing to eyes". Eyes + machine already reach AUC 0.896, and the EEG has almost no error signal. EEG adds nothing even over the machine alone (A + EEG − A = −0.0024). Post-hoc checks find no ErrP at any time anchor (EEG-only AUC 0.48 to 0.58).
 - **Stage 2 FAIL = ceiling result.** The dry EEG has a real target signal. It adds +0.172 AUC over the stimulus features alone (A + EEG vs A, CI 0.068 to 0.238). But gaze alone is almost perfect (AUC 0.994), so the EEG has at most 0.006 AUC of room.
-- **Stage 3 FAIL = not a valid test.** In this data set, the flash times in the sidecar file are about 3.9 s off from the EEG (post-hoc check: P300 pooled t = 31.4 at −3.925 s, 1.15 at 0 s). So the EEG had nothing to add. The multi-session question stays open until the time base is fixed.
+- **Stage 3 FAIL = not a valid test.** In this data set, the flash times in the sidecar file are about 3.9 s off from the EEG (post-hoc check: P300 pooled t = 31.4 at −3.925 s, 1.15 at 0 s). So in run 1 the EEG block could not show the target signal. A label-free time-base rule (amendment 2) could not fix it: the blink markers are already on the EEG timeline (median lag 0.00 s), so its guard stopped the rerun. The multi-session question stays open.
 - **"Ship eye-first"** is the engineering default for screen tasks where the person looks at the item that matters. Whether EEG adds value stays open for the own recording, with feedback that matters to the user.
 
 **Review.** Independent review on 2026-12-20: no blockers. Stage 1 was reproduced byte-identical from the raw files. Model B uses only positions the system knows (the selected key in Stage 1, the flashed symbol in Stage 2), never the intended target. `run.py` was saved after the freeze (the prereg allows this) and is committed with this page. In `aggregate.json`, `runtime_s_last` comes from the last run (Stage 3 only). Stage 3 was not part of that review.
@@ -109,6 +109,35 @@ A is above 0.5 (0.583) because the target position in an inquiry is not uniform.
 
 ## Stage 3: two or more sessions (Eye-BCI P300 4-letter)
 
+**Status after two runs: not a valid test.** Run 2 (below) applied a label-free time-base rule. Its group guard tripped, so no model was fitted. Run 1 follows below as history.
+
+### Run 2: label-free time base (amendment 2), 2026-12-20
+
+[Amendment 2](../../experiments/2026-12-20-ghost-deciding/amendment-2026-12-20-stage3-timebase.md) (SHA-256 `070424b0…`, recorded in `aggregate.json`) was committed before this run. The paper and the Zenodo files give no time offset. The paper says that `Trig` and `Cues` are E-Prime data merged into the EEG file. The rule:
+- **EEG time base:** per session, the lag L\* that best lines up the `_sync.csv` `Blinks` markers with Fp1/Fp2 (search −10 to +10 s). A session is accepted only if it has ≥ 20 markers, z ≥ 10, no second peak above half, and the two halves agree within 0.05 s. The label-based −3.9 s value was not used.
+- **Eye stream:** anchors + L\*, then the Stage 2 HEO-versus-gaze check (residual lag ±1 s; halves agree within 0.1 s; |r| ≥ 0.10).
+- **Group guard:** stop if the median L\* is within ±0.05 s of 0, or if fewer than 10 people keep ≥ 2 included sessions.
+- **Reading of amendment 2 §4.7 (settle before any future rerun):** the `Blinks` feature window of model B stays on the `_sync.csv` grid, because `Blinks` and `Cues` share that timeline. "Included" in the guard means passing both the time-base rule and the eye check.
+
+| Step | Sessions (of 63) |
+|---|---|
+| Time-base rule accepted | 61 (2 have no Tobii time stamps) |
+| L\* within ±0.01 s of 0 | 58 (3 others: 1.04, 3.03, 4.32 s) |
+| Eye check passed | 9 (median eye–HEO \|r\| 0.09) |
+| Included (both checks) | 9 sessions, 8 people; 1 person with ≥ 2 sessions |
+
+**Guard result: tripped on both conditions** (median L\* = 0.00 s; 1 person with ≥ 2 included sessions). So the models were not fitted. Stage 3 is **not a valid test**. Per-session lags, z values and exclusions: [stage3_timebase.json](../../experiments/2026-12-20-ghost-deciding/results/stage3_timebase.json).
+
+What this tells us:
+- The blink markers line up with the EEG at lag 0 (median z 46.6). So the `Blinks` column is on the EEG timeline. It may even be computed from the EEG. Either way, it cannot measure the offset of the `Cues` times.
+- The P300 offset of about 3.9 s (run 1 check) is then an offset of the cue / trigger times only, not of the whole merged file. We could not find a label-free signal that measures it.
+- The eye check failed in most sessions (18 of 61 best lags at the ±1 s search edge). The cause is not established. Weak HEO–gaze coupling is one candidate.
+- The 3 sessions with a large L\* (S17/Sess01 1.04 s, S08/Sess02 3.03 s, S16/Sess01 4.32 s) are the sessions where the cue times and the `Trig` pulses differ: L\* equals that gap (1.032, 3.024, 4.319 s). In S08/Sess02 the gap equals the 3,024 camera-only rows before the EEG start.
+
+> **Our take:** Stage 3 cannot be run validly from the public files as they are. A fix needs the stimulus times from the original data (Synapse, login needed) or an answer from the authors. Until then, the "≥ 2 sessions" question of P21-11 stays open. Stages 1 and 2 are not affected.
+
+### Run 1: amendment 1 only (history)
+
 **Verdict under the rules: FAIL. But this run does not test the question.** A post-hoc check shows that the flash times we read from the files are about 3.9 s off from the EEG. So the EEG block had no target signal to add. Do not read this FAIL as "EEG adds nothing over eyes in multi-session data".
 
 **Parser.** Prereg section 8 left the parser open. It is fixed in a dated, parse-only [amendment](../../experiments/2026-12-20-ghost-deciding/amendment-2026-12-20-stage3-parser.md) (SHA-256 `5832ac7d…`, recorded in `aggregate.json`). Written before any Stage 3 model was fitted. Main points:
@@ -154,7 +183,7 @@ Within-session design, 5 folds by trial. Session value → mean per person → m
 
 The best lag of 45 of 63 sessions is within 0.25 s of −3.95 s. So the P300 is there, but about 3.9 s **before** the cue times in `_sync.csv`. The cue times agree with the `Trig` channel, so both seem to be on a timeline that is shifted against the EEG samples of the BDF. We did not find the cause. The [Zenodo record](../entities/eye-bci-p300-speller-dataset.md) converted the original Neuroscan CSV, so the conversion is one candidate. It is not clear whether the Tobii stream is also shifted. Model B is well below Stage 2 (0.605 vs 0.994), which hints that it is.
 
-**Next step (owner decision).** A valid Stage 3 needs a correct EEG time base. Options: (a) confirm the time base from the paper or the original Synapse files; (b) a second amendment with a **label-free** alignment rule (for example a flash-locked visual response or EOG-versus-gaze check), written before a rerun. Picking the −3.925 s lag from this check is not allowed: it was found with the labels.
+**Next step after run 1** (done as run 2 above): a second amendment with a label-free alignment rule, written before a rerun. Picking the −3.925 s lag from this check is not allowed: it was found with the labels.
 
 ## What it means for the ghost layer
 
@@ -165,7 +194,7 @@ The best lag of 45 of 63 sessions is within 0.25 s of −3.95 s. So the P300 is 
 ## Limits
 
 - Overt-attention speller tasks only. In both tasks the person looks at the target, so B is close to the ceiling. The result does not cover free desktop work.
-- One session per person in Stages 1 and 2. Intervals are over people (16 and 6), not sessions. Stage 3 (the "≥ 2 sessions" rule of P21-11) ran, but its event times are off by about 4 s, so the multi-session question is still open.
+- One session per person in Stages 1 and 2. Intervals are over people (16 and 6), not sessions. Stage 3 (the "≥ 2 sessions" rule of P21-11) is not a valid test: run 1 had event times off by about 4 s, and run 2's label-free time-base rule could not measure that offset. So the multi-session question is still open.
 - Stage 2 primary analysis has only 6 people (sync check). The fixed-lag sensitivity run on 21 people agrees.
 - Study H: 16 EEG channels, no FCz or EOG; the artefact-only null uses T7/T8 and EMG-band power as a proxy. In the gaze-fusion conditions, the online speller itself uses gaze, so B and the machine overlap. The `CBGazeNo`-only analysis (EEG-only speller) gives the same answer.
 - Model A for Stage 1 is a rebuilt speller classifier, not the original online classifier score.

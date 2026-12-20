@@ -188,8 +188,10 @@ function build() {
     const results = resultMd.length ? read(path.join(dir, resultMd[0])) : null;
     const readmeT = readme ? read(path.join(dir, readme)) : null;
     const plan = files.includes('plan.md') ? read(path.join(dir, 'plan.md')) : null;
-    // A folder with no results/README/plan page: use its first other top-level page.
-    const otherMd = !resultMd.length && !readme && !plan ? files.filter(f => /\.md$/i.test(f)).sort()[0] : null;
+    // A folder with no results/README/plan page: use prereg.md if present, else its first other top-level page.
+    const otherMd = !resultMd.length && !readme && !plan
+      ? (files.includes('prereg.md') ? 'prereg.md' : files.filter(f => /\.md$/i.test(f)).sort()[0])
+      : null;
     const other = otherMd ? read(path.join(dir, otherMd)) : null;
     // Sub-analyses: subfolders with their own results.md (for example the Paper 1 analyses).
     const subResults = files.filter(f => fs.statSync(path.join(dir, f)).isDirectory() && fs.existsSync(path.join(dir, f, 'results.md')));

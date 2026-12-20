@@ -612,6 +612,7 @@ def stage2(rebuild: bool) -> dict:
 
 EB_DIR = RAW / "eye-bci-p300-4letter" / "zips"
 AMEND3 = HERE / "amendment-2026-12-20-stage3-parser.md"
+AMEND3B = HERE / "amendment-2026-12-20-stage3-timebase.md"
 EB_NON_EEG = ("M1", "M2", "HEO", "Trig")
 EB_ART = ("Fp1", "Fp2", "F7", "F8", "HEO")
 EB_FS = 250.0
@@ -712,6 +713,76 @@ def _eb_layout_check(path: Path | None, trials: list[dict]) -> dict:
     return {"eprime": True, "trials_checked": n, "layout_match": ok}
 
 
+def eb_blink_lag(fp: np.ndarray, fs0: float, blinks: np.ndarray) -> dict:
+    """Amendment 2 section 4: label-free lag L* of the merged (_sync.csv) timeline vs the EEG samples.
+
+    fp: (2, S) Fp1, Fp2 in uV at fs0. blinks: 0/1 trace on the merged 1 kHz grid (index = round(t*1000)-1).
+    """
+    sos = signal.butter(2, [0.5, 5.0], btype="bandpass", fs=fs0, output="sos")
+    step = int(round(fs0 / 100.0))
+    v = signal.sosfiltfilt(sos, fp.mean(0))[::step]  # 0.5-5 Hz band-pass, then 100 Hz
+    on = np.flatnonzero((blinks[1:] > 0.5) & (blinks[:-1] <= 0.5)) + 1
+    t_mk = (on + 1) / 1000.0  # merged-timeline time of each marker row
+    lags = np.round(np.arange(-1000, 1001) * 0.01, 2)
+    mu, sd = float(v.mean()), float(v.std())
+
+    def zcurve(tm):
+        z = np.full(len(lags), -np.inf)
+        for i, L in enumerate(lags):
+            k = np.round((tm + L) * 100.0).astype(int)
+            k = k[(k >= 0) & (k < len(v))]
+            if len(k):
+                z[i] = (v[k].mean() - mu) / (sd / np.sqrt(len(k)))
+        return z
+
+    out = {"n_markers": int(len(on))}
+    if len(on) < 20:
+        return out | {"accept": False, "fail": "n_markers < 20", "L": None, "z": None}
+    z = zcurve(t_mk)
+    i = int(np.argmax(z))
+    L, zs = float(lags[i]), float(z[i])
+    far = np.abs(lags - L) > 0.5 + 1e-9
+    z2 = float(z[far].max())
+    h = len(t_mk) // 2
+    L1 = float(lags[int(np.argmax(zcurve(t_mk[:h])))])
+    L2 = float(lags[int(np.argmax(zcurve(t_mk[h:])))])
+    out |= {"L": L, "z": zs, "z_far_max": z2, "L_half1": L1, "L_half2": L2}
+    fails = []
+    if not zs >= 10:
+        fails.append("z(L*) < 10")
+    if not z2 <= 0.5 * zs:
+        fails.append("second peak > 0.5 z(L*)")
+    if not abs(L1 - L2) <= 0.05 + 1e-9:
+        fails.append("half-split lags differ > 0.05 s")
+    return out | {"accept": not fails, "fail": "; ".join(fails) or None}
+
+
+def eb_eye_check(heo: np.ndarray, fs0: float, t_eye_eeg: np.ndarray, gx: np.ndarray) -> dict:
+    """Amendment 2 section 5: Stage 2 sync check (HEO vs horizontal gaze), residual lag in [-1, +1] s."""
+    sos = signal.butter(2, 3.0, "low", fs=fs0, output="sos")
+    e = signal.sosfiltfilt(sos, heo)
+    te_eeg = np.arange(len(e)) / fs0
+    ok = np.isfinite(gx) & np.isfinite(t_eye_eeg)
+    lo, hi = max(t_eye_eeg[ok].min(), 1.0), min(t_eye_eeg[ok].max(), te_eeg[-1] - 1.0)
+    if hi - lo < 60:
+        # Guard not in amendment 2 (never fired in the 2026-12-20 run): too little EEG-eye overlap to correlate.
+        return {"pass": False, "fail": "under 60 s of overlap"}
+    tg = np.arange(lo, hi, 1 / 60)
+    g = np.interp(tg, t_eye_eeg[ok], gx[ok])
+    n = len(tg)
+    segs = {"all": slice(0, n), "h1": slice(0, n // 2), "h2": slice(n // 2, n)}
+    best = {k: (0.0, 0.0) for k in segs}
+    for lag in np.arange(-60, 61) / 60:
+        ei = np.interp(tg + lag, te_eeg, e)
+        for k, sg in segs.items():
+            r = np.corrcoef(ei[sg], g[sg])[0, 1]
+            if abs(r) > abs(best[k][1]):
+                best[k] = (float(lag), float(r))
+    passed = abs(best["h1"][0] - best["h2"][0]) <= 0.1 + 1e-9 and abs(best["all"][1]) >= 0.10
+    return {"lag": best["all"][0], "r": best["all"][1], "lag_h1": best["h1"][0], "lag_h2": best["h2"][0],
+            "pass": bool(passed), "fail": None if passed else "eye check failed (halves > 0.1 s apart or |r| < 0.10)"}
+
+
 def eb_session(zpath: Path, sess: str, members: dict) -> dict:
     import shutil
     import tempfile
@@ -750,6 +821,22 @@ def eb_session(zpath: Path, sess: str, members: dict) -> dict:
     on = np.flatnonzero((trig[1:] != 0) & (trig[:-1] == 0)) + 1
     cue_s = np.round(sy["letter_t"] * fs0).astype(int) - 1
     qc["trig_vs_letter_cue_max_ms"] = float(np.max([np.min(np.abs(on - c)) for c in cue_s]) / fs0 * 1e3) if len(on) else None
+    blinks = sy["blinks"]
+    # ---- amendment 2: label-free time base (blink markers vs Fp1/Fp2), then eye check
+    tb = eb_blink_lag(xall[[ch.index("Fp1"), ch.index("Fp2")]], fs0, blinks)
+    qc["timebase"] = tb
+    if not tb["accept"]:
+        return {"qc": qc | {"skipped": f"timebase rule: {tb['fail']}"}}
+    L = tb["L"]
+    an = sy["anchors"]
+    line = np.polyfit(an[:, 0], an[:, 1], 1)
+    inv = np.polyfit(an[:, 1], an[:, 0], 1)
+    t_merged_eye = np.where((te >= an[0, 1]) & (te <= an[-1, 1]), np.interp(te, an[:, 1], an[:, 0]), np.polyval(inv, te))
+    eye = eb_eye_check(xall[ch.index("HEO")], fs0, t_merged_eye + L, gxp)
+    qc["eye_check"] = eye
+    if not eye["pass"]:
+        return {"qc": qc | {"skipped": eye["fail"]}}
+    r_eye = eye["lag"]
     eeg_i = [i for i, c in enumerate(ch) if c not in EB_NON_EEG]
     keep_i = eeg_i + [ch.index("HEO")]
     x = signal.decimate(xall[keep_i], int(round(fs0 / EB_FS)), ftype="fir", zero_phase=True, axis=1)
@@ -757,16 +844,13 @@ def eb_session(zpath: Path, sess: str, members: dict) -> dict:
     names = [ch[i] for i in keep_i]
     fs = EB_FS
     n_samp = x.shape[1]
-    # eye-time mapping from anchors (EEG s -> Tobii ms)
-    an = sy["anchors"]
-    line = np.polyfit(an[:, 0], an[:, 1], 1)
+    # eye-time mapping from anchors (merged-timeline s -> Tobii ms); amendment 2: eye EEG time = merged + L + r_eye
     qc["anchor_line_resid_max_ms"] = float(np.max(np.abs(np.polyval(line, an[:, 0]) - an[:, 1])))
 
     def eye_ms(t):
         t = np.asarray(t, dtype=float)
         return np.where((t >= an[0, 0]) & (t <= an[-1, 0]), np.interp(t, an[:, 0], an[:, 1]), np.polyval(line, t))
 
-    blinks = sy["blinks"]
     flashes = []  # (onset s, group, trial index, position, target)
     for k, tr in enumerate(sy["trials"]):
         for pos, (t, grp) in enumerate(tr["fl"]):
@@ -775,10 +859,13 @@ def eb_session(zpath: Path, sess: str, members: dict) -> dict:
     eye_lo, eye_hi = te[np.isfinite(te)].min(), te[np.isfinite(te)].max()
     keep = []
     for f in flashes:
-        s = int(round(f[0] * fs0)) - 1
-        s25 = int(round(s * fs / fs0))
-        e0, e1 = eye_ms([f[0] - 0.8, f[0] + 1.0])
-        if s25 - n_w >= 0 and s25 + n_w <= n_samp and e0 >= eye_lo and e1 <= eye_hi and s + int(fs0) <= len(blinks):
+        s_eeg = int(round((f[0] + L) * fs0)) - 1  # amendment 2: EEG sample of a merged-timeline time
+        # Blinks window stays on the merged grid: Blinks and Cues share the _sync.csv timeline, so the
+        # window [t, t + 0.8] s relative to the flash is the same samples either way (reading of amendment 2, 4.7).
+        s = int(round(f[0] * fs0)) - 1  # merged-grid index (Blinks trace)
+        s25 = int(round(s_eeg * fs / fs0))
+        e0, e1 = eye_ms([f[0] - r_eye - 0.8, f[0] - r_eye + 1.0])
+        if s25 - n_w >= 0 and s25 + n_w <= n_samp and e0 >= eye_lo and e1 <= eye_hi and 0 <= s and s + int(fs0) <= len(blinks):
             keep.append((s25, s) + f)
     if not keep:
         return {"qc": qc | {"skipped": "no flash fits inside the recording"}}
@@ -802,8 +889,8 @@ def eb_session(zpath: Path, sess: str, members: dict) -> dict:
                            np.stack([band_logpow(x[art_i, s:s + n_w], fs) for s in s25])])
     del xf, post, pre
 
-    def win(arr, t0, t1):
-        a, b = np.searchsorted(te, eye_ms([t0, t1]))
+    def win(arr, t0, t1):  # t0, t1 on the flash's merged timeline; eye shifted by the residual lag
+        a, b = np.searchsorted(te, eye_ms([t0 - r_eye, t1 - r_eye]))
         return arr[a:b], te[a:b]
 
     raw_g, bfix, grp_pos, tgt_pos = [], [], [], []
@@ -868,7 +955,10 @@ def stage3(rebuild: bool) -> dict:
         return {"status": "pending", "reason": f"download not finished or not verified ({len(zips)} of 31 zips)"}
     if not AMEND3.exists():
         return {"status": "pending", "reason": "parse-only amendment missing"}
+    if not AMEND3B.exists():
+        return {"status": "pending", "reason": "time-base amendment missing"}
     amend_sha = hashlib.sha256(AMEND3.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    amend_sha_b = hashlib.sha256(AMEND3B.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     DERIVED.mkdir(parents=True, exist_ok=True)
     per, qcs = {}, {}
     for z in zips:
@@ -877,8 +967,8 @@ def stage3(rebuild: bool) -> dict:
             sess_list = _eb_members(zf)
         for sess, members in sess_list:
             sid = f"{person}/{sess}"
-            cache = DERIVED / f"stage3_{person}_{sess}.npz"
-            cj = DERIVED / f"stage3_{person}_{sess}_qc.json"
+            cache = DERIVED / f"stage3tb_{person}_{sess}.npz"  # amendment 2 time base
+            cj = DERIVED / f"stage3tb_{person}_{sess}_qc.json"
             if cj.exists() and not rebuild:
                 qcs[sid] = json.loads(cj.read_text())
                 if cache.exists():
@@ -892,6 +982,45 @@ def stage3(rebuild: bool) -> dict:
             if d:
                 np.savez(cache, **d)
                 per[sid] = d
+    # ---- amendment 2: per-session time-base table and the group guard (before any model is fitted)
+    tb_rows = {}
+    for sid, q in qcs.items():
+        t = q.get("timebase") or {}
+        e = q.get("eye_check") or {}
+        tb_rows[sid] = {"L_s": t.get("L"), "z": t.get("z"), "z_far_max": t.get("z_far_max"),
+                        "L_half1": t.get("L_half1"), "L_half2": t.get("L_half2"), "n_markers": t.get("n_markers"),
+                        "timebase_accept": t.get("accept"), "eye_lag_s": e.get("lag"), "eye_r": e.get("r"),
+                        "eye_pass": e.get("pass"), "included": sid in per, "excluded_reason": q.get("skipped")}
+    acc_L = [r["L_s"] for r in tb_rows.values() if r["timebase_accept"]]
+    eye_l = [r["eye_lag_s"] for r in tb_rows.values() if r["eye_pass"]]
+    inc_people = {}
+    for sid in per:
+        inc_people.setdefault(sid.split("/")[0], []).append(sid)
+    # "accepted" in amendment 2 (group guard) is read as included = passed the time-base rule AND the eye check.
+    # Counting time-base acceptance alone gives the same outcome on 2026-12-20: the median-L* condition trips by itself.
+    n_multi = sum(len(v) >= 2 for v in inc_people.values())
+    med_L = float(np.median(acc_L)) if acc_L else None
+    tripped = []
+    if med_L is None or abs(med_L) <= 0.05 + 1e-9:
+        tripped.append("median L* within +-0.05 s of 0 (or no accepted session)")
+    if n_multi < 10:
+        tripped.append(f"only {n_multi} people with >= 2 included sessions (< 10)")
+    timebase = {"amendment": AMEND3B.name, "amendment_sha256": amend_sha_b,
+                "n_sessions_in_zips": len(qcs),
+                "n_timebase_accepted": len(acc_L),
+                "n_eye_passed": int(sum(bool(r["eye_pass"]) for r in tb_rows.values())),
+                "n_included": len(per), "n_people_included": len(inc_people),
+                "n_people_2plus_included": n_multi,
+                "L_median_s": med_L, "L_range_s": [float(min(acc_L)), float(max(acc_L))] if acc_L else None,
+                "eye_residual_lag_median_s": float(np.median(eye_l)) if eye_l else None,
+                "eye_residual_lag_range_s": [float(min(eye_l)), float(max(eye_l))] if eye_l else None,
+                "excluded": {s: r["excluded_reason"] for s, r in tb_rows.items() if not r["included"]},
+                "group_guard_tripped": tripped}
+    (HERE / "results" / "stage3_timebase.json").write_text(
+        json.dumps({"summary": timebase, "per_session": tb_rows}, indent=2), encoding="utf-8", newline="\n")
+    if tripped:
+        return {"status": "not a valid test", "reason": "amendment 2 group guard: " + "; ".join(tripped),
+                "amendment": AMEND3.name, "amendment_sha256": amend_sha, "timebase": timebase}
     res_s = {}  # sid -> {model: metrics}
     for sid, d in per.items():
         y = d["y"].astype(int)
@@ -952,7 +1081,7 @@ def stage3(rebuild: bool) -> dict:
     skipped = {s: q["skipped"] for s, q in qcs.items() if "skipped" in q}
     lay = [q["layout"] for q in qcs.values() if q.get("layout", {}).get("eprime")]
     return {"status": "done", "dataset": "Eye-BCI P300 speller 4-letter, Zenodo 18980192 (CC0)",
-            "amendment": AMEND3.name, "amendment_sha256": amend_sha,
+            "amendment": AMEND3.name, "amendment_sha256": amend_sha, "timebase": timebase,
             "n_people": len(people), "n_sessions": len(order),
             "sessions_per_person": {p: len(sess_of[p]) for p in people},
             "skipped_sessions": skipped,
@@ -987,6 +1116,11 @@ def main() -> int:
         agg["stage2_targets_ds006593"] = stage2(args.rebuild)
         log(f"stage 2 verdict: {agg['stage2_targets_ds006593']['verdict']}")
     if args.stage in ("3", "all"):
+        old = agg.get("stage3_eye_bci", {})
+        if old.get("status") == "done" and "timebase" not in old and "stage3_eye_bci_run1_invalid" not in agg:
+            old["history_note"] = ("first run (amendment 1 only): event times off by about 3.9 s (post-hoc check); "
+                                   "not a valid test; kept as history")
+            agg["stage3_eye_bci_run1_invalid"] = old
         agg["stage3_eye_bci"] = stage3(args.rebuild)
         log(f"stage 3 verdict: {agg['stage3_eye_bci'].get('verdict', agg['stage3_eye_bci']['status'])}")
     agg["runtime_s_last"] = round(time.time() - t0, 1)
