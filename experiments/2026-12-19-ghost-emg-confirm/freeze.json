@@ -1,0 +1,6 @@
+{
+  "file": "prereg.md",
+  "sha256": "bfe58ca5b48169bad5fccd22a9c95e7ae35142f8c96fde8d793b36e6c47775b5",
+  "frozen_at": "2026-12-20T07:42:36Z",
+  "note": "Frozen before prep.py cut any EMG window or fitted anything on real Toronto sEMG data. prep.py and run.py refuse to run if prereg.md no longer matches."
+}
