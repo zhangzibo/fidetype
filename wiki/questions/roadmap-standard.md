@@ -1,14 +1,16 @@
 ---
 title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
-tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
+tags: [planning, roadmap, north-star, ghost-layer, passive-bci, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
 
 > **Start here.** This page is long and holds every item, done or open. For the open items only, read [roadmap-now.md](roadmap-now.md) (generated from the tracker). For where the last session stopped, read [HANDOFF.md](../../HANDOFF.md).
+
+> **Ghost layer leads (2026-12-19).** From 2026-12-19, **[P21 Ghost layer](#p21-ghost-layer-added-2026-12-19-leads) leads** ([north star](north-star.md), [D-61](decision-queue.md#decided)); P15 and P19 feed it, and no old item is moved or deleted.
 
 > **North star changed (2026-11-15).** The project now aims at a new frontier: a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth ([north star](north-star.md)). **[P15 Frontier](#p15-frontier-added-2026-11-15-leads) leads.** P1–P14 below stay as they are: no item moved, renumbered or removed. The standard work (spec, SDKs, collector) is now internal plumbing with a lower priority. **After the roadmap (added 2026-11-20):** [P17 daily use](#p17-daily-use-product-people-and-privacy-added-2026-11-20-after-the-roadmap) and [P18 reach](#p18-reach-hardware-models-languages-outputs-standards-added-2026-11-20-after-the-roadmap) start in 2028. **Depth (added 2026-12-08):** [P19 depth](#p19-depth-core-ability-added-2026-12-08-active-now) runs now as a steady lane: one agent slot always works on a depth item. 22 breadth items are parked (D-33).
 >
@@ -6297,6 +6299,201 @@ Current depth and showcase queue, in order:
 - P20-01 to P20-03 are done, or each has a pre-registered result that says why not.
 - P20-04 to P20-10 are done or stay `externally_blocked` with a dated reason.
 
+## P21. Ghost layer (added 2026-12-19, leads)
+**Goal:** build the ghost layer: a local layer that turns body signals into a small set of state events (error, surprise, "yes", attention, "this mattered"). Each event has a calibrated probability, an abstain option and its source sensors. Apps (memory, assistants, agents) act on an event only when the trust guard allows it. The layer must prove, per signal and per person, how much the brain adds beyond the eyes, the face and the AI's own confidence.
+
+**Source:** owner decision [D-61](decision-queue.md#decided) (2026-12-19); [north star](north-star.md). Research: `references/briefings/2026-12-19-ghost-layer-components.md` (components, signal readiness, datasets, kits, risks, deciding experiment) and `references/briefings/2026-12-19-brain-to-agent-safety.md` (action gate for agents).
+
+**Main finding of the research.** The ghost layer is mainly a measurement and trust problem, not a decoding problem. EMG "yes" and time-locked error signals (ErrP) are the only product-grade signals on cheap sensors. Attention, "this matters" and confusion are weak or confounded by eye and muscle artefacts. Eye and pupil features alone can equal EEG plus eye. So the layer starts webcam-first. EEG must earn its place through one deciding experiment ([P21-11](#p21-11-deciding-experiment-on-public-data-ai-vs-ai--body-vs-ai--body--eeg), [P21-18](#p21-18-deciding-experiment-on-own-data)). No heavy GPU is needed: classical baselines (xDAWN, Riemannian features, LDA, band power, logistic regression) and EEGNet-class models run on the CPU.
+
+**Rules:**
+- **Webcam first, brain earns its place.** Every EEG result reports its gain over an AI-only model and an AI + webcam/behaviour model, with artefact-only and shuffled-label null controls.
+- **Derived events only by default.** The layer stores state events, not raw signals or video. Raw buffers only on explicit request.
+- **No emotion outputs.** No event is named "emotion" or "mood". Not for workplace or school monitoring (EU AI Act Art. 5(1)(f)). [P16-02](#p16-02-read-side-affect-decoding-on-public-datasets) stays parked.
+- **Licences.** Shipped models train only on CC BY / ODC-By data or own data. BNCI ErrP (CC BY-NC-ND) and Meta EMG (non-commercial) are internal benchmarks only.
+- **Lanes ([D-42](decision-queue.md#decided)).** Depth items (detectors, calibration, deciding experiment, person model) go to Claude. Breadth items (schema, bridges, pipeline, apps, pages) go to Codex. The lane column below is a suggestion.
+
+**How P21 relates to the older phases.** No old item moves, changes its ID or is deleted.
+
+| Old item or phase | Relation to P21 |
+|---|---|
+| [P15](#p15-frontier-added-2026-11-15-leads) (frontier, led until 2026-12-19) | P21 leads from 2026-12-19. The P15 guard, update gate and null controls feed P21. Open P15 items continue at a lower priority |
+| [P19-07](#p19-07-no-brain-audit-tool-and-gaussian-noise-control), [P19-16](#p19-16-length-matched-null-in-the-no-brain-audit) (no-brain audit) | Feed the null controls of P21-07 to P21-11 |
+| [P19-08](#p19-08-label-free-self-teaching-behind-the-update-gate) (label-free self-teaching) | Feeds P21-19 |
+| [P19-22](#p19-22-errorsurprise-signal-pilot-on-podcast-ecog) (error/surprise pilot) | Feeds P21-07 and P21-08 |
+| [P4](#p4-device-and-toolkit-adapters) (LSL, BrainFlow, OpenBCI readers) | Feeds P21-05 and P21-06 |
+| [P12-09](#p12-09-guard-for-actions) (guard for actions), [P18-06](#p18-06-commands-and-cursor-under-a-no-false-action-guarantee) | Feed P21-24 |
+| [P8-20](#p8-20-standards-positioning-and-default-privacy-rules) (default privacy rules) | Feeds P21-03 |
+| [P17-03](#p17-03-own-data-collection-protocol-consent-form-and-data-plan), [P17-04](#p17-04-ethics-approval-for-our-own-data-collection) (protocol, ethics) | Feed P21-17 and P21-21 |
+| [P20-04](#p20-04-live-control-with-one-consumer-eeg-or-emg-device), [P20-07](#p20-07-live-error-signal-demo) (live control, live error demo) | Overlap with P21-24 and P21-18. In practice P21 replaces them; they stay as records |
+| [P16](#p16-write-side-emotion-and-memory-exploration-added-2026-11-15-later) (write side) | Not part of P21. Stays later |
+
+**Ladder.** Each rung needs the one before it.
+
+| Rung | Needs | Items | Status |
+|---|---|---|---|
+| Phase 0 | Zero hardware, USD 0: existing PC, webcam, public data, BrainFlow synthetic and playback boards | P21-01 to P21-14 | `todo` |
+| Phase 1 | Kit C (OpenBCI Ganglion, gel electrodes at Fz/FCz/Cz/Pz, webcam, photodiode; about USD 550-700): owner purchase decision | P21-15 to P21-20 (P21-17 can start now) | `externally_blocked` (P21-17 `todo`) |
+| Phase 2 | Ethics review and volunteers | P21-21, P21-22 | `externally_blocked` |
+| Later | Phase 0 results; the deciding-experiment result | P21-23 to P21-25 | `todo` |
+
+### Deliverables
+| ID | Item | Depends on | Lane | Status |
+|---|---|---|---|---|
+| **P21-01** | Competitors in full text and a differentiation note | none | depth | todo |
+| **P21-02** | State-event schema in the stream format | P21-01 | breadth | todo |
+| **P21-03** | Privacy defaults and data-flow page | P21-02, P8-20 | breadth | todo |
+| **P21-04** | Phase 0 datasets: download and licence notes | none | breadth | todo |
+| **P21-05** | Webcam gaze, blink and face bridge into LSL, with an AI-action marker stream | P21-02 | breadth | todo |
+| **P21-06** | BrainFlow synthetic and playback pipeline end to end | P21-02, P21-05 | breadth | todo |
+| **P21-07** | ErrP detector: error while watching an AI act | P21-04, P19-22 | depth | todo |
+| **P21-08** | P300 surprise detector | P21-04 | depth | todo |
+| **P21-09** | EMG "yes" and micro-gesture detector into the trust guard | P21-04, P14-03 | depth | todo |
+| **P21-10** | Workload baseline with artefact-only controls | P21-04 | depth | todo |
+| **P21-11** | Deciding experiment on public data: AI vs AI + body vs AI + body + EEG | P21-07, P21-08, pre-registration | depth | todo |
+| **P21-12** | Per-signal calibration report | P21-07 to P21-11 | depth | todo |
+| **P21-13** | Webcam-only demo: brain-indexed work log v0 | P21-03, P21-05, P21-06 | breadth | todo |
+| **P21-14** | Recall test design for the work log | P21-13 | depth | todo |
+| **P21-15** | Kit C purchase and setup | owner purchase decision | outside | **externally blocked** |
+| **P21-16** | Timing validation with a photodiode | P21-15 | breadth | **externally blocked** |
+| **P21-17** | Self-recording protocol (owner only) | P21-03 | depth | todo |
+| **P21-18** | Deciding experiment on own data | P21-11, P21-15, P21-16, P21-17 | depth | **externally blocked** |
+| **P21-19** | Personal calibration and safe self-teaching | P21-18, P19-08 | depth | **externally blocked** |
+| **P21-20** | Work log v1 with EEG and a next-day recall self-test | P21-14, P21-18 | depth | **externally blocked** |
+| **P21-21** | Small study with volunteers | ethics review, volunteers, P21-18 | outside | **externally blocked** |
+| **P21-22** | Open consumer dataset release | P21-21 | outside | **externally blocked** |
+| **P21-23** | Person model across sensors | P21-12, P21-19 | depth | todo |
+| **P21-24** | Agent control app with an action firewall | P21-09, P21-12, P12-09 | breadth | todo |
+| **P21-25** | Augmented-mind app with an end-task benefit test | P21-11 or P21-18 result | depth | todo |
+
+#### P21-01 Competitors in full text and a differentiation note
+- **Status:** `todo`. Phase 0.
+- **Goal:** know exactly what NeuroSkill (MIT, 2026), Memento (Ghosh et al., UMAP 2025), Gaze Archive (2025) and NeuroChat (2025) claim and measure. Also read Gorenshtein 2026 and Tai 2026 (gate outside the LLM).
+- **Plan:** read each full text (abstracts only so far). Write a source page for each. Record licences (NeuroSkill code GPLv3: do not copy).
+- **Done when:** each paper has a source page from the full text, and one question page lists the claims Fidetype can make and the claims it cannot make (for example, not "first brain-aware assistant").
+
+#### P21-02 State-event schema in the stream format
+- **Status:** `todo`. Phase 0.
+- **Goal:** one small, stable event type that apps can rely on.
+- **Fields:** state name (from a closed list), probability, abstain flag, confidence or calibration id, source sensors, window start and end, event timestamp, model and version, provenance. Derived events only. No raw-signal field by default.
+- **Done when:** the spec has the event as a draft section or FEP with a field table, the semconv registry lists the state names, golden conformance vectors exist, and the Python SDK writes and reads the event with a passing round-trip test.
+
+#### P21-03 Privacy defaults and data-flow page
+- **Status:** `todo`. Phase 0. Builds on [P8-20](#p8-20-standards-positioning-and-default-privacy-rules).
+- **Defaults:** local only, no cloud, no telemetry; opt-in per signal on a screen that names each signal; derived events stored by default, raw buffers only on request; delete-all in one step; encryption at rest; no output named "emotion"; a notice "not for workplace or school emotion monitoring".
+- **Done when:** a data-flow page shows each signal from sensor to storage, the defaults are on in the code with a test for each one, and the law table of the briefing (Colorado, California, Montana, Connecticut, EU AI Act) is a wiki page with its source tags.
+
+#### P21-04 Phase 0 datasets: download and licence notes
+- **Status:** `todo`. Phase 0.
+- **Data:** bigP3BCI (CC BY 4.0), EEGEyeNet (CC BY 4.0), STEW (CC BY), PhysioNet EEGMMI (ODC-By 1.0) for shippable work. BNCI 013-2015 ErrP (CC BY-NC-ND 4.0) and generic-neuromotor-interface EMG (non-commercial) for internal benchmarks only.
+- **Done when:** each dataset is downloaded to the data root, has an entity page with its licence and "commercial use: yes / no" line, and a provenance entry that blocks NC data from shipped weights.
+
+#### P21-05 Webcam gaze, blink and face bridge into LSL, with an AI-action marker stream
+- **Status:** `todo`. Phase 0.
+- **Plan:** browser or Python gaze (WebEyeTrack or MediaPipe) to an LSL outlet through a small websocket bridge. Every AI action, screen change and key press goes to an LSL marker stream.
+- **Done when:** one command starts the bridge, a test records gaze, blink, face and marker streams on one clock, and the stream format carries them with no raw video stored.
+
+#### P21-06 BrainFlow synthetic and playback pipeline end to end
+- **Status:** `todo`. Phase 0.
+- **Plan:** BrainFlow synthetic and playback boards feed LSL. A Python process epochs around markers (ErrP 0-800 ms after the AI action) and emits state events (P21-02) on their own stream. The trust guard consumes them.
+- **Done when:** one command replays a public recording through the full path to state events and guard decisions, and the log reports the end-to-end delay (target below 100 ms, excluding device and screen lag).
+
+#### P21-07 ErrP detector: error while watching an AI act
+- **Status:** `todo`. Phase 0. Builds on [P19-22](#p19-22-errorsurprise-signal-pilot-on-podcast-ecog) and [error-related potentials](../concepts/error-related-potentials.md).
+- **Plan:** classical baseline first (xDAWN or Riemannian features + LDA), EEGNet-class second. Report generic, leave-one-subject-out and subject-specific numbers, as the dry vs wet ErrP study does.
+- **Done when:** the detector emits calibrated probabilities with abstention on a public ErrP set, beats its artefact-only and shuffled-label nulls, and reports its calibration error. Results on NC data are labelled "internal benchmark".
+
+#### P21-08 P300 surprise detector
+- **Status:** `todo`. Phase 0.
+- **Plan:** bigP3BCI (CC BY 4.0). Single-trial and averaged results. Also a 4-channel subset that matches consumer sites, to estimate the cheap-device loss.
+- **Done when:** calibrated probabilities with abstention, single-trial and averaged AUC, the 4-channel subset result, and both null controls are reported.
+
+#### P21-09 EMG "yes" and micro-gesture detector into the trust guard
+- **Status:** `todo`. Phase 0. Builds on the EMG decoders and [P14-03](#p14-03-trust-layer-as-a-drop-in-wrapper).
+- **Plan:** detect a confirm gesture from wrist sEMG. Feed it to the guard as an explicit confirm channel. Public Meta EMG data is internal benchmark only.
+- **Done when:** the detector reports its false-confirm rate at a fixed detection rate on held-out people, and the guard uses it as a confirm channel in a replay test.
+
+#### P21-10 Workload baseline with artefact-only controls
+- **Status:** `todo`. Phase 0. Expected to be marginal.
+- **Plan:** STEW (CC BY). Band power + logistic regression. Controls: blink rate, EOG and forehead EMG regressors alone.
+- **Done when:** the result states how much EEG adds over the artefact-only model, with a confidence interval. A negative result is a valid result.
+
+#### P21-11 Deciding experiment on public data: AI vs AI + body vs AI + body + EEG
+- **Status:** `todo`. Phase 0. Needs a pre-registration.
+- **Design:** Model A = AI confidence or stimulus features. Model B = A + eye and behaviour features. Model C = B + EEG. Nulls: EEG replaced by artefact-only features, shuffled EEG labels, no-signal epochs. Metric: incremental AUC of C over B with session-bootstrap confidence intervals, calibration error, abstain rate at matched coverage. Use at least two sessions. EEGEyeNet gives EEG + eye on one clock; other sets give a partial A/C test only.
+- **Done when:** a pre-registered run reports the incremental AUC with its interval and all three nulls, or numbers say why the public data cannot answer it.
+
+#### P21-12 Per-signal calibration report
+- **Status:** `todo`. Phase 0.
+- **Goal:** the differentiator: published calibration per signal (company "focus scores" have none).
+- **Done when:** one page shows a reliability curve, calibration error, abstain rate and null-control result for each Phase 0 signal (P21-07 to P21-10), generated from a script.
+
+#### P21-13 Webcam-only demo: brain-indexed work log v0
+- **Status:** `todo`. Phase 0. Runs with no hardware.
+- **Plan:** a desktop app records screen events, AI actions and webcam gaze, blink and face. The layer emits "attention", "surprise" and "this mattered" events with confidence. The app keeps the top moments and answers "what did I find important yesterday?".
+- **Done when:** the app runs from one command, with the P21-03 privacy defaults on, and a fresh reviewer can search one day of work.
+
+#### P21-14 Recall test design for the work log
+- **Status:** `todo`. Phase 0.
+- **Plan:** next-day recall and search task. Baselines: record-everything + LLM search, and gaze-only selection (the Gaze Archive line). Outcomes: recall accuracy, search time, storage.
+- **Done when:** a pre-registered protocol exists with the baselines, the outcome measures and the analysis, ready for P21-20.
+
+#### P21-15 Kit C purchase and setup
+- **Status:** `externally_blocked`. Phase 1. Needs the owner purchase decision (about USD 550-700; Ganglion price conflicts between USD 499 and 624.99).
+- **Kit:** OpenBCI Ganglion, gold cup electrodes and gel at Fz/FCz/Cz/Pz, webcam, photodiode. Kit B (about USD 300, no midline sites) and Kit D (about USD 1,250-1,400, + MindRove EMG) are the alternatives.
+- **Done when:** the kit records through BrainFlow into the P21-06 pipeline and a 10-minute test recording passes the signal-quality check.
+
+#### P21-16 Timing validation with a photodiode
+- **Status:** `externally_blocked`. Phase 1. Needs P21-15.
+- **Done when:** a photodiode test measures the screen-to-EEG delay and its jitter, and the pipeline corrects the constant offset.
+
+#### P21-17 Self-recording protocol (owner only)
+- **Status:** `todo`. Phase 1, but no hardware is needed to write it.
+- **Rules:** the owner records only their own data. No bystander audio or video. Data stays local. Delete-all works. Task: the owner watches an AI assistant act; a known share of actions is planted as wrong for their goal; labels come from a key press after the window or from undo.
+- **Done when:** the protocol page exists with the task, the labels, the data rules and the stop rules.
+
+#### P21-18 Deciding experiment on own data
+- **Status:** `externally_blocked`. Phase 1. Needs P21-15, P21-16 and P21-17.
+- **Done when:** the P21-11 design runs on at least two own sessions. Decision rule: if C beats B and beats the artefact-only control in at least two sessions, EEG earns a place in the layer. If not, the layer ships as eyes + EMG + behaviour, and EEG stays an optional plug-in.
+
+#### P21-19 Personal calibration and safe self-teaching
+- **Status:** `externally_blocked`. Phase 1. Needs own data. Builds on [P19-08](#p19-08-label-free-self-teaching-behind-the-update-gate).
+- **Plan:** freeze the generic model. Adapt only small parts (alignment matrix, batch-norm statistics, a per-user adapter). Free labels from behaviour (undo, backspace, dwell). Gate each update. Keep a held-out replay of verified data. Roll back when calibration error on verified events gets worse.
+- **Done when:** a multi-day run shows the adaptation gain and at least one tested rollback, with calibration error tracked per day.
+
+#### P21-20 Work log v1 with EEG and a next-day recall self-test
+- **Status:** `externally_blocked`. Phase 1. Needs P21-14 and P21-18.
+- **Done when:** the P21-14 protocol runs on the owner with webcam-only, gaze-only and webcam + EEG arms, and the result reports whether EEG improves recall.
+
+#### P21-21 Small study with volunteers
+- **Status:** `externally_blocked`. Phase 2. Needs ethics review and 10-30 volunteers. Related: [P17-03](#p17-03-own-data-collection-protocol-consent-form-and-data-plan), [P17-04](#p17-04-ethics-approval-for-our-own-data-collection).
+- **Done when:** the P21-18 result is repeated on held-out people with short calibration, and cross-person and cross-session numbers are reported honestly.
+
+#### P21-22 Open consumer dataset release
+- **Status:** `externally_blocked`. Phase 2. Needs P21-21 consent for release.
+- **Goal:** the first open, licence-clean consumer-device dataset of ErrP + gaze + video + later memory test (none exists).
+- **Done when:** the dataset is published with a permissive licence, a data card and a baseline result.
+
+#### P21-23 Person model across sensors
+- **Status:** `todo`. Later (north-star rung 3). Starts after P21-12 and P21-19.
+- **Goal:** one model per person that learns across EEG, EMG, gaze and behaviour over time, without labels, with drift safety.
+- **Done when:** a design note and a replay test on public data show the cross-sensor model beats the single-sensor models with calibrated confidence.
+
+#### P21-24 Agent control app with an action firewall
+- **Status:** `todo`. Later (north-star rung 2 app). Builds on [P12-09](#p12-09-guard-for-actions).
+- **Goal:** state events steer an LLM agent. A deterministic gate outside the LLM decides each action; the LLM never reads confidence as prompt text. EMG "yes" is the confirm channel for risky actions.
+- **Done when:** a replay test runs the agent with planted errors and attacks, and reports the false-action rate at a fixed utility, against an advisory-prompt baseline.
+
+#### P21-25 Augmented-mind app with an end-task benefit test
+- **Status:** `todo`. Later. Starts only after a deciding-experiment result (P21-11 or P21-18).
+- **Goal:** the assistant adapts (explains, reminds, pauses) on state events. Earlier systems raised engagement but not task results.
+- **Done when:** a pre-registered test measures an end-task outcome (errors caught, recall, time) against a non-adaptive baseline, not only engagement.
+
+### Exit criteria
+- P21-01 to P21-14 are done, or each has a recorded result that says why not.
+- P21-11 has a pre-registered answer to "does EEG add anything beyond AI + body on public data".
+- P21-15 to P21-22 are done or stay `externally_blocked` with a dated reason.
+
 ## Sequencing
 | Window | First (critical path) | In parallel |
 |---|---|---|
@@ -6344,7 +6541,7 @@ These steps need the user or outside people. They are tracked as `externally_blo
 - [OpenTelemetry case study](../sources/case-study-opentelemetry.md)
 - [LangChain case study](../sources/case-study-langchain.md) (the reason for P14: useful first)
 - [Spec v0.1](../../spec/neuraltextstream-v0.1.md)
-- [North star](north-star.md) (the reason for P15: frontier first)
+- [North star](north-star.md) (the reason for P15: frontier first; from 2026-12-19 the reason for P21: ghost layer)
 - [Open gaps](open-gaps.md) (2026-11-16: known gaps registered as items)
 - [Progress dashboard](../progress/index.html) (milestones P1–P18)
 - [Apple BCI HID](../entities/apple-bci-hid.md)
