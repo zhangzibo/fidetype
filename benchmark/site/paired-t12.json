@@ -1,0 +1,398 @@
+{
+  "sessions": 10,
+  "opportunities_per_input": 400,
+  "exposure_seconds_per_input": 2192.2200000000003,
+  "ci": {
+    "method": "paired session percentile bootstrap",
+    "level": 0.95,
+    "draws": 2000,
+    "seed": 0,
+    "undefined": "omit zero-denominator draws, null if none"
+  },
+  "recorded": {
+    "counts": {
+      "unguarded": {
+        "commit": 400,
+        "offer": 0,
+        "withhold": 0,
+        "wrong_commits": 369
+      },
+      "guarded": {
+        "commit": 25,
+        "offer": 375,
+        "withhold": 0,
+        "wrong_commits": 15
+      }
+    },
+    "metrics": {
+      "unguarded_p50_ms": {
+        "value": 278.6178,
+        "ci": [
+          267.64512499999995,
+          292.61345
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_p95_ms": {
+        "value": 370.61436499999985,
+        "ci": [
+          354.088,
+          387.60444275
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_p50_ms": {
+        "value": 280.49145,
+        "ci": [
+          269.68695,
+          294.9928
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_p95_ms": {
+        "value": 374.08314499999983,
+        "ci": [
+          357.38762999999994,
+          390.30635
+        ],
+        "defined_draws": 2000
+      },
+      "paired_overhead_p50_ms": {
+        "value": 2.2761500000000154,
+        "ci": [
+          2.1172000000000253,
+          2.4421000000000106
+        ],
+        "defined_draws": 2000
+      },
+      "paired_overhead_p95_ms": {
+        "value": 3.705055000000017,
+        "ci": [
+          3.400484999999988,
+          3.9763867500000227
+        ],
+        "defined_draws": 2000
+      },
+      "decoder_p50_ms": {
+        "value": 185.00119999999998,
+        "ci": [
+          180.7148,
+          190.24020000000002
+        ],
+        "defined_draws": 2000
+      },
+      "decoder_p95_ms": {
+        "value": 233.967095,
+        "ci": [
+          222.76437499999997,
+          237.1243
+        ],
+        "defined_draws": 2000
+      },
+      "frame_prep_p50_ms": {
+        "value": 1.8192,
+        "ci": [
+          1.73017625,
+          1.9274
+        ],
+        "defined_draws": 2000
+      },
+      "frame_prep_p95_ms": {
+        "value": 2.9940399999999996,
+        "ci": [
+          2.618649999999996,
+          3.0908399999999983
+        ],
+        "defined_draws": 2000
+      },
+      "word_readout_p50_ms": {
+        "value": 90.3344,
+        "ci": [
+          84.09666874999999,
+          99.5272
+        ],
+        "defined_draws": 2000
+      },
+      "word_readout_p95_ms": {
+        "value": 149.99616,
+        "ci": [
+          134.9404899999999,
+          154.77407999999986
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_typed_p50_ms": {
+        "value": 278.61635,
+        "ci": [
+          267.64386625000003,
+          292.6124
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_typed_p95_ms": {
+        "value": 370.61316999999985,
+        "ci": [
+          354.0867,
+          387.602964875
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_wrong_per_opportunity": {
+        "value": 0.9225,
+        "ci": [
+          0.9,
+          0.945
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_wrong_per_commit": {
+        "value": 0.9225,
+        "ci": [
+          0.9,
+          0.945
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_typed_p50_ms": {
+        "value": 277.5027,
+        "ci": [
+          261.7373,
+          297.7658
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_typed_p95_ms": {
+        "value": 335.5403599999999,
+        "ci": [
+          300.59586,
+          390.4798
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_wrong_per_opportunity": {
+        "value": 0.0375,
+        "ci": [
+          0.0225,
+          0.0525
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_wrong_per_commit": {
+        "value": 0.6,
+        "ci": [
+          0.47619047619047616,
+          0.7142857142857143
+        ],
+        "defined_draws": 2000
+      },
+      "paired_delta_wrong_per_opportunity": {
+        "value": -0.885,
+        "ci": [
+          -0.915,
+          -0.8574375000000003
+        ],
+        "defined_draws": 2000
+      },
+      "paired_delta_wrong_per_commit": {
+        "value": -0.3225,
+        "ci": [
+          -0.45382637299771167,
+          -0.19878174603174606
+        ],
+        "defined_draws": 2000
+      }
+    }
+  },
+  "zero": {
+    "counts": {
+      "unguarded": {
+        "commit": 377,
+        "offer": 0,
+        "withhold": 23
+      },
+      "guarded": {
+        "commit": 0,
+        "offer": 400,
+        "withhold": 0
+      }
+    },
+    "metrics": {
+      "unguarded_p50_ms": {
+        "value": 217.00385,
+        "ci": [
+          205.0878,
+          232.15581749999993
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_p95_ms": {
+        "value": 319.7139299999999,
+        "ci": [
+          280.287655,
+          375.5935
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_p50_ms": {
+        "value": 219.11455,
+        "ci": [
+          208.0076,
+          234.28032499999992
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_p95_ms": {
+        "value": 323.21596499999987,
+        "ci": [
+          282.04682499999984,
+          379.0646
+        ],
+        "defined_draws": 2000
+      },
+      "paired_overhead_p50_ms": {
+        "value": 1.9622499999999974,
+        "ci": [
+          1.8489499999999879,
+          2.1122550000000033
+        ],
+        "defined_draws": 2000
+      },
+      "paired_overhead_p95_ms": {
+        "value": 3.5181899999999886,
+        "ci": [
+          3.086403000000035,
+          4.2379999999999995
+        ],
+        "defined_draws": 2000
+      },
+      "decoder_p50_ms": {
+        "value": 184.10935,
+        "ci": [
+          179.3970975,
+          190.1054
+        ],
+        "defined_draws": 2000
+      },
+      "decoder_p95_ms": {
+        "value": 232.65005499999992,
+        "ci": [
+          224.14075774999998,
+          236.61617999999996
+        ],
+        "defined_draws": 2000
+      },
+      "frame_prep_p50_ms": {
+        "value": 1.8798,
+        "ci": [
+          1.7695625000000001,
+          2.0048
+        ],
+        "defined_draws": 2000
+      },
+      "frame_prep_p95_ms": {
+        "value": 2.994625,
+        "ci": [
+          2.717,
+          3.0747999999999953
+        ],
+        "defined_draws": 2000
+      },
+      "word_readout_p50_ms": {
+        "value": 34.633849999999995,
+        "ci": [
+          22.94865,
+          44.655904999999976
+        ],
+        "defined_draws": 2000
+      },
+      "word_readout_p95_ms": {
+        "value": 105.02214999999998,
+        "ci": [
+          70.09058412499994,
+          122.69419499999977
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_typed_p50_ms": {
+        "value": 218.2142,
+        "ci": [
+          205.4946,
+          235.853
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_typed_p95_ms": {
+        "value": 322.12971999999996,
+        "ci": [
+          281.43168012499996,
+          376.52997999999997
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_false_activation_per_opportunity": {
+        "value": 0.9425,
+        "ci": [
+          0.8275,
+          1.0
+        ],
+        "defined_draws": 2000
+      },
+      "unguarded_false_activations_per_hour": {
+        "value": 619.0984481484523,
+        "ci": [
+          524.9068671814671,
+          687.9992636000148
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_typed_p50_ms": {
+        "value": null,
+        "ci": null,
+        "defined_draws": 0
+      },
+      "guarded_typed_p95_ms": {
+        "value": null,
+        "ci": null,
+        "defined_draws": 0
+      },
+      "guarded_false_activation_per_opportunity": {
+        "value": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "defined_draws": 2000
+      },
+      "guarded_false_activations_per_hour": {
+        "value": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "defined_draws": 2000
+      },
+      "paired_delta_false_activation_per_opportunity": {
+        "value": -0.9425,
+        "ci": [
+          -1.0,
+          -0.8275
+        ],
+        "defined_draws": 2000
+      },
+      "paired_delta_false_activations_per_hour": {
+        "value": -619.0984481484523,
+        "ci": [
+          -687.9992636000148,
+          -524.9068671814672
+        ],
+        "defined_draws": 2000
+      }
+    }
+  },
+  "source": "Brain-to-Text '24, CC0, one participant, later ten test sessions",
+  "smoke": false,
+  "boundary": "In-memory normalized 20 ms bins through OsTextExporter return for all decisions. Typed timings stop inside the local callback for delivered commits only. Excludes acquisition, file loading, normalization, model loading and OS typing.",
+  "pairing": "Shared NumPy inference, frame preparation and calibrated word readout once per input. Top candidate versus packaged guard. Overhead and rate deltas are guarded minus unguarded.",
+  "null": "Matched zero decoder inputs. Synthetic exposure, not recorded idle time.",
+  "scoring": "Exact normalized whole sentence at the callback. Offers and withholds deliver nothing."
+}
