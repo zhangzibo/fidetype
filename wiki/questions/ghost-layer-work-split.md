@@ -107,7 +107,7 @@ None yet.
 | X7 | Codex | done (2026-12-19) |
 | X8 | Codex | done (2026-12-20) |
 | X9 | Codex | done (2026-12-20) |
-| X10 | Codex | todo |
+| X10 | Codex | in progress (hosted checks pending) |
 | X11 | Codex | todo |
 | X12 | Codex | todo |
 | X13 | Codex | todo |
