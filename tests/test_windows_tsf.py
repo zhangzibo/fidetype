@@ -1,4 +1,4 @@
-"""Generated Collector decisions, with a windowless process-owned TSF target on Windows."""
+"""Generated Collector decisions for process-owned TSF targets on Windows."""
 from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
@@ -97,6 +97,60 @@ def test_tsf_filter_and_error_retry():
 def test_collector_log_to_system_tsf(tmp_path):
     # Other application tests may have chosen a different COM apartment.
     subprocess.run([sys.executable, "-B", "-I", __file__, str(tmp_path)], check=True, timeout=30)
+
+
+@pytest.mark.skipif(sys.platform != "win32" or struct.calcsize("P") != 8, reason="Windows x64 TSF")
+def test_system_tsf_to_hidden_win32_edit():
+    # Isolate the STA, thread manager and message-only EDIT from the pytest process.
+    subprocess.run([sys.executable, "-I", "-B", __file__, "--owned-edit"], check=True, timeout=30)
+
+
+def run_owned_edit():
+    host = load("owned_store", SDK / "tests/owned_store.py")
+    consumer = load("document_consumer", SDK / "document.py")
+    initial = "\U0001f333[replace]!"
+    suppressed = [event(0, 0, action="OFFER"), event(1, 1, is_final=False),
+                  event(2, 2, action="ABSTAIN"), event(2, 3),
+                  event(3, 4, n_words_committed="invalid")]
+    prefix = event(4, 5, shown=["leaf hidden"], n_words_committed=1, complete=False)
+    final = event(5, 6, shown=["oak \U0001f333"])
+    with host.edit_document(initial) as (store, edit):
+        assert store.eligible() and store.read() == initial
+        # The tree occupies two UTF-16 code units. Keep both surrounding delimiters.
+        store.select(3, 10)
+        assert store.selected() == (3, 10)
+
+        def reject_invalid_cookie(ctx, cookie):
+            with pytest.raises(OSError, match="HRESULT"):
+                consumer.insert_at_selection(ctx, 0, "unlocked")
+
+        edit(reject_invalid_cookie)
+        assert store.read() == initial and store.writes == 0
+        allowed = True
+        with consumer.DocumentConsumer(field_is_eligible=lambda _: allowed and store.eligible()) as sink:
+            def replay(rows):
+                edit(lambda ctx, cookie: sink.replay(map(json.dumps, rows), ctx, cookie))
+
+            replay(suppressed)
+            assert store.read() == initial and store.selected() == (3, 10)
+            assert store.writes == 0
+            replay([prefix, prefix])
+            assert store.read() == "\U0001f333[leaf]!" and store.selected() == (7, 7)
+            assert store.writes == 1
+            edit(lambda ctx, cookie: sink.deliver([("in", final)], ctx, cookie))
+            expected = "\U0001f333[leaf oak \U0001f333]!"
+            assert store.read() == expected and store.selected() == (14, 14)
+            replay([*suppressed, prefix, final])
+            assert store.writes == sink.exporter.stats()["typed"] == 2
+            assert store.read() == expected
+            allowed = False
+            with pytest.raises(PermissionError):
+                replay([event(6, 7)])
+            allowed = True
+            with pytest.raises(PermissionError):
+                replay([event(7, 8)])
+            assert store.read() == expected and store.writes == 2
+            assert store.eligible() and not store.writable
 
 
 @pytest.mark.skipif(sys.platform != "win32" or struct.calcsize("P") != 8, reason="Windows x64 TSF")
@@ -207,4 +261,7 @@ def run_document(tmp_path):
 
 
 if __name__ == "__main__":
-    run_document(Path(sys.argv[1]))
+    if sys.argv[1:] == ["--owned-edit"]:
+        run_owned_edit()
+    else:
+        run_document(Path(sys.argv[1]))

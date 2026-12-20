@@ -1,6 +1,8 @@
-"""Windowless, ASCII/UTF-16 test store for the system TSF manager (Windows x64)."""
+"""Process-owned UTF-16 stores for the system TSF manager (Windows x64)."""
 import ctypes as C
 from contextlib import contextmanager
+import os
+from threading import get_native_id
 from uuid import UUID
 
 P = C.c_void_p
@@ -128,11 +130,116 @@ class Store:
         return 0
 
 
+class EditStore(Store):
+    """ITextStoreACP backed by a private Win32 EDIT, with UTF-16 selection offsets."""
+
+    def __init__(self, user, hwnd):
+        self.user = user
+        self.hwnd = hwnd
+        self.writable = False
+        self.writes = 0
+        super().__init__()
+
+    def eligible(self):
+        pid = U()
+        thread = self.user.GetWindowThreadProcessId(self.hwnd, C.byref(pid))
+        return (thread == get_native_id() and pid.value == os.getpid()
+                and not self.user.IsWindowVisible(self.hwnd))
+
+    @property
+    def end_pos(self):
+        return self.user.GetWindowTextLengthW(self.hwnd)
+
+    def read(self):
+        buf = C.create_unicode_buffer(self.end_pos + 1)
+        if self.user.GetWindowTextW(self.hwnd, buf, len(buf)) != len(buf) - 1:
+            raise OSError("incomplete EDIT readback")
+        return buf.value
+
+    def select(self, start, end):
+        self.user.SendMessageW(self.hwnd, 0x00B1, start, end)  # EM_SETSEL
+
+    def selected(self):
+        start, end = U(), U()
+        self.user.SendMessageW(self.hwnd, 0x00B0, C.addressof(start), C.addressof(end))  # EM_GETSEL
+        return start.value, end.value
+
+    def selection(self, this, index, count, out, fetched):
+        (L * 4).from_address(out)[:] = [*self.selected(), 2, 0]  # TS_AE_END
+        U.from_address(fetched).value = 1
+        return 0
+
+    def window(self, this, view, out):
+        P.from_address(out).value = self.hwnd
+        return 0
+
+    def lock(self, this, flags, result):
+        self.writable = (flags & 6) == 6  # TS_LF_READWRITE
+        try:
+            return super().lock(this, flags, result)
+        finally:
+            self.writable = False
+
+    def insert(self, this, flags, text, count, start, end, change):
+        if not self.eligible():
+            return -2147467259  # E_FAIL
+        lo, hi = self.selected()
+        after = lo + count
+        if not (flags & 2):  # TS_IAS_QUERYONLY must leave the control alone.
+            if not self.writable:
+                return -2147467259
+            # TSF supplies a counted string. EM_REPLACESEL needs a terminator.
+            buf = C.create_string_buffer(C.string_at(text, count * 2), count * 2 + 2)
+            self.user.SendMessageW(self.hwnd, 0x00C2, 0, C.addressof(buf))
+            self.writes += 1
+        if start:
+            L.from_address(start).value = lo
+        if end:
+            L.from_address(end).value = after
+        if change:
+            (L * 3).from_address(change)[:] = [lo, hi, after]
+        return 0
+
+
 @contextmanager
-def document():
+def edit_document(initial):
+    """Own one message-only EDIT for the lifetime of its TSF context."""
+    user = C.WinDLL("user32", use_last_error=True)
+    user.CreateWindowExW.argtypes = [U, C.c_wchar_p, C.c_wchar_p, U, L, L, L, L, P, P, P, P]
+    user.CreateWindowExW.restype = P
+    user.SendMessageW.argtypes = [P, U, C.c_size_t, C.c_ssize_t]
+    user.SendMessageW.restype = C.c_ssize_t
+    user.GetWindowThreadProcessId.argtypes = [P, C.POINTER(U)]
+    user.GetWindowThreadProcessId.restype = U
+    user.GetClassNameW.argtypes = [P, C.c_wchar_p, L]
+    user.GetWindowTextLengthW.argtypes = [P]
+    user.GetWindowTextW.argtypes = [P, C.c_wchar_p, L]
+    user.IsWindowVisible.argtypes = [P]
+    user.DestroyWindow.argtypes = [P]
+    # HWND_MESSAGE, WS_EX_NOACTIVATE, WS_CHILD | ES_AUTOHSCROLL. Never show or focus it.
+    hwnd = user.CreateWindowExW(0x08000000, "EDIT", initial, 0x40000080,
+                                0, 0, 320, 32, P(-3), None, None, None)
+    if not hwnd:
+        raise C.WinError(C.get_last_error())
+    try:
+        store = EditStore(user, hwnd)
+        name = C.create_unicode_buffer(32)
+        if (not store.eligible() or not user.GetClassNameW(hwnd, name, len(name))
+                or name.value.upper() != "EDIT"):
+            raise RuntimeError("expected a hidden EDIT owned by the test thread")
+        with document(store) as active:
+            yield active
+    finally:
+        if not user.DestroyWindow(hwnd):
+            raise C.WinError(C.get_last_error())
+
+
+@contextmanager
+def document(store=None):
     from contextlib import ExitStack
 
-    store = Store()
+    if store is None:
+        store = Store()
     ole = C.OleDLL("ole32")
     with ExitStack() as cleanup:
         ole.CoInitializeEx(None, 2)
