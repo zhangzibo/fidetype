@@ -116,7 +116,7 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | X7 | Codex | done (2026-12-19) |
 | X8 | Codex | done (2026-12-20) |
 | X9 | Codex | done (2026-12-20) |
-| X10 | Codex | in progress (hosted checks pending) |
+| X10 | Codex | done (2026-12-20) |
 | X11 | Codex | done (2026-12-20) |
 | X12 | Codex | done (2026-12-20) |
 | X13 | Codex | in progress (hosted checks pending) |
