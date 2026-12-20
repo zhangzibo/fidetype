@@ -70,8 +70,14 @@ Order inside the lane: C1 first (C2–C6 need data), C8 any time. C2, C3, C4 and
 | **X12** (P21-32) Recall-test tooling | Follow the fixed recall protocol with seeded targets and budgeted selection. | One-hour session, four arms, next-day quiz and scorer. | A simulated day produces scores for all four arms. |
 | **X13** (P21-33) Ghost CI and SDK hygiene | Cover ghost and tools tests, repair MNE Raw replay and run npm pkg fix. | CI jobs and TypeScript package metadata. | Hosted checks pass with the new jobs. |
 | **X14** (P21-34) Public ghost quickstart | Document installation, three demos, privacy and evidence limits. | Public guide. | Wording passes. A fresh reader runs all three demos. |
+| **X15** (P18) Main CI green again | The `tests` workflow on main failed in `rust-parity` (run 50659076980, after bbfbc7bf), so `all-green` failed. Find the cause and fix it. Never weaken an assertion. | Fix commit. | The `tests` workflow passes on main. |
+| **X16** (P21-24) Agent firewall as a local MCP proxy | Put the X11 firewall in front of real MCP tool calls: a local proxy that reads ghost events and the tool risk tier, then does, asks or blocks. Replay mode first, no device needed. | Proxy, decision log, tests. | Replays of planted mistakes through a real MCP client give the same decisions as X11. No-signal input never auto-runs a risky tool. |
+| **X17** (P21-30) Kit-ready dry run | One command runs BrainFlow synthetic board → LSL → detectors → firewall and reports the end-to-end delay. Write a first-day checklist for when a Ganglion arrives. | Script, delay report, checklist page. | Runs in CI on the synthetic board. Delay budget is reported per stage. |
+| **X18** (P21-13) Work log demo: one-step install | Package the work log demo so a new user starts it with one command on Windows. Webcam features only; no video stored. | Installer or launcher, short guide. | A clean machine (CI Windows runner) starts it and passes a smoke test. |
+| **X19** (P21-02) Ghost events in every SDK | Read and write `StateEvent` in the Python, TypeScript and Rust SDKs against the golden vectors from X1. | SDK code, conformance tests. | All three SDKs pass the same vectors in CI. |
+| **X20** (P21-03) Privacy check suite | Tests that prove the privacy defaults: no network calls, delete-all removes everything, derived events only unless asked, encryption at rest. | Test suite and a one-page result. | All checks pass in CI. Any failure blocks release. |
 
-Order inside the lane: X1 through X4 precede X5. Complete X6 through X9 in order. X10 through X14 can then run in any order.
+Order inside the lane: X1 through X4 precede X5. Complete X6 through X9 in order. X10 through X14 can then run in any order. Do X15 first. X16 through X20 can run in any order.
 
 ## Hand-over points (the only contact between lanes)
 
@@ -130,3 +136,9 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | X12 | Codex | done (2026-12-20) |
 | X13 | Codex | done (2026-12-20). [All four jobs passed](https://github.com/zhangzibo/fidetype/actions/runs/50655131691), including the default shortcut and custom group transitions. [MNE replay passed](https://github.com/zhangzibo/fidetype/actions/runs/50653652123). |
 | X14 | Codex | done (2026-12-20) |
+| X15 | Codex | todo |
+| X16 | Codex | todo |
+| X17 | Codex | todo |
+| X18 | Codex | todo |
+| X19 | Codex | todo |
+| X20 | Codex | todo |
