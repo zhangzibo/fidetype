@@ -14,9 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
-- `fidetype.ghost.detectors` adds three experimental detectors. `ErrPDetector` looks for EEG responses associated with errors, and `P300Detector` looks for P300 responses associated with surprise.
+- `fidetype.ghost.detectors` adds experimental detectors. `ErrPDetector` looks for EEG responses associated with errors, and `P300Detector` looks for P300 responses associated with surprise.
   `EmgConfirmDetector` looks for a confirmation gesture in wrist muscle signals. It failed evaluation on people outside the training group. Do not use it to confirm actions.
   Fit and calibrate each detector before use. Its `predict(epoch)` method returns a probability and an abstention flag.
+- `WorkloadDetector` estimates workload from EEG. The internal benchmark did not establish a benefit over eye and muscle features alone.
 
 ## [0.2.0] - 2026-12-19
 
