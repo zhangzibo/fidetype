@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 55 in progress, 47 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (161 of 207). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 57 in progress, 38 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (154 of 200). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -159,6 +159,13 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P19-01](roadmap-standard.md#p19-01-works-on-a-new-person) | Works on a new person (open gap 519) |
 | [P19-08](roadmap-standard.md#p19-08-label-free-self-teaching-behind-the-update-gate) | Label-free self-teaching behind the update gate (open gap 526) |
 
+### P21: Ghost layer (leads from 2026-12-19)
+
+| ID | Title |
+|---|---|
+| [P21-10](roadmap-standard.md#p21-10-workload-baseline-with-artefact-only-controls) | Workload baseline with artefact-only controls (STEW) |
+| [P21-11](roadmap-standard.md#p21-11-deciding-experiment-on-public-data-ai-vs-ai--body-vs-ai--body--eeg) | Deciding experiment on public data: AI vs AI + body vs AI + body + EEG |
+
 ## To do
 
 ### M1: Baseline decoder
@@ -275,15 +282,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| [P21-04](roadmap-standard.md#p21-04-phase-0-datasets-download-and-licence-notes) | Phase 0 datasets: download and licence notes |
-| [P21-07](roadmap-standard.md#p21-07-errp-detector-error-while-watching-an-ai-act) | ErrP detector: error while watching an AI act (calibrated, with abstention and null controls) |
-| [P21-08](roadmap-standard.md#p21-08-p300-surprise-detector) | P300 surprise detector (bigP3BCI, with a consumer-site 4-channel subset) |
-| [P21-09](roadmap-standard.md#p21-09-emg-yes-and-micro-gesture-detector-into-the-trust-guard) | EMG "yes" and micro-gesture detector as a confirm channel for the trust guard |
-| [P21-10](roadmap-standard.md#p21-10-workload-baseline-with-artefact-only-controls) | Workload baseline with artefact-only controls (STEW) |
-| [P21-11](roadmap-standard.md#p21-11-deciding-experiment-on-public-data-ai-vs-ai--body-vs-ai--body--eeg) | Deciding experiment on public data: AI vs AI + body vs AI + body + EEG |
-| [P21-12](roadmap-standard.md#p21-12-per-signal-calibration-report) | Per-signal calibration report (reliability curve, calibration error, abstain rate, null result) |
-| [P21-14](roadmap-standard.md#p21-14-recall-test-design-for-the-work-log) | Recall test design for the work log (vs record-everything + LLM search and gaze-only) |
-| [P21-17](roadmap-standard.md#p21-17-self-recording-protocol-owner-only) | Self-recording protocol (owner only) |
 | [P21-23](roadmap-standard.md#p21-23-person-model-across-sensors) | Person model across sensors (EEG, EMG, gaze, behaviour) |
 | [P21-24](roadmap-standard.md#p21-24-agent-control-app-with-an-action-firewall) | Agent control app with an action firewall (deterministic gate outside the LLM) |
 | [P21-25](roadmap-standard.md#p21-25-augmented-mind-app-with-an-end-task-benefit-test) | Augmented-mind app with an end-task benefit test |
