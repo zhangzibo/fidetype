@@ -84,4 +84,5 @@ None yet.
 | C1–C8 | Claude | todo |
 | X1 | Codex | done (2026-12-19) |
 | X2 | Codex | done (2026-12-19) |
-| X3-X5 | Codex | todo |
+| X3 | Codex | done (2026-12-19) |
+| X4-X5 | Codex | todo |
