@@ -63,8 +63,15 @@ Order inside the lane: C1 first (C2–C6 need data), C8 any time. C2, C3, C4 and
 | **X5** (P21-13) Work log demo v0 | Desktop app: screen events, AI actions, webcam features in; ghost events with confidence; keeps top moments; answers "what did I find important yesterday?". Needs X2, X3, X4. | `apps/ghost-worklog/`. | Starts from one command with X2 defaults on; a fresh reviewer searches one recorded day; a test proves it runs with the stub detector only. |
 | **X6** (P21-26) Real detectors end to end | Fit ErrP and P300 on separate training recordings. Replay held-out BNCI 013-2015 (internal benchmark only) and bigP3BCI Study A through the v1 Detector interface. | Replay command and searchable work log. | One command reaches StateEvent, guard and work log with per-event delay. Tests prove abstentions cannot trigger actions. |
 | **X7** (P21-27) Gate agent actions in replay | After an AI action marker, use the ErrP window, probability, abstention and risk tier to simulate do, confirm or block. | Aggregate replay report, internal benchmark only. | Report exact wrong-action rates before and after gating, a no-signal control and false blocks on correct actions. |
+| **X8** (P21-28) Fail-safe signal quality | Check channels, packet loss and clock drift before detection. On bad quality or abstention require confirmation for undoable actions and block risky actions. | Quality checks and gate replay. | Flat and unplugged EEG each give zero wrong automatic actions in the internal benchmark. Test every fault. |
+| **X9** (P21-29) Matched gate comparison | Compare real EEG, shuffled EEG and random holds at equal confirmation budgets. Include AI confidence alone and with EEG where available. | Internal benchmark curves with participant bootstrap intervals. | Tabulate paired gains over shuffled and random holds at each budget. |
+| **X10** (P21-30) Live device path | Connect Ganglion, Cyton and Muse through BrainFlow to LSL and the replay pipeline. | Board bridge and photodiode tool. | Synthetic board runs end to end in CI. Recover known square-wave offset and jitter. |
+| **X11** (P21-31) Agent action firewall prototype | Route local tool calls by tool risk and error event. | Scripted fake agent and decision log. | Replay planted mistakes. Test every tier and bad quality. |
+| **X12** (P21-32) Recall-test tooling | Follow the fixed recall protocol with seeded targets and budgeted selection. | One-hour session, four arms, next-day quiz and scorer. | A simulated day produces scores for all four arms. |
+| **X13** (P21-33) Ghost CI and SDK hygiene | Cover ghost and tools tests, repair MNE Raw replay and run npm pkg fix. | CI jobs and TypeScript package metadata. | Hosted checks pass with the new jobs. |
+| **X14** (P21-34) Public ghost quickstart | Document installation, three demos, privacy and evidence limits. | Public guide. | Wording passes. A fresh reader runs all three demos. |
 
-Order inside the lane: X1 through X4 precede X5. Complete X6 before X7.
+Order inside the lane: X1 through X4 precede X5. Complete X6 through X9 in order. X10 through X14 can then run in any order.
 
 ## Hand-over points (the only contact between lanes)
 
@@ -98,3 +105,10 @@ None yet.
 | X5 | Codex | done (2026-12-19) |
 | X6 | Codex | done (2026-12-19) |
 | X7 | Codex | done (2026-12-19) |
+| X8 | Codex | done (2026-12-20) |
+| X9 | Codex | todo |
+| X10 | Codex | todo |
+| X11 | Codex | todo |
+| X12 | Codex | todo |
+| X13 | Codex | todo |
+| X14 | Codex | todo |

@@ -11,15 +11,23 @@ from fidetype.ghost.contract import StateEvent
 from fidetype.ghost.io.action_gate import Outcomes, THRESHOLDS, route
 
 
-def event(p, abstain=False):
+def event(p, abstain=False, quality="good"):
+    provenance = {"marker": "ai_action", "licence": "internal benchmark"}
+    if quality is not None:
+        provenance["quality"] = quality
     return StateEvent("error", p, abstain, "example", ("eeg",), 1., 1.8, 1.81,
-                      "probe", "0", {"marker": "ai_action", "licence": "internal benchmark"})
+                      "probe", "0", provenance)
 
 
-@pytest.mark.parametrize("tier", list(THRESHOLDS))
-def test_never_execute_on_abstention(tier):
+@pytest.mark.parametrize("quality,abstain", [
+    ("good", True), ("bad", True), ("bad", False), (None, False), ("unknown", False),
+])
+def test_quality_and_abstention_override_probability(quality, abstain):
     for p in [0, .5, 1]:
-        assert route(event(p, True), tier) == "confirm"
+        sample = event(p, abstain, quality)
+        assert route(sample, "safe") == "confirm"
+        assert route(sample, "undoable") == "confirm"
+        assert route(sample, "irreversible") == "block"
 
 
 @pytest.mark.parametrize("p,expected", [
@@ -55,35 +63,84 @@ def test_denominators():
     assert report["confirmation"] == [2, 6]
 
 
-def test_controls_replay_signal_before_gate():
-    pytest.importorskip("scipy")
+@pytest.mark.parametrize("abstain", [False, True])
+def test_controls_replay_signal_before_gate(monkeypatch, abstain):
     pytest.importorskip("cryptography")
+    from fidetype.ghost.io import pipeline
+
+    faults = []
+    replay = pipeline.replay_marker
+
+    def observe(detector, data, fs, channels, base, at, marker, consent, provenance):
+        result = replay(detector, data, fs, channels, base, at, marker, consent, provenance)
+        condition = provenance["condition"]
+        if condition in ("flat", "unplugged"):
+            assert channels == ("Cz", "Pz") and at == 0
+            reason = "flat" if condition == "flat" else "disconnected"
+            assert result.event.provenance["reason"] == reason
+            faults.append((condition, base, data.copy()))
+        return result
+
+    monkeypatch.setattr(pipeline, "replay_marker", observe)
     assess = runpy.run_path(str(Path(__file__).parents[1] / "tools/ghost/gate.py"))["assess"]
     seen = []
 
     class Probe:
         state = "error"
         window = (0., .8)
-        channels = ("Cz",)
+        channels = ("Cz", "Pz")
         sources = ("eeg",)
         model = "probe"
         model_version = calibration_id = "0"
 
         def predict(self, epoch):
             assert epoch.marker == "ai_action" and not epoch.extra
-            assert epoch.data.shape == (1, 8)
-            seen.append((epoch.t0, epoch.data[0, 0]))
-            value = epoch.data[0, 0]
-            return float(value), bool(value == 0)
+            assert epoch.data.shape == (2, 80)
+            assert np.all(np.ptp(epoch.data, axis=1) > 0)
+            probability = .95 if epoch.data[0, 0] > 0 else .01
+            seen.append((epoch.t0, probability))
+            return probability, abstain
 
-    run = SimpleNamespace(indices=[0, 10], fs=10., channels=("Cz",), dropped=0,
-                          data=np.array([[.95] * 10 + [.01] * 10]), labels=[True, False])
+    phase = np.arange(100) * (2 * np.pi / 100)
+    cz = np.cos(7 * phase)
+    pz = np.sin(11 * phase)
+    # Deliberately reverse the detector order and vary the surviving channel.
+    data = np.array([np.r_[pz, -pz], np.r_[cz, -cz]])
+    run = SimpleNamespace(indices=[0, 100], fs=100., channels=("Pz", "Cz"), dropped=0,
+                          data=data.copy(), labels=[True, False])
     result = assess([SimpleNamespace(detector=Probe(), runs=[run])])
-    assert seen == [(0., .95), (0., .01), (0., 0.), (1., .01), (1., .95), (1., 0.)]
+    assert seen == [(0., .95), (0., .01), (1., .01), (1., .95)]
+    np.testing.assert_array_equal(run.data, data)
+    assert {(condition, base) for condition, base, _ in faults} == {
+        (condition, base) for condition in ("flat", "unplugged") for base in (0., 1.)
+    }
+    for condition, base, window in faults:
+        assert not window[0].any()
+        start = int(base * run.fs)
+        expected = data[0, start:start + 80] if condition == "unplugged" else np.zeros(80)
+        np.testing.assert_array_equal(window[1], expected)
     assert result["licence"] == "internal benchmark"
+    assert result["bad_quality"] == {
+        "recorded": 0, "shifted": 0, "flat": 2, "unplugged": 2,
+    }
     rows = result["conditions"]
-    assert rows["recorded"]["undoable"]["wrong_with_gate"] == [0, 2]
-    assert rows["shifted"]["undoable"]["wrong_with_gate"] == [1, 2]
-    assert rows["shifted"]["undoable"]["false_block"] == [1, 1]
-    assert rows["flat"]["safe"]["wrong_among_automatic"] == [0, 0]
-    assert rows["flat"]["safe"]["confirmation"] == [2, 2]
+    if abstain:
+        assert result["abstained"] == dict.fromkeys(rows, 2)
+    else:
+        assert result["abstained"] == result["bad_quality"]
+        assert rows["recorded"]["undoable"]["wrong_with_gate"] == [0, 2]
+        assert rows["shifted"]["undoable"]["wrong_with_gate"] == [1, 2]
+        assert rows["shifted"]["undoable"]["false_block"] == [1, 1]
+    held_conditions = rows if abstain else ("flat", "unplugged")
+    for condition in held_conditions:
+        for tier in THRESHOLDS:
+            report = rows[condition][tier]
+            assert report["wrong_without_gate"] == [1, 2]
+            assert report["wrong_with_gate"] == [0, 2]
+            assert report["wrong_among_automatic"] == [0, 0]
+            if tier == "irreversible":
+                assert report["block_wrong"] == report["block_correct"] == 1
+                assert report["false_block"] == [1, 1]
+            else:
+                assert report["confirmation"] == [2, 2]
+                assert report["false_block"] == [0, 1]

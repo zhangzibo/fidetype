@@ -23,8 +23,9 @@ def route(event: StateEvent, risk: str) -> Decision:
         raise ValueError("expected a completed error window for an AI action")
     if risk not in THRESHOLDS:
         raise ValueError("unknown risk tier")
-    if event.abstain:
-        return "confirm"
+    # Only an explicit good-quality assessment permits probability routing.
+    if event.abstain or event.provenance.get("quality") != "good":
+        return "block" if risk == "irreversible" else "confirm"
     automatic, block = THRESHOLDS[risk]
     if event.p >= block:
         return "block"

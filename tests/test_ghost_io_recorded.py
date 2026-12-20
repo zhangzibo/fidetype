@@ -26,7 +26,8 @@ def test_abstention_has_priority(state, p):
     detector = Withheld()
     detector.p = p
     detector.state = state
-    result = replay_marker(detector, np.zeros((1, 512)), 512., ("Cz",), 0., 0,
+    clean = np.random.default_rng(7).normal(0, 8, (1, 512))
+    result = replay_marker(detector, clean, 512., ("Cz",), 0., 0,
                            "ai_action", Consent({"eeg"}), {"licence": "internal benchmark"})
     assert result.event.p == p and result.event.abstain
     assert result.decision == "ABSTAIN"
