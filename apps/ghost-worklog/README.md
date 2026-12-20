@@ -7,6 +7,14 @@ Personal use only, not for workplace or school emotion monitoring.
 
 ## Start from the repository root
 
+On Windows x64, the [work log launcher](../../docs/ghost-worklog-windows.md)
+includes private Python setup. Run this in PowerShell from a trusted checkout.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\apps\ghost-worklog\launch.ps1
+```
+
+For an existing Python environment, use the command below.
 Use an editable source checkout with the Python `sign` extra and Tk.
 
 ```sh

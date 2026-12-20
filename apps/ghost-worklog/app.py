@@ -3,11 +3,14 @@
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+_here = Path(__file__).resolve().parent
+# Use the code shipped with this checkout, including under isolated Python.
+sys.path[:0] = [str(_here), str(_here.parents[1] / "src")]
 import worklog
 
 replay_folder = None
-if __name__ == "__main__" and len(sys.argv) > 1:
+smoke_test = sys.argv[1:] == ["--smoke-test"]
+if __name__ == "__main__" and len(sys.argv) > 1 and not smoke_test:
     try:
         replay_folder = worklog.cli()
     except Exception:
@@ -32,9 +35,10 @@ PAPER, WHITE, LINE = "#eff4f6", "#ffffff", "#cedbe0"
 
 
 class App:
-    def __init__(self, root, replay_folder=None):
+    def __init__(self, root, replay_folder=None, *, demo_folder=None):
         self.root = root
         self.replay_folder = replay_folder
+        self.demo_folder = demo_folder
         self.replay = replay_folder is not None
         self.log = self.listener = self.timer = None
         self.choices = {"eeg": "EEG replay"} if self.replay else SIGNALS
@@ -244,7 +248,8 @@ class App:
             if self.replay:
                 self.log = worklog.open_log(self.replay_folder, password, enabled, read_only=True)
             else:
-                self.log = worklog.open_log(Path.home() / ".fidetype-worklog", password, enabled)
+                folder = self.demo_folder or Path.home() / ".fidetype-worklog"
+                self.log = worklog.open_log(folder, password, enabled)
         except Exception:
             self.message("Could not unlock. Check the passphrase and local folder.", True)
             self.password.focus_set()
@@ -354,5 +359,10 @@ class App:
 
 if __name__ == "__main__":
     window = tk.Tk()
-    App(window, replay_folder)
-    window.mainloop()
+    if smoke_test:
+        from smoke import check_desktop
+
+        check_desktop(window, App)
+    else:
+        App(window, replay_folder)
+        window.mainloop()
