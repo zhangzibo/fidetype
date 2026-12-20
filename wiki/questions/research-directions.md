@@ -6,6 +6,8 @@ sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, emg2qwerty]
 updated: 2026-11-21
 ---
 
+> **Superseded:** this page is a historical record. The current direction is in [north-star.md](north-star.md).
+
 # Candidate directions (as of 2026-11-07)
 
 ## Decision (2026-11-07)

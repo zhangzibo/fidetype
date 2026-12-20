@@ -6,6 +6,8 @@ sources: []
 updated: 2026-11-15
 ---
 
+> **Historical:** this plan of 2026-11-15 is kept as a record. The current checks are in [`tools/hygiene/`](../../tools/hygiene/).
+
 # Repository hygiene
 
 **Question (2026-11-15, task R-23):** Do we commit files that we do not need? What must never be in the public repository? How do we check this again later?

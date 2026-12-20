@@ -6,6 +6,8 @@ sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, neural-input-land
 updated: 2026-11-08
 ---
 
+> **Superseded:** this page is a historical record. The current direction is in [north-star.md](north-star.md).
+
 # Architecture: trustworthy neural text entry
 
 **Question asked:** How do we build the project direction chosen on 2026-11-07? See [direction-decision.md](direction-decision.md) for why we chose it.

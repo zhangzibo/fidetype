@@ -4,7 +4,7 @@ How to check that your producer writes valid NTS and that your consumer reads it
 
 **Status:** Release Candidate ([status levels](glossary.md#status-levels))
 
-The conformance suite tells you if a producer writes valid NeuralTextStream (NTS) and if a consumer reads it correctly. Each check cites its spec rule. The rules are in [NTS 1.0 RC4, section 9](../spec/nts-1.0-rc4.md#9-conformance) (draft).
+The conformance suite tells you if a producer writes valid NeuralTextStream (NTS) and if a consumer reads it correctly. Each check cites its spec rule. The rules are in [NTS 1.0 RC5, section 9](../spec/nts-1.0-rc5.md#9-conformance) (draft).
 
 Start with the **conformance kit** and `nts-conform` (below). Use the [golden vectors](glossary.md#golden-vector) (further down) when you want every edge case. The **implementation levels** (NTS Core, NTS Full, NTS Trust-ready) and the **self-certification list** are further down.
 
@@ -49,7 +49,7 @@ spec/conformance/kit/fep-0003/k20-intent-undeclared.jsonl  [jsonl-stream; profil
 
 - **FAIL** is a failed check at or below `--level` (default `core`). **WARN** is an advisory check, or a failed check of a higher level than `--level`.
 - Each file line shows the **stream level** that the file reaches (core, trust-ready or provenance; spec 9.2). The last line shows the **producer level** of all files together (spec 9.6, below).
-- The rule ids come from the traceability table of the spec ([Appendix C.1](../spec/nts-1.0-rc4.md#c1-table)). If the message names a rule of the check, only that rule is listed. Else a table of message patterns names the one or two rules of the finding (for example `FEP2-CONSUME`, which tests 17 rules, reports `LSL-F2` for a wrong channel count). Only a message that no pattern knows lists all rules of the check. The map and the pattern table (`refine`) are in [`rule-map.json`](../spec/conformance/kit/rule-map.json).
+- The rule ids come from the traceability table of the spec ([Appendix C.1](../spec/nts-1.0-rc5.md#c1-table)). If the message names a rule of the check, only that rule is listed. Else a table of message patterns names the one or two rules of the finding (for example `FEP2-CONSUME`, which tests 17 rules, reports `LSL-F2` for a wrong channel count). Only a message that no pattern knows lists all rules of the check. The map and the pattern table (`refine`) are in [`rule-map.json`](../spec/conformance/kit/rule-map.json).
 - An LSL capture or a WebSocket capture is a scenario JSON file (schemas `fidetype.conformance.lsl-scenario/1`, `fidetype.conformance.ws-scenario/1`): the stream infos and the recorded chunks or messages. See the kit files K26-K31.
 - `nts-conform capture` records such a capture from a live producer. See [Record a capture from a live producer](#record-a-capture-from-a-live-producer-lsl-websocket).
 - `--json OUT` writes the report (schema `fidetype.nts-conform.report/1`): per target the form, the profiles, the verdict, the outcome per rule id, and every result with rule ids, check, level, location and message.
@@ -110,7 +110,7 @@ Maintainers: `nts-conform build --out spec/conformance/kit` writes the kit. `nts
 
 ## Implementation levels: NTS Core, NTS Full, NTS Trust-ready
 
-The normative text is [spec 9.6](../spec/nts-1.0-rc4.md#96-implementation-levels-nts-core-nts-full-nts-trust-ready-amendment-3) (RC4 amendment 3). The levels are cumulative. `nts-conform levels` prints them; [`levels.json`](../spec/conformance/levels.json) lists the rule ids and kit entries of each level.
+The normative text is [spec 9.6](../spec/nts-1.0-rc5.md#96-implementation-levels-nts-core-nts-full-nts-trust-ready-amendment-3) (RC4 amendment 3). The levels are cumulative. `nts-conform levels` prints them; [`levels.json`](../spec/conformance/levels.json) lists the rule ids and kit entries of each level.
 
 | Level | What it means | Producer (`nts-conform check`) | Consumer (`nts-conform kit`) |
 |---|---|---|---|
@@ -134,7 +134,7 @@ A producer that writes only frames meets NTS Core. The stream level of its files
 
 ## Self-certification
 
-[`spec/conformance/certified.json`](../spec/conformance/certified.json) is the public list of implementations that claim a level ([spec 9.7](../spec/nts-1.0-rc4.md#97-self-certification-amendment-3)). Each entry links its evidence: the JSON report of `nts-conform`. `nts-conform certified` prints the list; CI runs `nts-conform certified --check`, which compares every entry with its evidence file.
+[`spec/conformance/certified.json`](../spec/conformance/certified.json) is the public list of implementations that claim a level ([spec 9.7](../spec/nts-1.0-rc5.md#97-self-certification-amendment-3)). Each entry links its evidence: the JSON report of `nts-conform`. `nts-conform certified` prints the list; CI runs `nts-conform certified --check`, which compares every entry with its evidence file.
 
 Current entries (all from this repository; no outside entry yet):
 
@@ -234,6 +234,6 @@ Both CLIs also have a `consume` command that follows the consumer contract above
 
 ## Make a conformance claim
 
-A claim names the class (producer, consumer, trust layer, bridge, binding), the level, the profiles, the bindings and the spec version. While NTS 1.0 is a draft, a claim must say so, for example: "Consumer, NTS 1.0 RC4 (draft), NTS Trust-ready, profiles text + intent + control, bindings nts-lsl/0.1 + nts-ws/0.1, kit 0.2.0" ([spec 9.4](../spec/nts-1.0-rc4.md#94-conformance-claims)). The claim about one stream keeps the stream level: "level provenance".
+A claim names the class (producer, consumer, trust layer, bridge, binding), the level, the profiles, the bindings and the spec version. While NTS 1.0 is a draft, a claim must say so, for example: "Consumer, NTS 1.0 RC4 (draft), NTS Trust-ready, profiles text + intent + control, bindings nts-lsl/0.1 + nts-ws/0.1, kit 0.2.0" ([spec 9.4](../spec/nts-1.0-rc5.md#94-conformance-claims)). The claim about one stream keeps the stream level: "level provenance".
 
 More detail: [wiki/concepts/conformance-suite.md](../wiki/concepts/conformance-suite.md).

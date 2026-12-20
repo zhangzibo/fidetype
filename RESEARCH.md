@@ -43,7 +43,7 @@ The research asks three questions:
 - **No new sensor in minutes yet.** In the first test, with 3 to 100 labelled minutes of implant handwriting, no model read the signal well (best CER 0.767) ([details](experiments/2026-11-19-p15-08-e1-cross-body/results.md)). With 10 or 30 minutes, EMG pretraining gave no valid gain over text-only pretraining on 5 seeds. At 10 minutes a control test failed: the models mostly learned which texts are common, not the signal ([details](experiments/2026-11-22-p15-41-more-seeds/results.md)). At 3 minutes EMG pretraining was better on 5 of 5 seeds, but the CER there is about 0.80, far from usable.
 - **Only with all data does EMG pretraining help.** With all 506 labelled minutes, a model pretrained on EMG trains reliably (CER 0.360 and 0.431 on 2 seeds), where other starts fail on one or both seeds. This was not the pre-registered question ([details](experiments/2026-11-19-p15-08-e1-cross-body/results.md)).
 
-The full internal records are in [`experiments/`](experiments/README.md) and the research notebook [`wiki/`](wiki/index.md).
+The full internal records are in [`experiments/`](experiments/README.md) and the research notebook [`wiki/`](wiki/index.md). A table of every experiment folder, newest first, is in [experiments/INDEX.md](experiments/INDEX.md).
 
 ## Roadmap
 
@@ -51,8 +51,9 @@ This roadmap is not law. It shows the current plan, and the plan changes when re
 
 **Done**
 
-- Release 0.1.0 of the Python, TypeScript and Rust SDKs on PyPI, npm and crates.io.
-- The NTS 1.0 release candidate 4 (a draft, open for comment) with a conformance suite that all three SDKs pass.
+- Releases 0.1.0 and 0.2.0 (2026-12-19) of the Python, TypeScript and Rust SDKs on PyPI, npm and crates.io.
+- Two pretrained decoders with checked weights (`willett-hw-v2`, `toronto-semg-cnn`) can be downloaded from [Hugging Face](https://huggingface.co/fidetype).
+- The NTS 1.0 release candidate 5 (a draft, open for comment) with a conformance suite that all three SDKs pass.
 - The trust layer with a guarantee sheet, no-signal controls and an audit log.
 - An open benchmark with fixed splits on seven public datasets, and the safe-WPM metric. A newer safe-WPM definition with a reading cost is adopted.
 
@@ -61,7 +62,7 @@ This roadmap is not law. It shows the current plan, and the plan changes when re
 - A low-data training recipe, so that a new sensor can start with minutes of data.
 - Stronger checks that stream faults (for example frames in the wrong order) cannot make the trust layer commit.
 - The benchmark code and leaderboard move to the newer safe-WPM definition.
-- Downloadable pretrained decoders with checked weights.
+- Downloadable weights for the other pretrained decoders.
 
 **Next**
 

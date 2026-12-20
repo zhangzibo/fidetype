@@ -8,7 +8,7 @@ A guard uses labeled calibration examples to choose when it can commit. Abstaini
 
 ## Related rules
 
-[GEN-1](../spec/nts-1.0-rc4.md) leaves calibration to the consumer. [TD-9](../spec/nts-1.0-rc4.md#6-trust-decisions) forbids a final blank text commit in NTS 1.x.
+[GEN-1](../spec/nts-1.0-rc5.md) leaves calibration to the consumer. [TD-9](../spec/nts-1.0-rc5.md#6-trust-decisions) forbids a final blank text commit in NTS 1.x.
 
 ## Next steps
 

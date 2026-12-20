@@ -8,7 +8,7 @@ Character error rate (CER) and word error rate (WER) count substitutions, deleti
 
 ## Related rules
 
-[SEC-8](../spec/nts-1.0-rc4.md#10-security-and-privacy) keeps scoring targets outside the stream. The benchmark defines the metrics and timing assumptions.
+[SEC-8](../spec/nts-1.0-rc5.md#10-security-and-privacy) keeps scoring targets outside the stream. The benchmark defines the metrics and timing assumptions.
 
 ## Next steps
 

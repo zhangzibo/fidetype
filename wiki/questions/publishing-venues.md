@@ -6,6 +6,8 @@ sources: []
 updated: 2026-12-19
 ---
 
+> **On hold:** paper work is paused. This page is kept as a reference, not as an active plan. For the current status of each paper, see [papers/README.md](../../papers/README.md).
+
 # Publishing venues for Fidetype papers
 
 **Question:** Where can Fidetype papers be published, at what cost, on what timeline, and with what rules for an author with no institution?

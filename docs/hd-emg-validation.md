@@ -10,3 +10,5 @@ The comparison ran the preset once with its default common average and once with
 | All electrode samples | 0.965561 | 1.043635 |
 
 The reference reduced the shared grid-mean RMS by 85.47%. The electrode RMS increased slightly. Both measurements include filter startup and fall within the running standardiser's warm-up. The check measured signal processing on one trial. Decoder accuracy and performance on other grids remain unmeasured. [Method, source files and reproduction command](../experiments/2026-12-07-hd-emg-validation/results.md)
+
+A later check ran the preset after the warm-up: [high-density EMG after warm-up](hd-emg-post-warmup.md).

@@ -2,7 +2,7 @@
 
 # Wiki index
 
-Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md), the history is in [log.md](log.md), and the big picture is in [overview.md](overview.md).
+Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md), the history is in [log.md](log.md) (2026-11 entries: [log-2026-11.md](log-2026-11.md)), and the big picture is in [overview.md](overview.md).
 
 **Progress:** open [progress/index.html](progress/index.html) for actual effort and dates against the targets (source: `progress/tracker.json`).
 
@@ -206,6 +206,7 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 ## Questions
 | Page | Summary |
 |---|---|
+| [Roadmap now (generated)](questions/roadmap-now.md) | Open roadmap items only (in progress, to do, parked, externally blocked), from the tracker. Start here before the full roadmap |
 | [When could write-side BCI research be ethically justified?](questions/write-side-ethics.md) | Consent, agency and oversight before any partner study. P16-04 stays parked. |
 | [What does write-side BCI evidence establish for mood and memory?](questions/write-side-evidence.md) | Evidence limits for mood, memory and affect decoding |
 | [Research directions](questions/research-directions.md) | What this project could do without hardware. Candidate directions and the reading queue |
@@ -266,6 +267,8 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Self-teaching harm test](questions/self-teaching-harm-test.md) | 2026-12-11 (P19-08, pre-registered CPU replay on T15): label-free output-layer updates from LM pseudo-labels behind the update gate. Label U: poisoned pseudo-labels hurt (+0.0225 PER, non-vacuous), but the gate refused only 60% of the harm (target 90%); clean updates helped (-0.0052 PER, 60/60 accepted). Causes: the 0.02 margin and a 45-item check block that can disagree with the session |
 
 ## Experiments
+Full generated table of every experiment folder: [experiments/INDEX.md](../experiments/INDEX.md).
+
 | Page | Summary | Date |
 |---|---|---|
 | [SpanishBCBL inspection, S25](../experiments/2026-11-08-inspect-spanishbcbl/results.md) | S25 loads in MNE. Head digitisation present. Key triggers aligned to the log (<1 ms) with a per-block drift fit | 2026-11-08 |

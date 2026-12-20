@@ -6,6 +6,8 @@ sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, case-study-opente
 updated: 2026-11-15
 ---
 
+> **Superseded:** this page is a historical record. The current direction is in [north-star.md](north-star.md).
+
 # Direction decision (2026-11-07)
 
 **Question asked:** Which direction does the project take?

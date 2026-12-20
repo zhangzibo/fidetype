@@ -157,3 +157,8 @@ Run it on your machine: `cd sdk/rust && cargo run --release --example trust_core
 - **Grounding and offer gates.** The core applies the final n-best offer features `p_top1`, `safety`, `margin` and `conf_mean`, including negated gates. The exporter refuses the calibrated commit grounding gate, which needs its fitted grounding model and the frames. Frame-dependent offer gates need calibrated frame statistics, and the language-model gates need the original character model or forward/reversed beam readout. The built-in frame decoder does not supply those feature values to the decision policy.
 - **Prefix scores and retries.** Learned sentence and final word-prefix scores use their exported coefficients. External prefix scores require the original scoring function and its inputs. Streaming prefix scores require partial hypotheses and their state. The exporter refuses both. Export supports one final decision per item. Repeated attempts need a session attempt counter and feedback or retry handling. The low-level ASK action alone supplies neither.
 - The core needs `alloc` (a heap) for the texts and lists.
+
+## Related pages
+
+- [Make a trust decision from CTC frames in Rust](ctc-frame-decisions.md): `TrustCore::decide_frames` for a logits guard.
+- [Fixed-point sentence decisions in Rust](fixed-point-trust.md): an integer engine for a sentence-threshold bundle.

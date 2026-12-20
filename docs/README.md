@@ -77,7 +77,7 @@ More: [write a decoder adapter](tutorial-decoder-adapter.md).
 
 | Page | Content |
 |---|---|
-| [Specification](../spec/README.md) | All NTS spec versions; the current draft is [NTS 1.0 RC4](../spec/nts-1.0-rc4.md). The spec is normative: if a page here disagrees with it, the spec is right |
+| [Specification](../spec/README.md) | All NTS spec versions; the current draft is [NTS 1.0 RC5](../spec/nts-1.0-rc5.md). The spec is normative: if a page here disagrees with it, the spec is right |
 | [Proposals (FEPs)](../spec/README.md#proposals-feps) | Enhancement proposals and how to write one |
 | [Semantic conventions](semconv.md) | The registry of standard key names: types, units, requirement levels, stability |
 | [Conformance](conformance.md) | The conformance kit, `nts-conform`, implementation levels, the self-certification list |
@@ -98,8 +98,8 @@ The same levels as the [README status table](../README.md#status):
 | Rust SDK `fidetype` (crate, `no_std` core) | Alpha | `cargo add fidetype` |
 | Collector | Alpha | in the Python package |
 | Benchmark and leaderboard | Alpha | in the Python package |
-| NTS format and conformance suite | Release Candidate. 1.0 RC4 is a draft for public comment | [spec](../spec/README.md) |
-| Pretrained decoders | Development. The loader and model cards work; the weights are not downloadable yet | in the Python package |
+| NTS format and conformance suite | Release Candidate. 1.0 RC5 is a draft for public comment | [spec](../spec/README.md) |
+| Pretrained decoders | Development. The loader and model cards work. Two decoders (`willett-hw-v2`, `toronto-semg-cnn`) can be downloaded from [Hugging Face](https://huggingface.co/fidetype); the other models are not hosted yet | in the Python package |
 | C API | Source binding to the Rust SDK | [Build and link the C library](../sdk/c/README.md) |
 | Medical use | None. Fidetype is not a medical device | — |
 

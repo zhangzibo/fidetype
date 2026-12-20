@@ -6,6 +6,8 @@ sources: []
 updated: 2026-11-14
 ---
 
+> **Historical:** this plan of 2026-11-14 is kept as a record. The current documentation starts at [docs/README.md](../../docs/README.md).
+
 # Documentation site plan
 
 **Question:** How do we organise the Fidetype documentation so that it reads like mature reference documentation (the Python docs, the ISO C standard and cppreference, the OpenTelemetry specification and docs site)? Which tool builds it on GitHub Pages?

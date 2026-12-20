@@ -8,7 +8,7 @@ Provenance identifies the stream, decoder and settings behind an output. An audi
 
 ## Related rules
 
-[PRV-1](../spec/nts-1.0-rc4.md#65-provenance-and-audit-informative-with-should-rules) describes the recommended final-decision record. [SEC-8](../spec/nts-1.0-rc4.md#10-security-and-privacy) requires keeping ground truth outside the stream.
+[PRV-1](../spec/nts-1.0-rc5.md#65-provenance-and-audit-informative-with-should-rules) describes the recommended final-decision record. [SEC-8](../spec/nts-1.0-rc5.md#10-security-and-privacy) requires keeping ground truth outside the stream.
 
 ## Next steps
 

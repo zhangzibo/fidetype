@@ -6,6 +6,8 @@ sources: [brain-to-text-25-copytask, toronto-semg-typing]
 updated: 2026-11-18
 ---
 
+> **User doc (canonical):** [Conformance](../../docs/conformance.md). This page keeps the research notes.
+
 # NeuralTextStream conformance suite
 
 ## What it is

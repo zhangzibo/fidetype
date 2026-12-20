@@ -2,7 +2,7 @@
 
 Every message of the NTS protobuf schema and every field, with its JSON type and its proto number.
 
-**Status:** Informative. It belongs to [NTS 1.0 RC4](../nts-1.0-rc4.md) (draft for public comment). The tables are generated from [`proto/neuraltextstream/v1/`](../proto/neuraltextstream/v1/). The rules are in the specification. Overview: [reference/](README.md).
+**Status:** Informative. It belongs to [NTS 1.0 RC5](../nts-1.0-rc5.md) (draft for public comment). The tables are generated from [`proto/neuraltextstream/v1/`](../proto/neuraltextstream/v1/). The rules are in the specification. Overview: [reference/](README.md).
 
 ## How to read the tables
 

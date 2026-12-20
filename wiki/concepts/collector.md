@@ -6,6 +6,8 @@ sources: []
 updated: 2026-11-18
 ---
 
+> **User doc (canonical):** [Collector](../../docs/collector.md). This page keeps the research notes.
+
 # Collector
 
 The collector is one service that takes NeuralTextStream (NTS) input from several sources, runs processors on it, and sends the results to several targets. One configuration file wires it. It is the P3 part of the "OpenTelemetry for neural input" plan ([roadmap P3](../questions/roadmap-standard.md#p3-collector-pipeline)). The design is in the draft [FEP-0006](../../spec/feps/0006-collector.md). The code is `src/fidetype/collector/` (v0 and v0.1, 2026-11-14; LSL receiver and exporter later the same day).

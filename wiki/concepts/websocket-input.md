@@ -6,6 +6,8 @@ sources: [neural-input-landscape-2026]
 updated: 2026-11-13
 ---
 
+> **User doc (canonical):** [Stream over WebSocket](../../docs/how-to-stream-over-websocket.md). This page keeps the research notes.
+
 # WebSocket input and output (FEP-0004 adapter)
 
 Diagram: [16-websocket-input.drawio](../diagrams/16-websocket-input.drawio) (rendered in [diagrams/index.html](../diagrams/index.html#s16)).

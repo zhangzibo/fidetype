@@ -6,6 +6,8 @@ sources: [conformal-risk-control]
 updated: 2026-12-10
 ---
 
+> **User doc (canonical):** [Trust personalisation](../../docs/trust-personalisation.md). This page keeps the research notes.
+
 # Trust personalisation (P5-01)
 
 **What it is:** one trust profile per user, plus two anytime-valid drift tests that decide when the user's guard must change. Every change that can add commits goes through the existing gated update path. Code: `fidetype.trust.personal`, `fidetype.trust.drift`. User guide: [docs/trust-personalisation.md](../../docs/trust-personalisation.md). Experiment: [P5-01 results](../../experiments/2026-11-16-p5-01-personal/results.md).

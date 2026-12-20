@@ -8,7 +8,7 @@ The header tells a reader how to interpret every later frame. A frame gives scor
 
 ## Related rules
 
-[HDR-1](../spec/nts-1.0-rc4.md#31-header-fields) requires the header first in JSON. [FRM-1](../spec/nts-1.0-rc4.md#42-frame) requires one score per vocabulary entry in a dense frame.
+[HDR-1](../spec/nts-1.0-rc5.md#31-header-fields) requires the header first in JSON. [FRM-1](../spec/nts-1.0-rc5.md#42-frame) requires one score per vocabulary entry in a dense frame.
 
 ## Next steps
 

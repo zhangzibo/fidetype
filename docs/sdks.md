@@ -4,7 +4,7 @@ The three reference SDKs (Python, TypeScript, Rust) side by side, which one to u
 
 **Status:** Alpha ([status levels](glossary.md#status-levels))
 
-Fidetype has three reference SDKs. All three read, write and check NeuralTextStream ([NTS](glossary.md#nts-neuraltextstream)) and give the same conformance verdict on every [golden vector](glossary.md#golden-vector). All three are at version 0.1.0, the first registry release.
+Fidetype has three reference SDKs. All three read, write and check NeuralTextStream ([NTS](glossary.md#nts-neuraltextstream)) and give the same conformance verdict on every [golden vector](glossary.md#golden-vector). All three are at version 0.2.0 (released 2026-12-19). Version 0.1.0 was the first registry release.
 
 | | Python | TypeScript | Rust |
 |---|---|---|---|

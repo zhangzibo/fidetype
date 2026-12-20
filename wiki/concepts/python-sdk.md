@@ -6,6 +6,8 @@ sources: []
 updated: 2026-12-08
 ---
 
+> **User doc (canonical):** [SDKs](../../docs/sdks.md). This page keeps the research notes.
+
 # Python SDK and offline demo
 
 Task **M7-01**. The SDK is the small, stable surface of the `fidetype` package. A decoder author uses it to emit a [NeuralTextStream](../../spec/neuraltextstream-v0.1.md), check it, and run the [streaming trust layer](streaming-trust-layer.md). The offline demo shows the trust layer on synthetic streams. The [roadmap](../questions/roadmap-standard.md) puts "demo + benchmark" first in the adoption order.

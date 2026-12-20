@@ -72,9 +72,9 @@ These steps need registry accounts. Only the maintainer can do them. Use **trust
 ### 3.1 Names (state on 2026-11-21, after the first release)
 | Registry | Name | State |
 |---|---|---|
-| PyPI | `fidetype` | taken by us (0.1.0, 2026-11-21): https://pypi.org/project/fidetype/ |
-| npm | `@fidetype/sdk` | taken by us (0.1.0, 2026-11-21): https://www.npmjs.com/package/@fidetype/sdk (npm organization `fidetype`) |
-| crates.io | `fidetype` | taken by us (0.1.0, 2026-11-21): https://crates.io/crates/fidetype |
+| PyPI | `fidetype` | taken by us (0.1.0, 2026-11-21; latest 0.2.0, 2026-12-19): https://pypi.org/project/fidetype/ |
+| npm | `@fidetype/sdk` | taken by us (0.1.0, 2026-11-21; latest 0.2.0, 2026-12-19): https://www.npmjs.com/package/@fidetype/sdk (npm organization `fidetype`) |
+| crates.io | `fidetype` | taken by us (0.1.0, 2026-11-21; latest 0.2.0, 2026-12-19): https://crates.io/crates/fidetype |
 
 Before 2026-11-21 the three names were free (read-only checks: each registry API gave 404). The first publish reserved them.
 

@@ -6,6 +6,8 @@ sources: [gorenshtein-agents-bci]
 updated: 2026-11-29
 ---
 
+> **User doc (canonical):** [Trust decisions](../../docs/concept-trust-decisions.md). This page keeps the research notes.
+
 # The `trust_decision` event
 
 A `trust_decision` is the **output event of a trust layer**. A decoder writes a NeuralTextStream (NTS). A trust layer reads it and writes one `trust_decision` per decision: what to do with the decoded text, intent or control. A consumer (an app, a bridge to a keyboard) acts only on these events. The event came from [FEP-0001](../../spec/feps/0001-streaming-trust-events.md) and is section 6 of [NTS 1.0 RC2](../../spec/nts-1.0-rc2.md#6-trust-decisions).

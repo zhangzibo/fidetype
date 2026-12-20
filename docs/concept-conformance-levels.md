@@ -8,7 +8,7 @@ A producer stream can meet core, trust-ready or provenance checks. Each stream l
 
 ## Related rules
 
-[CNF-3 and CNF-4](../spec/nts-1.0-rc4.md#9-conformance) define the higher stream levels. [CNF-1](../spec/nts-1.0-rc4.md#94-conformance-claims) requires the draft version in the claim. CNF-5 requires evidence from the producer's own writer.
+[CNF-3 and CNF-4](../spec/nts-1.0-rc5.md#9-conformance) define the higher stream levels. [CNF-1](../spec/nts-1.0-rc5.md#94-conformance-claims) requires the draft version in the claim. CNF-5 requires evidence from the producer's own writer.
 
 ## Next steps
 

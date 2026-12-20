@@ -2,7 +2,7 @@
 
 This page checks the licences behind each pretrained decoder that the project plans to release as downloadable weights. For each model it lists the licences of the training data, the code and the language resources, and it confirms the planned weights licence or names what blocks it.
 
-**Status:** Audit of 2026-11-29. No weights are hosted or released. This page is the licence check that comes before any upload ([publishing checklist](publishing-checklist.md), section J).
+**Status:** Audit of 2026-11-29. Since 2026-12-19, the weights of two models (`willett-hw-v2`, `toronto-semg-cnn`) are on [Hugging Face](https://huggingface.co/fidetype). The other models are not hosted. This page is the licence check that comes before any upload ([publishing checklist](publishing-checklist.md), section J).
 
 This is an engineering audit, not legal advice. It records what we checked and how.
 

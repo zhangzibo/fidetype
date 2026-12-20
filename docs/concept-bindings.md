@@ -8,7 +8,7 @@ Use JSON Lines to record and replay a sequence of events. NPZ stores the frame c
 
 ## Related rules
 
-[FIL-1](../spec/nts-1.0-rc4.md#81-files) requires NPZ to load with pickle disabled. [LSL-G2](../spec/nts-1.0-rc4.md#8-transport-bindings) defines the in-utterance loss and reconnect behavior.
+[FIL-1](../spec/nts-1.0-rc5.md#81-files) requires NPZ to load with pickle disabled. [LSL-G2](../spec/nts-1.0-rc5.md#8-transport-bindings) defines the in-utterance loss and reconnect behavior.
 
 ## Next steps
 

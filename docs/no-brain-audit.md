@@ -209,4 +209,6 @@ Rerun: [experiment folder](../experiments/2026-12-10-no-brain-audit/results.md) 
 - With few items, the intervals are wide. Use at least 50 items for a stable verdict.
 - The thresholds (0.25 and 0.05) are defaults, not certified limits. A `pass` is not proof that the pipeline never invents text. For that question, use the [hallucination benchmark](hallucination-benchmark.md) and a calibrated [trust guard](trust-quickstart.md).
 
+To compare the trust guard with the top choice on generated idle windows and replays, see [paired null replay](paired-null-replay.md).
+
 Fidetype is research software, not a medical device.

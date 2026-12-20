@@ -2,7 +2,7 @@
 
 Load a pretrained decoder for a public dataset in one line, decode a data file into NTS in one line, and add the calibrated trust guard in a third line.
 
-**Status:** Development: the weights are not hosted yet ([status levels](glossary.md#status-levels))
+**Status:** Development: the weights of two models, `willett-hw-v2` and `toronto-semg-cnn`, are on [Hugging Face](https://huggingface.co/fidetype). The weights of the other models are not hosted yet ([status levels](glossary.md#status-levels))
 
 A **decoder** turns recorded signal features into text. [NTS](glossary.md#nts-neuraltextstream) (NeuralTextStream) is the output format. The **trust guard** decides for each output to [commit, offer or withhold](glossary.md#commit-offer-withhold) it.
 
@@ -17,9 +17,9 @@ r = m.decide(streams[0])                          # the committed trust guard of
 print(r.action, r.text or r.choices[:1])          # commit / offer / withhold
 ```
 
-No weights yet? `ftp.toy_model(runtime)` gives a tiny random model with the runtime of a real model (`gru-ctc` by default, the runtime of `t15-m4-13`; see [toy model](#try-the-api-without-weights-the-toy-model)).
+No weights for your runtime? `ftp.toy_model(runtime)` gives a tiny random model with the runtime of a real model (`gru-ctc` by default, the runtime of `t15-m4-13`; see [toy model](#try-the-api-without-weights-the-toy-model)).
 
-Code: [`src/fidetype/pretrained/`](../src/fidetype/pretrained/__init__.py). The weights are **not** in the package and **not** in the git repository. Hosting them is a separate maintainer step ([publishing checklist](publishing-checklist.md), section J).
+Code: [`src/fidetype/pretrained/`](../src/fidetype/pretrained/__init__.py). The weights are **not** in the package and **not** in the git repository. The hosted models download from [Hugging Face](https://huggingface.co/fidetype) (`ftp.load(name, download=True)`). Hosting a model is a separate maintainer step ([publishing checklist](publishing-checklist.md), section J).
 
 ## Models
 
@@ -32,7 +32,7 @@ Code: [`src/fidetype/pretrained/`](../src/fidetype/pretrained/__init__.py). The 
 | `kt-semg-lda` | Forearm sEMG typing, one key per press (LDA) | KT-sEMG `runN.csv` + key log | KT-sEMG, Nokia (CC BY 4.0, attribution) | false | available; guard is a release file |
 | `emg2qwerty-p11-01` | Wrist sEMG typing, characters (CTC), causal ring-TCN, generic model | emg2qwerty session `*.hdf5` | emg2qwerty, Meta (CC BY-NC-SA 4.0) | **true** | available, **research only** |
 | `willett-hw` | Implant handwriting, characters (CTC), causal TCN, our own. **Weak**: greedy test CER 0.305, no LM | Willett handwriting 2021, one session folder `Datasets/t5.*` (`sentences.mat`) | T5, Willett et al. 2021 (CC0 1.0) | false | available; weights licence CC0 1.0 (not hosted yet); guard is a release file, **offer only** (never commits) |
-| `toronto-semg-cnn` | Forearm sEMG typing, one key per press (CNN, oracle key timing) | Toronto sEMG session folder `CleanData/P<n>/T<m>` (`Data/*.rhd` + key log) | Toronto sEMG, Achituve et al. 2025 (CC BY 4.0, attribution) | false | available (weights exported, not hosted yet; release approved under CC-BY-4.0); no guard |
+| `toronto-semg-cnn` | Forearm sEMG typing, one key per press (CNN, oracle key timing) | Toronto sEMG session folder `CleanData/P<n>/T<m>` (`Data/*.rhd` + key log) | Toronto sEMG, Achituve et al. 2025 (CC BY 4.0, attribution) | false | available; weights on [Hugging Face](https://huggingface.co/fidetype) (CC-BY-4.0); no guard |
 
 Each model card (`fidetype decoders info <name>`) gives the input spec, the architecture, the release files with SHA-256 and size, the licence of the data and the proposed licence of the weights, the training run, the metrics, the limits and a link to its result section. The result sections ([Pretrained decoder results](pretrained-results.md)) give the metrics, the controls, the limits and the rerun command of each model. The licences behind each model are checked in the [licence audit](weights-licence-audit.md).
 
@@ -69,7 +69,7 @@ In a cache folder, the files of model `<name>` are in `<cache>/<name>/`. The tex
 
 Every file must match its manifest. A wrong size or hash raises `WeightsMismatch`. A missing file raises `WeightsNotFound`. The message names the folders that `load()` searched.
 
-`download=True` fetches a missing file from the `url` of its manifest entry, then checks it before it moves into the cache. **No model has a URL yet.** On the project machine, `tools/pretrained/export_weights.py` makes the release files from our training outputs.
+`download=True` fetches a missing file from the `url` of its manifest entry, then checks it before it moves into the cache. Today only `willett-hw-v2` and `toronto-semg-cnn` have URLs ([Hugging Face](https://huggingface.co/fidetype), each pinned to one commit). On the project machine, `tools/pretrained/export_weights.py` makes the release files from our training outputs.
 
 ## The licence gate
 
@@ -201,7 +201,7 @@ Full reruns of the model-card metrics ([results](../experiments/2026-11-19-p14-0
 
 ## Try the API without weights: the toy model
 
-The release weights are not hosted yet. To learn the API, use a toy model. There is one toy model for each runtime:
+Only `willett-hw-v2` and `toronto-semg-cnn` can be downloaded today (`ftp.load(name, download=True)`). To learn the API without weights, use a toy model. There is one toy model for each runtime:
 
 ```python
 import numpy as np
@@ -251,7 +251,7 @@ m = ftp.load(str(path), weights="my-folder")                   # ... and load th
 
 - The models do not transfer to a new person, a new session or a new device without calibration. The T15 and T12 day layers and the Willett z-score statistics exist only for the sessions of the datasets.
 - All numbers are offline replays of public recordings, not user studies.
-- The weights are not hosted yet. Until then, `pip install fidetype` gives the registry and the runtimes, but not the weights.
+- Only `willett-hw-v2` and `toronto-semg-cnn` have hosted weights. For the other models, `pip install fidetype` gives the registry and the runtimes, but not the weights.
 
 ## Evidence and history
 

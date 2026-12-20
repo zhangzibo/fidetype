@@ -6,6 +6,8 @@ sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, jayalath-timing-s
 updated: 2026-12-10
 ---
 
+> **User doc (canonical):** [Metrics](../../docs/concept-metrics.md) and [safe WPM](../../docs/safe-wpm.md). This page keeps the research notes.
+
 # Error metrics
 
 | Metric | Definition | Used in |

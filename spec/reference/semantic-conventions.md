@@ -2,7 +2,7 @@
 
 Every key of the NTS semantic-convention registry, grouped by namespace or container, with its type, unit, requirement level and stability.
 
-**Status:** Informative copy of a normative registry. It belongs to [NTS 1.0 RC4](../nts-1.0-rc4.md) (draft for public comment). The tables are generated from the registry in [`semconv/`](../semconv/). The registry is normative for key names, types, value lists and validators (rule MET-10). The full entries, with validators, rule ids and conformance checks, are in [registry.md](../semconv/registry.md). How to use the keys: [docs/semconv.md](../../docs/semconv.md). Overview: [reference/](README.md).
+**Status:** Informative copy of a normative registry. It belongs to [NTS 1.0 RC5](../nts-1.0-rc5.md) (draft for public comment). The tables are generated from the registry in [`semconv/`](../semconv/). The registry is normative for key names, types, value lists and validators (rule MET-10). The full entries, with validators, rule ids and conformance checks, are in [registry.md](../semconv/registry.md). How to use the keys: [docs/semconv.md](../../docs/semconv.md). Overview: [reference/](README.md).
 
 ## How to read the tables
 

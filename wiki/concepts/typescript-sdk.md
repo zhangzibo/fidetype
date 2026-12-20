@@ -6,6 +6,8 @@ sources: []
 updated: 2026-11-14
 ---
 
+> **User doc (canonical):** [TypeScript SDK README](../../sdk/typescript/README.md). This page keeps the research notes.
+
 # TypeScript SDK
 
 Task **M7-06**. The second reference SDK, after the [Python SDK](python-sdk.md). It lives in [`sdk/typescript/`](../../sdk/typescript/README.md) (package `@fidetype/sdk`, ready for npm but not published). It runs in Node (>= 18) and in the browser (ESM). The core has zero runtime dependencies and no Node API.

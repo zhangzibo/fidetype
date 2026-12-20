@@ -75,7 +75,7 @@ Real-data modes on the project desktop (local data and weights; not in CI):
 
 ## Where the weights come from
 
-The pretrained weights are **not hosted yet**. Hosting needs outside approval, so it has no date yet ([details](../wiki/questions/open-gaps.md)). So the real-data modes of tutorials 1, 2 and 3 need the release files on your machine (`--weights <folder>` or `FIDETYPE_PRETRAINED_DIR`). Until the weights are hosted, a newcomer can run only the synthetic modes. The real-data commands on each page are correct and were run on the project machine.
+The weights of the models that these tutorials use (`t15-m4-13`, `kt-semg-lda`) are **not hosted yet**. Only `willett-hw-v2` and `toronto-semg-cnn` are on [Hugging Face](https://huggingface.co/fidetype) today. So the real-data modes of tutorials 1, 2 and 3 need the release files on your machine (`--weights <folder>` or `FIDETYPE_PRETRAINED_DIR`). Until the weights are hosted, a newcomer can run only the synthetic modes. The real-data commands on each page are correct and were run on the project machine.
 
 ## Related pages
 

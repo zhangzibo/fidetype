@@ -2,7 +2,9 @@
 
 # Progress dashboard tools
 
-- `build.js`: merges tracker fragments, then builds `wiki/progress/index.html` from `wiki/progress/tracker.json`. Run `node tools/progress/build.js`. Never edit `index.html` by hand.
+- `build.js`: merges tracker fragments, then builds `wiki/progress/index.html` from `wiki/progress/tracker.json`. Run `node tools/progress/build.js`. Never edit `index.html` by hand. It also runs the two generators below.
+- `roadmap_now.js`: writes `wiki/questions/roadmap-now.md`, the open tracker items (in progress, to do, externally blocked, parked) with links into `roadmap-standard.md`. Run alone: `node tools/progress/roadmap_now.js`.
+- `experiments_index.js`: writes `experiments/INDEX.md`, one table of every experiment folder (status, headline, citations). It only reads the experiment folders. Run alone: `node tools/progress/experiments_index.js`; `--check` exits 1 if the file is out of date.
 - `fragments.js`: the fragment merge (also usable alone: `node tools/progress/fragments.js [--dry-run]`).
 - `test-fragments.js`: self-check of the merge. Run `node tools/progress/test-fragments.js`. It uses temporary copies only.
 

@@ -8,6 +8,8 @@ updated: 2026-12-17
 
 # Long-term roadmap: Fidetype as a full neural input standard
 
+> **Start here.** This page is long and holds every item, done or open. For the open items only, read [roadmap-now.md](roadmap-now.md) (generated from the tracker). For where the last session stopped, read [HANDOFF.md](../../HANDOFF.md).
+
 > **North star changed (2026-11-15).** The project now aims at a new frontier: a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth ([north star](north-star.md)). **[P15 Frontier](#p15-frontier-added-2026-11-15-leads) leads.** P1–P14 below stay as they are: no item moved, renumbered or removed. The standard work (spec, SDKs, collector) is now internal plumbing with a lower priority. **After the roadmap (added 2026-11-20):** [P17 daily use](#p17-daily-use-product-people-and-privacy-added-2026-11-20-after-the-roadmap) and [P18 reach](#p18-reach-hardware-models-languages-outputs-standards-added-2026-11-20-after-the-roadmap) start in 2028. **Depth (added 2026-12-08):** [P19 depth](#p19-depth-core-ability-added-2026-12-08-active-now) runs now as a steady lane: one agent slot always works on a depth item. 22 breadth items are parked (D-33).
 >
 > **Later: [P16 write side](#p16-write-side-emotion-and-memory-exploration-added-2026-11-15-later)** (user idea, 2026-11-15): explore emotion and memory stimulation. It starts after the P15 core work. Real stimulation is externally blocked.

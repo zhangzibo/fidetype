@@ -79,3 +79,6 @@ wiki/progress/fragments/archive/
 
 # Static site build output (node tools/site/build.js; docs/publishing-checklist.md)
 /_site/
+
+# Preprint PDF: built on demand by papers/preprint1/biorxiv/build_pdf.py (preprint on hold)
+papers/preprint1/biorxiv/*.pdf

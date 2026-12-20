@@ -7,6 +7,7 @@ Many groups can use and shape this work. So it needs neutral governance in time.
 ## 1. Current state: founder-led
 - Fidetype is **founder-led** (BDFL model). The founder is [@zhangzibo](https://github.com/zhangzibo).
 - The founder is the only maintainer today. The founder makes the final decision when there is no consensus.
+- How maintainers triage issues and review pull requests: [maintainer guide](MAINTAINERS.md).
 - The founder commits to move to the neutral model below. This file is the record of that commitment.
 
 ## 2. Path to neutral governance

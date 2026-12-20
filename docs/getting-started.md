@@ -15,7 +15,7 @@ Choose Python, C, [Rust](#rust) or TypeScript to write your first NTS stream fro
 
 ## 1. Install
 
-**Windows, no Python?** Use the [Windows installer](install-windows.md) (beta, not signed yet). It installs the typing page, the demo and the `fidetype` command for your user account, with no admin rights. It contains no model weights and none of the extras below. The Rust first-stream example uses Cargo directly.
+**Windows, no Python?** Use the [Windows installer](install-windows.md) (beta, not signed yet). It installs the typing page, the demo and the `fidetype` command for your user account, with no admin rights. It contains no model weights and none of the extras below. For macOS or Linux, use the [unsigned packages](install-macos-linux.md). The Rust first-stream example uses Cargo directly.
 
 Start in the repository root. The Python examples need Python 3.12 or later. Use an activated virtual environment, then install the checkout. For a C-only, Rust-only or TypeScript-only run, skip the Python installation and use the matching first-stream commands below.
 

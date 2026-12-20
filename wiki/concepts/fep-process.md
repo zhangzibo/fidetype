@@ -6,6 +6,8 @@ sources: []
 updated: 2026-11-14
 ---
 
+> **User doc (canonical):** [Governance: spec changes (FEPs)](../../GOVERNANCE.md#4-spec-changes-feps). This page keeps the research notes.
+
 # FEP process
 
 A **FEP** (Fidetype Enhancement Proposal) is the written proposal for a change to a spec in `spec/`. It plays the role of a PEP in Python or an RFC at the IETF. The FEP files are in [`spec/feps/`](../../spec/feps/). The rules are in [GOVERNANCE.md section 4](../../GOVERNANCE.md#4-spec-changes-feps), [CONTRIBUTING.md section 8](../../CONTRIBUTING.md#8-spec-changes-feps) and [NTS 1.0 RC2 section 11.6](../../spec/nts-1.0-rc2.md#116-change-process-and-fep-lifecycle).

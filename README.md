@@ -174,13 +174,13 @@ print(guard(my_decoder("", signal=False)).action)       # withhold
 | **AAC bridge** | Development | `fidetype aac-bridge` sends committed text to a local AAC app and marks partial sentences. See the [replay demo and AsTeRICS Grid setup](docs/aac-bridge.md). |
 | **Benchmark** | Alpha | Scores neural text entry from NTS files on public datasets, with a leaderboard |
 | **NTS format and conformance suite** | Release Candidate | The NTS 1.0 RC5 draft, open for comment, with test vectors |
-| **Pretrained decoders** | Development | The loader and model cards work; the weights are not downloadable yet |
+| **Pretrained decoders** | Development | The loader and model cards work. Two decoders, `willett-hw-v2` and `toronto-semg-cnn`, can be downloaded from [Hugging Face](https://huggingface.co/fidetype); the weights of the other models are not hosted yet |
 
 **NTS** (NeuralTextStream) is the open file and stream format that Fidetype uses for decoder output. The levels are defined in the [glossary](docs/glossary.md#status-levels). The checks for each level are in [maturity levels](docs/maturity-levels.md).
 
 </details>
 
-**What Fidetype is not:** a medical device; a decoder you can download today (pretrained weights are planned); a dataset host; or a full BCI platform such as BCI2000.
+**What Fidetype is not:** a medical device; a set of ready decoders for every device (only two pretrained decoders can be downloaded today, see [pretrained decoders](docs/pretrained-decoders.md)); a dataset host; or a full BCI platform such as BCI2000.
 
 ## Documentation and links
 
@@ -192,6 +192,23 @@ print(guard(my_decoder("", signal=False)).action)       # withhold
 | 📐 [Specification](spec/README.md) | The NTS format, proposals and conformance vectors |
 | 🔬 [Research status](RESEARCH.md) | What works, what failed, and why |
 | 📝 [Glossary](docs/glossary.md) | Every term in plain words |
+
+## Repository map
+
+| Folder | What it holds | Group |
+|---|---|---|
+| [`src/fidetype/`](src/fidetype/) | The Python package: trust layer, Collector, benchmark, decoders, command line | Use Fidetype |
+| [`sdk/`](sdk/) | The TypeScript, Rust, C, C#, Kotlin, WebAssembly and React SDKs | Use Fidetype |
+| [`docs/`](docs/README.md) | User documentation: install, guides, reference | Use Fidetype |
+| [`spec/`](spec/README.md) | The NTS format, proposals (FEPs) and conformance vectors | Use Fidetype |
+| [`examples/`](examples/), [`tutorials/`](tutorials/) | Runnable examples and the tutorial scripts | Use Fidetype |
+| [`benchmark/`](benchmark/README.md) | Benchmark tracks, submissions and the leaderboard | Use Fidetype |
+| [`demo/`](demo/) | The live demo of the website | Use Fidetype |
+| [`wiki/`](wiki/index.md) | Research notes: sources, concepts, plans, the roadmap | Research records |
+| [`experiments/`](experiments/README.md) | One folder per experiment: plan, code and results | Research records |
+| [`papers/`](papers/README.md), [`references/`](references/README.md) | Paper drafts, and the catalogue of the sources we read | Research records |
+
+You need only the first group to use Fidetype.
 
 ## Contributing
 

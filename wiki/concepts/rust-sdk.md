@@ -6,6 +6,8 @@ sources: []
 updated: 2026-11-14
 ---
 
+> **User doc (canonical):** [Rust SDK README](../../sdk/rust/README.md). This page keeps the research notes.
+
 # Rust SDK
 
 Task **M7-07** (fep-0004 port: M7-12). The third reference SDK, after the [Python SDK](python-sdk.md) and the [TypeScript SDK](typescript-sdk.md). It lives in [`sdk/rust/`](../../sdk/rust/README.md) (crate `fidetype`, ready for crates.io but not published). Its target is device firmware and embedded paths: the core is `no_std` + `alloc`, and a feature `std` (on by default) adds file I/O, the CLI `fidetype-rs` and an example program.

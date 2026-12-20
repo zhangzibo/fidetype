@@ -4,7 +4,7 @@ The terms that the Fidetype documentation uses, in alphabetical order, each with
 
 **Status:** Alpha ([status levels](#status-levels))
 
-The normative term list of the format is in [spec section 1.4](../spec/nts-1.0-rc4.md#14-terms). This page explains the words in plain language. If the two disagree, the spec is right.
+The normative term list of the format is in [spec section 1.4](../spec/nts-1.0-rc5.md#14-terms). This page explains the words in plain language. If the two disagree, the spec is right.
 
 ## Status levels
 

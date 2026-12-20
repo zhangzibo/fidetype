@@ -2,7 +2,7 @@
 
 Every closed list of values in NTS, with its JSON string, its proto name and number, and what a consumer does with an unknown value.
 
-**Status:** Informative. It belongs to [NTS 1.0 RC4](../nts-1.0-rc4.md) (draft for public comment). The tables are generated from [`proto/neuraltextstream/v1/`](../proto/neuraltextstream/v1/) and from the registries in section 12 of the specification. Overview: [reference/](README.md).
+**Status:** Informative. It belongs to [NTS 1.0 RC5](../nts-1.0-rc5.md) (draft for public comment). The tables are generated from [`proto/neuraltextstream/v1/`](../proto/neuraltextstream/v1/) and from the registries in section 12 of the specification. Overview: [reference/](README.md).
 
 ## How to read the tables
 

@@ -6,6 +6,8 @@ sources: []
 updated: 2026-11-18
 ---
 
+> **Superseded:** this page is a historical record. The later write-up is [frontier-safe-wpm.md](frontier-safe-wpm.md).
+
 # Why is T15 safe WPM 2.23, and what would bring it above 4.02?
 
 **Question (gap 53 = [P14-23](roadmap-standard.md#p14-23-t15-safe-wpm-above-the-no-bci-reference-with-our-causal-decoder)):** our causal M4-13 decoder + the drop-in guard gives a certified [safe WPM](../../docs/safe-wpm.md) of 2.23 on T15 `val_eval` (701 trials). Gaze typing gives 4.02. Which factors cause the gap, and which levers close it?

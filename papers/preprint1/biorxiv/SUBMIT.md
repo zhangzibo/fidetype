@@ -10,7 +10,7 @@ Only the owner registers, submits and answers e-mail from bioRxiv. Agents never 
 
 | File | What it is |
 |---|---|
-| `preprint1-biorxiv.pdf` | **Upload this file** as the manuscript. 11 A4 pages: 10 pages of paper with Fig. 1-4 in the text, then 1 page of supplement (Tables S1 and S2) |
+| `preprint1-biorxiv.pdf` (not kept in git; make it with `build_pdf.py`) | **Upload this file** as the manuscript. 11 A4 pages: 10 pages of paper with Fig. 1-4 in the text, then 1 page of supplement (Tables S1 and S2) |
 | `build_pdf.py` | Rebuilds the PDF from `../manuscript.md`, `../supplement.md` and `../figures/*.png` (Edge headless print) |
 | `SUBMIT.md` | This sheet |
 

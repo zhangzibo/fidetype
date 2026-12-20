@@ -616,4 +616,8 @@ ${taskRows}
 const queue = require('./engineering-queue');
 fs.writeFileSync(path.join(DIR, 'engineering-queue.html'), queue.render(queue.loadQueue(ROOT, data)));
 fs.writeFileSync(path.join(DIR, 'index.html'), html);
+// Generated navigation pages: open roadmap items, and the experiments table (only in a full checkout).
+const nowPage = require('./roadmap_now').build(ROOT);
+console.log(`Wrote wiki/questions/roadmap-now.md: ${nowPage.count} open items (${nowPage.linked} linked to the roadmap).`);
+if (fs.existsSync(path.join(ROOT, 'experiments', 'README.md'))) console.log(require('./experiments_index').write());
 console.log(`Built wiki/progress/index.html: ${doneCount}/${countable.length} countable tasks done, ${extCount} externally blocked, ${parkedCount} parked, ${allRuns.length} agent runs, ${fmtHMS(totalAgentS)} agent time (+ ${allJobRuns.length} job rows, ${fmtHMS(totalJobS)} job wall time, not added), ${fmtNum(totalTokens)} tokens, ${totalTools} tool uses.`);

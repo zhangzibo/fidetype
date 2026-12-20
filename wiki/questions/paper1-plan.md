@@ -6,6 +6,8 @@ sources: [brain2qwerty-v1, brain2qwerty-v2, brain-to-text-25-copytask, toronto-s
 updated: 2026-11-13
 ---
 
+> **On hold:** paper work is paused. This plan is kept as a record. For the current status of each paper, see [papers/README.md](../../papers/README.md).
+
 # Paper 1 plan
 
 **Question:** What does Paper 1 claim, which results back it, and what is still missing before submission?

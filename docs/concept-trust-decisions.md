@@ -8,7 +8,7 @@ A text hypothesis can change as more frames arrive. A trust decision tells the a
 
 ## Related rules
 
-[TD-1, TD-3 and TD-9](../spec/nts-1.0-rc4.md#6-trust-decisions) cover provisional decisions, forwarding to a lossy output and blank text commits.
+[TD-1, TD-3 and TD-9](../spec/nts-1.0-rc5.md#6-trust-decisions) cover provisional decisions, forwarding to a lossy output and blank text commits.
 
 ## Next steps
 

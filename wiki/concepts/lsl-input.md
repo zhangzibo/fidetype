@@ -6,6 +6,8 @@ sources: [neural-input-landscape-2026]
 updated: 2026-11-17
 ---
 
+> **User doc (canonical):** [LSL](../../docs/lsl.md). This page keeps the research notes.
+
 # LSL input (Lab Streaming Layer adapter)
 
 Diagram: [13-lsl-input.drawio](../diagrams/13-lsl-input.drawio) (rendered in [diagrams/index.html](../diagrams/index.html#s13)).

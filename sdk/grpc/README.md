@@ -47,6 +47,6 @@ Supply complete, valid NTS inputs and keep them stable during replay. For [JSON 
 
 To follow the [collector receiver](../../src/fidetype/collector/grpc_receiver.py), hold back `end` until iteration finishes successfully. Only then pass it to the trust layer to finalize the open segment. If the RPC fails, `end` is missing, or any message follows `end`, the collector reports `lost`. In a custom consumer using `fidetype.TrustLayer`, call [`layer.abort_utterance(session_id)`](../../src/fidetype/trust/streaming.py) on loss to discard the unfinished segment. A fresh subscription starts over.
 
-The listener binds IPv4 loopback. Other processes on the host can subscribe. Use generated or otherwise shareable examples. The [Collector gRPC receiver](../../docs/collector.md#read-a-local-grpc-replay) subscribes to this service. This prototype has no client authentication, encryption or resume cursor. Remote use and a standard wire binding remain open. [Current RC transport status](../../spec/nts-1.0-rc4.md)
+The listener binds IPv4 loopback. Other processes on the host can subscribe. Use generated or otherwise shareable examples. The [Collector gRPC receiver](../../docs/collector.md#read-a-local-grpc-replay) subscribes to this service. This prototype has no client authentication, encryption or resume cursor. Remote use and a standard wire binding remain open. [Current RC transport status](../../spec/nts-1.0-rc5.md)
 
 Run the focused loopback checks with `python -IB sdk/grpc/test_replay.py`.

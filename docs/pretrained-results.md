@@ -10,7 +10,7 @@ The model cards (`fidetype decoders info <name>`) link to these sections. How to
 
 - Every number is an **offline replay** of a public dataset. None is a user study or a clinical result.
 - Each model is trained on one dataset. Most are for **one participant**. They do not transfer to a new person or a new device without new calibration.
-- The weights are **not hosted yet**. Today the reruns work on a machine with the weights and the public dataset. Each rerun script names its local paths at the top. When the weights are hosted, `ftp.load(name, download=True)` gets them.
+- Only `willett-hw-v2` and `toronto-semg-cnn` have hosted weights ([Hugging Face](https://huggingface.co/fidetype); `ftp.load(name, download=True)` gets them). For the other models, the reruns work only on a machine with the weights and the public dataset. Each rerun script names its local paths at the top.
 - "Rerun" means: the packaged NumPy runtime (`fidetype.pretrained`) reads the public data files and recomputes the number of the model card. It does not use the training code.
 
 | Model | Signal | Main metric (set) | Value | Rerun with the package | Trust guard |
@@ -137,7 +137,7 @@ Our small key-press CNN for the Toronto sEMG typing dataset (Achituve et al. 202
 | Key accuracy, day 2 (14,929 presses, 27 classes) | **0.168** (letters 0.249, space 0.010; chance: majority class 0.338, uniform 0.037) |
 | Control | the same training with permuted labels: 0.022 (chance) |
 | Rerun with the package | **0.168** (2026-12-02): `decode_file` on the raw day-2 files of the 19 participants gives 14,929 presses and the same accuracy as the training run (difference 0.0); every stream reaches `provenance`. On the cached training windows, the NumPy runtime equals PyTorch (argmax equal on 14,929 / 14,929, max log-probability difference 2.3e-5) |
-| Weights | exported, not hosted yet. The owner added the model to the weights release under CC-BY-4.0 (2026-11-29; [licence audit](weights-licence-audit.md#toronto-semg-cnn)) |
+| Weights | on [Hugging Face](https://huggingface.co/fidetype) since 2026-12-19 (`fidetype/toronto-semg-cnn`). The owner added the model to the weights release under CC-BY-4.0 (2026-11-29; [licence audit](weights-licence-audit.md#toronto-semg-cnn)) |
 | Guard | none in the package (the experiment calibrated its guards on composed sentences) |
 | Limits | oracle key timing (keylogger), not causal (zero-phase filters, window to +0.25 s), isolated metronome-paced presses, not free typing |
 

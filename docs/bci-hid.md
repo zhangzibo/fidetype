@@ -29,7 +29,7 @@ Stop the binding on opt-out, loss of the authorized destination or disconnection
 
 ## Accepted decisions and report bytes
 
-The bridge requires a final intent COMMIT with a safe risk class, an ordinary action role (the default), calibrated probability and a numeric threshold that the decision meets. Only the two intent IDs below are eligible. An offer, a confirmation, an undo or an irreversible action produces no switch reports. The host's trust layer remains responsible for calibration, risk classification and no-signal checks. See the intent decision and safety rules in [NTS sections 7.3.5 and 7.3.6](../spec/nts-1.0-rc4.md).
+The bridge requires a final intent COMMIT with a safe risk class, an ordinary action role (the default), calibrated probability and a numeric threshold that the decision meets. Only the two intent IDs below are eligible. An offer, a confirmation, an undo or an irreversible action produces no switch reports. The host's trust layer remains responsible for calibration, risk classification and no-signal checks. See the intent decision and safety rules in [NTS sections 7.3.5 and 7.3.6](../spec/nts-1.0-rc5.md).
 
 When the decision identifies the input score semantics, only probability inputs qualify. The trust decision itself must still report a calibrated probability. A supplied `set_size` must be an integer from 0 through 2^53 − 1. Optional signal-start, signal-end, decode and emission timestamps must be finite and in chronological order. Equal timestamps are valid. A final decision rejected by these checks still closes its unit.
 

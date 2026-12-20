@@ -6,7 +6,7 @@ What a Fidetype version number promises, and how a public name is deprecated and
 
 All three packages are at 0.x today. [Semantic Versioning](https://semver.org/) calls 0.x "initial development": anything can change. This page makes a smaller, written promise for 0.x. A public name does not disappear without a warning first.
 
-The NTS format has its own versioning rules. They are in [spec section 11](../spec/nts-1.0-rc4.md#11-versioning-and-extension-rules), and this page does not change them.
+The NTS format has its own versioning rules. They are in [spec section 11](../spec/nts-1.0-rc5.md#11-versioning-and-extension-rules), and this page does not change them.
 
 ## 1. What is public
 
@@ -86,7 +86,7 @@ The rule of section 3 is the 0.x minimum. A component that reaches **Stable** (v
 
 - A deprecated name keeps working for at least **12 months** and at least **two minor releases**, whichever is later.
 - It is removed only in a new major version ([SemVer](https://semver.org/) rule 8).
-- Deprecated Stable parts of the spec and of the public API stay at least 12 months ([governance](../GOVERNANCE.md#5-stability-levels), [spec section 11.1](../spec/nts-1.0-rc4.md#111-semantic-versioning)).
+- Deprecated Stable parts of the spec and of the public API stay at least 12 months ([governance](../GOVERNANCE.md#5-stability-levels), [spec section 11.1](../spec/nts-1.0-rc5.md#111-semantic-versioning)).
 
 ## 7. Python helper
 

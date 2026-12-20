@@ -2,7 +2,7 @@
 
 The reference tables of NeuralTextStream (NTS) 1.0: every message, field, enumeration and semantic-convention key, in one place.
 
-**Status:** Informative. It belongs to [NTS 1.0 RC4](../nts-1.0-rc4.md) (draft for public comment). The tables are generated from the machine-readable sources. The prose is written by hand.
+**Status:** Informative. It belongs to [NTS 1.0 RC5](../nts-1.0-rc5.md) (draft for public comment). The tables are generated from the machine-readable sources. The prose is written by hand.
 
 ## What this reference is
 
@@ -12,7 +12,7 @@ The NTS specification has rules (MUST, SHOULD, MAY) with rule ids such as `HDR-6
 - [Enumerations](enumerations.md): every closed list of values, with its JSON string and its proto number.
 - [Semantic conventions](semantic-conventions.md): every key of the registry, with its type, unit, requirement level and stability.
 
-Use it to look up a name. Use the [specification](../nts-1.0-rc4.md) to learn what a producer or a consumer must do.
+Use it to look up a name. Use the [specification](../nts-1.0-rc5.md) to learn what a producer or a consumer must do.
 
 ## How the specification is organised
 
@@ -20,7 +20,7 @@ The NTS documents follow three models. The C standard gives the normative struct
 
 | Part | What it holds | Normative | Model | Where |
 |---|---|---|---|---|
-| Specification | Rules with rule ids, in numbered sections and appendices | Yes | C standard (clauses and annexes) | [nts-1.0-rc4.md](../nts-1.0-rc4.md) |
+| Specification | Rules with rule ids, in numbered sections and appendices | Yes | C standard (clauses and annexes) | [nts-1.0-rc5.md](../nts-1.0-rc5.md) |
 | Reference | One table per message, enumeration and key group (this folder) | No | Python library reference; OpenTelemetry semantic-convention pages | [reference/](README.md) |
 | Machine-readable sources | Protobuf schema, generated JSON Schema, semantic-convention registry (YAML) | Registry: yes, for key names, types and values. Proto files and JSON Schema: no (informative draft; a decision before 1.0 Stable) | `opentelemetry-proto`; OpenTelemetry semantic-convention YAML | [proto/](../proto/), [schemas/](../schemas/), [semconv/](../semconv/) |
 | Proposals | Enhancement proposals (FEPs) | No (until accepted) | Python PEPs; OpenTelemetry OTEPs | [feps/](../feps/) |
