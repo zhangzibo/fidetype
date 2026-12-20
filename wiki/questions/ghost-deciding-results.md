@@ -1,7 +1,7 @@
 ---
 title: Ghost deciding experiment results (C6)
 type: question
-tags: [ghost-layer, deciding-experiment, eeg, eye-tracking, errp, p300, nulls, bigp3bci, ds006593]
+tags: [ghost-layer, deciding-experiment, eeg, eye-tracking, errp, p300, nulls, bigp3bci, ds006593, eye-bci]
 sources: []
 updated: 2026-12-20
 ---
@@ -16,14 +16,15 @@ updated: 2026-12-20
 |---|---|---|---|---|---|---|
 | 1. Machine errors | [bigP3BCI Study H](../entities/bigp3bci-study-h-dataset.md), 16 people, 1,926 online selections, 232 errors (12.0 %) | **FAIL** | 0.665 | 0.896 | 0.895 | −0.0011 (−0.0020 to −0.0001) |
 | 2. Target events | [ds006593](../entities/ds006593-cbci-matrix-multimodal-dataset.md), 6 of 21 people pass the sync check, 6,000 flashes, 540 targets | **FAIL** | 0.583 | 0.994 | 0.994 | −0.0002 (−0.0008 to +0.0004) |
-| 3. Two or more sessions | [Eye-BCI P300 4-letter](../entities/eye-bci-p300-speller-dataset.md) | **pending** | — | — | — | — |
+| 3. Two or more sessions | [Eye-BCI P300 4-letter](../entities/eye-bci-p300-speller-dataset.md), 30 people, 61 sessions, 43,290 flashes, 7,215 targets | **FAIL**, but **not valid as a test** (event times are off by about 4 s, see Stage 3) | 0.499 | 0.605 | 0.603 | −0.0028 (−0.0061 to +0.0006) |
 
-**On these public overt-attention tasks, EEG showed no measurable gain beyond eyes + machine. Neither stage could show one.** The two stages fail for different reasons:
+**On these public overt-attention tasks, EEG showed no measurable gain beyond eyes + machine. Neither Stage 1 nor Stage 2 could show one.** The stages fail for different reasons:
 - **Stage 1 FAIL = error signal not detectable in this set.** It does not mean "an error signal adds nothing to eyes". Eyes + machine already reach AUC 0.896, and the EEG has almost no error signal. EEG adds nothing even over the machine alone (A + EEG − A = −0.0024). Post-hoc checks find no ErrP at any time anchor (EEG-only AUC 0.48 to 0.58).
 - **Stage 2 FAIL = ceiling result.** The dry EEG has a real target signal. It adds +0.172 AUC over the stimulus features alone (A + EEG vs A, CI 0.068 to 0.238). But gaze alone is almost perfect (AUC 0.994), so the EEG has at most 0.006 AUC of room.
+- **Stage 3 FAIL = not a valid test.** In this data set, the flash times in the sidecar file are about 3.9 s off from the EEG (post-hoc check: P300 pooled t = 31.4 at −3.925 s, 1.15 at 0 s). So the EEG had nothing to add. The multi-session question stays open until the time base is fixed.
 - **"Ship eye-first"** is the engineering default for screen tasks where the person looks at the item that matters. Whether EEG adds value stays open for the own recording, with feedback that matters to the user.
 
-**Review.** Independent review on 2026-12-20: no blockers. Stage 1 was reproduced byte-identical from the raw files. Model B uses only positions the system knows (the selected key in Stage 1, the flashed symbol in Stage 2), never the intended target. `run.py` was saved after the freeze (the prereg allows this) and is committed with this page. In `aggregate.json`, `runtime_s_last` = 0.0 comes from a Stage-3-only run.
+**Review.** Independent review on 2026-12-20: no blockers. Stage 1 was reproduced byte-identical from the raw files. Model B uses only positions the system knows (the selected key in Stage 1, the flashed symbol in Stage 2), never the intended target. `run.py` was saved after the freeze (the prereg allows this) and is committed with this page. In `aggregate.json`, `runtime_s_last` comes from the last run (Stage 3 only). Stage 3 was not part of that review.
 
 ## Stage 1: machine errors (bigP3BCI Study H)
 
@@ -106,16 +107,54 @@ The sync exclusions do not bias the verdict. Gaze stays on the target for the wh
 
 A is above 0.5 (0.583) because the target position in an inquiry is not uniform. The machine score that knows the target is excluded by design.
 
-## Stage 3: pending
+## Stage 3: two or more sessions (Eye-BCI P300 4-letter)
 
-The Eye-BCI download is not finished (no `DONE` in `<bci-data>/raw/ghost-c6.download.log`; 3 of 31 zips at run time). The design is pre-registered (prereg section 8). Still needed: a dated, parse-only amendment for the file format. Then run:
+**Verdict under the rules: FAIL. But this run does not test the question.** A post-hoc check shows that the flash times we read from the files are about 3.9 s off from the EEG. So the EEG block had no target signal to add. Do not read this FAIL as "EEG adds nothing over eyes in multi-session data".
 
-```
-OMP_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 \
-    .venv/Scripts/python.exe -I experiments/2026-12-20-ghost-deciding/run.py --stage 3
-```
+**Parser.** Prereg section 8 left the parser open. It is fixed in a dated, parse-only [amendment](../../experiments/2026-12-20-ghost-deciding/amendment-2026-12-20-stage3-parser.md) (SHA-256 `5832ac7d…`, recorded in `aggregate.json`). Written before any Stage 3 model was fitted. Main points:
+- The task is not row / column. Each flash lights a group of 6 of 36 symbols. A trial has 18 flashes (3 blocks of 6) and 3 target flashes.
+- The `Trig` channel marks trial starts only. Flash times and groups come from the `_sync.csv` `Cues` text. The target comes from the cue `Letter <symbol> in <word>`.
+- Model A has no row / column code to use. A = position in the trial (2–18) + time.
+- Gaze distance = distance to the nearest of the 6 flashed symbols. Blinks come from `_sync.csv` `Blinks`.
+- Eye-to-EEG time: one Tobii time stamp per trial in `_sync.csv`, linear interpolation between them.
 
-`run.py --stage 3` reports `pending` until then. Study C was not used: its feedback rule (`FakeFeedback`) is not yet confirmed from the study paper.
+**Data.** 63 sessions in the zips. 2 skipped (`S03/Sess01`, `S06/Sess01`: no Tobii time stamps). 61 sessions from 30 people remain; 17 people have 2 or more sessions. Parse checks: the symbol layout matches the E-Prime target position in 2,402 of 2,518 trials (95.4 %). The median gaze-valid fraction is 0.77.
+
+Within-session design, 5 folds by trial. Session value → mean per person → mean over people. Bootstrap: people, then sessions inside each person (10,000 draws).
+
+| Model | Mean AUC (95 % CI) | ECE | Abstain rate | Balanced acc. of kept |
+|---|---|---|---|---|
+| A stimulus (position in trial, time) | 0.499 (0.488–0.509) | 0.018 | 0.203 | 0.497 |
+| B = A + gaze on the flashed group, pupil, blinks | 0.605 (0.568–0.645) | 0.023 | 0.203 | 0.597 |
+| **C = B + P300 EEG (62 ch)** | **0.603 (0.565–0.643)** | **0.024** | 0.205 | 0.595 |
+| A + EEG (secondary) | 0.500 (0.489–0.512) | 0.017 | 0.203 | 0.499 |
+| N1 artefact-only (Fp1, Fp2, F7, F8, HEO) | 0.603 | 0.024 | 0.206 | 0.596 |
+| N2 shuffled | 0.604 | 0.024 | 0.203 | 0.596 |
+| N3 pre-event | 0.603 | 0.025 | 0.203 | 0.592 |
+
+| Contrast | Difference | 95 % CI | People with C better (of 30) |
+|---|---|---|---|
+| **C − B (H1)** | **−0.0028** | **−0.0061 to +0.0006** | 10 |
+| C − N1 | −0.0007 | −0.0044 to +0.0029 | 12 |
+| C − N2 | −0.0016 | −0.0047 to +0.0015 | 10 |
+| C − N3 | −0.0006 | −0.0057 to +0.0045 | 15 |
+| B − A | +0.107 | +0.068 to +0.149 | 25 |
+| A + EEG − A | +0.0014 | −0.0035 to +0.0064 | 18 |
+| log-loss C − B | +0.0001 | −0.0006 to +0.0007 | — |
+
+- Section 7 rule: the C − B interval includes 0, so **FAIL**.
+- Extra session rule (section 8): 1 of the 17 people with 2 or more sessions has C > B and C > N1 in at least 2 sessions. The rule does not hold. (It only matters for a PASS.)
+
+**Post-hoc alignment check (not pre-registered; the verdict stays the same).** [diagnostics_stage3.py](../../experiments/2026-12-20-ghost-deciding/diagnostics_stage3.py) → [diagnostics_stage3.json](../../experiments/2026-12-20-ghost-deciding/results/diagnostics_stage3.json). It shifts all flash times by one common lag (−8 to +8 s) and measures the target-minus-non-target parietal response at 250–550 ms. It uses labels, so it is a check, not a fix.
+
+| Lag applied to the parser's flash times | Pooled t (63 sessions) | Sessions with t > 3 |
+|---|---|---|
+| 0 s (as parsed) | 1.15 | 0 |
+| −3.925 s (best) | 31.4 | 39 |
+
+The best lag of 45 of 63 sessions is within 0.25 s of −3.95 s. So the P300 is there, but about 3.9 s **before** the cue times in `_sync.csv`. The cue times agree with the `Trig` channel, so both seem to be on a timeline that is shifted against the EEG samples of the BDF. We did not find the cause. The [Zenodo record](../entities/eye-bci-p300-speller-dataset.md) converted the original Neuroscan CSV, so the conversion is one candidate. It is not clear whether the Tobii stream is also shifted. Model B is well below Stage 2 (0.605 vs 0.994), which hints that it is.
+
+**Next step (owner decision).** A valid Stage 3 needs a correct EEG time base. Options: (a) confirm the time base from the paper or the original Synapse files; (b) a second amendment with a **label-free** alignment rule (for example a flash-locked visual response or EOG-versus-gaze check), written before a rerun. Picking the −3.925 s lag from this check is not allowed: it was found with the labels.
 
 ## What it means for the ghost layer
 
@@ -126,7 +165,7 @@ OMP_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 \
 ## Limits
 
 - Overt-attention speller tasks only. In both tasks the person looks at the target, so B is close to the ceiling. The result does not cover free desktop work.
-- One session per person in Stages 1 and 2. Intervals are over people (16 and 6), not sessions. The "≥ 2 sessions" rule of P21-11 waits for Stage 3.
+- One session per person in Stages 1 and 2. Intervals are over people (16 and 6), not sessions. Stage 3 (the "≥ 2 sessions" rule of P21-11) ran, but its event times are off by about 4 s, so the multi-session question is still open.
 - Stage 2 primary analysis has only 6 people (sync check). The fixed-lag sensitivity run on 21 people agrees.
 - Study H: 16 EEG channels, no FCz or EOG; the artefact-only null uses T7/T8 and EMG-band power as a proxy. In the gaze-fusion conditions, the online speller itself uses gaze, so B and the machine overlap. The `CBGazeNo`-only analysis (EEG-only speller) gives the same answer.
 - Model A for Stage 1 is a rebuilt speller classifier, not the original online classifier score.

@@ -610,16 +610,364 @@ def stage2(rebuild: bool) -> dict:
 # --------------------------------------------------------------------------- Stage 3: Eye-BCI
 
 
-def stage3() -> dict:
+EB_DIR = RAW / "eye-bci-p300-4letter" / "zips"
+AMEND3 = HERE / "amendment-2026-12-20-stage3-parser.md"
+EB_NON_EEG = ("M1", "M2", "HEO", "Trig")
+EB_ART = ("Fp1", "Fp2", "F7", "F8", "HEO")
+EB_FS = 250.0
+EB_SYMS = [chr(65 + i) for i in range(26)] + [str(i) for i in range(1, 10)] + ["_"]
+EB_XPCT = (22, 34, 46, 58, 69, 81)
+EB_YPCT = (22, 33, 44, 55, 65, 77)
+EB_PITCH = (0.118 * 1920, 0.110 * 1080)  # key units (px per column step, per row step); amendment 5
+EB_POS = {s: (EB_XPCT[i % 6] * 19.2, EB_YPCT[i // 6] * 10.8) for i, s in enumerate(EB_SYMS)}
+
+
+def _eb_members(zf) -> list[tuple[str, dict]]:
+    """Sessions in one zip: (session name, {kind: member name})."""
+    names = [n for n in zf.namelist() if not n.endswith("/")]
+    out = []
+    for b in sorted(n for n in names if n.endswith(".bdf")):
+        stem = b[:-4]
+        sess = Path(b).parent.name
+        m = {"bdf": b, "sync": stem + "_sync.csv", "tobii": stem + "_tobii.csv"}
+        ep = [stem + "_eprime.txt", stem + ".txt"]
+        m["eprime"] = next((e for e in ep if e in names), None)
+        if m["sync"] in names and m["tobii"] in names:
+            out.append((sess, m))
+    return out
+
+
+def _eb_sync(path: Path) -> dict:
+    """Parse _sync.csv: flash onsets (EEG s), groups, trial targets, eye anchors, blink trace."""
+    import csv
+
+    with path.open("r", encoding="utf-8-sig", newline="") as fh:
+        rd = csv.reader(fh)
+        h = next(rd)
+        it, ic, ib = h.index("Time"), h.index("Cues"), h.index("Blinks")
+        ir = h.index("RecordingTimestamp") if "RecordingTimestamp" in h else None  # absent in 2 sessions
+        prev, trials, anchors, blinks, letters = None, [], [], [], []
+        for r in rd:
+            if not r[it]:  # camera-only rows before the EEG starts (no EEG time)
+                continue
+            t = float(r[it])
+            blinks.append((int(round(t * 1000)) - 1, int(float(r[ib])) if r[ib] else 0))
+            if ir is not None and r[ir]:
+                anchors.append((t, float(r[ir])))
+            c = r[ic]
+            if not c or c == prev:
+                continue
+            prev = c
+            if c.startswith("Letter ") and " in " in c:
+                sym = c[len("Letter "):].split(" in ")[0].strip()
+                trials.append({"tgt": sym, "fl": []})
+                letters.append(t)
+            elif c.startswith("Seq") and ":" in c and trials:
+                grp = [s.strip() for s in c.split(":", 1)[1].split(",")]
+                trials[-1]["fl"].append((t, grp))
+    bi = np.asarray(blinks, dtype=int).reshape(-1, 2)
+    bi = bi[bi[:, 0] >= 0]
+    trace = np.zeros(int(bi[:, 0].max()) + 1 if len(bi) else 0)
+    trace[bi[:, 0]] = bi[:, 1]  # Blinks on the 1 kHz EEG sample grid
+    return {"trials": trials, "anchors": np.asarray(anchors).reshape(-1, 2), "blinks": trace,
+            "letter_t": np.asarray(letters)}
+
+
+def _eb_tobii(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    import csv
+
+    def num(s):
+        return float(s.replace(",", ".")) if s else np.nan
+
+    with path.open("r", encoding="utf-8-sig", newline="") as fh:
+        rd = csv.reader(fh)
+        h = next(rd)
+        ii = [h.index(k) for k in ("RecordingTimestamp", "GazePointX (ADCSpx)", "GazePointY (ADCSpx)", "PupilLeft",
+                                   "PupilRight", "ValidityLeft", "ValidityRight")]
+        rows = [[num(r[i]) for i in ii] for r in rd if len(r) > ii[-1] and r[ii[0]]]
+    a = np.asarray(rows, dtype=float)
+    a = a[np.argsort(a[:, 0], kind="stable")]
+    pl = np.where((a[:, 5] <= 1) & (a[:, 3] > 0), a[:, 3], np.nan)
+    pr = np.where((a[:, 6] <= 1) & (a[:, 4] > 0), a[:, 4], np.nan)
+    pu = np.nanmean(np.vstack([pl, pr]), 0)
+    return a[:, 0], a[:, 1], a[:, 2], pu
+
+
+def _eb_layout_check(path: Path | None, trials: list[dict]) -> dict:
+    if path is None:
+        return {"eprime": False}
+    import re
+
+    raw = path.read_bytes()
+    txt = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8", errors="replace")
+    xw = [int(v) for v in re.findall(r"xWidth: (\d+)%", txt)]
+    yl = [int(v) for v in re.findall(r"yLength: (\d+)%", txt)]
+    n = min(len(xw), len(yl), len(trials))
+    ok = 0
+    for k in range(n):
+        s = trials[k]["tgt"]
+        if s in EB_SYMS:
+            i = EB_SYMS.index(s)
+            ok += int(xw[k] == EB_XPCT[i % 6] and yl[k] == EB_YPCT[i // 6])
+    return {"eprime": True, "trials_checked": n, "layout_match": ok}
+
+
+def eb_session(zpath: Path, sess: str, members: dict) -> dict:
+    import shutil
+    import tempfile
+    import zipfile
+
+    import mne
+
+    DERIVED.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="stage3_tmp_", dir=DERIVED))
+    try:
+        with zipfile.ZipFile(zpath) as zf:
+            loc = {}
+            for k, m in members.items():
+                if m is None:
+                    loc[k] = None
+                    continue
+                dst = tmp / f"{k}{Path(m).suffix}"
+                with zf.open(m) as src, dst.open("wb") as out:
+                    shutil.copyfileobj(src, out, 1 << 20)
+                loc[k] = dst
+        sy = _eb_sync(loc["sync"])
+        layout = _eb_layout_check(loc["eprime"], sy["trials"])
+        te, gxp, gyp, pu = _eb_tobii(loc["tobii"])
+        raw = mne.io.read_raw_bdf(loc["bdf"], preload=True, verbose="ERROR")
+        fs0 = float(raw.info["sfreq"])
+        ch = list(raw.ch_names)
+        xall = raw.get_data() * 1e6
+        trig = np.round(xall[ch.index("Trig")] / 1e6).astype(int)
+        del raw
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    qc = {"layout": layout, "fs_raw": fs0, "n_trials_cued": len(sy["trials"]), "n_anchors": int(len(sy["anchors"]))}
+    if not sy["trials"] or len(sy["anchors"]) < 2 or not np.isfinite(gxp).any():
+        return {"qc": qc | {"skipped": "no flash cues, anchors or valid gaze"}}
+    # Trig onsets vs letter / sequence cues (check of the sample-index rule)
+    on = np.flatnonzero((trig[1:] != 0) & (trig[:-1] == 0)) + 1
+    cue_s = np.round(sy["letter_t"] * fs0).astype(int) - 1
+    qc["trig_vs_letter_cue_max_ms"] = float(np.max([np.min(np.abs(on - c)) for c in cue_s]) / fs0 * 1e3) if len(on) else None
+    eeg_i = [i for i, c in enumerate(ch) if c not in EB_NON_EEG]
+    keep_i = eeg_i + [ch.index("HEO")]
+    x = signal.decimate(xall[keep_i], int(round(fs0 / EB_FS)), ftype="fir", zero_phase=True, axis=1)
+    del xall
+    names = [ch[i] for i in keep_i]
+    fs = EB_FS
+    n_samp = x.shape[1]
+    # eye-time mapping from anchors (EEG s -> Tobii ms)
+    an = sy["anchors"]
+    line = np.polyfit(an[:, 0], an[:, 1], 1)
+    qc["anchor_line_resid_max_ms"] = float(np.max(np.abs(np.polyval(line, an[:, 0]) - an[:, 1])))
+
+    def eye_ms(t):
+        t = np.asarray(t, dtype=float)
+        return np.where((t >= an[0, 0]) & (t <= an[-1, 0]), np.interp(t, an[:, 0], an[:, 1]), np.polyval(line, t))
+
+    blinks = sy["blinks"]
+    flashes = []  # (onset s, group, trial index, position, target)
+    for k, tr in enumerate(sy["trials"]):
+        for pos, (t, grp) in enumerate(tr["fl"]):
+            flashes.append((t, grp, k, pos, tr["tgt"]))
+    n_w = int(round(0.8 * fs))
+    eye_lo, eye_hi = te[np.isfinite(te)].min(), te[np.isfinite(te)].max()
+    keep = []
+    for f in flashes:
+        s = int(round(f[0] * fs0)) - 1
+        s25 = int(round(s * fs / fs0))
+        e0, e1 = eye_ms([f[0] - 0.8, f[0] + 1.0])
+        if s25 - n_w >= 0 and s25 + n_w <= n_samp and e0 >= eye_lo and e1 <= eye_hi and s + int(fs0) <= len(blinks):
+            keep.append((s25, s) + f)
+    if not keep:
+        return {"qc": qc | {"skipped": "no flash fits inside the recording"}}
+    s25 = np.array([k[0] for k in keep])
+    s1k = np.array([k[1] for k in keep])
+    on_t = np.array([k[2] for k in keep])
+    groups = [k[3] for k in keep]
+    trial = np.array([k[4] for k in keep])
+    posn = np.array([k[5] for k in keep])
+    tgts = [k[6] for k in keep]
+    y = np.array([int(t in g) for t, g in zip(tgts, groups)])
+    sos = signal.butter(4, [0.5, 15.0], btype="bandpass", fs=fs, output="sos")
+    xf = signal.sosfiltfilt(sos, x, axis=1)
+    c62 = list(range(len(eeg_i)))
+    art_i = [names.index(c) for c in EB_ART]
+    post = np.stack([xf[:, s:s + n_w] for s in s25])
+    pre = np.stack([xf[:, s - n_w:s] for s in s25])
+    eeg = bin_features(post[:, c62], fs, (0.0, 0.8), 16)
+    pref = bin_features(pre[:, c62], fs, (-0.8, 0.0), 16)
+    art = np.column_stack([bin_features(post[:, art_i], fs, (0.0, 0.8), 16),
+                           np.stack([band_logpow(x[art_i, s:s + n_w], fs) for s in s25])])
+    del xf, post, pre
+
+    def win(arr, t0, t1):
+        a, b = np.searchsorted(te, eye_ms([t0, t1]))
+        return arr[a:b], te[a:b]
+
+    raw_g, bfix, grp_pos, tgt_pos = [], [], [], []
+    for t, g, tg, s in zip(on_t, groups, tgts, s1k):
+        g1x, _ = win(gxp, t, t + 0.3)
+        g1y, _ = win(gyp, t, t + 0.3)
+        g2x, _ = win(gxp, t + 0.3, t + 0.8)
+        g2y, _ = win(gyp, t + 0.3, t + 0.8)
+        raw_g.append([np.nanmean(g1x) if len(g1x) else np.nan, np.nanmean(g1y) if len(g1y) else np.nan,
+                      np.nanmean(g2x) if len(g2x) else np.nan, np.nanmean(g2y) if len(g2y) else np.nan])
+        pa, _ = win(pu, t + 0.3, t + 1.0)
+        pb, _ = win(pu, t - 0.2, t)
+        dp = np.nanmean(pa) - np.nanmean(pb) if len(pa) and len(pb) else np.nan
+        w8, _ = win(gxp, t, t + 0.8)
+        inv = float(np.mean(~np.isfinite(w8))) if len(w8) else 1.0
+        wx, tt = win(gxp, t, t + 0.5)
+        wy, _ = win(gyp, t, t + 0.5)
+        ok = np.isfinite(wx) & np.isfinite(wy)
+        if ok.sum() > 1:
+            dx, dy, dt = np.diff(wx[ok]) / EB_PITCH[0], np.diff(wy[ok]) / EB_PITCH[1], np.diff(tt[ok]) / 1e3
+            m = dt > 0
+            sp = float(np.sum(np.hypot(dx[m], dy[m])) / np.sum(dt[m])) if m.any() else np.nan
+        else:
+            sp = np.nan
+        bl = float(np.mean(blinks[s:s + int(round(0.8 * fs0))]))
+        bfix.append([dp, inv, sp, bl])
+        grp_pos.append([EB_POS[c] for c in g if c in EB_POS])
+        tgt_pos.append(EB_POS.get(tg, (np.nan, np.nan)))
+    gp = np.full((len(groups), 6, 2), np.nan)
+    for i, p in enumerate(grp_pos):
+        gp[i, :len(p)] = p[:6]
+    A = np.column_stack([*(posn == k for k in range(1, 18)), on_t / (n_samp / fs)]).astype(float)
+    qc |= {"n_flashes": int(len(y)), "n_targets": int(y.sum()), "n_trials": int(len(np.unique(trial))),
+           "gaze_valid_frac": float(np.mean(np.isfinite(gxp)))}
+    return {"qc": qc, "y": y, "trial": trial, "A": A, "raw_g": np.asarray(raw_g), "bfix": np.asarray(bfix),
+            "grp_pos": gp, "tgt_pos": np.asarray(tgt_pos), "eeg": eeg, "pre": pref, "art": art}
+
+
+def eb_B(raw_g, bfix, grp_pos, tgt_pos, y, fit) -> np.ndarray:
+    tf = fit[y[fit] == 1]
+    off = np.nanmedian(raw_g[tf, 0:2] - tgt_pos[tf], axis=0)
+    off = np.where(np.isfinite(off), off, 0.0)
+    px = np.asarray(EB_PITCH)
+
+    def dmin(gx, gy):
+        dx = (gx[:, None] - off[0] - grp_pos[:, :, 0]) / px[0]
+        dy = (gy[:, None] - off[1] - grp_pos[:, :, 1]) / px[1]
+        return np.nanmin(np.hypot(dx, dy), axis=1)
+
+    d1 = dmin(raw_g[:, 0], raw_g[:, 1])
+    d2 = dmin(raw_g[:, 2], raw_g[:, 3])
+    return zfill(np.column_stack([d1, d2, bfix]))
+
+
+def stage3(rebuild: bool) -> dict:
+    import zipfile
+
     logf = RAW / "ghost-c6.download.log"
-    done = logf.exists() and "DONE" in logf.read_text(encoding="utf-8", errors="replace")
-    zips = len(list((RAW / "eye-bci-p300-4letter" / "zips").glob("S*.zip")))
-    if not done:
-        return {"status": "pending", "reason": f"download not finished (no DONE in ghost-c6.download.log; {zips} of 31 zips)",
-                "run_later": "after the download log shows DONE and the parse-only amendment is committed: "
-                             ".venv/Scripts/python.exe -I experiments/2026-12-20-ghost-deciding/run.py --stage 3"}
-    return {"status": "pending", "reason": "download done, but the Stage 3 parser amendment (prereg section 8) is not written yet",
-            "run_later": ".venv/Scripts/python.exe -I experiments/2026-12-20-ghost-deciding/run.py --stage 3"}
+    log_txt = logf.read_text(encoding="utf-8", errors="replace") if logf.exists() else ""
+    zips = sorted(EB_DIR.glob("S*.zip"))
+    if "DONE" not in log_txt or "eye-bci verify: 31 zips, 0 mismatches" not in log_txt or len(zips) != 31:
+        return {"status": "pending", "reason": f"download not finished or not verified ({len(zips)} of 31 zips)"}
+    if not AMEND3.exists():
+        return {"status": "pending", "reason": "parse-only amendment missing"}
+    amend_sha = hashlib.sha256(AMEND3.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    DERIVED.mkdir(parents=True, exist_ok=True)
+    per, qcs = {}, {}
+    for z in zips:
+        person = z.stem
+        with zipfile.ZipFile(z) as zf:
+            sess_list = _eb_members(zf)
+        for sess, members in sess_list:
+            sid = f"{person}/{sess}"
+            cache = DERIVED / f"stage3_{person}_{sess}.npz"
+            cj = DERIVED / f"stage3_{person}_{sess}_qc.json"
+            if cj.exists() and not rebuild:
+                qcs[sid] = json.loads(cj.read_text())
+                if cache.exists():
+                    zz = np.load(cache)
+                    per[sid] = {k: zz[k] for k in zz.files}
+                continue
+            log(f"stage 3: features {sid}")
+            d = eb_session(z, sess, members)
+            qcs[sid] = d.pop("qc")
+            cj.write_text(json.dumps(qcs[sid]))
+            if d:
+                np.savez(cache, **d)
+                per[sid] = d
+    res_s = {}  # sid -> {model: metrics}
+    for sid, d in per.items():
+        y = d["y"].astype(int)
+        fold = d["trial"].astype(int) % 5
+        P = {m: np.full(len(y), np.nan) for m in MODELS}
+        AB = {m: np.zeros(len(y), bool) for m in MODELS}
+        T = {m: np.full(len(y), np.nan) for m in MODELS}
+        blocks = {k: d[k] for k in ("eeg", "art", "pre")}
+        pnum, snum = int(sid[1:3]), int(sid[-2:])
+        for k in range(5):
+            test = np.flatnonzero(fold == k)
+            cal = np.flatnonzero(fold == (k + 1) % 5)
+            fit = np.flatnonzero((fold != k) & (fold != (k + 1) % 5))
+            B = eb_B(d["raw_g"], d["bfix"], d["grp_pos"], d["tgt_pos"], y, fit)
+            res = run_fold(d["A"], B, blocks, y, fit, cal, test, fold[fit],
+                           np.random.default_rng(SEED + 100 * k + 10 * pnum + snum))
+            for m, (p, ab, tau) in res.items():
+                P[m][test], AB[m][test], T[m][test] = p, ab, tau
+        res_s[sid] = {m: metrics(P[m], AB[m], T[m], y.astype(bool)) for m in MODELS}
+        log(f"stage 3: {sid} B auc {res_s[sid]['B']['auc']:.3f} C auc {res_s[sid]['C']['auc']:.3f}")
+    people = sorted({s.split("/")[0] for s in res_s})
+    sess_of = {p: sorted(s for s in res_s if s.startswith(p + "/")) for p in people}
+    keys = list(next(iter(res_s.values()))["A"].keys())
+    # per-session arrays, person-major order
+    order = [s for p in people for s in sess_of[p]]
+    S = {m: {k: np.array([res_s[s][m][k] for s in order]) for k in keys} for m in MODELS}
+    owner = np.array([people.index(s.split("/")[0]) for s in order])
+    idx_of = [np.flatnonzero(owner == i) for i in range(len(people))]
+    rng = np.random.default_rng(SEED)
+    draws = []  # list of (person draw, per-person session draws)
+    for _ in range(N_BOOT):
+        pk = rng.integers(0, len(people), len(people))
+        draws.append([idx_of[j][rng.integers(0, len(idx_of[j]), len(idx_of[j]))] for j in pk])
+
+    def person_mean(v):
+        return float(np.nanmean([np.nanmean(v[ix]) for ix in idx_of]))
+
+    def boot(v):
+        return np.array([np.nanmean([np.nanmean(v[ix]) for ix in dr]) for dr in draws])
+
+    models = {m: {k: {"mean": person_mean(v), "ci95": ci(boot(v))} for k, v in S[m].items()} for m in MODELS}
+    contr = {}
+    for name, (a, b) in CONTRASTS.items():
+        dv = S[a]["auc"] - S[b]["auc"]
+        pv = np.array([np.nanmean(dv[ix]) for ix in idx_of])
+        contr[name] = {"diff": person_mean(dv), "ci95": ci(boot(dv)), "n_people_positive": int((pv > 0).sum()),
+                       "n_sessions_positive": int((dv > 0).sum())}
+    dl = S["C"]["logloss"] - S["B"]["logloss"]
+    contr["logloss C-B"] = {"diff": person_mean(dl), "ci95": ci(boot(dl))}
+    base = verdict(contr)
+    multi = [p for p in people if len(sess_of[p]) >= 2]
+    good = {p: sum(res_s[s]["C"]["auc"] > res_s[s]["B"]["auc"] and res_s[s]["C"]["auc"] > res_s[s]["N1"]["auc"]
+                   for s in sess_of[p]) for p in multi}
+    n_ok = sum(v >= 2 for v in good.values())
+    extra = {"n_people_2plus_sessions": len(multi), "n_people_with_2_sessions_C_gt_B_and_N1": n_ok,
+             "holds": bool(n_ok > len(multi) / 2), "per_person_sessions_C_gt_B_and_N1": good}
+    final_v = base if base != "PASS" else ("PASS" if extra["holds"] else "NOT PASS (section 7 PASS, extra session rule fails)")
+    skipped = {s: q["skipped"] for s, q in qcs.items() if "skipped" in q}
+    lay = [q["layout"] for q in qcs.values() if q.get("layout", {}).get("eprime")]
+    return {"status": "done", "dataset": "Eye-BCI P300 speller 4-letter, Zenodo 18980192 (CC0)",
+            "amendment": AMEND3.name, "amendment_sha256": amend_sha,
+            "n_people": len(people), "n_sessions": len(order),
+            "sessions_per_person": {p: len(sess_of[p]) for p in people},
+            "skipped_sessions": skipped,
+            "n_flashes": int(sum(len(d["y"]) for d in per.values())),
+            "n_targets": int(sum(int(d["y"].sum()) for d in per.values())),
+            "qc": {"layout_trials_checked": int(sum(q["trials_checked"] for q in lay)),
+                   "layout_trials_match": int(sum(q["layout_match"] for q in lay)),
+                   "trig_vs_letter_cue_max_ms": float(max(q.get("trig_vs_letter_cue_max_ms") or 0 for q in qcs.values())),
+                   "anchor_line_resid_max_ms_median": float(np.median([q["anchor_line_resid_max_ms"] for q in qcs.values()
+                                                                         if "anchor_line_resid_max_ms" in q])),
+                   "gaze_valid_frac_median": float(np.median([q["gaze_valid_frac"] for q in qcs.values()
+                                                              if "gaze_valid_frac" in q]))},
+            "folds": "within session, 5 folds by trial index mod 5",
+            "aggregation": "per session -> mean per person -> mean over people; bootstrap people, then sessions within person",
+            "models": models, "contrasts": contr, "verdict_section7": base, "extra_rule": extra, "verdict": final_v}
 
 
 def main() -> int:
@@ -639,7 +987,8 @@ def main() -> int:
         agg["stage2_targets_ds006593"] = stage2(args.rebuild)
         log(f"stage 2 verdict: {agg['stage2_targets_ds006593']['verdict']}")
     if args.stage in ("3", "all"):
-        agg["stage3_eye_bci"] = stage3()
+        agg["stage3_eye_bci"] = stage3(args.rebuild)
+        log(f"stage 3 verdict: {agg['stage3_eye_bci'].get('verdict', agg['stage3_eye_bci']['status'])}")
     agg["runtime_s_last"] = round(time.time() - t0, 1)
     outp.parent.mkdir(exist_ok=True)
     outp.write_text(json.dumps(agg, indent=2), encoding="utf-8", newline="\n")
