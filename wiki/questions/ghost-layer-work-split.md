@@ -94,4 +94,4 @@ None yet.
 | X4 | Codex | done (2026-12-19) |
 | X5 | Codex | done (2026-12-19) |
 | X6 | Codex | done (2026-12-19) |
-| X7 | Codex | todo |
+| X7 | Codex | done (2026-12-19) |
