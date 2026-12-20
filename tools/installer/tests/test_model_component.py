@@ -156,26 +156,47 @@ def test_generated_shortcut_transitions(tmp_path):
     (payload / "runtime").mkdir(parents=True)
     (payload / "runtime/pythonw.exe").touch()
     (payload / "fidetype-install.marker").touch()
-    iss = tmp_path / "fixture.iss"
-    iss.write_text(script, encoding="utf-8-sig")
-    subprocess.run([os.environ["FIDETYPE_TEST_ISCC"], "/Q", "/DAppVersion=1", "/DFileVersion=1.0.0.0",
-                    f"/DRepoDir={tmp_path}", f"/DPrivateModelDir={model}", f"/DPayloadDir={payload}",
-                    f"/DOutputDir={tmp_path}", str(iss)], check=True, timeout=120)
     app = tmp_path / "app"
-    setup, = tmp_path.glob("*-setup-local-kt-semg-lda.exe")
     programs = Path(subprocess.check_output(["powershell", "-NoProfile", "-Command",
                     "[Environment]::GetFolderPath('Programs')"], text=True).strip())
     group_a, group_b = (f"Fidetype-test-{test_id}-{suffix}" for suffix in ("A", "B"))
     link_a, link_b = (programs / group / "Fidetype local model check.lnk" for group in (group_a, group_b))
     quiet = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 
+    def compile_setup(folder, source):
+        folder.mkdir()
+        iss = folder / "fixture.iss"
+        iss.write_text(source, encoding="utf-8-sig")
+        subprocess.run([os.environ["FIDETYPE_TEST_ISCC"], "/Q", "/DAppVersion=1", "/DFileVersion=1.0.0.0",
+                        f"/DRepoDir={tmp_path}", f"/DPrivateModelDir={model}", f"/DPayloadDir={payload}",
+                        f"/DOutputDir={folder}", str(iss)], check=True, timeout=120)
+        result, = folder.glob("*-setup-local-kt-semg-lda.exe")
+        return result
+
+    # Keep the production page setting and isolate its default group from real installs.
+    assert script.count("DefaultGroupName=Fidetype\n") == 1
+    assert script.count("DisableProgramGroupPage=yes\n") == 1
+    default_group = f"Fidetype-test-{test_id}-default"
+    default_link = programs / default_group / link_a.name
+    script = script.replace("DefaultGroupName=Fidetype\n", f"DefaultGroupName={default_group}\n")
+    setup = compile_setup(tmp_path / "default", script)
+
     def install(group, components, *options):
         subprocess.run([str(setup), *quiet, f"/DIR={app}", f"/GROUP={group}", f"/COMPONENTS={components}",
                         "/MERGETASKS=!addtopath", *options], check=True, timeout=120)
 
     try:
+        # Inno ignores /GROUP when the group page is disabled. Prove that the
+        # shortcut exists in the default group before testing custom groups.
+        install(group_b, "base,ktsemg")
+        assert default_link.is_file() and not link_a.exists() and not link_b.exists()
+
+        # Enable /GROUP only in the transition fixture. Keep the same AppId.
+        setup = compile_setup(tmp_path / "custom", script.replace(
+            "DisableProgramGroupPage=yes\n", "DisableProgramGroupPage=no\n"))
         install(group_a, "base,ktsemg")
         assert link_a.is_file()
+        assert not default_link.exists()
         install(group_b, "base,ktsemg")
         assert not link_a.exists() and link_b.is_file() and (app / "check_local_model.py").is_file()
         install(group_b, "base")
