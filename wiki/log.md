@@ -1519,3 +1519,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Findings: NeuroSkill has no evaluation at all but already ships the open brain-to-agent plumbing (GPLv3). None of the four gives calibrated per-signal confidence, null controls or a gaze-only comparison. Gaze Archive's 0.85 vs 0.63 is system QA accuracy from 3 people; Memento's EEG-only cues ≈ CV baseline; NeuroChat's control prompt differs.
 - Contradictions noted: NeuroChat licence (paper CC BY-NC-SA vs README CC BY-NC-ND); Memento text vs Table 3 (Campus vs Downtown Baltimore).
 - Linked the four names in the north-star "Closest work" table; added index rows.
+
+## [2026-12-19] query | Ghost-layer protocols: next-day recall test and owner self-recording (C8)
+
+- New [ghost recall test protocol](questions/ghost-recall-test-protocol.md) (P21-14): 60-min desktop session with 12 planted targets; next-day free recall, cued recall and search; five arms (record-everything, gaze-only, ghost webcam-only, ghost + EEG, random null) at a matched budget; primary outcome is human cued-recall accuracy, not system QA accuracy; owner pilot then the externally blocked study.
+- New [ghost self-recording protocol](questions/ghost-self-recording-protocol.md) (P21-17): owner-only kit C sessions (ErrP, P300, n-back, optional EMG), photodiode timing gate, artefact blocks for the artefact-only nulls, session log fields, local-only data, safety and ethics notes. Running it waits for the kit purchase (P21-15).
+- Both are drafts; each is frozen as an experiment pre-registration before its first session. Index rows added.
