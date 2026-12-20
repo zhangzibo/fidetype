@@ -61,8 +61,10 @@ Order inside the lane: C1 first (C2–C6 need data), C8 any time. C2, C3, C4 and
 | **X3** (P21-05) Webcam bridge | MediaPipe (or WebEyeTrack) gaze, blink and face features to an LSL outlet; every AI action, screen change and key press to an LSL marker stream. No raw video stored. | `ghost/io/webcam.py`, one start command. | A test records gaze, blink, face and marker streams on one clock; a test asserts no video frames reach disk. Runs with a recorded or synthetic camera feed in CI. |
 | **X4** (P21-06) Replay pipeline | BrainFlow synthetic and playback boards to LSL; epoch around markers using each detector's `window`; call `Detector.predict`; emit `StateEvent` on its own stream; trust guard consumes it. Use `ConstantDetector` until real detectors land. | `ghost/io/pipeline.py`, `tools/ghost/replay.py`. | One command replays a recording end to end; log reports end-to-end delay (target below 100 ms excluding device and screen lag); a test swaps in any object that satisfies `Detector`. |
 | **X5** (P21-13) Work log demo v0 | Desktop app: screen events, AI actions, webcam features in; ghost events with confidence; keeps top moments; answers "what did I find important yesterday?". Needs X2, X3, X4. | `apps/ghost-worklog/`. | Starts from one command with X2 defaults on; a fresh reviewer searches one recorded day; a test proves it runs with the stub detector only. |
+| **X6** (P21-26) Real detectors end to end | Fit ErrP and P300 on separate training recordings. Replay held-out BNCI 013-2015 (internal benchmark only) and bigP3BCI Study A through the v1 Detector interface. | Replay command and searchable work log. | One command reaches StateEvent, guard and work log with per-event delay. Tests prove abstentions cannot trigger actions. |
+| **X7** (P21-27) Gate agent actions in replay | After an AI action marker, use the ErrP window, probability, abstention and risk tier to simulate do, confirm or block. | Aggregate replay report, internal benchmark only. | Report exact wrong-action rates before and after gating, a no-signal control and false blocks on correct actions. |
 
-Order inside the lane: X1, X2, X3 and X4 are independent. X5 comes last.
+Order inside the lane: X1 through X4 precede X5. Complete X6 before X7.
 
 ## Hand-over points (the only contact between lanes)
 
@@ -91,3 +93,5 @@ None yet.
 | X3 | Codex | done (2026-12-19) |
 | X4 | Codex | done (2026-12-19) |
 | X5 | Codex | done (2026-12-19) |
+| X6 | Codex | done (2026-12-19) |
+| X7 | Codex | todo |

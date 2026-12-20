@@ -6,11 +6,14 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import worklog
 
+replay_folder = None
 if __name__ == "__main__" and len(sys.argv) > 1:
     try:
-        raise SystemExit(worklog.cli())
+        replay_folder = worklog.cli()
     except Exception:
         raise SystemExit("Could not open or read the work log. Check access and signal choices.") from None
+    if replay_folder is None:
+        raise SystemExit()
 
 import tkinter as tk
 from tkinter import font, ttk
@@ -29,12 +32,16 @@ PAPER, WHITE, LINE = "#eff4f6", "#ffffff", "#cedbe0"
 
 
 class App:
-    def __init__(self, root):
+    def __init__(self, root, replay_folder=None):
         self.root = root
+        self.replay_folder = replay_folder
+        self.replay = replay_folder is not None
         self.log = self.listener = self.timer = None
-        self.signals = {key: tk.BooleanVar(root, False) for key in SIGNALS}
-        self.query = tk.StringVar(root, QUESTION)
-        root.title("Work log · Fidetype")
+        self.choices = {"eeg": "EEG replay"} if self.replay else SIGNALS
+        self.signals = {key: tk.BooleanVar(root, False) for key in self.choices}
+        self.query = tk.StringVar(root)
+        title = "EEG replay" if self.replay else "Work log"
+        root.title(f"{title} · Fidetype")
         root.configure(bg=PAPER)
         root.geometry("1040x740")
         root.minsize(880, 630)
@@ -66,7 +73,7 @@ class App:
             center = 4 + 7 * x
             mark.create_line(center, 15 - h, center, 15 + h, fill="#6ae0c4", width=4, capstyle="round")
         self.label(header, "Fidetype", self.bold, "#93efd9").pack(side="left", padx=12)
-        self.label(header, "Work log", self.heading, WHITE).pack(side="left")
+        self.label(header, title, self.heading, WHITE).pack(side="left")
         self.badge = self.label(header, "", self.bold, "#93efd9")
         self.badge.pack(side="right")
 
@@ -88,7 +95,7 @@ class App:
     def sidebar(self):
         side = tk.Frame(self.root, bg=WHITE, padx=22, pady=18)
         side.pack(side="left", fill="y")
-        self.label(side, "Private log", self.heading).pack(anchor="w")
+        self.label(side, "Read-only archive" if self.replay else "Private log", self.heading).pack(anchor="w")
         self.label(side, "Encrypted on this device", self.small, MUTED).pack(anchor="w", pady=(3, 0))
         self.label(side, "Passphrase · 12+ characters", self.small, MUTED).pack(anchor="w", pady=(12, 4))
         self.password = ttk.Entry(side, width=26, font=self.body, show="●", exportselection=False)
@@ -96,28 +103,20 @@ class App:
         self.password.bind("<Return>", lambda _: self.unlock())
         self.label(side, "Allow for this session", self.bold).pack(anchor="w", pady=(16, 4))
         self.checks = []
-        for key, title in SIGNALS.items():
+        for key, title in self.choices.items():
             check = ttk.Checkbutton(side, text=title, variable=self.signals[key])
             check.pack(fill="x")
             self.checks.append(check)
         self.access = ttk.Button(side, style="Primary.TButton",
                                  command=lambda: self.unlock() if self.log is None else self.lock())
         self.access.pack(fill="x", pady=(12, 0))
+        if self.replay:
+            return
         self.delete = ttk.Button(side, text="Delete all", style="Delete.TButton", command=self.delete_all)
         self.delete.pack(side="bottom", fill="x")
         self.label(side, "Deletes the whole log immediately.", self.small, MUTED).pack(side="bottom", pady=6)
 
-    def review(self):
-        pane = tk.Frame(self.root, bg=PAPER, padx=24, pady=18)
-        pane.pack(fill="both", expand=True)
-        self.label(pane, "Find moments", self.heading).pack(anchor="w")
-        bar = tk.Frame(pane, bg=PAPER)
-        bar.pack(fill="x", pady=(10, 6))
-        self.search_box = ttk.Entry(bar, textvariable=self.query, font=self.body, exportselection=False)
-        self.search_box.pack(side="left", fill="x", expand=True)
-        self.search_box.bind("<Return>", lambda _: self.search())
-        self.find = ttk.Button(bar, text="Search", style="Primary.TButton", command=self.search)
-        self.find.pack(side="right", padx=(10, 0))
+    def recording_tools(self, pane):
         self.label(pane, "Try yesterday, today, YYYY-MM-DD or all. Add words to filter.",
                    self.small, MUTED).pack(anchor="w")
         tools = tk.Frame(pane, bg=PAPER)
@@ -128,6 +127,23 @@ class App:
         self.listen.pack(side="left", padx=10)
         self.label(pane, "Live events always abstain. Search “all” to include them.",
                    self.small, MUTED).pack(anchor="w")
+
+    def review(self):
+        pane = tk.Frame(self.root, bg=PAPER, padx=24, pady=18)
+        pane.pack(fill="both", expand=True)
+        self.label(pane, "Find trials" if self.replay else "Find moments", self.heading).pack(anchor="w")
+        bar = tk.Frame(pane, bg=PAPER)
+        bar.pack(fill="x", pady=(10, 6))
+        self.search_box = ttk.Entry(bar, textvariable=self.query, font=self.body, exportselection=False)
+        self.search_box.pack(side="left", fill="x", expand=True)
+        self.search_box.bind("<Return>", lambda _: self.search())
+        self.find = ttk.Button(bar, text="Search", style="Primary.TButton", command=self.search)
+        self.find.pack(side="right", padx=(10, 0))
+        if self.replay:
+            self.label(pane, "Search all, error (internal benchmark) or surprise (CC BY 4.0).",
+                       self.small, MUTED).pack(anchor="w")
+        else:
+            self.recording_tools(pane)
         self.status = self.label(pane, "", self.small, TEAL)
         self.status.pack(side="bottom", fill="x", pady=(10, 0))
         self.status.bind("<Configure>", lambda e: self.status.configure(wraplength=max(1, e.width)))
@@ -156,7 +172,11 @@ class App:
         area = self.results
         area.configure(state="normal")
         area.delete("1.0", "end")
-        if self.log is None:
+        if self.log is None and self.replay:
+            area.insert("end", "Review recorded EEG decisions\n", "title")
+            area.insert("end", "Enable EEG replay and unlock with the archive passphrase. "
+                        "Trials appear in run order. No recording, ranking or actions.", "detail")
+        elif self.log is None:
             area.insert("end", "Review a simulated day\n", "title")
             area.insert("end", "Choose Synthetic, unlock, then load the demo day. "
                         "The scores are scripted.\n\n", "detail")
@@ -167,6 +187,9 @@ class App:
             area.insert("end", empty, "title")
         for item in rows:
             area.insert("end", f"{item.title}\n", "title")
+            if self.replay:
+                area.insert("end", f"{item.time}   ·   {item.status}   ·   {item.scores}\n", "detail")
+                continue
             area.insert("end", f"{item.time.replace('T', ' ')}   ·   {item.kind.replace('_', ' ')}\n", "detail")
             source = "DEMO" if item.demo else "LIVE"
             area.insert("end", f"{source}   ·   {item.status}   ·   {item.scores}\n",
@@ -180,9 +203,12 @@ class App:
         self.badge.configure(text="Locked" if locked else "Listening · local LSL" if live else "Unlocked")
         for widget in [self.password, *self.checks]:
             widget.state(["!disabled" if locked else "disabled"])
-        for widget in [self.search_box, self.find, self.delete]:
+        for widget in [self.search_box, self.find]:
             widget.state(["disabled" if locked else "!disabled"])
         self.access.configure(text="Unlock" if locked else "Lock")
+        if self.replay:
+            return
+        self.delete.state(["disabled" if locked else "!disabled"])
         enabled = {key for key, var in self.signals.items() if var.get()}
         self.demo.state(["!disabled" if not locked and "synthetic" in enabled else "disabled"])
         ready = {"synthetic", "gaze", "face"} <= enabled and enabled & {"ai", "behaviour"}
@@ -195,7 +221,7 @@ class App:
             var.set(False)
         self.controls()
         self.password.delete(0, "end")
-        self.query.set(QUESTION)
+        self.query.set("all" if self.replay else QUESTION)
         self.show()
         self.message("Locked. Nothing is being recorded.")
         self.password.focus_set()
@@ -210,8 +236,15 @@ class App:
             self.password.focus_set()
             return
         enabled = {key for key, var in self.signals.items() if var.get()}
+        if self.replay and enabled != {"eeg"}:
+            self.message("Enable EEG replay before unlocking.", True)
+            self.checks[0].focus_set()
+            return
         try:
-            self.log = worklog.open_log(Path.home() / ".fidetype-worklog", password, enabled)
+            if self.replay:
+                self.log = worklog.open_log(self.replay_folder, password, enabled, read_only=True)
+            else:
+                self.log = worklog.open_log(Path.home() / ".fidetype-worklog", password, enabled)
         except Exception:
             self.message("Could not unlock. Check the passphrase and local folder.", True)
             self.password.focus_set()
@@ -234,6 +267,10 @@ class App:
         except Exception:
             self.show()
             self.message("Could not read the local log. Check access or lock and try again.", True)
+            return
+        if self.replay:
+            self.show(rows, "" if rows else "No matching trials. Try “all”.")
+            self.message(f"{len(rows)} trials in run order. Decisions are for review only.")
             return
         self.show(rows, "" if rows else "No matching moments. Try “all” or check your signal choices.")
         self.message(message or f"Matches shown  {len(rows)} / 5     ·     Lock to change signals.")
@@ -317,5 +354,5 @@ class App:
 
 if __name__ == "__main__":
     window = tk.Tk()
-    App(window)
+    App(window, replay_folder)
     window.mainloop()

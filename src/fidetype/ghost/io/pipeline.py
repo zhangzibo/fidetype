@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from dataclasses import dataclass, replace
 import math
+from time import perf_counter
 from typing import Callable, Sequence
 
 import numpy as np
@@ -65,6 +66,27 @@ def evaluate(detector: Detector, epoch: Epoch, consent: Consent, clock: Callable
     event = emit(detector, epoch, epoch.t1, provenance)
     consent.require(*event.sources)
     return replace(event, t_emit=clock())
+
+
+def replay_marker(detector: Detector, data: np.ndarray, fs: float, channels: Sequence[str],
+                  origin: float, index: int, marker: str, consent: Consent,
+                  provenance: dict[str, str]) -> Result:
+    """Accelerated replay on a virtual sample clock without publishing EEG on LSL.
+
+    Start the processing timer at availability of the window. Include selection,
+    prediction, wire conversion and the guard. Preserve the recorded lookahead.
+    """
+    consent.require(*detector.sources)
+    started = perf_counter()
+    trigger = origin + index / fs
+    epoch = epoch_for(detector, data, fs, channels, origin, index, marker)
+    available = max(trigger, epoch.t1)
+    event = evaluate(detector, epoch, consent, lambda: available + (perf_counter() - started),
+                     dict(provenance, marker=marker))
+    delivered = loads(dumps(event))
+    decision = guard(delivered)
+    elapsed = perf_counter() - started
+    return Result(delivered, decision, elapsed * 1000, (available - trigger + elapsed) * 1000)
 
 
 def replay(recording, detector: Detector, consent: Consent, lsl, *, source: str) -> list[Result]:

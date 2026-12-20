@@ -1,7 +1,8 @@
-# Private work log demo
+# Private work log and EEG replay
 
-This prototype uses only a constant detector. It cannot tell what mattered
+The default work log uses only a constant detector. It cannot tell what mattered
 to you. Demo rankings are scripted. Live features always produce abstentions.
+The separate EEG viewer reads an existing encrypted replay archive.
 Personal use only, not for workplace or school emotion monitoring.
 
 ## Start from the repository root
@@ -29,6 +30,34 @@ removes the entire archive, including entries for disabled signals.
   `python -I apps/ghost-worklog/app.py --demo --query "yesterday design"`.
   This opts into synthetic events only, writes a temporary encrypted day,
   reopens it for search and removes it afterwards.
+
+## Review an EEG replay
+
+Replace `PATH` with the existing run directory that contains `ghost-v1.enc`
+under `~/bci-data/derived/ghost-replay/`. If the producer used
+`FIDETYPE_BCI_DATA`, set the same local data root before starting the viewer.
+Keep archives outside the repository and cloud sync.
+
+```sh
+python -I apps/ghost-worklog/app.py --replay-folder PATH
+python -I apps/ghost-worklog/app.py --replay-folder PATH --query all --enable eeg
+```
+
+On the desktop, check **EEG replay** and unlock with the archive passphrase.
+Lock to clear the view and reset consent. The second command prompts for
+the passphrase in the terminal. Both views are read-only. Neither can start
+the listener, add demo events or delete the archive.
+
+Search **all** for every trial, **error** for BNCI 013-2015 (internal benchmark)
+or **surprise** for bigP3BCI Study A (CC BY 4.0). The viewer orders trials by
+their one-based number across the run. Each row shows the licence, probability,
+detector abstention flag, guard decision and marker-to-guard delay in milliseconds.
+The delay (`marker_to_guard_ms`) adds the recorded wait from the marker to
+the end of the required window to measured CPU processing through the guard.
+The separate marker-to-log time includes the encrypted append and its file
+close, excluding the later receipt write and any OS flush to physical storage.
+The guard can abstain even when the detector
+does not. The viewer never ranks trials or acts on a decision.
 
 ## Optional live inputs
 
