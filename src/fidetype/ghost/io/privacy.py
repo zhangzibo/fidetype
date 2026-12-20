@@ -6,10 +6,10 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
-from typing import Iterator
+from typing import TYPE_CHECKING, Iterator
 
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # type: ignore[import-not-found]
+from cryptography.hazmat.primitives.kdf.scrypt import Scrypt  # type: ignore[import-not-found]
 
 from fidetype.ghost.contract import SOURCE_KINDS, StateEvent
 from fidetype.ghost.io.events import dumps, loads
@@ -17,11 +17,18 @@ from fidetype.ghost.io.events import dumps, loads
 NOTICE = "not for workplace or school emotion monitoring"
 _FORMAT = b"ghost-local-v1"
 
+if TYPE_CHECKING:
+    _Signals = set[str] | frozenset[str] | list[str] | tuple[str, ...]
+
 
 @dataclass(frozen=True)
 class Consent:
     signals: frozenset[str] = frozenset()
     raw: frozenset[str] = frozenset()
+
+    if TYPE_CHECKING:
+        # __post_init__ normalizes these inputs to frozen sets.
+        def __init__(self, signals: _Signals = ..., raw: _Signals = ...) -> None: ...
 
     def __post_init__(self):
         for field in ("signals", "raw"):

@@ -114,7 +114,9 @@ def _timing(board, stamps, counters, fs, previous):
 def _receive(board, desc, rows, pair, count, deadline, offset):
     """Relay samples as they arrive. Only the inlet's rows go to the detector."""
     outlet, inlet = pair
-    values, stamps, counters = [], [], []
+    values: list[list[float]] = []
+    stamps: list[float] = []
+    counters: list[float] = []
     while len(values) < count and time.monotonic() < deadline:
         available = board.get_board_data_count()
         if not available:
@@ -220,7 +222,7 @@ def live(board: str, detector: Detector, consent: Consent, *, seconds: float = 2
     if detector.window[0] != 0 or not 0 < detector.window[1] <= seconds:
         raise ValueError("expected a sliding window starting at zero")
     lsl = local_lsl()
-    from brainflow.board_shim import BoardIds, BoardShim, BrainFlowInputParams
+    from brainflow.board_shim import BoardIds, BoardShim, BrainFlowInputParams  # type: ignore[import-not-found]
 
     BoardShim.disable_board_logger()
     board_id = BoardIds[model].value

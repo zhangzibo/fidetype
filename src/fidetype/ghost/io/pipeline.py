@@ -68,7 +68,7 @@ def epoch_for(detector: Detector, data: np.ndarray, fs: float, channels: Sequenc
 
 def evaluate(detector: Detector, epoch: Epoch, consent: Consent, clock: Callable[[], float],
              provenance: dict[str, str] | None = None, *,
-             timestamps: Sequence[float] | None = None, eeg_stream: bool = False) -> StateEvent:
+             timestamps: Sequence[float] | np.ndarray | None = None, eeg_stream: bool = False) -> StateEvent:
     """Check EEG before prediction. Timestamps, when present, span this epoch only."""
     consent.require(*detector.sources)
     info = dict(provenance or {})
@@ -177,11 +177,11 @@ def _stream(recording, detector, consent, lsl, source, stack):
     clock = lsl.local_clock
     origin = clock()
     cursor = 0
-    pending = {}
+    pending: dict[int, list[str]] = {}
     schedule.sort()
     for end, index, kind in schedule:
         pending.setdefault(index, []).append(kind)
-    incoming = {}
+    incoming: dict[int, list[str]] = {}
     for end, index, kind in schedule:
         available_end = min(end, data.shape[1])
         while cursor < available_end:
@@ -203,13 +203,14 @@ def _stream(recording, detector, consent, lsl, source, stack):
                 samples[:, k] = row
                 timestamps[k] = when
             cursor = stop
+        marker = incoming[index].pop(0)
         epoch = epoch_for(detector, samples[:, :end], fs, channels, origin,
-                          index, incoming[index].pop(0), quality_gate=True)
+                          index, marker, quality_gate=True)
         first, last = sample_bounds(detector.window, fs, index)
         # A truncated stream still owes the guard a complete window deadline.
         if available_end < end:
             time.sleep(max(0., epoch.t1 - clock()))
-        event = evaluate(detector, epoch, consent, clock, {"marker": epoch.marker, "input": source},
+        event = evaluate(detector, epoch, consent, clock, {"marker": marker, "input": source},
                          timestamps=timestamps[first:last], eeg_stream=True)
         states.push_sample([dumps(event)], event.t_emit)
         row, when = events.pull_sample(timeout=2)

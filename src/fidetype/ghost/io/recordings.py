@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 import hashlib
 import math
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 
@@ -80,7 +81,7 @@ def _integers(values):
 
 def _errp_runs(path, subject, session, detector, seen):
     """BNCI 013-2015, internal benchmark. MATLAB positions start at one."""
-    from scipy.io import loadmat
+    from scipy.io import loadmat  # type: ignore[import-untyped]
 
     mat = loadmat(path, variable_names=["run"], squeeze_me=True, struct_as_record=False)
     if "run" not in mat or np.shape(mat["run"]) != (10,):
@@ -116,7 +117,7 @@ def _epochs(detector, runs, marker):
 
 
 def _errp(root: Path) -> Iterator[Fitted]:
-    seen = set()
+    seen: set[bytes] = set()
     for subject in range(1, 7):
         detector = ErrPDetector()
         train, test = (root / f"Subject{subject:02d}_s{s}.mat" for s in (1, 2))
@@ -130,7 +131,8 @@ def _errp(root: Path) -> Iterator[Fitted]:
                      _epochs(detector, runs[-1:], "ai_action"), cal_y)
         del runs
         held = _errp_runs(test, subject, 2, detector, seen)
-        yield Fitted(detector, len(fit_y), len(cal_y), held)
+        # V1's writable channels: Sequence[str] is invariant. Replay only reads the tuple.
+        yield Fitted(cast(Detector, detector), len(fit_y), len(cal_y), held)
 
 
 def _p300_run(path, seen, channels=None) -> Run:
@@ -197,7 +199,7 @@ def _study_files(root: Path):
 
 
 def _p300(root: Path) -> Iterator[Fitted]:
-    seen = set()
+    seen: set[bytes] = set()
     for train, test in _study_files(root):
         first = _p300_run(train[0], seen)
         detector = P300Detector(first.channels, first.fs, window=_P300_WINDOW)
@@ -210,7 +212,8 @@ def _p300(root: Path) -> Iterator[Fitted]:
         cal = _p300_run(train[-1], seen, detector.channels)
         detector.calibrate(_features(detector, cal), np.asarray(cal.labels))
         held = [_p300_run(path, seen, detector.channels) for path in test]
-        yield Fitted(detector, len(labels), len(cal.labels), held)
+        # P300 also exposes a tuple for the read-only use of v1 channels in replay.
+        yield Fitted(cast(Detector, detector), len(labels), len(cal.labels), held)
 
 
 def sessions(root: Path, dataset: str) -> Iterator[Fitted]:

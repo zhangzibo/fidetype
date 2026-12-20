@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import threading
 from types import SimpleNamespace
+from typing import Any
 from uuid import uuid4
 
 from fidetype.ghost.io.privacy import Consent, NOTICE
@@ -25,7 +26,7 @@ def local_lsl():
     if not cfg.is_file():
         raise RuntimeError("missing local LSL configuration")
     os.environ["LSLAPICFG"] = str(cfg)
-    import pylsl
+    import pylsl  # type: ignore[import-not-found]
     return pylsl
 
 
@@ -85,6 +86,7 @@ class Bridge:
         """One feature group or a marker name only. Never forward text or images."""
         if not isinstance(message, str) or len(message) > 512:
             raise ValueError("invalid message")
+        group: dict[str, list[Any]]
         if message in MARKERS:
             self.consent.require(MARKERS[message])
             group = {"marker": [message]}
@@ -110,8 +112,8 @@ class Bridge:
 
 
 def main():
-    from websockets.sync.client import connect
-    from websockets.sync.server import serve
+    from websockets.sync.client import connect  # type: ignore[import-not-found]
+    from websockets.sync.server import serve  # type: ignore[import-not-found]
 
     parser = argparse.ArgumentParser(description=NOTICE)
     parser.add_argument("--model", type=Path, help="explicit live capture with local face model")

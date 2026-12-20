@@ -83,6 +83,13 @@ Order inside the lane: X1 through X4 precede X5. Complete X6 through X9 in order
 
 ## Contract change requests
 
+### X13 detector type checks for the Claude lane
+
+The pinned package checker reports nine additional diagnostics outside
+the engineering lane. Can the detector owner resolve the five in
+`emg_confirm.py`, three in `p300.py` and one in `errp.py`? The Codex
+lane left the detector files and contract v1 unchanged.
+
 ### X12 recall protocol questions before a real session
 
 These questions concern the [recall protocol](ghost-recall-test-protocol.md).
@@ -119,5 +126,5 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | X10 | Codex | done (2026-12-20) |
 | X11 | Codex | done (2026-12-20) |
 | X12 | Codex | done (2026-12-20) |
-| X13 | Codex | in progress (hosted checks pending) |
+| X13 | Codex | in progress. Ghost, tools, Rust and MNE passed. [Windows shortcut fixture failed](https://github.com/zhangzibo/fidetype/actions/runs/50652028254/job/156295523125). |
 | X14 | Codex | done (2026-12-20) |

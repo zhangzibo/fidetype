@@ -73,7 +73,7 @@ def compare(people, *, seed=42, draws=5000):
     wrong = mandatory = mandatory_wrong = 0
     optional = np.zeros(len(BUDGETS), dtype=np.int64)
     # Each method collects one vector of wrong automatic counts per person.
-    counts = {}
+    counts: dict[str, list[np.ndarray]] = {}
     for person in people:
         labels = person.get("wrong")
         if not isinstance(labels, list) or not labels or any(type(y) is not bool for y in labels):
@@ -103,7 +103,7 @@ def compare(people, *, seed=42, draws=5000):
 
     total = sum(sizes)
     n = len(people)
-    counts = {name: np.stack(vectors) for name, vectors in counts.items()}
+    matrices = {name: np.stack(vectors) for name, vectors in counts.items()}
     # Resample people once. Recompute the pooled denominator in every draw
     # because different people can contribute different numbers of previews.
     resamples = np.random.default_rng(bootstrap_seed).integers(n, size=(draws, n))
@@ -116,7 +116,7 @@ def compare(people, *, seed=42, draws=5000):
         held = mandatory + int(optional[i])
         conditions = {}
         sampled = {}
-        for name, vectors in counts.items():
+        for name, vectors in matrices.items():
             per_person = vectors[:, i]
             missed = int(per_person.sum())
             sampled[name] = per_person[resamples].sum(axis=1)

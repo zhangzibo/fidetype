@@ -57,7 +57,7 @@ class Firewall:
         self._busy = Lock()
 
     def _decide(self, name, argument, risk) -> Decision:
-        fallback = "block" if risk == "irreversible" else "confirm"
+        fallback: Decision = "block" if risk == "irreversible" else "confirm"
         try:
             if self._preview(name, argument) is not True:
                 return fallback

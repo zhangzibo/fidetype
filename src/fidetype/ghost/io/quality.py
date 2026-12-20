@@ -77,7 +77,7 @@ def _mains(centered: np.ndarray, fs: float) -> bool:
     return False
 
 
-def check_quality(epoch: Epoch, *, timestamps: Sequence[float] | None = None,
+def check_quality(epoch: Epoch, *, timestamps: Sequence[float] | np.ndarray | None = None,
                   required_channels: Sequence[str] = (),
                   window: tuple[float, float] | None = None) -> str | None:
     """Return a fault code or None. Supply one LSL timestamp per sample.

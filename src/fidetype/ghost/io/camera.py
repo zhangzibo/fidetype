@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from fidetype.ghost.io.privacy import Consent
 
 if TYPE_CHECKING:
-    from mediapipe.tasks.python.components.containers.landmark import NormalizedLandmark
+    from mediapipe.tasks.python.components.containers.landmark import NormalizedLandmark  # type: ignore[import-not-found]
 
 
 def _local_model(path: Path) -> Path:
@@ -37,8 +37,8 @@ def camera_frames(
         raise ValueError("expected a nonnegative camera index")
     model = _local_model(model_path)
 
-    import cv2
-    import mediapipe as mp
+    import cv2  # type: ignore[import-not-found]
+    import mediapipe as mp  # type: ignore[import-not-found]
 
     vision = mp.tasks.vision
     options = vision.FaceLandmarkerOptions(

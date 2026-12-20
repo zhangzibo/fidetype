@@ -33,7 +33,7 @@ def _playback_prefix(
 ) -> tuple[list[float], list[tuple[int, str]]]:
     # BrainFlow overwrites recorded markers with its live marker queue. Keep
     # their original indices and verify alignment against old_timestamps.
-    stamps = []
+    stamps: list[float] = []
     markers = []
     # Check through the acquisition deadline, including a lookahead because
     # stop_stream waits for the native reader's current inter-sample sleep.
@@ -89,7 +89,7 @@ def _collect(board, playback: bool, capacity: int, limit: int, seconds: float) -
 def _capture(
     path: Path | None, master_id: int, seconds: float
 ) -> tuple[np.ndarray, dict, list[tuple[int, str]]]:
-    from brainflow.board_shim import BoardIds, BoardShim, BrainFlowInputParams
+    from brainflow.board_shim import BoardIds, BoardShim, BrainFlowInputParams  # type: ignore[import-not-found]
 
     if type(seconds) not in (int, float) or not 0 < seconds <= 30:
         raise ValueError("seconds must be in (0, 30]")
@@ -159,7 +159,7 @@ def board_recording(path: Path | None = None, *, master_id: int = -1, seconds: f
 
 def synthetic_replay(seconds: float = 2.0) -> Recording:
     """Generate a temporary BrainFlow recording and read it once through playback."""
-    from brainflow.data_filter import DataFilter
+    from brainflow.data_filter import DataFilter  # type: ignore[import-not-found]
 
     samples, _, _ = _capture(None, -1, seconds)
     try:
