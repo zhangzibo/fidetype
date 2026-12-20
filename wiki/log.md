@@ -1573,3 +1573,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - [Eye-BCI P300 4-letter](entities/eye-bci-p300-speller-dataset.md) (Zenodo 18980192, CC0, no login, 35.16 GB): licence and size confirmed on the record; download running, Zenodo MD5 checked at the end. New total 40.45 GB (limit 50 GB).
 - Findings: Study H machine errors = `SelectedTarget` (set 0.69 s after `DisplayResults` onset) ≠ prior `CurrentTarget`. Study C: `FakeFeedback` equals the target, while `SelectedTarget` differs; read the study paper before labelling errors. ds006593 EEG BIDS files have no LSL time stamps (eye file has); align by recording start.
 - [Provenance file](../experiments/2026-12-19-ghost-datasets/provenance.json) extended (4 entries + `c6_download`); smoke loaders added; 4 entity pages and index rows added.
+
+## [2026-12-20] query | Ghost deciding experiment (C6)
+
+- Card C6 (P21-11). Pre-registered and frozen first ([prereg](../experiments/2026-12-20-ghost-deciding/prereg.md), SHA-256 `5b58a4e8…`); `run.py` refuses to run if the prereg changes. Models A (machine / stimulus), B (+ eyes), C (+ EEG); nulls artefact-only, shuffled, pre-event. Results: [ghost deciding results](questions/ghost-deciding-results.md).
+- Stage 1, bigP3BCI Study H (16 people, 1,926 online selections, 232 errors, LOPO): AUC A 0.665, B 0.896, C 0.895; C − B −0.0011 (CI −0.0020 to −0.0001): **FAIL**. Post-hoc: no detectable ErrP at any anchor (EEG-only AUC 0.48–0.58).
+- Stage 2, ds006593 (6 of 21 people pass the pre-specified sync check; eye stream lags EEG by about 0.58 s): AUC A 0.583, B 0.994, C 0.994; C − B −0.0002 (CI −0.0008 to +0.0004): **FAIL**. Dry EEG alone adds +0.172 over stimulus features. Post-hoc all 21 people at a fixed lag: same verdict.
+- Stage 3 (Eye-BCI, ≥ 2 sessions): pending download and a parse-only amendment. Study C not used (feedback rule unconfirmed).
+- Meaning: on overt-attention screen tasks, eyes + machine are enough; the layer ships eye-first with EEG optional. ErrP-beyond-eyes stays untested (no ErrP in Study H); own data (P21-18) is the real test.

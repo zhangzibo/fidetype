@@ -1,0 +1,135 @@
+---
+title: Ghost deciding experiment results (C6)
+type: question
+tags: [ghost-layer, deciding-experiment, eeg, eye-tracking, errp, p300, nulls, bigp3bci, ds006593]
+sources: []
+updated: 2026-12-20
+---
+
+# Ghost deciding experiment: results (card C6, P21-11)
+
+**Question.** Does EEG add information beyond (A) the machine's own confidence and (B) eye features, when we detect (i) machine errors and (ii) target events? Design and rules: [pre-registration](../../experiments/2026-12-20-ghost-deciding/prereg.md) (frozen, SHA-256 `5b58a4e8…`, [freeze.json](../../experiments/2026-12-20-ghost-deciding/freeze.json)). Numbers: [aggregate.json](../../experiments/2026-12-20-ghost-deciding/results/aggregate.json), post-hoc checks: [diagnostics.json](../../experiments/2026-12-20-ghost-deciding/results/diagnostics.json).
+
+## Short answer
+
+| Stage | Data | H1 verdict | AUC A | AUC B | AUC C | C − B (95 % CI) |
+|---|---|---|---|---|---|---|
+| 1. Machine errors | [bigP3BCI Study H](../entities/bigp3bci-study-h-dataset.md), 16 people, 1,926 online selections, 232 errors (12.0 %) | **FAIL** | 0.665 | 0.896 | 0.895 | −0.0011 (−0.0020 to −0.0001) |
+| 2. Target events | [ds006593](../entities/ds006593-cbci-matrix-multimodal-dataset.md), 6 of 21 people pass the sync check, 6,000 flashes, 540 targets | **FAIL** | 0.583 | 0.994 | 0.994 | −0.0002 (−0.0008 to +0.0004) |
+| 3. Two or more sessions | [Eye-BCI P300 4-letter](../entities/eye-bci-p300-speller-dataset.md) | **pending** | — | — | — | — |
+
+**On these public overt-attention tasks, EEG showed no measurable gain beyond eyes + machine. Neither stage could show one.** The two stages fail for different reasons:
+- **Stage 1 FAIL = error signal not detectable in this set.** It does not mean "an error signal adds nothing to eyes". Eyes + machine already reach AUC 0.896, and the EEG has almost no error signal. EEG adds nothing even over the machine alone (A + EEG − A = −0.0024). Post-hoc checks find no ErrP at any time anchor (EEG-only AUC 0.48 to 0.58).
+- **Stage 2 FAIL = ceiling result.** The dry EEG has a real target signal. It adds +0.172 AUC over the stimulus features alone (A + EEG vs A, CI 0.068 to 0.238). But gaze alone is almost perfect (AUC 0.994), so the EEG has at most 0.006 AUC of room.
+- **"Ship eye-first"** is the engineering default for screen tasks where the person looks at the item that matters. Whether EEG adds value stays open for the own recording, with feedback that matters to the user.
+
+**Review.** Independent review on 2026-12-20: no blockers. Stage 1 was reproduced byte-identical from the raw files. Model B uses only positions the system knows (the selected key in Stage 1, the flashed symbol in Stage 2), never the intended target. `run.py` was saved after the freeze (the prereg allows this) and is committed with this page. In `aggregate.json`, `runtime_s_last` = 0.0 comes from a Stage-3-only run.
+
+## Stage 1: machine errors (bigP3BCI Study H)
+
+Leave-one-person-out (LOPO) design. The pre-registered rule selected LOPO because some people have fewer than 8 errors (errors per person: 28, 22, 13, 21, 9, 15, 19, 4, 35, 1, 3, 8, 16, 6, 14, 18). One pooled AUC over all test rows. Intervals: 10,000 bootstrap draws over people.
+
+| Model | AUC (95 % CI) | ECE | Abstain rate | Balanced acc. of kept |
+|---|---|---|---|---|
+| A machine (rebuilt speller posterior, condition) | 0.665 (0.618–0.724) | 0.029 | 0.197 | 0.664 |
+| B = A + eyes | 0.896 (0.850–0.940) | 0.024 | 0.208 | 0.889 |
+| **C = B + ErrP EEG** | **0.895 (0.848–0.939)** | **0.023** | 0.206 | 0.889 |
+| A + EEG (secondary) | 0.663 (0.616–0.722) | 0.029 | 0.203 | 0.656 |
+| N1 B + artefact-only (T7/T8, EMG power) | 0.897 | 0.028 | 0.214 | 0.894 |
+| N2 B + shuffled-label EEG | 0.895 | 0.027 | 0.208 | 0.891 |
+| N3 B + pre-feedback EEG | 0.895 | 0.026 | 0.214 | 0.889 |
+
+| Contrast | Difference | 95 % CI |
+|---|---|---|
+| **C − B (H1)** | **−0.0011** | **−0.0020 to −0.0001** |
+| C − N1 | −0.0015 | −0.0031 to 0.0000 |
+| C − N2 | +0.0002 | −0.0018 to +0.0023 |
+| C − N3 | +0.0003 | −0.0016 to +0.0031 |
+| B − A | +0.231 | +0.169 to +0.287 |
+| A + EEG − A | −0.0024 | −0.0063 to +0.0010 |
+
+- Secondary, `CBGazeNo` rows only (the online speller used EEG only; 492 selections, 75 errors): A 0.643, B 0.967, C 0.965; C − B −0.0022 (−0.0076 to +0.0002). Also FAIL.
+- Calibration of C is good (ECE 0.023), but the gain over B is zero.
+
+**Post-hoc diagnostics (not pre-registered; the verdict stays the same).**
+
+| Check | Result |
+|---|---|
+| ErrP block alone, LOPO | pooled AUC 0.527; mean per-person AUC 0.536 |
+| ErrP block alone, within person (12 people with ≥ 8 errors) | mean AUC 0.520 |
+| Window start relative to the `DisplayResults` edge: −0.5, 0, +0.35, +0.69 (pre-registered), +1.0, +1.5, +2.0 s | LOPO AUC 0.49 to 0.55; within-person 0.52 to 0.58. No anchor shows an ErrP |
+| Error-minus-correct t-values over people (7 ch × 8 bins) | max |t| = 3.58. Weak; no clear Ne / Pe shape |
+| Same EEG files, flash-locked P300 (inside model A) | present: A reaches 0.665 from it |
+
+| Grand average, error minus correct (1–10 Hz, 15 people with ≥ 3 errors); independent reviewer diagnostic, post-hoc | Fz −2.7 µV (t −2.3) and Cz −2.5 µV (t −2.1) at 300–400 ms; second dip at 1.0–1.1 s; no positive Pe |
+| A-priori Fz/Cz 250–450 ms amplitude alone; independent reviewer diagnostic, post-hoc | mean per-person AUC 0.56 |
+
+So the EEG data are valid (the P300 is there), but this set shows no usable feedback-locked ErrP. Possible causes, most likely first:
+1. **Errors had no consequence in Study H.** After an error, the next target is Backspace 0 % of the time and the same letter 0.9 % of the time. The speller moves on. So participants had little reason to watch the feedback.
+2. The feedback is a small character on the text line.
+3. Pooled LOPO training.
+4. No FCz electrode. This is a weak cause: Fz and Cz are present.
+
+Study H cannot show whether an ErrP would add to eyes, because the ErrP itself is not detectable here.
+
+The C − B interval lies wholly below 0. The extra EEG block slightly hurts: 56 features against about 170 training errors per fold. The verdict is still FAIL under the rule.
+
+## Stage 2: target events (ds006593)
+
+Within-person design, 5 folds by inquiry. Mean of per-person AUCs. Bootstrap over people.
+
+**Sync check (pre-specified).** Eye data were aligned by recording start and then checked by cross-correlating F7 − F8 with horizontal gaze. **6 of 21 people pass** (S001, S002, S005, S008, S010, S021). For them the eye stream starts 0.567–0.617 s after the EEG (median 0.575 s, median |r| 0.25). So pure start alignment is off by about 0.58 s. In the 15 people who fail, one half of the run often shows the same ~0.58 s lag, but the other half has no clear peak (weak signal in the dry EEG).
+
+| Model | Mean AUC (95 % CI) | ECE | Abstain rate | Balanced acc. of kept |
+|---|---|---|---|---|
+| A stimulus (position in inquiry, time) | 0.583 (0.571–0.594) | 0.008 | 0.201 | 0.567 |
+| B = A + gaze on the flashed symbol, pupil | 0.994 (0.985–0.999) | 0.008 | 0.202 | 0.991 |
+| **C = B + P300 EEG** | **0.994 (0.985–0.999)** | **0.007** | 0.202 | 0.993 |
+| A + EEG (secondary) | 0.755 (0.660–0.818) | 0.015 | 0.201 | 0.736 |
+| N1 artefact-only (Fp1, Fp2, F7, F8) | 0.994 | 0.008 | 0.203 | 0.991 |
+| N2 shuffled | 0.994 | 0.008 | 0.203 | 0.991 |
+| N3 pre-event | 0.994 | 0.009 | 0.200 | 0.991 |
+
+| Contrast | Difference | 95 % CI | People with C better |
+|---|---|---|---|
+| **C − B (H1)** | **−0.0002** | **−0.0008 to +0.0004** | 1 of 6 |
+| C − N1 | −0.0002 | −0.0007 to +0.0003 | 3 of 6 |
+| C − N2 | −0.0002 | −0.0008 to +0.0003 | 3 of 6 |
+| C − N3 | +0.0002 | −0.0005 to +0.0008 | 4 of 6 |
+| B − A | +0.411 | +0.398 to +0.426 | 6 of 6 |
+| A + EEG − A | +0.172 | +0.068 to +0.238 | 5 of 6 |
+| log-loss C − B | +0.0004 | −0.0031 to +0.0049 | — |
+
+**Post-hoc sensitivity (not pre-registered):** all 21 people with one fixed lag of 0.575 s. B 0.992, C 0.992; C − B +0.0003 (−0.0004 to +0.0013); A + EEG − A +0.113 (+0.066 to +0.158). Same verdict.
+
+The sync exclusions do not bias the verdict. Gaze stays on the target for the whole inquiry, so B hardly depends on the lag. The EEG block uses EEG-file events only. The fixed-lag run on all 21 people agrees. The exclusions cost power only, so a better sync method is not expected to change the answer.
+
+A is above 0.5 (0.583) because the target position in an inquiry is not uniform. The machine score that knows the target is excluded by design.
+
+## Stage 3: pending
+
+The Eye-BCI download is not finished (no `DONE` in `<bci-data>/raw/ghost-c6.download.log`; 3 of 31 zips at run time). The design is pre-registered (prereg section 8). Still needed: a dated, parse-only amendment for the file format. Then run:
+
+```
+OMP_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 \
+    .venv/Scripts/python.exe -I experiments/2026-12-20-ghost-deciding/run.py --stage 3
+```
+
+`run.py --stage 3` reports `pending` until then. Study C was not used: its feedback rule (`FakeFeedback`) is not yet confirmed from the study paper.
+
+## What it means for the ghost layer
+
+> **Our take:** neither stage could show an EEG gain. Stage 1 had no detectable error signal to add. Stage 2 had at most 0.006 AUC of room above B (B = 0.994, a ceiling). This does not show that EEG is useless: in Stage 2, EEG alone added +0.172 AUC over A. As an engineering default for screen tasks where the person looks at the item that matters, the layer should ship **webcam/eye-first, with EEG as an optional plug-in**, as P21-18 already plans for a FAIL. Whether EEG adds value stays open for the own recording, with feedback that matters to the user. That fits the main research finding of [P21](roadmap-standard.md#p21-11-deciding-experiment-on-public-data-ai-vs-ai--body-vs-ai--body--eeg): eye features alone can equal EEG + eye.
+
+> **Our take:** two open doors remain. (1) EEG does carry target information on its own (dry EEG: +0.17 AUC over stimulus features). It may help where gaze is not informative: covert attention, items outside the fixation, or no eye tracker. These public tasks cannot test that. (2) For errors, Study H has no detectable ErrP. So "ErrP adds to eyes" is untested, not refuted. The [C2 ErrP result](ghost-errp-results.md) (BNCI, non-commercial licence, no eye data) shows that a clean ErrP exists in a better-suited set. An own recording (P21-18) with FCz, clear feedback and an eye tracker is the real test.
+
+## Limits
+
+- Overt-attention speller tasks only. In both tasks the person looks at the target, so B is close to the ceiling. The result does not cover free desktop work.
+- One session per person in Stages 1 and 2. Intervals are over people (16 and 6), not sessions. The "≥ 2 sessions" rule of P21-11 waits for Stage 3.
+- Stage 2 primary analysis has only 6 people (sync check). The fixed-lag sensitivity run on 21 people agrees.
+- Study H: 16 EEG channels, no FCz or EOG; the artefact-only null uses T7/T8 and EMG-band power as a proxy. In the gaze-fusion conditions, the online speller itself uses gaze, so B and the machine overlap. The `CBGazeNo`-only analysis (EEG-only speller) gives the same answer.
+- Model A for Stage 1 is a rebuilt speller classifier, not the original online classifier score.
+- Pre-freeze exploration (listed in prereg section 10) looked at Study H error counts and at two ds006593 sync traces. The thresholds of the sync check were set after those two people.
+
+Related: [C6 dataset options](ghost-c6-dataset-options.md) · [ghost ErrP results](ghost-errp-results.md) · [ghost P300 results](ghost-p300-results.md) · [work split](ghost-layer-work-split.md)

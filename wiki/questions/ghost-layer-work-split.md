@@ -104,7 +104,7 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | C3 | Claude | done (2026-12-19): PASS 5/5, AUC 0.84 |
 | C4 | Claude | done (2026-12-19): FAIL on held-out people (false-confirm 0.59); reviewed, genuine |
 | C5 | Claude | todo (waits on STEW, owner login) |
-| C6 | Claude | todo (datasets downloading; see ghost-c6-dataset-options.md) |
+| C6 | Claude | Stages 1-2 done (2026-12-20): FAIL, EEG adds nothing over eyes + machine on screen tasks (no error signal in Study H; ceiling in ds006593); reviewed. Stage 3 pending download |
 | C7 | Claude | todo |
 | C8 | Claude | done (2026-12-19) |
 | X1 | Codex | done (2026-12-19) |
