@@ -1,0 +1,14 @@
+{
+ "frozen": "2026-12-20",
+ "sha256": {
+  "prereg.md": "c53aa5357ab1dcf7e6a47762dc1122c48ca55478baddbbd354dbc268fcb1daa2"
+ },
+ "parent_sha256": {
+  "../2026-12-20-ghost-workload/prereg.md": "954fefdfc5ee115d283a4c7290111e1263ae2fef4ce22a246dd0215d21ae0e4e"
+ },
+ "data_sha256": {
+  "STEW Dataset.zip": "539aeb2c307b267548278638b2fcba16b205ce107775b7dd5b88f639367bee1d"
+ },
+ "note": "C5b prereg frozen after the C5 result and before any C5b null; run.py written after the freeze",
+ "amendments": []
+}
