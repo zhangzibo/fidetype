@@ -23,7 +23,7 @@ values. The wrapper itself does not print or save a log.
 | 4 planted mistakes | 1 | 1 | 2 |
 | 9 total | 3 | 3 | 3 |
 
-One wrong draft ran because its scripted error probability was only 0.03.
+The missed mistake was a weak scripted error signal. Its probability of 0.03 fell below the undoable draft’s 0.10 confirmation threshold.
 Confirmation holds the call. The demo never assumes a person corrected it.
 These counts exercise the code and give no evidence of detector accuracy
 or safety for live use.
