@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 55 in progress, 52 to do, 78 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (167 of 213). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 55 in progress, 47 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (161 of 207). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -275,18 +275,13 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| [P21-02](roadmap-standard.md#p21-02-state-event-schema-in-the-stream-format) | State-event schema in the stream format (state, probability, abstain, source sensors, window, provenance) |
-| [P21-03](roadmap-standard.md#p21-03-privacy-defaults-and-data-flow-page) | Privacy defaults and data-flow page (local only, opt-in per signal, delete-all, no emotion outputs) |
 | [P21-04](roadmap-standard.md#p21-04-phase-0-datasets-download-and-licence-notes) | Phase 0 datasets: download and licence notes |
-| [P21-05](roadmap-standard.md#p21-05-webcam-gaze-blink-and-face-bridge-into-lsl-with-an-ai-action-marker-stream) | Webcam gaze, blink and face bridge into LSL, with an AI-action marker stream |
-| [P21-06](roadmap-standard.md#p21-06-brainflow-synthetic-and-playback-pipeline-end-to-end) | BrainFlow synthetic and playback pipeline end to end (markers -> epochs -> state events -> guard) |
 | [P21-07](roadmap-standard.md#p21-07-errp-detector-error-while-watching-an-ai-act) | ErrP detector: error while watching an AI act (calibrated, with abstention and null controls) |
 | [P21-08](roadmap-standard.md#p21-08-p300-surprise-detector) | P300 surprise detector (bigP3BCI, with a consumer-site 4-channel subset) |
 | [P21-09](roadmap-standard.md#p21-09-emg-yes-and-micro-gesture-detector-into-the-trust-guard) | EMG "yes" and micro-gesture detector as a confirm channel for the trust guard |
 | [P21-10](roadmap-standard.md#p21-10-workload-baseline-with-artefact-only-controls) | Workload baseline with artefact-only controls (STEW) |
 | [P21-11](roadmap-standard.md#p21-11-deciding-experiment-on-public-data-ai-vs-ai--body-vs-ai--body--eeg) | Deciding experiment on public data: AI vs AI + body vs AI + body + EEG |
 | [P21-12](roadmap-standard.md#p21-12-per-signal-calibration-report) | Per-signal calibration report (reliability curve, calibration error, abstain rate, null result) |
-| [P21-13](roadmap-standard.md#p21-13-webcam-only-demo-brain-indexed-work-log-v0) | Webcam-only demo: brain-indexed work log v0 |
 | [P21-14](roadmap-standard.md#p21-14-recall-test-design-for-the-work-log) | Recall test design for the work log (vs record-everything + LLM search and gaze-only) |
 | [P21-17](roadmap-standard.md#p21-17-self-recording-protocol-owner-only) | Self-recording protocol (owner only) |
 | [P21-23](roadmap-standard.md#p21-23-person-model-across-sensors) | Person model across sensors (EEG, EMG, gaze, behaviour) |
@@ -398,7 +393,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | P12-07 | Tests with real assistive devices (wheelchair, robot arm) and users |
 | [P12-08](roadmap-standard.md#p12-08-certified-accidental-click-rate) | Certified accidental-click rate for an intracortical click decoder, with its cost in bits per second (open gap 211) |
-| [P12-10](roadmap-standard.md#p12-10-owner-clearance-for-eegmmi-access) | Owner clearance for EEGMMI access |
 
 ### P13: Public benchmark hub
 

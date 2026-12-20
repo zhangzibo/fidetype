@@ -2965,7 +2965,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 
 #### P12-10 Owner clearance for EEGMMI access
 - **Gap:** 549 of the [open-gap list](open-gaps.md). Parent: P12-09.
-- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Status:** `done` (2026-12-20). The owner closed it. EEGMMI is open on PhysioNet and needs no login. It was downloaded for ghost card C1.
 - **Done when:** The owner clears access to EEGMMI for the proposed confirmation test.
 
 ## P13. Public benchmark hub (added 2026-11-11)
@@ -6340,7 +6340,7 @@ Current depth and showcase queue, in order:
 ### Deliverables
 | ID | Item | Depends on | Lane | Status |
 |---|---|---|---|---|
-| **P21-01** | Competitors in full text and a differentiation note | none | depth | todo |
+| **P21-01** | Competitors in full text and a differentiation note | none | depth | done |
 | **P21-02** | State-event schema in the stream format | P21-01 | breadth | todo |
 | **P21-03** | Privacy defaults and data-flow page | P21-02, P8-20 | breadth | todo |
 | **P21-04** | Phase 0 datasets: download and licence notes | none | breadth | todo |
@@ -6367,7 +6367,7 @@ Current depth and showcase queue, in order:
 | **P21-25** | Augmented-mind app with an end-task benefit test | P21-11 or P21-18 result | depth | todo |
 
 #### P21-01 Competitors in full text and a differentiation note
-- **Status:** `todo`. Phase 0.
+- **Status:** `done` (2026-12-19).
 - **Goal:** know exactly what NeuroSkill (MIT, 2026), Memento (Ghosh et al., UMAP 2025), Gaze Archive (2025) and NeuroChat (2025) claim and measure. Also read Gorenshtein 2026 and Tai 2026 (gate outside the LLM).
 - **Plan:** read each full text (abstracts only so far). Write a source page for each. Record licences (NeuroSkill code GPLv3: do not copy).
 - **Done when:** each paper has a source page from the full text, and one question page lists the claims Fidetype can make and the claims it cannot make (for example, not "first brain-aware assistant").

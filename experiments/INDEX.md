@@ -2,7 +2,7 @@
 
 # Experiments index
 
-234 experiment folders, newest first: 201 done, 5 superseded, 28 no results. The rules for experiments are in [README.md](README.md). A plain summary of the results is in [RESEARCH.md](../RESEARCH.md).
+240 experiment folders, newest first: 205 done, 5 superseded, 30 no results. The rules for experiments are in [README.md](README.md). A plain summary of the results is in [RESEARCH.md](../RESEARCH.md).
 
 | Column | Meaning |
 |---|---|
@@ -13,6 +13,12 @@
 
 | Folder | Date | Title | Status | Headline | Cited by |
 |---|---|---|---|---|---|
+| [2026-12-20-ghost-deciding](2026-12-20-ghost-deciding/prereg.md) | 2026-12-20 | Pre-registration: the ghost deciding experiment (card C6, P21-11) | done | In speller tasks the person looks at the target. So the eye arm B may explain most of the signal. A result here speaks to overt-attention… | — |
+| [2026-12-20-ghost-calibration-report](2026-12-20-ghost-calibration-report/) | 2026-12-20 | 2026-12-20-ghost-calibration-report | no results | (code only) | — |
+| [2026-12-19-ghost-p300](2026-12-19-ghost-p300/prereg.md) | 2026-12-19 | Pre-registration: P300 "surprise" detector on bigP3BCI Study A (card C3, P21-08) | done | Written 2026-12-19, before any detector was fitted on real data. The SHA-256 of this file is frozen in `freeze.json` before `run.py` runs… | src 1 |
+| [2026-12-19-ghost-errp](2026-12-19-ghost-errp/prereg.md) | 2026-12-19 | P21-07 (card C2): ErrP "error" detector on BNCI 013-2015 (pre-registration) | done | Channels, window, features, λ, abstain rule, splits, metrics and the pass rule are fixed here. Any change needs a dated amendment before a… | — |
+| [2026-12-19-ghost-emg-confirm](2026-12-19-ghost-emg-confirm/prereg.md) | 2026-12-19 | Pre-registration: EMG "confirm" detector on the Toronto sEMG typing set (card C4, P21-09) | done | Written 2026-12-19, before any detector was fitted on real EMG. Before writing it we looked only at the file layout, channel names, sample… | src 1 |
+| [2026-12-19-ghost-datasets](2026-12-19-ghost-datasets/) | 2026-12-19 | 2026-12-19-ghost-datasets | no results | (code only) | — |
 | [2026-12-18-p19-22-podcast-surprise](2026-12-18-p19-22-podcast-surprise/results.md) | 2026-12-18 | P19-22 results: word-surprise pilot on Podcast ECoG | done | By the pre-registered reading (section 7): [text] | — |
 | [2026-12-18-p19-20-emg-second-dataset](2026-12-18-p19-20-emg-second-dataset/data-check.md) | 2026-12-18 | P19-20: a second person or data set for the face-EMG path (data check) | no results | Date 2026-12-18. Roadmap item P19-20 (gap 541). Web search and host pages only; nothing downloaded. | — |
 | [2026-12-18-p19-19-front-end](2026-12-18-p19-19-front-end/results.md) | 2026-12-18 | P19-19 results: a stronger Gaddy front end by regularisation, on a new held-out set | done | Short answer: Stronger regularisation gives a lower phoneme error rate on H. The selected arm A2 has H PER 0.3648, against 0.3861 for the… | docs 1 |
