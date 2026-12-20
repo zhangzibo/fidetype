@@ -8,7 +8,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 ## Where we are (2026-12-19)
 
-The project is in a **planned pause**. The owner re-evaluates the direction. Do not start new work during the pause unless the owner asks.
+The project is in a **planned pause**. The owner chose the new direction on 2026-12-19: [the ghost layer](wiki/questions/north-star.md) (D-61). Do not start new work unless the owner asks.
 
 | Area | State |
 |---|---|
@@ -20,15 +20,9 @@ The project is in a **planned pause**. The owner re-evaluates the direction. Do 
 | GPU | Idle. |
 | Long-running jobs | None. Nothing to check, stop or resume. |
 
-## Candidate directions for the re-evaluation
+## Direction chosen: the ghost layer (D-61)
 
-These are options only. The owner has not decided. Do not start any of them without the owner.
-
-| | Direction | Tracker items |
-|---|---|---|
-| (a) | Safe label-free self-teaching from daily use, with a guarantee. Also "did the user mean it" (intended against unintended output). | P19-03, P19-08, P19-25, P17-06, P17-07 |
-| (b) | A "truth meter" for generative brain decoding: how much of the output comes from the brain signal and how much from the generator. | P20-01, P20-02 |
-| (c) | The no-brain test on large LLMs: run the no-brain audit on decoders with a large language model back end. | (no item yet; see [docs/no-brain-audit.md](docs/no-brain-audit.md), [experiment](experiments/2026-12-10-no-brain-audit/)) |
+The owner chose the new north star on 2026-12-19: **the ghost layer**, an open layer that turns any body sensor into a few calibrated brain-state signals and learns each person over time. See [the north star](wiki/questions/north-star.md) and [D-61](wiki/questions/decision-queue.md#decided). The roadmap update is separate work.
 
 Other parked groups (owner start only): new GPU studies (P19-10 and the other D-53 runs, the P19-19 next step), stronger-decoder rows, outside-data rows (P19-20 needs the CSL-EMG data), PR and hosted-check rows, the P8-12 remainder, quiet-machine timing tests.
 

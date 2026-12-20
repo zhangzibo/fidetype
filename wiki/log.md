@@ -1504,3 +1504,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P19-21 and P19-07 done: frozen audit results f616a8f7 on six data sets, including the measured T15 audit. Manuscript 8686dc9f; fixes becfffbe.
 - P2-24 done (1ea1b254). P18-10 done (525f3e18, 32eda75a; tests run 50513910653 passed). P8-12 partial (038f0873), open.
 - Gaps 281, 518, 525, 540 and 542 closed. Publishing prepared (adcd8cea, 0f1d29e6, 39d2dca3); owner publishes 2026-12-19, then a planned pause.
+
+## [2026-12-19] query | North star becomes the ghost layer (D-61)
+
+- Rewrote [north star](questions/north-star.md) around the ghost layer: one-line idea, layer diagram, six components, the ladder (rungs 1 to 5), what carries over, honest signal status, closest work, the deciding experiment (incremental AUC of EEG over AI + webcam, with nulls), compute and data, privacy defaults, wording rules.
+- The 2026-11-15 north star moved under "History" unchanged; its section anchors still resolve.
+- Added D-61 to the [decision queue](questions/decision-queue.md); preprint 1 on hold. Updated the [overview](overview.md) opening, the [index](index.md) entry and HANDOFF.
+- Inputs: local briefings `references/briefings/2026-12-19-ghost-layer-components.md` and `2026-12-19-brain-to-agent-safety.md`.

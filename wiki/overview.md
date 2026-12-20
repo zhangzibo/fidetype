@@ -3,15 +3,18 @@ title: Overview — non-invasive brain-to-text, where things stand
 type: overview
 tags: [synthesis, north-star, frontier]
 sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, brain-to-text-25-copytask, card-2026-home-use, levin-cross-brain-transfer, ndt3, chen-falcon-h2-fewshot, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, best-speech-bci, nhn-neuromotor-hierarchy, banville2026-universal-brain-model, careil2026-brain-perception-decoder]
-updated: 2026-12-12
+updated: 2026-12-19
 ---
 
 # Overview
 
 *Synthesis based on 3 sources: [v1](sources/brain2qwerty-v1.md), [v2](sources/brain2qwerty-v2.md) and the [code](sources/brain2qwerty-code.md). It will be revised as more sources are ingested.*
 
-## North star (2026-11-15)
-The project now aims at a frontier that we did not find in BCI work: **a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth** ([north star](questions/north-star.md)). The moonshot: anyone puts on any sensor (implant, wristband, cap) and communicates at conversation speed within minutes; it improves every day; it provably never says what they did not mean.
+## North star (2026-12-19): the ghost layer
+Since 2026-12-19 ([D-61](questions/decision-queue.md#decided)) the north star is **the ghost layer**: an open layer that turns any body sensor into a few honest brain-state signals (attention, surprise, "this matters", error, confusion, "yes"), each with how sure it is, and that learns each person over time. Apps sit on top: searchable memory, a brain-aware assistant, agent control, and later inner voice and imagination. The language work below becomes one app on the layer, and its machinery (device input, decoders, trust guard, self-teaching, null controls) becomes the foundation. Details, the ladder and the deciding experiment: [north star](questions/north-star.md).
+
+## Previous north star (2026-11-15 to 2026-12-19)
+The project aimed at a frontier that we did not find in BCI work: **a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth** ([north star](questions/north-star.md)). The moonshot: anyone puts on any sensor (implant, wristband, cap) and communicates at conversation speed within minutes; it improves every day; it provably never says what they did not mean.
 
 | Pillar | Content | Novelty (prior-art study, abstract level) |
 |---|---|---|
