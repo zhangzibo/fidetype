@@ -106,7 +106,7 @@ None yet.
 | X6 | Codex | done (2026-12-19) |
 | X7 | Codex | done (2026-12-19) |
 | X8 | Codex | done (2026-12-20) |
-| X9 | Codex | todo |
+| X9 | Codex | done (2026-12-20) |
 | X10 | Codex | todo |
 | X11 | Codex | todo |
 | X12 | Codex | todo |
