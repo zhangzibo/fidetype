@@ -1534,3 +1534,17 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Not downloaded, owner action: [EEGEyeNet](entities/eegeyenet-dataset.md) (OSF data folders list 0 files; download link reported dead) and [STEW](entities/stew-dataset.md) (IEEE DataPort login).
 - New `experiments/2026-12-19-ghost-datasets/`: `provenance.json` (licence, commercial flag, NC set marked "internal benchmark only, never in shipped weights", files, checksums), `smoke_load.py` and `smoke_output.txt` (4 of 4 local sets load).
 - New entity pages: EEGMMI, BNCI 013-2015, EEGEyeNet, STEW. Updated: bigP3BCI (local subset), KT-sEMG (ghost card C4). Index rows added.
+
+## [2026-12-19] query | Ghost P300 "surprise" detector (C3)
+
+- Card C3 (P21-08). Pre-registered in `experiments/2026-12-19-ghost-p300/prereg.md`, SHA-256 frozen in `freeze.json` before the run; no amendments.
+- New detector `src/fidetype/ghost/detectors/p300.py` (`P300Detector`, state `"surprise"`): bin-mean features, shrinkage LDA, Platt scaling and abstain threshold on a separate calibration split. Synthetic tests in `tests/test_ghost_detectors_p300.py`.
+- Result PASS 5/5 on bigP3BCI Study A (13 people): within-subject single-trial AUC 0.843 [0.806, 0.880], ECE 0.022; midline 4 ch 0.737; Muse-proxy 4 ch 0.671, only 0.053 above the FP1/FP2 artefact-only null (0.617); shuffled and pre-stimulus nulls 0.501; k = 7 averaged AUC 0.981; LOSO 0.747.
+- New [results page](questions/ghost-p300-results.md); index row added.
+
+## [2026-12-19] query | Ghost ErrP "error" detector (C2)
+
+- Card C2 (P21-07). Pre-registered in `experiments/2026-12-19-ghost-errp/prereg.md`, SHA-256 frozen in `freeze.json` before the run; no amendments.
+- New detector `src/fidetype/ghost/detectors/errp.py` (`ErrPDetector`, state `"error"`, window 0-0.8 s, FCz/Cz cluster referenced to P9/P10): xDAWN + Riemannian tangent space + logistic regression (numpy/scipy only), Platt scaling and abstain band on a separate calibration split. New `detectors/__init__.py`. Synthetic tests in `tests/test_ghost_detectors_errp.py` (9).
+- Result PASS (internal benchmark, BNCI 013-2015 CC BY-NC-ND): AUC 0.8146 [0.7965, 0.8331] subject-specific (session 1 -> session 2), 0.7607 LOSO, 0.7958 generic; all three beat shuffled-label, eye-proxy and pre-marker nulls with non-overlapping CIs. No weights saved.
+- New [results page](questions/ghost-errp-results.md); index row added.

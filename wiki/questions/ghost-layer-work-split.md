@@ -81,7 +81,11 @@ None yet.
 | Card | Owner | Status |
 |---|---|---|
 | Contract v1 + tests | orchestrator | done (2026-12-19) |
-| C1–C8 | Claude | todo |
+| C1 | Claude | done (2026-12-19): 4 of 6 sets; EEGEyeNet link dead, STEW needs owner login |
+| C2 | Claude | done (2026-12-19): PASS, AUC 0.81 (internal benchmark) |
+| C3 | Claude | done (2026-12-19): PASS 5/5, AUC 0.84 |
+| C4–C7 | Claude | todo (C5 waits on STEW, C6 on an EEG + eye dataset) |
+| C8 | Claude | done (2026-12-19) |
 | X1 | Codex | done (2026-12-19) |
 | X2 | Codex | done (2026-12-19) |
 | X3 | Codex | done (2026-12-19) |
