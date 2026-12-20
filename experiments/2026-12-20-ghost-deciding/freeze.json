@@ -1,0 +1,6 @@
+{
+  "file": "prereg.md",
+  "sha256": "5b58a4e835603c280aa90fe2740a001d05c0a97bfdad762bf84825f8071c57b3",
+  "frozen_at": "2026-12-20T16:35:14Z",
+  "note": "Frozen before run.py fitted any model or read any test label. run.py refuses to run if prereg.md no longer matches. Pre-freeze exploration is listed in prereg.md section 10."
+}
