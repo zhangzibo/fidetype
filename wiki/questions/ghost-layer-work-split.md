@@ -111,4 +111,4 @@ None yet.
 | X11 | Codex | done (2026-12-20) |
 | X12 | Codex | todo |
 | X13 | Codex | todo |
-| X14 | Codex | todo |
+| X14 | Codex | done (2026-12-20) |
