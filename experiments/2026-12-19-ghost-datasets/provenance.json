@@ -202,8 +202,110 @@
       "cards": [
         "C5 (P21-10) workload"
       ]
+    },
+    {
+      "name": "OpenNeuro ds006593 (cBCI Matrix Multimodal)",
+      "entity_page": "wiki/entities/ds006593-cbci-matrix-multimodal-dataset.md",
+      "source": "https://openneuro.org/datasets/ds006593/versions/1.0.0",
+      "doi": "10.18112/openneuro.ds006593.v1.0.0",
+      "licence": "CC0",
+      "licence_checked": "dataset_description.json (License field), 2026-12-20",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "local (downloaded 2026-12-20)",
+      "path": "raw/ds006593/",
+      "files": 243,
+      "bytes": 646369679,
+      "checksums": {
+        "kind": "md5 per file = S3 ETag (single-part objects); manifest path\\tsize\\tmd5",
+        "list": "raw/ds006593.manifest.tsv",
+        "list_sha256": "d0b3a014df4e3c9b82209612206a4fa076767298fb044535ed727e51a658fb82",
+        "local_sha256_list": "raw/ds006593.sha256",
+        "local_sha256_list_sha256": "c6a9265571a918d995fab139265ed3670773fc929c5df019eb8fbf0b01bef279",
+        "verified": "2026-12-20: 243 of 243 files match S3 ETag md5 (raw/ghost-c6.download.log)"
+      },
+      "cards": [
+        "C6 (P21-11) deciding experiment, surprise / relevance arm (EEG + Tobii Pro Nano)"
+      ]
+    },
+    {
+      "name": "bigP3BCI Study H (eye tracker)",
+      "entity_page": "wiki/entities/bigp3bci-study-h-dataset.md",
+      "source": "https://physionet.org/content/bigp3bci/1.0.0/",
+      "doi": "10.13026/0byy-ry86",
+      "licence": "CC BY 4.0",
+      "licence_checked": "PhysioNet page, 2026-12-19",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "local (downloaded 2026-12-20)",
+      "path": "raw/bigp3bci/bigP3BCI-data/StudyH/",
+      "files": 372,
+      "bytes": 1544415224,
+      "checksums": {
+        "kind": "sha256 per file (PhysioNet SHA256SUMS.txt)",
+        "list": "raw/bigp3bci/studyH.sha256",
+        "list_sha256": "5fedf557e72385bb3d5ba6d60d5222496f1e7579aaee8e27740522f3c4b12ccf",
+        "verified": "2026-12-20: sha256sum -c of all 372 files: exit=0"
+      },
+      "cards": [
+        "C6 (P21-11) deciding experiment, error arm (online speller errors + Tobii Pro X2-30 gaze)"
+      ]
+    },
+    {
+      "name": "bigP3BCI Study C (ErrP)",
+      "entity_page": "wiki/entities/bigp3bci-study-c-dataset.md",
+      "source": "https://physionet.org/content/bigp3bci/1.0.0/",
+      "doi": "10.13026/0byy-ry86",
+      "licence": "CC BY 4.0",
+      "licence_checked": "PhysioNet page, 2026-12-19",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "local (downloaded 2026-12-20)",
+      "path": "raw/bigp3bci/bigP3BCI-data/StudyC/",
+      "files": 341,
+      "bytes": 3095212782,
+      "checksums": {
+        "kind": "sha256 per file (PhysioNet SHA256SUMS.txt)",
+        "list": "raw/bigp3bci/studyC.sha256",
+        "list_sha256": "717009e2700fabc6030f4f15ab23184a35044e0a085e81d217055e27f3698b81",
+        "verified": "2026-12-20: sha256sum -c of all 341 files: exit=0"
+      },
+      "cards": [
+        "C6 (P21-11) deciding experiment, optional error arm A vs C (no eye tracker)"
+      ]
+    },
+    {
+      "name": "Eye-BCI P300 Speller 4-letter (Zenodo re-host)",
+      "entity_page": "wiki/entities/eye-bci-p300-speller-dataset.md",
+      "source": "https://zenodo.org/records/18980192",
+      "doi": "10.5281/zenodo.18980192 (original Synapse 10.7303/syn64005218; paper 10.1038/s41597-025-04861-9)",
+      "licence": "CC0 1.0",
+      "licence_checked": "Zenodo record (license cc-zero) via API, 2026-12-20",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "downloading (started 2026-12-20; resumable script, see c6_download)",
+      "path": "raw/eye-bci-p300-4letter/zips/",
+      "files": 31,
+      "bytes": 35161219321,
+      "note": "bytes = all files of the record (31 zips + 2 small Python scripts that we do not download). S01 extracted without .avi to raw/eye-bci-p300-4letter/extracted/ for the smoke load.",
+      "checksums": {
+        "kind": "md5 per zip (Zenodo API); manifest file\\tsize\\tmd5\\turl",
+        "list": "raw/eye-bci-p300-4letter.manifest.tsv",
+        "list_sha256": "ac53a198ab10cec8377ed2a22e72b23c2b7d8efc784953929fcb06965a1c1496",
+        "verified": "pending: the download script checks all 31 md5 values after the last zip (raw/ghost-c6.download.log, line 'eye-bci verify')"
+      },
+      "cards": [
+        "C6 (P21-11) deciding experiment, surprise / relevance arm with session bootstrap (1-3 sessions per person)"
+      ]
     }
   ],
   "new_download_total_bytes": 9029490740,
-  "download_script": "<bci-data>/scripts/ghost-p0-download.sh (resumable); log <bci-data>/raw/ghost-p0.download.log"
+  "download_script": "<bci-data>/scripts/ghost-p0-download.sh (resumable); log <bci-data>/raw/ghost-p0.download.log",
+  "c6_download": {
+    "added": "2026-12-20",
+    "card": "C6 (P21-11)",
+    "new_download_total_bytes": 40447217006,
+    "limit_bytes": 50000000000,
+    "download_script": "<bci-data>/scripts/ghost-c6-download.sh (resumable); log <bci-data>/raw/ghost-c6.download.log; pid file <bci-data>/raw/ghost-c6.download.pid"
+  }
 }

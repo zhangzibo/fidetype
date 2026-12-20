@@ -32,5 +32,42 @@
   fs: 2000 Hz (dataset paper; the adapter uses row index / 2000)
   columns: 33 = Time + 32 [i1 1, i1 2, i1 3, i1 4, i1 5, i1 6, i1 7, i1 8, ...]
   first 2 s array: (4000, 32); est. rows in file: 1381308 (~691 s)
+== OpenNeuro ds006593 (cBCI Matrix Multimodal)
+  subjects: 21; EEG runs (.vhdr): 21; eye files: 21
+  file: <bci-data>/raw/ds006593/sub-S001/ses-01/eeg/sub-S001_ses-01_task-MatrixCalibration_run-01_eeg.vhdr
+  fs: 300.0 Hz; samples: 276083 (920.3 s)
+  channels: 19 [P3, C3, F3, Fz, F4, C4, P4, Cz, ...]; first 2 s array: (19, 600)
+  events.tsv: 2000 rows; target: 90; nontarget: 910; other rows (symbol shown): 1000
+  eye file: <bci-data>/raw/ds006593/sub-S001/ses-01/et/sub-S001_ses-01_task-MatrixCalibration-run-01_eyetracking.tsv
+  eye columns: ['timestamp', 'device_ts', 'system_ts', 'left_x', 'left_y', 'left_pupil', 'right_x', 'right_y', 'right_pupil', 'lsl_timestamp']
+  eye rows: 55200; rate from lsl_timestamp (first 2000 rows): 60.0 Hz
+== bigP3BCI Study H (eye tracker)
+  edf files present: 372
+  file: <bci-data>/raw/bigp3bci/bigP3BCI-data/StudyH/H_01/SE001/Test/CBGaze01/H_01_SE001_CBGaze01_Test01.edf
+  fs: 256.0 Hz; samples: 13184 (51.5 s)
+  channels: 112 [EEG_F3, EEG_Fz, EEG_F4, EEG_T7, EEG_C3, EEG_Cz, EEG_C4, EEG_T8, ...]
+  EEG_ channels: 16; other channels (stimulus / state): 96
+  first 2 s array: (112, 512); annotations: 1
+  annotation labels: ['Begin recording']
+  eye-tracker channels: 14 ['ETLeftEyeValid', 'ETRightEyeValid', 'ETLeftEyeGazeX', 'ETLeftEyeGazeY', 'ETRightEyeGazeX', 'ETRightEyeGazeY', 'ETLeftPupilSize', 'ETRightPupilSize', 'ETLeftEyePosX', 'ETLeftEyePosY', 'ETRightEyePosX', 'ETRightEyePosY', 'ETLeftEyeDist', 'ETRightEyeDist']
+  selection / feedback channels present: ['SelectedTarget', 'CurrentTarget', 'DisplayResults', 'FakeFeedback']
+== bigP3BCI Study C (ErrP)
+  edf files present: 341
+  file: <bci-data>/raw/bigp3bci/bigP3BCI-data/StudyC/C_01/SE001/Test/CBERN/C_01_SE001_CBERN_Test05.edf
+  fs: 256.0000775610915 Hz; samples: 42248 (165.0 s)
+  channels: 114 [EEG_F3, EEG_Fz, EEG_F4, EEG_T7, EEG_C3, EEG_Cz, EEG_C4, EEG_T8, ...]
+  EEG_ channels: 32; other channels (stimulus / state): 82
+  first 2 s array: (114, 512); annotations: 1
+  annotation labels: ['Begin recording']
+  eye-tracker channels: 0 []
+  selection / feedback channels present: ['SelectedTarget', 'CurrentTarget', 'DisplayResults', 'FakeFeedback']
+== Eye-BCI P300 Speller 4-letter (S01)
+  zips present: 2 of 31
+  extracted BDF files (S01, no video): 1
+  file: <bci-data>/raw/eye-bci-p300-4letter/extracted/Sess01/P3004L011.bdf
+  fs: 1000.0 Hz; samples: 600000 (600.0 s)
+  channels: 66 [Fp1, Fpz, Fp2, AF3, AF4, F7, F5, F3, ...]; first 2 s array: (66, 2000)
+  P3004L011_sync.csv: 600080 rows; header: Time,Cues,PhanFrame,PhanTime,RelTime,RecordingTimestamp,LocalTimeStamp,Blinks
+  P3004L011_tobii.csv: 185979 rows; header: ExportDate,StudioVersionRec,StudioProjectName,StudioTestName,ParticipantName,SessionName,RecordingName,RecordingDate,RecordingDuration,RecordingResolution,PresentationSequence,FixationFilter,MediaName
 == not local: EEGEyeNet (OSF download links dead), STEW (IEEE DataPort login)
-result: 4/4 loaded
+result: 8/8 loaded

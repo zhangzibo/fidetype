@@ -1,4 +1,4 @@
-"""Smoke load: open one recording of each local Ghost Phase 0 dataset.
+"""Smoke load: open one recording of each local Ghost Phase 0 and C6 dataset.
 
 Prints shape, sampling rate and channel names. Reads files only; it never
 runs anything from the data folders. Data root: FIDETYPE_BCI_DATA, else
@@ -45,7 +45,7 @@ def edf(path: Path) -> None:
 
 
 def bigp3bci() -> None:
-    files = sorted((ROOT / "bigp3bci" / "bigP3BCI-data").rglob("*.edf"))
+    files = sorted((ROOT / "bigp3bci" / "bigP3BCI-data" / "StudyA").rglob("*.edf"))
     print(f"  edf files present: {len(files)}")
     edf(files[0])
 
@@ -106,12 +106,98 @@ def kt_semg() -> None:
     print(f"  first 2 s array: {arr[:, 1:].shape}; est. rows in file: {n_rows_est:.0f} (~{n_rows_est / 2000:.0f} s)")
 
 
+def tsv_head(path: Path, n: int = 2000) -> tuple[list[str], list[list[str]], int]:
+    """Header, first n rows and total row count of a tab-separated file."""
+    with path.open("r", encoding="utf-8-sig") as fh:
+        header = fh.readline().rstrip("\n").split("\t")
+        rows, total = [], 0
+        for line in fh:
+            total += 1
+            if len(rows) < n:
+                rows.append(line.rstrip("\n").split("\t"))
+    return header, rows, total
+
+
+def ds006593() -> None:
+    import mne
+
+    base = ROOT / "ds006593"
+    vhdrs = sorted(base.rglob("*_eeg.vhdr"))
+    ets = sorted(base.rglob("*_eyetracking.tsv"))
+    print(f"  subjects: {len(list(base.glob('sub-*')))}; EEG runs (.vhdr): {len(vhdrs)}; eye files: {len(ets)}")
+    vhdr = vhdrs[0]
+    raw = mne.io.read_raw_brainvision(vhdr, preload=False, verbose="ERROR")
+    data = raw.get_data(start=0, stop=int(raw.info["sfreq"] * 2))
+    print(f"  file: {rel(vhdr)}")
+    print(f"  fs: {raw.info['sfreq']} Hz; samples: {raw.n_times} ({raw.n_times / raw.info['sfreq']:.1f} s)")
+    print(f"  channels: {show_channels(raw.ch_names)}; first 2 s array: {data.shape}")
+    ev = Path(str(vhdr).replace("_eeg.vhdr", "_events.tsv"))
+    header, rows, total = tsv_head(ev, n=10**6)
+    col = header.index("trial_type")
+    kinds = [r[col] for r in rows]
+    print(f"  events.tsv: {total} rows; target: {kinds.count('target')}; nontarget: {kinds.count('nontarget')}"
+          f"; other rows (symbol shown): {total - kinds.count('target') - kinds.count('nontarget')}")
+    et = ets[0]
+    header, rows, total = tsv_head(et)
+    ts = np.asarray([float(r[header.index("lsl_timestamp")]) for r in rows])
+    rate = (len(ts) - 1) / (ts[-1] - ts[0])
+    print(f"  eye file: {rel(et)}")
+    print(f"  eye columns: {header}")
+    print(f"  eye rows: {total}; rate from lsl_timestamp (first {len(ts)} rows): {rate:.1f} Hz")
+
+
+def bigp3bci_study(study: str) -> None:
+    files = sorted((ROOT / "bigp3bci" / "bigP3BCI-data" / f"Study{study}").rglob("*.edf"))
+    print(f"  edf files present: {len(files)}")
+    test = [f for f in files if "/Test/" in f.as_posix()]
+    path = (test or files)[0]
+    edf(path)
+    import mne
+
+    raw = mne.io.read_raw_edf(path, preload=False, verbose="ERROR")
+    eye = [c for c in raw.ch_names if c.upper().startswith("ET") or "EYE" in c.upper() or "PUPIL" in c.upper()]
+    print(f"  eye-tracker channels: {len(eye)} {eye}")
+    keys = [c for c in ("SelectedTarget", "CurrentTarget", "DisplayResults", "FakeFeedback") if c in raw.ch_names]
+    print(f"  selection / feedback channels present: {keys}")
+
+
+def eye_bci_p300() -> None:
+    import mne
+
+    base = ROOT / "eye-bci-p300-4letter"
+    zips = sorted((base / "zips").glob("S*.zip"))
+    print(f"  zips present: {len(zips)} of 31")
+    bdfs = sorted((base / "extracted").rglob("*.bdf"))
+    if not bdfs:
+        raise FileNotFoundError("no extracted .bdf yet (download still running?)")
+    path = bdfs[0]
+    raw = mne.io.read_raw_bdf(path, preload=False, verbose="ERROR")
+    data = raw.get_data(start=0, stop=int(raw.info["sfreq"] * 2))
+    print(f"  extracted BDF files (S01, no video): {len(bdfs)}")
+    print(f"  file: {rel(path)}")
+    print(f"  fs: {raw.info['sfreq']} Hz; samples: {raw.n_times} ({raw.n_times / raw.info['sfreq']:.1f} s)")
+    print(f"  channels: {show_channels(raw.ch_names)}; first 2 s array: {data.shape}")
+    for suffix in ("_sync.csv", "_tobii.csv"):
+        side = path.with_name(path.stem + suffix)
+        if not side.exists():
+            print(f"  {suffix}: missing")
+            continue
+        with side.open("r", encoding="utf-8-sig", errors="replace") as fh:
+            head = fh.readline().strip()
+            n = sum(1 for _ in fh)
+        print(f"  {side.name}: {n} rows; header: {head[:200]}")
+
+
 def main() -> int:
     sets = [
         ("bigP3BCI (Study A subset)", bigp3bci),
         ("PhysioNet EEGMMI", eegmmi),
         ("BNCI 013-2015 ErrP", bnci_013_2015),
         ("KT-sEMG", kt_semg),
+        ("OpenNeuro ds006593 (cBCI Matrix Multimodal)", ds006593),
+        ("bigP3BCI Study H (eye tracker)", lambda: bigp3bci_study("H")),
+        ("bigP3BCI Study C (ErrP)", lambda: bigp3bci_study("C")),
+        ("Eye-BCI P300 Speller 4-letter (S01)", eye_bci_p300),
     ]
     failed = 0
     for name, fn in sets:

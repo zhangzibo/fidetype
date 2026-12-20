@@ -1565,3 +1565,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - EEGEyeNet: no full mirror. OpenNeuro ds005872 / ds007338 hold one subject (42 MB, CC0); eegeye.net timed out.
 - Recommendation: ds006593 (0.46 GB, CC0) + bigP3BCI Study H (1.54 GB) + Study C (3.10 GB) + Eye-BCI P300 4-letter on Zenodo (35.16 GB, CC0, 1–3 sessions); total 40.26 GB. Owner decisions: ZuCo 1/2 in full (over 50 GB), Synapse originals (login), contacting the EEGEyeNet authors.
 - New [question page](questions/ghost-c6-dataset-options.md); index row added.
+
+## [2026-12-20] ingest | Ghost C6 datasets downloaded
+
+- Card C6 (P21-11). Downloaded the plan of [C6 dataset options](questions/ghost-c6-dataset-options.md) with a resumable detached script `<bci-data>/scripts/ghost-c6-download.sh` (log `<bci-data>/raw/ghost-c6.download.log`). Nothing from the downloads is run.
+- [ds006593](entities/ds006593-cbci-matrix-multimodal-dataset.md): CC0, 243 files, 0.65 GB (S3; GraphQL had said 0.46 GB), all MD5 = S3 ETag. [bigP3BCI Study H](entities/bigp3bci-study-h-dataset.md): 372 EDF, 1.54 GB, and [Study C](entities/bigp3bci-study-c-dataset.md): 341 EDF, 3.10 GB, CC BY 4.0; `sha256sum -c` against PhysioNet SHA256SUMS passes.
+- [Eye-BCI P300 4-letter](entities/eye-bci-p300-speller-dataset.md) (Zenodo 18980192, CC0, no login, 35.16 GB): licence and size confirmed on the record; download running, Zenodo MD5 checked at the end. New total 40.45 GB (limit 50 GB).
+- Findings: Study H machine errors = `SelectedTarget` (set 0.69 s after `DisplayResults` onset) ≠ prior `CurrentTarget`. Study C: `FakeFeedback` equals the target, while `SelectedTarget` differs; read the study paper before labelling errors. ds006593 EEG BIDS files have no LSL time stamps (eye file has); align by recording start.
+- [Provenance file](../experiments/2026-12-19-ghost-datasets/provenance.json) extended (4 entries + `c6_download`); smoke loaders added; 4 entity pages and index rows added.
