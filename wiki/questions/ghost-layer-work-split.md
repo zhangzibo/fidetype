@@ -83,4 +83,5 @@ None yet.
 | Contract v1 + tests | orchestrator | done (2026-12-19) |
 | C1–C8 | Claude | todo |
 | X1 | Codex | done (2026-12-19) |
-| X2-X5 | Codex | todo |
+| X2 | Codex | done (2026-12-19) |
+| X3-X5 | Codex | todo |
