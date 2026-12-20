@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: "3.12"
-      - run: python -I -B -m pip install -e '.[dev,sign,ws,lsl,brainflow]'
+      - run: python -I -B -m pip install -e '.[dev,sign,ws,lsl,brainflow]' 'mcp==1.26.0'
       - name: Require native LSL and BrainFlow with the synthetic board
         run: |
           python -I -B - <<'PY'
@@ -58,7 +58,8 @@ jobs:
           required = {"test_lsl_recording", "test_synthetic_acquisition",
                       "test_synthetic_replay_uses_both_boards_and_removes_file",
                       "test_generated_replay_command", "test_generated_local_bridge",
-                      "test_only_constant_stub_and_encrypted_search"}
+                      "test_only_constant_stub_and_encrypted_search",
+                      "test_stdio_replay_matches_local_firewall"}
           if Path("tests/test_ghost_io_live.py").is_file():
               required.add("test_synthetic_live_end_to_end")
           missing = required - {c.get("name") for c in cases}
