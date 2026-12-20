@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attempted speech · Fidetype replay</title>
+<style nonce="{{nonce}}">
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#162337;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:1.5rem clamp(1rem,4vw,2.5rem) 4rem}
+header,.row,.buttons,.words{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding-bottom:1rem;border-bottom:1px solid #ccd5df;color:#43546a;font-size:.87rem}
+header strong{color:#162337;font-size:1.1rem;letter-spacing:-.03em}
+header strong:before{content:"";display:inline-block;width:.75rem;height:.75rem;border-radius:50%;background:#08785a;margin-right:.5rem}
+h1{margin:1.8rem 0 .4rem;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.045em;line-height:1.1}
+p{margin:.4rem 0;color:#43546a}
+.player,article,.empty{padding:clamp(1rem,3vw,1.5rem);border-radius:1rem}
+.player{background:#152942;color:white;margin:1.4rem 0 1rem;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:.8rem;margin:1.1rem 0;accent-color:#77e0bc}
+button,select{font:inherit;font-weight:600;border:1px solid #9eb3cb;background:#213c5c;color:white;padding:.55rem .95rem;min-height:2.8rem;border-radius:.6rem;cursor:pointer}
+button:hover,select:hover{border-color:white}
+#play{background:#91eed0;color:#122e2b;border-color:transparent;min-width:6rem}
+label{margin-left:auto}
+:focus-visible{outline:3px solid #ffad31;outline-offset:3px}
+h2{margin:1.65rem 0 .5rem;font-size:1.12rem}
+article{background:white;margin:.9rem 0;border:1px solid #d7dfe8;border-left:5px solid var(--ink)}
+h3{font-size:1rem;margin:0}
+small{font-size:.86rem;color:#43546a}
+.COMMIT{--ink:#006347;--wash:#e2f6ec}
+.OFFER{--ink:#184b96;--wash:#ebf3ff;border-left-style:dashed}
+.ABSTAIN{--ink:#49586d;--wash:#edf0f5;border-left-style:double}
+.state{font-size:.8rem;letter-spacing:.055em;font-weight:750;color:var(--ink)}
+.words{list-style:none;padding:0;margin:.85rem 0 0;align-items:stretch;gap:.5rem}
+li{background:var(--wash);padding:.65rem .8rem;border-radius:.55rem;overflow-wrap:anywhere;min-width:0}
+li span,li small{display:block}
+li b{font-size:1.22rem;font-weight:620}
+summary{cursor:pointer;margin-top:1rem;font-weight:600;color:var(--ink)}
+.empty{margin-top:.9rem;border:1px dashed #a2afc0;text-align:center}
+footer{margin-top:1.6rem;font-size:.9rem;border-top:1px solid #ccd5df;padding-top:.7rem}
+@media(max-width:30rem){label{width:100%;margin:0}.row{gap:.3rem}}
+</style>
+<main>
+  <header><strong>Fidetype</strong><span>Private replay · Offline</span></header>
+  <h1>Attempted speech</h1>
+  <p>Brain-to-Text ’24 · One participant · Recorded signals</p>
+  <section class="player" aria-label="Playback">
+    <div class="row"><strong id="position"></strong><span id="time"></span></div>
+    <progress id="progress" aria-label="Recorded time elapsed" value="0"></progress>
+    <div class="buttons">
+      <button id="play">Play</button><button id="reset">Restart</button>
+      <label>Speed <select id="rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    </div>
+  </section>
+  <p>Decisions appear after each recorded duration. Every word inherits the guard state of its whole utterance. The page never types into another app.</p>
+  <h2>Guard decisions · latest at the top</h2>
+  <p><strong>Zero match</strong> means the guard returned the same word at that position in at least one option with the signal set to zero. <strong>Zero differs</strong> includes a missing position. <strong>Zero withheld</strong> means no comparison was possible. These labels cannot measure a causal share or correctness.</p>
+  <p id="status" role="status" class="empty">Ready to replay. Press Play to begin.</p>
+  <div id="history"></div>
+  <footer><p>Offline reconstruction with a packaged decoder and guard. Playback uses recorded bin counts. Gaps between attempts and computing time are excluded.</p>
+    <p>COMMIT is a guard decision, not a guarantee of accuracy. OFFER stays a suggestion. ABSTAIN reveals no words. Close this tab and stop the local server when done.</p></footer>
+</main>
+<script type="application/json" id="attempts" nonce="{{nonce}}">{{attempts}}</script>
+<script nonce="{{nonce}}">
+"use strict";
+const byId = id => document.getElementById(id);
+const attempts = JSON.parse(byId("attempts").textContent);
+byId("attempts").remove();
+window.history.replaceState(null, "", "/");
+const play = byId("play"), rate = byId("rate"), log = byId("history");
+const marks = {COMMIT:"✓ COMMIT", OFFER:"? OFFER", ABSTAIN:"∅ ABSTAIN"};
+function add(parent, tag, text, style) {
+  const node = document.createElement(tag);
+  if (style) node.className = style;
+  if (text) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function reveal(row, number) {
+  const card = document.createElement("article");
+  card.className = row.action;
+  const heading = add(card, "div", "", "row");
+  add(heading, "h3", "Attempt " + number + " · " + marks[row.action]);
+  add(heading, "small", row.seconds.toFixed(2) + " s · Zero input " + row.control);
+  if (row.action === "ABSTAIN") {
+    add(card, "p", "No words released.");
+  } else {
+    if (row.action === "OFFER") add(card, "p", "Suggestion only. Nothing typed.");
+    row.choices.forEach((words, index) => {
+      const parent = index ? add(card, "details") : card;
+      if (index) add(parent, "summary", "Alternative " + (index + 1));
+      const group = add(parent, "ol", "", "words");
+      for (const {word, match} of words) {
+        const token = add(group, "li");
+        add(token, "b", word);
+        add(token, "span", marks[row.action], "state");
+        add(token, "small", match === null ? "Zero withheld" : match ? "Zero match" : "Zero differs");
+      }
+    });
+  }
+  log.prepend(card);
+  byId("status").textContent = "Attempt " + number + " · " + row.action +
+    (number === attempts.length ? " · Replay complete" : " · Decision below");
+}
+let total = 0;
+const ends = attempts.map(row => total += row.seconds);
+byId("progress").max = total;
+let elapsed = 0, index = 0, anchor = null, base = 0, frame = null, speed = 1;
+function draw() {
+  if (anchor !== null) elapsed = Math.min(total, base + (performance.now() - anchor) * speed / 1000);
+  while (index < ends.length && elapsed >= ends[index]) {
+    reveal(attempts[index], index + 1);
+    index++;
+  }
+  if (index === ends.length) anchor = null;
+  byId("progress").value = elapsed;
+  byId("time").textContent = elapsed.toFixed(1) + " / " + total.toFixed(1) + " s";
+  byId("position").textContent = index === ends.length ? "Complete" :
+    (anchor === null ? "Paused" : "Playing") + " · Attempt " + (index + 1) + " of " + ends.length;
+  play.textContent = anchor !== null ? "Pause" : index === ends.length ? "Play again" : "Play";
+}
+function tick() {
+  draw();
+  if (anchor !== null) frame = requestAnimationFrame(tick);
+}
+function pause() {
+  if (anchor !== null) {
+    cancelAnimationFrame(frame);
+    draw();
+    anchor = null;
+    draw();
+  }
+}
+function reset() {
+  cancelAnimationFrame(frame);
+  anchor = null;
+  elapsed = index = 0;
+  log.replaceChildren();
+  byId("status").textContent = "Ready to replay. Press Play to begin.";
+  draw();
+}
+play.onclick = () => {
+  if (anchor !== null) return pause();
+  if (index === ends.length) reset();
+  if (!index) byId("status").textContent = "Waiting for the utterance to finish.";
+  base = elapsed;
+  anchor = performance.now();
+  tick();
+};
+byId("reset").onclick = reset;
+rate.onchange = () => {
+  if (anchor !== null) {
+    draw();
+    base = elapsed;
+    if (anchor !== null) anchor = performance.now();
+  }
+  speed = Number(rate.value);
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+draw();
+</script>
+</html>
