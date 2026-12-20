@@ -86,4 +86,4 @@ None yet.
 | X2 | Codex | done (2026-12-19) |
 | X3 | Codex | done (2026-12-19) |
 | X4 | Codex | done (2026-12-19) |
-| X5 | Codex | todo |
+| X5 | Codex | done (2026-12-19) |
