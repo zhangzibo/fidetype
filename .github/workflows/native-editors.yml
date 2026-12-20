@@ -1,0 +1,87 @@
+name: Private native editor checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HIP_VISIBLE_DEVICES: "-1"
+  CUDA_VISIBLE_DEVICES: "-1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Check selection and deactivation on a windowless text view
+        env:
+          FIDETYPE_TEST_MACOS_EDITOR: "1"
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          python -I -m pip install . pytest pyobjc-framework-Cocoa
+          python -I -B -m pytest -q -rs -p no:cacheprovider sdk/macos-input/test_native_editor.py \
+            --junitxml="$RUNNER_TEMP/editor.xml"
+          python -I -B - "$RUNNER_TEMP/editor.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          if (not any(c.get("name") == "test_native_selection_and_deactivation" for c in cases)
+                  or any(c.find("skipped") is not None for c in cases)):
+              sys.exit("Native AppKit test missing or skipped")
+          PY
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: "1"
+      GRADLE_OPTS: "-Dorg.gradle.workers.max=1 -Dorg.gradle.daemon=false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare the native library and a disposable API 34 editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://services.gradle.org/distributions/gradle-8.13-bin.zip -o gradle.zip
+          echo '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  gradle.zip' | sha256sum -c -
+          unzip -q gradle.zip
+          export PATH="$RUNNER_TEMP/gradle-8.13/bin:$PATH"
+          image='system-images;android-34;default;x86_64'
+          # Use only licences already present on the hosted runner.
+          sdkmanager 'platforms;android-34' 'ndk;27.1.12297006' emulator "$image" </dev/null
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ANDROID_HOME/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang"
+          rustup target add x86_64-linux-android
+          cd "$GITHUB_WORKSPACE"
+          cargo build --locked --release --manifest-path sdk/c/Cargo.toml --target x86_64-linux-android --target-dir "$RUNNER_TEMP/cargo"
+          mkdir -p "$RUNNER_TEMP/jni/x86_64"
+          cp "$RUNNER_TEMP/cargo/x86_64-linux-android/release/libfidetype_c.so" "$RUNNER_TEMP/jni/x86_64/"
+          # Populate the dependency cache before the isolated runner rebuilds offline.
+          gradle --no-daemon -p sdk/kotlin/ime -Pandroid.builder.sdkDownload=false \
+            -PfidetypeAbi=x86_64 -PfidetypeJniLibs="$RUNNER_TEMP/jni" assembleDebug assembleDebugAndroidTest
+          avd="Editor_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          echo no | avdmanager create avd --name "$avd" --package "$image"
+          if [[ ! -w /dev/kvm ]]; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
+          emulator -avd "$avd" -port 5554 -no-window -no-snapshot -no-audio -no-boot-anim -gpu off &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          timeout 300 bash -c 'until [[ $(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r") == 1 ]]; do sleep 3; done'
+          python3 -I -B sdk/kotlin/ime/run_owned_editor.py --disposable-emulator \
+            --serial emulator-5554 --avd "$avd" --abi x86_64 --jni "$RUNNER_TEMP/jni"
