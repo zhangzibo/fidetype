@@ -24,6 +24,8 @@ The project is in a **planned pause**. The owner chose the new direction on 2026
 
 The owner chose the new north star on 2026-12-19: **the ghost layer**, an open layer that turns any body sensor into a few calibrated brain-state signals and learns each person over time. See [the north star](wiki/questions/north-star.md) and [D-61](wiki/questions/decision-queue.md#decided). The roadmap update is separate work.
 
+Work split (2026-12-19): Claude takes the C cards and Codex the X cards in [the work split](wiki/questions/ghost-layer-work-split.md). Both build against the frozen contract `src/fidetype/ghost/contract.py` (v1).
+
 Other parked groups (owner start only): new GPU studies (P19-10 and the other D-53 runs, the P19-19 next step), stronger-decoder rows, outside-data rows (P19-20 needs the CSL-EMG data), PR and hosted-check rows, the P8-12 remainder, quiet-machine timing tests.
 
 ## Map of the repo

@@ -1,0 +1,85 @@
+---
+title: Ghost layer work split (Claude lane and Codex lane)
+type: question
+tags: [ghost-layer, roadmap, lanes, codex, claude]
+sources: []
+updated: 2026-12-19
+---
+
+# Ghost layer work split (Claude lane and Codex lane)
+
+Owner request (2026-12-19): split the [P21 ghost layer](roadmap-standard.md#p21-ghost-layer-added-2026-12-19-leads) Phase 0 work into measurable pieces. Each piece has one owner, a clear action, and a done check. A worker can start a piece with no other context and without waiting for the other lane.
+
+## How the split works
+
+```
+            Codex lane (engineering)                    Claude lane (science)
+  sensors -> bridges -> pipeline -> storage/app     public data -> detectors -> evidence
+                         |                                   |
+                         +------ contract.py (frozen) -------+
+                          Epoch in  ->  Detector.predict  ->  StateEvent out
+```
+
+| Rule | What it means |
+|---|---|
+| One contract | [`src/fidetype/ghost/contract.py`](../../src/fidetype/ghost/contract.py) (contract v1) defines `Epoch`, `Detector`, `StateEvent` and the closed `STATE_NAMES` list. Both lanes import it. **Neither lane edits it.** A change needs a new contract version, agreed by the owner here. |
+| No waiting | Codex builds and tests the pipeline with `ConstantDetector` (a stub). Claude builds and tests detectors on offline `Epoch` objects. Real detectors plug in later with no code change, because they follow the `Detector` protocol. |
+| Disjoint files | Each lane writes only in its own paths (table below). |
+| Shared records | Each lane changes only its own item rows in `wiki/progress/tracker.json` and its own item sections in `roadmap-standard.md`. Commit with `node tools/session/commit.js` (it pulls first). |
+| Ground rules | [AGENTS.md](../../AGENTS.md) applies: no raw data, sentence texts, weights, PDFs or secrets in git; CPU runs set `OMP_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1`; never use `uv`; non-commercial data gives "internal benchmark" results only. |
+
+| Lane | May write | Must not write |
+|---|---|---|
+| **Claude (science)** | `src/fidetype/ghost/detectors/`, `tests/test_ghost_detectors_*.py`, `experiments/2026-12-*-ghost-*/`, `wiki/questions/ghost-*.md` (own results), `wiki/entities/` dataset pages | `src/fidetype/ghost/io/`, `tools/ghost/`, `apps/ghost-*`, spec and SDK files, `contract.py` |
+| **Codex (engineering)** | `src/fidetype/ghost/io/`, `tools/ghost/`, `apps/ghost-*/`, `tests/test_ghost_io_*.py`, `spec/` and `semconv` entries for the state event, `sdk/typescript/`, `sdk/rust/` ghost files, `docs/ghost-*.md` | `src/fidetype/ghost/detectors/`, `experiments/`, `contract.py` |
+
+## Work cards
+
+Each card is a full brief. Copy the card into a fresh worker. "Done check" is the measurable finish line.
+
+### Claude lane (science)
+
+| Card | Action | Output | Done check |
+|---|---|---|---|
+| **C1** (P21-04) Data | Download bigP3BCI, EEGEyeNet, STEW (CC BY), PhysioNet EEGMMI (ODC-By), BNCI 013-2015 ErrP (non-commercial) to the data root (`data/` junction, git-ignored). Ask the owner first if the total is over 50 GB. | One entity page per dataset with licence and a "commercial use: yes / no" line; a provenance file that marks NC sets. | Each set loads in a smoke script; `git status` shows no data files. |
+| **C2** (P21-07) Error detector | ErrP while watching a machine act. xDAWN or Riemannian + LDA first, EEGNet-class second. Generic, leave-one-subject-out and subject-specific numbers. | `detectors/errp.py` implementing `Detector` (state `"error"`); results page. | Calibrated `p` + abstain; beats artefact-only and shuffled-label nulls; expected calibration error reported; NC results labelled "internal benchmark". |
+| **C3** (P21-08) Surprise detector | P300 on bigP3BCI. Full montage and a 4-channel consumer subset. | `detectors/p300.py` (state `"surprise"`); results page. | Single-trial and averaged AUC, 4-channel loss, both nulls, calibration error. |
+| **C4** (P21-09) "Yes" detector | Confirm gesture from wrist sEMG (KT-sEMG CC BY; Meta EMG internal only). | `detectors/emg_confirm.py` (state `"confirm"`). | False-confirm rate at a fixed detection rate on held-out people. |
+| **C5** (P21-10) Workload | STEW band power + logistic regression vs blink / EOG / forehead-EMG features alone. | `detectors/workload.py` (state `"workload"`); results page. | EEG gain over the artefact-only model with a confidence interval. A negative result counts as done. |
+| **C6** (P21-11) Deciding experiment | Pre-register, then run: A = AI/stimulus confidence, B = A + eye/behaviour, C = B + EEG, on EEGEyeNet and the ErrP set. Nulls: artefact-only, shuffled labels, no-signal epochs. | `experiments/2026-12-*-ghost-deciding/` with prereg, run log, results. | Incremental AUC of C over B with a session-bootstrap interval and all three nulls, or a written reason why public data cannot answer. |
+| **C7** (P21-12) Calibration report | One script makes one page for all Phase 0 signals. Needs C2–C5. | `wiki/questions/ghost-calibration-report.md` (generated). | Reliability curve, calibration error, abstain rate and null result per signal. |
+| **C8** (P21-14 + P21-17) Protocols | Write the recall-test protocol (vs record-everything + LLM search, vs gaze-only) and the owner-only self-recording protocol. Writing only, no data. | Two protocol pages. | Each has hypotheses, baselines, outcome measures, analysis plan and stop rules. |
+
+Order inside the lane: C1 first (C2–C6 need data), C8 any time. C2, C3, C4 and C5 are independent of each other.
+
+### Codex lane (engineering)
+
+| Card | Action | Output | Done check |
+|---|---|---|---|
+| **X1** (P21-02) State event in the format | Put `StateEvent` (contract v1) into the spec as a draft section, add the six state names to the semconv registry, add golden conformance vectors, and read/write it in the Python, TypeScript and Rust SDKs. Do not change the fields. | Spec section, registry entries, vectors, SDK code. | Round-trip tests pass in all three SDKs against the same golden vectors; `tests/test_ghost_contract.py` still passes. |
+| **X2** (P21-03) Privacy defaults | Local only, no telemetry, opt-in per signal, derived events stored by default (raw buffers only on request), delete-all in one step, encryption at rest, no "emotion" output, notice "not for workplace or school emotion monitoring". | `ghost/io/privacy.py`, data-flow page, law table page (from `references/briefings/2026-12-19-ghost-layer-components.md`). | One test per default; delete-all test leaves no ghost files on disk. |
+| **X3** (P21-05) Webcam bridge | MediaPipe (or WebEyeTrack) gaze, blink and face features to an LSL outlet; every AI action, screen change and key press to an LSL marker stream. No raw video stored. | `ghost/io/webcam.py`, one start command. | A test records gaze, blink, face and marker streams on one clock; a test asserts no video frames reach disk. Runs with a recorded or synthetic camera feed in CI. |
+| **X4** (P21-06) Replay pipeline | BrainFlow synthetic and playback boards to LSL; epoch around markers using each detector's `window`; call `Detector.predict`; emit `StateEvent` on its own stream; trust guard consumes it. Use `ConstantDetector` until real detectors land. | `ghost/io/pipeline.py`, `tools/ghost/replay.py`. | One command replays a recording end to end; log reports end-to-end delay (target below 100 ms excluding device and screen lag); a test swaps in any object that satisfies `Detector`. |
+| **X5** (P21-13) Work log demo v0 | Desktop app: screen events, AI actions, webcam features in; ghost events with confidence; keeps top moments; answers "what did I find important yesterday?". Needs X2, X3, X4. | `apps/ghost-worklog/`. | Starts from one command with X2 defaults on; a fresh reviewer searches one recorded day; a test proves it runs with the stub detector only. |
+
+Order inside the lane: X1, X2, X3 and X4 are independent. X5 comes last.
+
+## Hand-over points (the only contact between lanes)
+
+| When | What happens | Who acts |
+|---|---|---|
+| A Claude detector card is done | Its class is importable from `fidetype.ghost.detectors` and satisfies `Detector`. | Codex may add it to the X4/X5 config. No other change needed. |
+| X4 is done | `tools/ghost/replay.py` exists. | Claude may use it for end-to-end checks; not required for any C card. |
+| Someone needs a contract change | Write the request in the "Contract change requests" list below and stop that part of the work. | The owner decides; then contract v2 is made in one commit. |
+
+## Contract change requests
+
+None yet.
+
+## Status
+
+| Card | Owner | Status |
+|---|---|---|
+| Contract v1 + tests | orchestrator | done (2026-12-19) |
+| C1–C8 | Claude | todo |
+| X1–X5 | Codex | todo |
