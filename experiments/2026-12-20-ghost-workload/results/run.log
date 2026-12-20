@@ -1,0 +1,50 @@
+windows: 3552 (dropped non-finite: 0); features: A=14, AE=70, AE_strict=38
+primary: A 0.8416  AE 0.8878  delta {'value': 0.04621682493304116, 'ci95': [0.016799823472120775, 0.07811396700754811]}  (0 s)
+null 10/99 (1 s)
+null 20/99 (2 s)
+null 30/99 (3 s)
+null 40/99 (4 s)
+null 50/99 (5 s)
+null 60/99 (6 s)
+null 70/99 (7 s)
+null 80/99 (8 s)
+null 90/99 (9 s)
+{
+ "verdict": {
+  "validity_gate": true,
+  "c5": "FAIL",
+  "strict_label": false,
+  "detector_usable": true,
+  "rules": "prereg section 8, primary (fit-split) variant"
+ },
+ "null_shuffled_labels": {
+  "A": {
+   "mean": 0.503752985171904,
+   "p2.5": 0.31292990625760897,
+   "p97.5": 0.6927380082785487
+  },
+  "AE": {
+   "mean": 0.4931088951359221,
+   "p2.5": 0.3154089055271488,
+   "p97.5": 0.6306800888726565
+  },
+  "AE_strict": {
+   "mean": 0.5039631154496019,
+   "p2.5": 0.34148861699537375,
+   "p97.5": 0.6769030009739467
+  },
+  "delta": {
+   "mean": -0.010644090035981931,
+   "p2.5": -0.18119901996591187,
+   "p97.5": 0.17636809106403697,
+   "p_perm": 0.2
+  },
+  "delta_strict": {
+   "mean": 0.00021013027769784586,
+   "p2.5": -0.16532292427562698,
+   "p97.5": 0.2170029827124421,
+   "p_perm": 0.25
+  }
+ },
+ "contract_path_max_abs_diff_first5": 7.771561172376096e-16
+}

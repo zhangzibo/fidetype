@@ -1595,3 +1595,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Minimum (Ganglion): EXG Experiment Bundle 499.00, Gold Cup Electrodes 1 m 44.99, Ten20 8 oz 24.99, 2 × ALS-PT19 5.00, Arduino UNO R4 Minima 20.00, NuPrep 3-pack 35.95 = USD 629.93 verified; about 646 with pads, tape and small parts (not verified). Webcam +54.99 if needed.
 - Upgrade (Cyton 1,249.00): about USD 1,436; optional trigger kit +199. Kit D MindRove armband +679 (sale), only for designed gestures.
 - The Ganglion price conflict (499 vs 624.99) is resolved: 624.99 is the board alone, 499.00 is the bundle that includes it.
+
+## [2026-12-20] query | Ghost workload detector (C5)
+
+- Card C5 (P21-10). [Pre-registration](../experiments/2026-12-20-ghost-workload/prereg.md) frozen before any analysis (SHA-256 `954fefdf...0e4e`). New detector `src/fidetype/ghost/detectors/workload.py` (`WorkloadDetector`, state "workload"), 16 synthetic tests, [run.py](../experiments/2026-12-20-ghost-workload/run.py).
+- STEW, 48 held-out people, task (SIMKAP) vs rest: artefact-only model A AUC 0.842 [0.798, 0.883]; A + EEG band power 0.888 [0.851, 0.920], ECE 0.041. EEG gain +0.046 [+0.017, +0.078], permutation p 0.20. Verdict **FAIL** by the pre-registered rule; detector usable flag true. Internal benchmark.
+- New [ghost workload results](questions/ghost-workload-results.md). Updated [STEW](entities/stew-dataset.md) (downloaded, SHA-256), the [work split](questions/ghost-layer-work-split.md) status, and the [calibration report](questions/ghost-calibration-report.md) (build.py now reads the C5 aggregate; page generated with the committed C6 aggregate).
+- Confounds: label is task vs rest, not a graded workload level; forehead / temple channels carry eye and muscle activity; one recording per class per person. The pre-registered null is weak for a gain question (null Δ spread about ±0.18).

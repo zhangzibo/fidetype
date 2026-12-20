@@ -1,6 +1,6 @@
 """Card C7 (P21-12): one calibration report for all Phase 0 ghost signals.
 
-Reads ONLY the committed aggregate results of C2, C3, C4 and C6 and writes
+Reads ONLY the committed aggregate results of C2, C3, C4, C5 and C6 and writes
 wiki/questions/ghost-calibration-report.md. No data, no model fitting.
 
 Run from the repo root:
@@ -32,6 +32,7 @@ INPUTS = {
     "errp": "experiments/2026-12-19-ghost-errp/results/summary.json",
     "p300": "experiments/2026-12-19-ghost-p300/results/aggregate.json",
     "emg": "experiments/2026-12-19-ghost-emg-confirm/results/aggregate.json",
+    "workload": "experiments/2026-12-20-ghost-workload/results/aggregate.json",
     "deciding": "experiments/2026-12-20-ghost-deciding/results/aggregate.json",
 }
 
@@ -146,7 +147,26 @@ def signals(d: dict) -> list[dict]:
     })
 
     # --- workload (C5) ----------------------------------------------------------
-    rows.append({"signal": "workload", "card": "C5 (P21-10)", "pending": "pending, STEW not available"})
+    wl = d["workload"]
+    pr = wl["primary_fit_split_norm"]
+    ae, aa = pr["AE"], pr["A"]
+    nl = wl["null_shuffled_labels"]
+    v = wl["verdict"]
+    rows.append({
+        "signal": "workload", "card": "C5 (P21-10)", "detector": "`detectors/workload.py`",
+        "results": "ghost-workload-results.md", "data": wl["label"],
+        "split": f"held-out people ({wl['n_subjects']} people, {len(wl['folds'])} folds), task vs rest",
+        "auc": ae["mean_auc"], "auc_ci": ae["mean_auc_ci95"], "ece": ae["ece"],
+        "abstain": ae["abstain_rate"], "kept": ae["balanced_accuracy_kept"],
+        "kept_label": "balanced accuracy", "pass": v["c5"] == "PASS",
+        "pass_detail": f"EEG gain p {nl['delta']['p_perm']:.2f}; detector usable: {'yes' if v['detector_usable'] else 'no'}",
+        "null_summary": f"shuffled labels {f3(nl['AE']['mean'])}; artefact-only model {f3(aa['mean_auc'])}",
+        "nulls": [("shuffled labels (2.5-97.5 % of 99 permutations)", nl["AE"]["mean"], [nl["AE"]["p2.5"], nl["AE"]["p97.5"]], None, None),
+                  ("artefact-only model A (eye / muscle features, no EEG)", aa["mean_auc"], aa["mean_auc_ci95"], aa["ece"], None)],
+        "workload_extra": {"delta": pr["delta"], "delta_strict": pr["delta_strict"], "p": nl["delta"]["p_perm"],
+                           "p_strict": nl["delta_strict"]["p_perm"], "verdict": v},
+        "input": INPUTS["workload"],
+    })
     return rows
 
 
@@ -278,22 +298,28 @@ def render(d: dict) -> str:
             failed = [k for k, v in x["checks"].items() if not v]
             a(f"- Failed checks: {', '.join('`' + k + '`' for k in failed)}.")
             a("")
+        if r["signal"] == "workload":
+            x = r["workload_extra"]
+            a(f"- EEG gain over the artefact-only model (A+E − A): {f4(x['delta']['value'])} {ci(x['delta']['ci95'], f4)}, "
+              f"permutation p {x['p']:.2f}. Strict set (no forehead or temple channels): "
+              f"{f4(x['delta_strict']['value'])} {ci(x['delta_strict']['ci95'], f4)}, p {x['p_strict']:.2f}.")
+            a(f"- Verdict {x['verdict']['c5']} (the pre-registered rule needs p ≤ 0.05). Detector usable: "
+              f"{'yes' if x['verdict']['detector_usable'] else 'no'}. The label is task vs rest (a workload proxy), "
+              "and most of the signal is in eye and muscle features.")
+            a("")
 
-    a("## Workload (C5, P21-10)")
-    a("")
-    a("Pending. STEW is not available (the download needs an owner login). No detector, no numbers.")
-    a("")
     a("## Gaps")
     a("")
     a("| Gap | Effect | Fix |")
     a("|---|---|---|")
     a("| No per-bin reliability data in any result file | No reliability curves; only ECE | Add per-bin counts (mean `p`, observed rate, n per bin) to the C2–C4 aggregate outputs, then extend `draw_reliability()` |")
-    a("| Workload signal pending | One of four Phase 0 signals has no numbers | Owner login for STEW, then card C5 |")
-    a(f"| Deciding experiment stage 3 pending | No result with two or more sessions per person | {s3['reason']} |")
+    if s3.get("status") == "pending":
+        a(f"| Deciding experiment stage 3 pending | No result with two or more sessions per person | {s3['reason']} |")
     a("| ECE is computed separately in each experiment script | ECE values are comparable only roughly across signals | Use one shared ECE function when the experiments are rerun |")
     a("")
     a("Related: [ErrP results](ghost-errp-results.md) · [P300 results](ghost-p300-results.md) · "
-      "[EMG confirm results](ghost-emg-confirm-results.md) · [deciding results](ghost-deciding-results.md) · "
+      "[EMG confirm results](ghost-emg-confirm-results.md) · [workload results](ghost-workload-results.md) · "
+      "[deciding results](ghost-deciding-results.md) · "
       "[work split](ghost-layer-work-split.md)")
     a("")
     return "\n".join(L)

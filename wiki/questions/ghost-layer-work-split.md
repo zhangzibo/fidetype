@@ -118,9 +118,9 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | C2 | Claude | done (2026-12-19): PASS, AUC 0.81 (internal benchmark) |
 | C3 | Claude | done (2026-12-19): PASS 5/5, AUC 0.84 |
 | C4 | Claude | done (2026-12-19): FAIL on held-out people (false-confirm 0.59); reviewed, genuine |
-| C5 | Claude | todo (waits on STEW, owner login) |
+| C5 | Claude | done (2026-12-20): [FAIL](ghost-workload-results.md) by the pre-registered rule. EEG gain over the artefact-only model is +0.046 AUC [+0.017, +0.078], but the permutation p is 0.20. A+E AUC is 0.89 and ECE 0.04, so the detector is usable (internal benchmark) |
 | C6 | Claude | Stages 1-2 done (2026-12-20): FAIL, EEG adds nothing over eyes + machine on screen tasks (no error signal in Study H; ceiling in ds006593); reviewed. Stage 3 pending download |
-| C7 | Claude | done (2026-12-20): [calibration report](ghost-calibration-report.md) generated; workload pending (STEW); no per-bin data, so no reliability curves (gap) |
+| C7 | Claude | done (2026-12-20): [calibration report](ghost-calibration-report.md) generated; workload added 2026-12-20 (C5 FAIL); no per-bin data, so no reliability curves (gap) |
 | C8 | Claude | done (2026-12-19) |
 | X1 | Codex | done (2026-12-19) |
 | X2 | Codex | done (2026-12-19) |
