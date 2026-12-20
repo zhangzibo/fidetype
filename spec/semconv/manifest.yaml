@@ -18,6 +18,16 @@
 # (Both need PyYAML: uv run --no-project --with pyyaml==6.0.3 python tools/semconv/semconv.py)
 
 file_format: nts-semconv/0.1
+# Draft companion streams have separate conformance vectors. They do not
+# extend the released NTS header namespaces or generated RC5 tables.
+draft_events:
+  StateEvent:
+    contract: "1"
+    document: spec/ghost-state-event.md
+    state:
+      type: enum
+      values: [error, surprise, confirm, workload, attention, mattered]
+      stability: development
 spec:
   document: spec/nts-1.0-rc5.md
   version: "1.0 RC5 (draft)"

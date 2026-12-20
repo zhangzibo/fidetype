@@ -1,0 +1,25 @@
+{
+  "valid": [
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"surprise","p":0.25,"abstain":false,"calibration_id":"demo","sources":["eeg","behaviour"],"t0":10,"t1":11,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{"session":"demo"}},
+    {"contract":"1","state":"confirm","p":0.5,"abstain":true,"calibration_id":"demo","sources":["emg"],"t0":10,"t1":11,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{"session":"demo"}},
+    {"contract":"1","state":"workload","p":0.75,"abstain":false,"calibration_id":"demo","sources":["ai","face"],"t0":10,"t1":11,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{"session":"demo"}},
+    {"contract":"1","state":"attention","p":1,"abstain":true,"calibration_id":"demo","sources":["gaze"],"t0":10,"t1":11,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{"session":"demo"}},
+    {"contract":"1","state":"mattered","p":0.875,"abstain":false,"calibration_id":"demo","sources":["synthetic"],"t0":10,"t1":11,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{"session":"demo"}}
+  ],
+  "invalid": [
+    {"contract":1,"state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"emotion","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":false,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":1.1,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":0,"abstain":1,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":[],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["video"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":0,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":"10","t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":null,"model_version":"0","provenance":{}},
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{"x":1}},
+    {"contract":"1","state":"error","p":0,"abstain":true,"calibration_id":"demo","sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{},"raw":[]},
+    {"contract":"1","state":"error","p":0,"abstain":true,"sources":["eeg"],"t0":10,"t1":10,"t_emit":11.125,"model":"stub","model_version":"0","provenance":{}}
+  ]
+}
