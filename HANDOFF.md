@@ -6,9 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-19)
+## Where we are (2026-12-20)
 
-The project is in a **planned pause**. The owner chose the new direction on 2026-12-19: [the ghost layer](wiki/questions/north-star.md) (D-61). Do not start new work unless the owner asks.
+The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected roadmap work. See the [card status](wiki/questions/ghost-layer-work-split.md#status) and the [tracker](wiki/progress/tracker.json). Other parked groups still require an owner request.
 
 | Area | State |
 |---|---|
@@ -16,9 +16,24 @@ The project is in a **planned pause**. The owner chose the new direction on 2026
 | Pretrained weights | On [huggingface.co/fidetype](https://huggingface.co/fidetype). `willett-hw-v2` pinned at commit `91f1c74b`. `toronto-semg-cnn` pinned at commit `f958a035`. Manifests: `src/fidetype/pretrained/manifests/`. |
 | Preprint 1 | **On hold** (owner decision, 2026-12-19). The owner wants only landmark-level papers. The results stay on GitHub as research records ([papers/README.md](papers/README.md), [experiments/README.md](experiments/README.md)). Do not post to bioRxiv. |
 | P19-19 | Done (`3dca8a82`, [results](experiments/2026-12-18-p19-19-front-end/results.md)). H1 passes (H PER 0.3648 against 0.3861). Control C1 fails for 3 of 6 runs. The next step is parked. |
-| Main CI | The `tests` workflow is green at `ada39b4c`. The `MNE Raw replay` workflow fails (see Open follow-ups). |
+| Main CI | MNE replay passed with pip (50653652123). For the separate API snapshot fixes and full test workflow, see X15. |
 | GPU | Idle. |
-| Long-running jobs | None. Nothing to check, stop or resume. |
+| Long-running jobs | P3-11 started 2026-12-20 16:02 PST at `6a4863bb` on one CPU core, with unchanged independently reviewed dependencies. Keep AC power, uptime and the local timing slot until termination around Dec 21 16:03 PST. No competing native timing runs or heavy jobs. |
+
+**Collector endurance check.** From the repo root in PowerShell, run the following to check progress. The [protocol](experiments/2026-12-07-collector-soak/plan.md) requires one epoch, 8,640 pairs and all latency, reconnect, equality and memory gates. Preserve private evidence and leave this open until terminal review.
+
+```powershell
+$env:HIP_VISIBLE_DEVICES='-1'
+$env:CUDA_VISIBLE_DEVICES='-1'
+$env:OMP_NUM_THREADS='1'
+$env:OPENBLAS_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
+$run = Join-Path $env:LOCALAPPDATA 'Fidetype\CollectorSoak\20261220-1602-6a4863bb\run'
+$soak = 'experiments/2026-12-07-collector-soak/soak.py'
+.venv\Scripts\python.exe -I -B $soak status $run
+```
+
+Private stdout and stderr logs are beside the run directory. To stop, replace `status` with `pause`. A pause forfeits the uninterrupted result. Diagnostic resume only, with `resume` on the exact original revision `6a4863bb2f019d4abe9e8549a8f620c8d9200d9f`. A new qualifying attempt needs a fresh directory and preflight.
 
 ## Direction chosen: the ghost layer (D-61)
 
@@ -84,7 +99,7 @@ node -e "const t=require('./wiki/progress/tracker.json');const c={};t.tasks.forE
 
 | Item | State | Action |
 |---|---|---|
-| `uv.lock` is stale | Last changed 2026-12-12. The `arrow` and `grpc` extras were added on 2026-12-14 (`1b1d0b8d`). The `MNE Raw replay` workflow fails because of this. | Run `uv lock`. **Agents never use `uv` on this PC** (owner rule). The owner or a CI job does it. |
+| Lock file | MNE replay uses pip since `e38aa18a`. | Keep any lock regeneration in CI. Agents never use `uv` on this PC. |
 | `package.json` | npm auto-corrected `package.json` at publish. | Run `npm pkg fix` in the TypeScript SDK before the next release. |
 | Expired GitHub secrets | `NPM_TOKEN` and `CRATES_IO_TOKEN` are expired. Trusted publishing works without them. | The owner can delete them. |
 | Open PRs #3 and #4 | Test PRs (#3 KT scoring, do not merge; #4 installer draft). | Leave them. Close when no longer needed. |
