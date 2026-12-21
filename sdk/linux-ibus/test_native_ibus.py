@@ -10,7 +10,9 @@ import time
 
 import pytest
 
-from native_ibus_harness import PRIVATE_DIRS, private_environment, validate_launch, validate_layout
+from native_ibus_harness import (
+    PRIVATE_DIRS, focus_context, private_environment, validate_launch, validate_layout,
+)
 
 
 native = pytest.mark.skipif(
@@ -111,7 +113,88 @@ time.sleep(60)
                 os.kill(pid, 0)
 
 
+@pytest.mark.parametrize("initial_id", [False, True])
+def test_engine_attachment_requires_a_fresh_focus_transition(initial_id):
+    observations = []
+    pending = []
+    calls = []
+    path = "/fixture/0"
+    identified = ("focus", path, "fixture-0")
+
+    class Context:
+        focused = False
+        ready = False
+
+        def get_object_path(self):
+            return path
+
+        def focus_in(self):
+            if not self.focused and self.ready:
+                pending.append(identified)
+            self.focused = True
+            calls.append("in")
+
+        def focus_out(self):
+            assert self.focused and self.ready
+            self.focused = False
+            pending.append(("blur", path))
+            calls.append("out")
+
+        def set_content_type(self, purpose, hints):
+            assert self.focused and self.ready
+            calls.append((purpose, hints))
+
+    def activate(ctx):
+        assert ctx.focused and not ctx.ready
+        calls.append("activate")
+        # A plain FocusIn before the property reply has no path or client.
+        if initial_id:
+            observations.append(identified)
+        ctx.ready = True
+
+    def wait(predicate, name):
+        assert not predicate(), name
+        observations.append(pending.pop(0))
+        assert predicate(), name
+
+    start = focus_context(Context(), "fixture-0", 0, observations, wait, activate)
+    assert calls == ["in", "activate", "out", "in", (0, 0)]
+    assert observations[start:] == [identified] and not pending
+
+
+@pytest.mark.parametrize("blur,focus,missing", [
+    (("blur", "/other"), ("focus", "/fixture/0", "fixture-0"), "native setup focus loss ID"),
+    (("blur", "/fixture/0"), ("focus", "/other", "fixture-0"), "native focus ID"),
+    (("blur", "/fixture/0"), ("focus", "/fixture/0", "fake"), "native focus ID"),
+    (("blur", "/fixture/0"), ("focus",), "native focus ID"),
+])
+def test_reject_unidentified_or_stale_focus(blur, focus, missing):
+    path = "/fixture/0"
+    observations = [("blur", path), ("focus", path, "fixture-0")]
+
+    class Context:
+        def get_object_path(self):
+            return path
+
+        def focus_in(self):
+            observations.append(focus)
+
+        def focus_out(self):
+            observations.append(blur)
+
+        def set_content_type(self, purpose, hints):
+            pass
+
+    def wait(predicate, name):
+        if not predicate():
+            raise AssertionError(name)
+
+    with pytest.raises(AssertionError, match=missing):
+        focus_context(Context(), "fixture-0", 0, observations, wait, lambda ctx: None)
+
+
 @pytest.mark.parametrize("key", ["HOME", "DBUS_SESSION_BUS_ADDRESS", "DBUS_SYSTEM_BUS_ADDRESS",
+                                 "OPENBLAS_NUM_THREADS",
                                  "IBUS_ADDRESS", "IBUS_ADDRESS_FILE", "DISPLAY", *PRIVATE_DIRS])
 def test_reject_redirected_environment(tmp_path, key):
     env = prepare(tmp_path)

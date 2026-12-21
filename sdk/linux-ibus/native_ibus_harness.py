@@ -17,6 +17,25 @@ def until(predicate, description, pump=lambda: None):
     raise AssertionError(f"timeout waiting for {description}")
 
 
+def focus_context(ctx, client, purpose, observations, wait, activate=None):
+    path = ctx.get_object_path()
+    if activate is not None:
+        # SetEngine requires focus. IBus 1.5.29 queries FocusId asynchronously
+        # and can send plain FocusIn on attachment. Repeated FocusIn while
+        # focused is ignored. End setup with a real, identified focus loss.
+        ctx.focus_in()
+        activate(ctx)
+        leaving = len(observations)
+        ctx.focus_out()
+        wait(lambda: ("blur", path) in observations[leaving:], "native setup focus loss ID")
+
+    start = len(observations)
+    ctx.focus_in()
+    ctx.set_content_type(purpose, 0)
+    wait(lambda: ("focus", path, client) in observations[start:], "native focus ID")
+    return start
+
+
 def exercise():
     import gi
 
@@ -53,6 +72,10 @@ def exercise():
         focus[engine] = path
         observations.append(("focus", path, client))
 
+    def blurred(engine, path):
+        focus.pop(engine, None)
+        observations.append(("blur", path))
+
     def content(engine, purpose, hints):
         observations.append(("content", focus.get(engine), int(purpose), int(hints)))
 
@@ -65,7 +88,7 @@ def exercise():
         engine.connect("enable", lambda e: enabled.add(e))
         engine.connect("disable", lambda e: enabled.discard(e))
         engine.connect("focus-in-id", focused)
-        engine.connect("focus-out-id", lambda e, *_: focus.pop(e, None))
+        engine.connect("focus-out-id", blurred)
         engine.connect("set-content-type", content)
         return engine
 
@@ -82,6 +105,16 @@ def exercise():
         ctx.connect("commit-text", lambda _, text, p=path: received.append((p, text.get_text())))
         contexts.append(ctx)
 
+    def activate(ctx):
+        # Pump the factory on this thread and propagate any SetEngine error.
+        replies = []
+        Gio.DBusProxy.call(ctx, "SetEngine", GLib.Variant("(s)", (name,)),
+                           Gio.DBusCallFlags.NONE, 4000, None,
+                           lambda _, result, *unused: replies.append(result), None)
+        wait(lambda: bool(replies), "SetEngine reply")
+        Gio.DBusProxy.call_finish(ctx, replies[0])
+        wait(lambda: bool(enabled), "engine enable during setup")
+
     def select(i):
         nonlocal active
         if active is not None:
@@ -89,16 +122,11 @@ def exercise():
         active = i
         ctx = contexts[i]
         start = len(observations)
-        ctx.focus_in()
-        ctx.set_content_type(purposes[i], 0)
-        if not engines:
-            # A synchronous SetEngine can block factory dispatch on this thread.
-            Gio.DBusProxy.call(ctx, "SetEngine", GLib.Variant("(s)", (name,)),
-                               Gio.DBusCallFlags.NONE, 4000, None, None, None)
+        since = focus_context(ctx, f"fixture-{i}", purposes[i], observations, wait,
+                              activate if not engines else None)
         path = ctx.get_object_path()
-        wait(lambda: ("focus", path, f"fixture-{i}") in observations[start:], "native focus ID")
         if i or start:
-            wait(lambda: ("content", path, int(purposes[i]), 0) in observations[start:],
+            wait(lambda: ("content", path, int(purposes[i]), 0) in observations[since:],
                  "content change on the current native context")
         wait(lambda: any(focus.get(e) == path and e in enabled for e in engines), "enabled engine")
         return next(bridges[e] for e in reversed(engines) if focus.get(e) == path and e in enabled)
@@ -183,7 +211,7 @@ def private_environment(root):
         "DBUS_SYSTEM_BUS_ADDRESS": f"unix:path={root / 'unused-system'}",
         "IBUS_ADDRESS": f"unix:path={root / 'ibus'}",
         "IBUS_ADDRESS_FILE": str(root / "ibus.address"),
-        "GSETTINGS_BACKEND": "memory", "OMP_NUM_THREADS": "1",
+        "GSETTINGS_BACKEND": "memory", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
         "HIP_VISIBLE_DEVICES": "-1", "CUDA_VISIBLE_DEVICES": "-1",
     }
     for key in PRIVATE_DIRS:
