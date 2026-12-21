@@ -1672,3 +1672,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - ds009147: 6.15 GB, all 361 files MD5-verified against the S3 ETags; SHA-256 list in `<bci-data>/derived/ghost-datasets/`. ATTLAPSE: 41.4 GB zip still downloading (resumable script `ghost-g2g3-download.sh`); all small files and the sub-P01 BDF read early from the remote zip by HTTP range.
 - Findings: ATTLAPSE files say 2048 Hz and BioSemi (the Zenodo page text said 512 Hz shared), `beh.tsv` is semicolon-separated, and the probe codes (39–59, three clusters) do not match `beh.json` (25–44). Mapping is open.
 - Rows added to the [provenance file](../experiments/2026-12-19-ghost-datasets/provenance.json); [smoke script](../experiments/2026-12-19-ghost-datasets/smoke_load.py) extended; index rows added; roadmap G2.1.3, G2.1.4, G3.1.3 marked done.
+
+## [2026-12-21] ingest | Ghost G1.1.9: Iwane 2023 multi-session ErrP dataset
+
+- New entity page [Iwane 2023 cursor-rotation ErrP](entities/iwane-2023-errp-multisession.md) (Zenodo 6415455, CC BY 4.0 re-checked on the records API). 16 people × 3 sessions on different days; 400 trials per session; error rate 30.9 / 29.9 / 30.9 % (S1 / S2 / S3, counted from the `.txt` labels).
+- Format: raw continuous GDF at 512 Hz, channels unnamed (`eeg:1..32`); 1–16 EEG in the paper's order (correlation-vs-distance check), 17–19 EOG, 20–32 unconnected. Rotation onset = `trigger:1` bit 2 (boundary crossing), the same marker on correct trials; the angle is in `.txt` column 3. Folder dates are YYYYDDMM.
+- Caveats: S2 / S3 colour feedback from an online decoder (about 57 % of errors, 5 % of correct trials, median 837 ms after the marker); S3 has 584 rotations of 3–17°.
+- 8.0 GB zip downloading (resumable `iwane2023-download.sh`, then `iwane2023-extract.sh` after the MD5 check). All 481 `.txt` files and 4 a1 GDF files read early by HTTP range.
+- [Provenance](../experiments/2026-12-19-ghost-datasets/provenance.json) row and an `Iwane` set in the [smoke script](../experiments/2026-12-19-ghost-datasets/smoke_load.py) added; index row added; roadmap G1.1.9 marked done.

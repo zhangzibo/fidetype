@@ -52,7 +52,7 @@ Question: how much new-session data fixes calibration drift, and how do we avoid
 - **G1.1.5** Repeat the best G1.1 rule on P300 (bigP3BCI multi-session). Done: results page. `todo`
 - **G1.1.6** Top-up without labels: does a label-free shift fix (score mean and spread matching) help? Done: results page. `todo`
 - **G1.1.7** Find a licence-clean (CC0 / CC BY) public ErrP dataset with 2 or more sessions per person (found by G1.1.1 as the main data gap). Done: candidate table. `done` ([candidates](ghost-errp-multisession-candidates.md)): pick Iwane et al. 2023 (Zenodo 6415455, CC BY, 8 GB, 16 people, 3 sessions weeks apart).
-- **G1.1.9** Download Iwane 2023, check the file format and event coding, write an entity page. Done: provenance entry. `todo`
+- **G1.1.9** Download Iwane 2023, check the file format and event coding, write an entity page. Done: provenance entry. `done` 2026-12-21: [entity page](../entities/iwane-2023-errp-multisession.md); raw GDF, 16 EEG (all 8 C2 channels present) + 3 EOG at 512 Hz, marker = `trigger:1` bit 2; for G1.1.10 the P9/P10 reference and Fp/AF eye proxies are missing (use earlobe/common-average reference and EOG ch 17–19), and S2/S3 feedback starts about 0.76 s after the marker.
 - **G1.1.10** Prereg amendment or new prereg: refit the C2 ErrP recipe on the Iwane 16-channel layout. Done: prereg committed. `todo`
 - **G1.1.11** Fresh test of the G1.1.3 top-up and the G1.1.4 candidates (w = 0.75, pooling n0 = 100, inner-CV) on Iwane sessions 2 and 3. Done: results page. `todo`
 - **G1.1.8** Download one bigP3BCI study with 2 or more sessions per person (B, F, K, N, O, P, Q or R) for G1.1.5. Done: provenance entry. `todo`

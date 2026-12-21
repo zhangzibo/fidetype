@@ -250,6 +250,66 @@ def attlapse() -> None:
     print(f"  non-EEG channels: {raw.ch_names[64:]}")
 
 
+# Iwane et al. 2023 (Zenodo 6415455): GDF channels are unnamed (eeg:1..32). Montage from the paper
+# (iScience 26:107524, methods): 16 EEG in this order is our assumption; channels 17-19 = EOG, 20-32 unused.
+IWANE_EEG = ["Fz", "FC3", "FC1", "FCz", "FC2", "FC4", "C3", "C1", "Cz", "C2", "C4", "CP3", "CP1", "CPz", "CP2", "CP4"]
+
+
+def iwane_txt(path: Path) -> list[float]:
+    """Rotation angle (degrees, 0 = correct trial) per trial from a run's behaviour .txt.
+
+    Columns: ms within trial, state (same bits as trigger:1), rotation (rad), cursor x, y,
+    target x, y, joystick x, y. A trial starts when state bit 1 rises.
+    """
+    rows = [ln.split() for ln in path.read_text(encoding="ascii").splitlines() if ln.strip()]
+    st = np.asarray([int(float(r[1])) for r in rows])
+    ang = np.asarray([float(r[2]) for r in rows])
+    starts = list(np.flatnonzero((st[1:] & 1) & ~(st[:-1] & 1)) + 1)
+    if st[0] & 1:
+        starts = [0] + starts
+    out = []
+    for i, s in enumerate(starts):
+        a = ang[s : (starts[i + 1] if i + 1 < len(starts) else len(st))]
+        nz = a[np.abs(a) > 1e-9]
+        out.append(round(float(np.degrees(nz[0])), 1) if len(nz) else 0.0)
+    return out
+
+
+def iwane2023() -> None:
+    """G1.1.9: cursor-rotation ErrP, 3 sessions on different days (Zenodo 6415455, CC BY 4.0). Person a1."""
+    import mne
+
+    full = ROOT / "iwane2023" / "extracted" / "data"
+    peek = ROOT / "iwane2023-peek"  # a1 files + all .txt, read from the zip by HTTP range
+    base = full if (full / "a1_20190403").exists() else peek
+    # Folder dates are YYYYDDMM (a1_20192005 = 2019-05-20), so sort by (year, month, day).
+    sessions = sorted(base.glob("a1_*"), key=lambda p: (p.name[3:7], p.name[9:11], p.name[7:9]))
+    print(f"  source: {rel(base)}; a1 sessions in date order: {[p.name for p in sessions]}")
+    for k, sess in enumerate(sessions, 1):
+        print(f"  S{k}:", end="")
+        txts = sorted(p for p in sess.glob("*/*.txt"))
+        angles = [a for t in txts for a in iwane_txt(t)]
+        rot = sum(1 for a in angles if a != 0)
+        sizes = sorted({abs(a) for a in angles if a != 0})
+        print(f"  {sess.name}: runs {len(txts)}; trials {len(angles)}; rotated {rot} ({100 * rot / max(len(angles), 1):.1f} %);"
+              f" |rotation| sizes {sizes[:6]}{' ...' if len(sizes) > 6 else ''}")
+    run = sessions[0] / "a1_Asynchronous_20190403141043"
+    gdf = run / f"{run.name}.gdf"
+    raw = mne.io.read_raw_gdf(gdf, preload=True, verbose="ERROR")
+    fs = raw.info["sfreq"]
+    trig = raw.get_data(picks=["trigger:1"])[0].astype(int)
+    # Rotation onset (boundary crossing) = trigger:1 step 1 -> 3 (bit 2 rises); same marker on correct trials.
+    onsets = np.flatnonzero(((trig[1:] & 2) > 0) & ((trig[:-1] & 2) == 0)) + 1
+    angles = iwane_txt(run / f"{run.name}.txt")
+    print(f"  file: {rel(gdf)}")
+    print(f"  fs: {fs} Hz; samples: {raw.n_times} ({raw.n_times / fs:.1f} s); channels: {show_channels(raw.ch_names)}")
+    print(f"  GDF physical unit field: '?' (values look like uV; MNE reads them as V)")
+    print(f"  trigger:1 values: {dict(zip(*[x.tolist() for x in np.unique(trig, return_counts=True)]))}")
+    print(f"  rotation-onset markers: {len(onsets)}; txt trials: {len(angles)}; rotated: {sum(a != 0 for a in angles)}")
+    eeg = raw.get_data(picks=list(range(16)))
+    print(f"  EEG 1-16 as {IWANE_EEG[:4]}...; array {eeg.shape}; EOG = channels 17-19")
+
+
 def main() -> int:
     sets = [
         ("bigP3BCI (Study A subset)", bigp3bci),
@@ -262,6 +322,7 @@ def main() -> int:
         ("Eye-BCI P300 Speller 4-letter (S01)", eye_bci_p300),
         ("OpenNeuro ds009147 (production effect, remember/know; G2a)", ds009147),
         ("ATTLAPSE SART + thought probes (P01; G3)", attlapse),
+        ("Iwane 2023 cursor-rotation ErrP (a1; G1.1.9)", iwane2023),
     ]
     only = sys.argv[1:]
     if only:

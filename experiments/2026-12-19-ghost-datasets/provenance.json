@@ -380,6 +380,31 @@
       "cards": [
         "Ghost science roadmap G3.1.3: G3 attention (sustained attention / mind wandering, EOG baseline)"
       ]
+    },
+    {
+      "name": "Iwane et al. 2023 cursor-rotation ErrP, 3 sessions (Zenodo 6415455)",
+      "entity_page": "wiki/entities/iwane-2023-errp-multisession.md",
+      "source": "https://zenodo.org/records/6415455",
+      "doi": "10.5281/zenodo.6415455 (paper: iScience 26(9):107524, 2023, PMC10448161)",
+      "licence": "CC BY 4.0",
+      "licence_checked": "Zenodo records API (license cc-by-4.0), 2026-12-21; the article itself is CC BY-NC-ND 4.0",
+      "commercial_use": true,
+      "use_restriction": "attribution (authors + DOI)",
+      "status": "downloading (started 2026-12-21 00:11; complete when <bci-data>/raw/iwane2023.download.log shows 'md5 OK', a 'sha256' line and 'DONE'; unpacked when it shows 'EXTRACT DONE')",
+      "path": "raw/iwane2023/data.zip (unpacked to raw/iwane2023/extracted/data/ after the md5 check)",
+      "files": 1,
+      "bytes": 8041051905,
+      "note": "Zip holds 2,649 entries (656 GDF, 656 log, 573 txt, 7 mat; 9,850,954,406 bytes unpacked). Before the full download ended, all 481 main-session .txt files, person a1's .log files, 4 a1 GDF files and one sopen.mat were read from the remote zip by HTTP range requests into raw/iwane2023-peek/ (member sizes match the zip directory).",
+      "checksums": {
+        "kind": "md5 of the zip (Zenodo API); sha256 computed locally by the download script",
+        "md5": "324c99737a6758c6ed996627f22416e0",
+        "sha256": "pending: written to raw/iwane2023.download.log as 'sha256 <hash>' when the download ends",
+        "verified": "pending: the download script logs 'md5 OK' or 'md5 MISMATCH'"
+      },
+      "download_script": "<bci-data>/scripts/iwane2023-download.sh (resumable); then <bci-data>/scripts/iwane2023-extract.sh (waits for DONE, unpacks with iwane2023_extract.py only if md5 OK; listing raw/iwane2023.listing.tsv)",
+      "cards": [
+        "Ghost science roadmap G1.1.9 / G1.1.10 / G1.1.11: fresh multi-session test of the ErrP top-up (C2 recipe on 16 channels)"
+      ]
     }
   ],
   "new_download_total_bytes": 9029490740,
