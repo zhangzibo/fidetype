@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 51 in progress, 36 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (147 of 191). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 50 in progress, 36 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (147 of 190). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -56,7 +56,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| P3-03 | Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics |
 | [P3-11](roadmap-standard.md#p3-11-collector-soak-test-24-h-run-reconnects-memory) | Collector soak test: 24 h run, reconnects, memory (gap 114) |
 
 ### P4: Device + toolkit adapters

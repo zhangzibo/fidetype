@@ -1113,7 +1113,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 ## P3. Collector (pipeline)
 
-**P3-03 (2026-12-20), in progress.** Windows TSF delivered text into a private EDIT control (`3a223c28`). The windowless AppKit editor passed [macOS CI](https://github.com/zhangzibo/fidetype/actions/runs/50697660487/job/156439092280). The IBus test now waits for identified focus (`ab3ac114`). [All 32 checks passed](https://github.com/zhangzibo/fidetype/actions/runs/50698222062). [Android verification](https://github.com/zhangzibo/fidetype/actions/runs/50699337390) follows the SDK and emulator catalog fixes. Native Apple Switch Control remains unverified.
+**P3-03 (2026-12-20), done at `ab9f75ba`.** The four editor adapters retain the full decision with each committed insertion in bounded private memory. Revoking consent clears the field audit. Windows TSF delivered text into a private EDIT control. [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed the native checks. These checks cover application-owned fields. System-wide installation and physical Apple Switch Control remain unverified.
 
 **P3-03 local review (2026-12-08).** Scratch-only R2 passed for Arrow IPC and Parquet. Both real readers returned the five generated decisions in order. Late file collisions preserved existing files and independent exporters, metrics and shutdown completed. Keep config and service out of the checkout until the registered soak import freeze ends. The other native exporter gates remain open.
 

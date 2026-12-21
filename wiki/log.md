@@ -1647,3 +1647,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - New [ghost science roadmap](questions/ghost-science-roadmap.md): three levels (big items G1-G7, sub-items, small tasks with done checks). Big items stay open and grow as tasks find new questions.
 - Owner request: a loosely defined top level with many small tasks under it.
+
+## [2026-12-20] setup | Native editor output decisions and consent
+
+- P3-03 closed at `ab9f75ba`. The Windows TSF suite passed 93 tests. The optional C# assembly was unavailable. AppKit and IBus passed 105 generated checks. Review caught mutation of a committed prefix, missed consent loss during iteration and stale audit records after lookup failure. Independent retests passed after the fixes.
+- Android instrumentation rejected malformed word counts that the old fixture expected to insert. `52f7c1ae` checks rejection separately and retains the valid insertion assertions. [Android and macOS](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed on the final code. This verifies isolated editor paths. Physical Apple Switch Control and system-wide input service setup remain separate.
+- [Pages deployment](https://github.com/zhangzibo/fidetype/actions/runs/50727556366) passed. Live checks covered 1,533 search entries, both signed infinities and the paired benchmark table. The dashboard shows 789/875. The registered CPU soak continues.
