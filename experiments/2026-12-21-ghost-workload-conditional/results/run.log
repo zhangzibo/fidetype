@@ -1,0 +1,23 @@
+G0 max|s_k - C5 A__p| = 0 (True); G3 mix {'fit': 0.47520866454689986, 'cal': 0.6355574324324325, 'test': 0.5610923423423423} (True) (0 s)
+observed {'AE': 0.04621682493304116, 'AE_strict': 0.03774044314584854}; G1 True (0 s)
+null CP_AE: 999 reps (53 s)
+null CP_AE_strict: 999 reps (85 s)
+null S1_AE: 199 reps (96 s)
+{
+ "observed": {
+  "delta": 0.04621682493304116,
+  "delta_strict": 0.03774044314584854
+ },
+ "gates": {
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true
+ },
+ "verdict": {
+  "c5c": "PASS",
+  "strict_label": true,
+  "rules": "prereg section 6"
+ },
+ "runtime_s": 95.6
+}

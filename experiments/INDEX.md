@@ -2,7 +2,7 @@
 
 # Experiments index
 
-243 experiment folders, newest first: 208 done, 5 superseded, 30 no results. The rules for experiments are in [README.md](README.md). A plain summary of the results is in [RESEARCH.md](../RESEARCH.md).
+244 experiment folders, newest first: 209 done, 5 superseded, 30 no results. The rules for experiments are in [README.md](README.md). A plain summary of the results is in [RESEARCH.md](../RESEARCH.md).
 
 | Column | Meaning |
 |---|---|
@@ -13,6 +13,7 @@
 
 | Folder | Date | Title | Status | Headline | Cited by |
 |---|---|---|---|---|---|
+| [2026-12-21-ghost-workload-conditional](2026-12-21-ghost-workload-conditional/README.md) | 2026-12-21 | P21-10c (card C5c): conditional EEG-gain test on STEW | done | PASS (internal benchmark): under a null that keeps the class information of the artefact features, the C5 EEG gain (+0.046) is +0.051… | — |
 | [2026-12-20-ghost-workload-gain](2026-12-20-ghost-workload-gain/prereg.md) | 2026-12-20 | P21-10b (card C5b): is the C5 EEG gain real? EEG-block permutation test (pre-registration) | done | The C5 verdict (FAIL) stands: C5b does not change, re-score or amend C5. C5b has its own verdict. | — |
 | [2026-12-20-ghost-workload](2026-12-20-ghost-workload/prereg.md) | 2026-12-20 | P21-10 (card C5): workload detector on STEW (pre-registration) | done | Windows, channels, bands, features, normalisation, λ, splits, seeds, Platt, abstain rule, metrics, null and the PASS/FAIL rules are fixed… | src 1 |
 | [2026-12-20-ghost-errp-recal](2026-12-20-ghost-errp-recal/README.md) | 2026-12-20 | Card C2b: ErrP recalibration for the high-p range | done | PASS by the pre-registered rules, with a small effect. Beta calibration lowers the high-range calibration error from 0.271 to 0.257. A… | — |
