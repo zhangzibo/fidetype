@@ -145,3 +145,5 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | X18 | Codex | done (2026-12-20). `28d01147` started the locked work log on a [clean Windows runner](https://github.com/zhangzibo/fidetype/actions/runs/50695393937/job/156431884273). |
 | X19 | Codex | done (2026-12-20). Shared vectors in `20178354` covered six valid and thirteen invalid cases. Verified [Python and Rust](https://github.com/zhangzibo/fidetype/actions/runs/50659076991) and [TypeScript](https://github.com/zhangzibo/fidetype/actions/runs/50659076980/job/156332760676) at `bbfbc7bf`. |
 | X20 | Codex | done (2026-12-20). `8ad24ada` covers startup network, deletion, derived-only storage and encryption. `ee30b298` gates all three SDKs and the installer at the resolved commit. All 13 cases passed in the [dedicated workflow](https://github.com/zhangzibo/fidetype/actions/runs/50698397881) and [all five jobs passed](https://github.com/zhangzibo/fidetype/actions/runs/50698397841). |
+
+**Next (after Phase 0):** the Claude lane continues in the [ghost science roadmap](ghost-science-roadmap.md).

@@ -1642,3 +1642,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - X15 passed all 39 jobs in run 50694616933 at 2313939f. X20 passed the dedicated 13-case suite in run 50698397881 at ee30b298. No releases or changes to publishing accounts.
 - Android installed both APKs but the instrumentation check failed. 57434a63 adds failure categories without logging editor text. All 37 offline checks passed. The original criteria still apply.
+
+## [2026-12-20] query | Ghost science roadmap (Claude lane)
+
+- New [ghost science roadmap](questions/ghost-science-roadmap.md): three levels (big items G1-G7, sub-items, small tasks with done checks). Big items stay open and grow as tasks find new questions.
+- Owner request: a loosely defined top level with many small tasks under it.

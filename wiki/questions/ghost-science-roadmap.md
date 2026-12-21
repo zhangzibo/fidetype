@@ -1,0 +1,197 @@
+---
+title: Ghost layer science roadmap (Claude lane, after Phase 0)
+type: question
+tags: [ghost-layer, roadmap, planning, internal]
+sources: []
+updated: 2026-12-20
+---
+
+> **Internal working notes for the AI-assisted workflow. Not user documentation.**
+
+# Ghost layer science roadmap
+
+Phase 0 (cards C1–C8, C2b, C5b, C5c) answered the first questions on public data. See the [work split](ghost-layer-work-split.md). This page plans the next science work for the Claude lane. It does not change the [north star](north-star.md).
+
+## How this page works
+
+- **Three levels.**
+  - **Big items (G1, G2, ...)** are open goals. They have no fixed end. We expect them to grow as we learn.
+  - **Sub-items (G1.1, G1.2, ...)** are parts of a goal. Each has a question or a capability.
+  - **Tasks (G1.1.1, ...)** are small. Each has one action and a done check. One agent run can finish most tasks.
+- **Rules for every task.** Each experiment task follows the usual steps: pre-registration and freeze, committed before any result. Then the run, an independent review and a results page. A negative result counts as done.
+- **Growth.** When a task finds something new, add tasks under the same sub-item. When a sub-item opens a new question, add a sub-item. Do not delete finished or failed tasks. Mark them.
+- **Status values:** `todo`, `doing`, `done`, `failed` (done, negative), `blocked` (names what it waits for).
+- **Kit tasks.** Tasks that need own recordings are marked **[kit]**. They wait on the kit decision (D-62: wait).
+
+## Overview
+
+| Big item | Open goal | First sub-item to start |
+|---|---|---|
+| **G1** Learns each person | The layer gets better for each person over time and never gets worse without notice | G1.1 Session top-up design |
+| **G2** "Mattered" signal | Detect the moments a person's brain marks as worth remembering | G2.1 Find and check data |
+| **G3** "Attention" signal | Detect where attention is and when it drops, with honest confidence | G3.1 Find and check data |
+| **G4** "Confirm" signal | A deliberate, low-effort "yes" that almost never fires by accident | G4.1 Gaze and blink confirm |
+| **G5** Cheap and real hardware | Know which signals work on which affordable device and sensor layout | G5.1 Sensor-layout search |
+| **G6** Honest confidence everywhere | Every signal's confidence stays honest across people, days and devices | G6.1 Shift diagnosis |
+| **G7** Signals together | Signals combine into a better picture of the person, and that picture helps a real task | G7.1 Combining signals |
+
+Suggested order: G1.1, then G2.1 and G3.1 (data search can run beside G1), then G4, G5, G6 and G7. G6 tasks attach to every other item as they come up.
+
+---
+
+## G1. Learns each person
+
+**Open goal.** The layer adapts to each person and each day. Adaptation is safe: an update that makes things worse is caught and undone.
+
+### G1.1 Session top-up design
+Question: how much new-session data fixes calibration drift, and how do we avoid the overshoot seen in C2b (M4)?
+- **G1.1.1** List every public dataset on disk with 2 or more sessions per person (BNCI 013-2015, bigP3BCI, ds006593, Eye-BCI, Toronto sEMG). Done: table of people, sessions and trials per dataset. `todo`
+- **G1.1.2** Prereg: top-up size curve (5, 10, 20, 40 % of session 2) for the ErrP Platt map. Done: prereg committed. `todo`
+- **G1.1.3** Run G1.1.2 and report calibration error by top-up size. Done: results page. `todo`
+- **G1.1.4** Prereg and run: shrinkage between the old map and the top-up map (fixed weights) to stop overshoot. Done: results page. `todo`
+- **G1.1.5** Repeat the best G1.1 rule on P300 (bigP3BCI multi-session). Done: results page. `todo`
+- **G1.1.6** Top-up without labels: does a label-free shift fix (score mean and spread matching) help? Done: results page. `todo`
+
+### G1.2 Update gate
+Question: how does the layer know an update made things worse?
+- **G1.2.1** Read the existing update gate work (P19-08, open gaps) and write how it maps to ghost detectors. Done: short page section. `todo`
+- **G1.2.2** Define a held-out check for each update (a small reserved slice of new data). Done: written rule. `todo`
+- **G1.2.3** Simulate harmful updates (wrong labels, shuffled labels) on public data. Measure how often the gate catches them. Done: results page. `todo`
+- **G1.2.4** Measure how often the gate wrongly rejects good updates. Done: table. `todo`
+
+### G1.3 Learning the detector itself, not only calibration
+- **G1.3.1** Prereg: fine-tune the ErrP spatial filter with session-2 data vs calibration-only top-up. Done: prereg. `todo`
+- **G1.3.2** Run and compare at equal data budgets. Done: results page. `todo`
+- **G1.3.3** Cross-person start: generic model plus a small personal top-up vs personal model only. Done: results page. `todo`
+
+### G1.4 Long-term drift
+- **G1.4.1** Find public data with 3 or more sessions over weeks. Done: list with licences. `todo`
+- **G1.4.2** Measure how calibration error grows with days between sessions. Done: curve. `todo`
+- **G1.4.3** [kit] Own-data drift over 4 sessions. `blocked` (kit)
+
+---
+
+## G2. "Mattered" signal
+
+**Open goal.** Mark moments the brain treats as important, for example the moments later remembered. The memory app depends on this.
+
+### G2.1 Find and check data
+- **G2.1.1** Search for public EEG datasets with a later memory test (subsequent-memory paradigm). Record the licence, size, channels and trial counts. Done: candidate table. `todo`
+- **G2.1.2** Search for datasets with naturalistic viewing and a later recall test. Done: candidate table. `todo`
+- **G2.1.3** Pick 1–2 datasets. Write entity pages. Done: entity pages. `todo`
+- **G2.1.4** Download (owner approval if > 50 GB or a login is needed) and smoke-load. Done: provenance entry. `todo`
+
+### G2.2 Baseline detector
+- **G2.2.1** Read the literature summary of the subsequent-memory effect (timing, sites, effect size). Done: concept page. `todo`
+- **G2.2.2** Prereg: detector for later-remembered vs forgotten, with eye and muscle artefact-only controls (as in C5). Done: prereg. `todo`
+- **G2.2.3** Implement `detectors/mattered.py` and run. Done: results page, calibrated or a clear FAIL. `todo`
+- **G2.2.4** Conditional test of the EEG gain over artefacts and over simple behaviour (dwell time, reaction time). Done: results page. `todo`
+
+### G2.3 Usefulness for memory
+- **G2.3.1** Simulate the recall test (C8 protocol) with the detector's scores on public data: does ranking by "mattered" find remembered items better than chance and better than dwell time? Done: results page. `todo`
+- **G2.3.2** [kit] Own-data recall test (C8 protocol). `blocked` (kit)
+
+---
+
+## G3. "Attention" signal
+
+**Open goal.** Know when attention is on the task, when it drifts, and where it goes. Confidence must be honest.
+
+### G3.1 Find and check data
+- **G3.1.1** Search for public datasets: sustained attention / mind wandering, covert spatial attention, vigilance with lapses. Done: candidate table. `todo`
+- **G3.1.2** Check whether gaze-only data can serve as a baseline for each. Done: notes per dataset. `todo`
+- **G3.1.3** Pick datasets, write entity pages, download and smoke-load. Done: provenance entries. `todo`
+- **G3.1.4** Optional: owner email to the EEGEyeNet authors (outreach is the owner's call). `blocked` (owner)
+
+### G3.2 Lapse detector
+- **G3.2.1** Prereg: predict lapses (slow or missed responses) from the preceding seconds. Eye-only baseline first. Done: prereg. `todo`
+- **G3.2.2** Implement `detectors/attention.py` and run. Done: results page. `todo`
+- **G3.2.3** Conditional EEG-gain test over eyes (C5c method). Done: results page. `todo`
+
+### G3.3 Where attention goes
+- **G3.3.1** Covert attention direction (left or right) from EEG alpha, with an eye-movement control. Done: results page. `todo`
+- **G3.3.2** Decide whether this belongs in the state set or stays a research note. Done: short decision note. `todo`
+
+---
+
+## G4. "Confirm" signal
+
+**Open goal.** A "yes" that takes almost no effort and almost never fires by accident. EMG typing-based confirm failed (C4).
+
+### G4.1 Gaze and blink confirm
+- **G4.1.1** Define candidate gestures: dwell, deliberate double blink, look-away-and-back. Write the false-trigger risk of each. Done: design note. `todo`
+- **G4.1.2** Find public eye-tracking data with natural blinks and dwells to estimate accidental trigger rates. Done: dataset choice. `todo`
+- **G4.1.3** Prereg and run: accidental trigger rate per hour for each gesture at fixed thresholds. Done: results page. `todo`
+
+### G4.2 EMG designed gestures (not typing)
+- **G4.2.1** Search for public EMG data with designed gestures (pinch, wrist flick). Done: candidate table. `todo`
+- **G4.2.2** Prereg and run: false confirms during rest and during typing. Done: results page. `todo`
+
+### G4.3 Brain-confirm
+- **G4.3.1** Check if a P300 to a "confirm?" prompt can act as a confirm, using bigP3BCI. Done: results page. `todo`
+- **G4.3.2** Combine confirm sources with the firewall: wrong-action rate at a fixed effort budget (with Codex, via the hand-over list). Done: results page. `todo`
+
+---
+
+## G5. Cheap and real hardware
+
+**Open goal.** For each signal, know the cheapest device and sensor layout that still works, and say plainly where it does not.
+
+### G5.1 Sensor-layout search
+- **G5.1.1** For ErrP and P300, rank every subset of 2, 4 and 8 channels by held-out AUC. Fix the method in a prereg first. Done: results page. `todo`
+- **G5.1.2** Map the best subsets to real devices (Muse, Ganglion, Cyton, Emotiv layouts). Done: table. `todo`
+- **G5.1.3** Add device noise and sampling-rate limits to the simulation. Done: results page. `todo`
+
+### G5.2 Dry versus wet sensors
+- **G5.2.1** Find public data recorded with dry electrodes. Done: candidate table. `todo`
+- **G5.2.2** Compare signal quality and detector AUC dry vs wet. Done: results page. `todo`
+
+### G5.3 Real device path
+- **G5.3.1** [kit] Timing check with the photodiode (P21-16). `blocked` (kit)
+- **G5.3.2** [kit] Repeat the best G5.1 layout on own recordings. `blocked` (kit)
+
+---
+
+## G6. Honest confidence everywhere
+
+**Open goal.** A "70 %" means 70 % for every signal, person, day and device. When it cannot, the layer abstains and says so.
+
+### G6.1 Shift diagnosis
+- **G6.1.1** For each detector, split calibration error into the person part, the session part and the map-shape part. Done: table. `todo`
+- **G6.1.2** Write a "known shifts" list per signal. Done: page section. `todo`
+
+### G6.2 Guarantees
+- **G6.2.1** Read the existing trust-guard conformal work and write how it applies to ghost events. Done: page section. `todo`
+- **G6.2.2** Prereg and run: conformal abstention for ErrP across sessions, with coverage measured. Done: results page. `todo`
+- **G6.2.3** Same for P300 and workload. Done: results page. `todo`
+
+### G6.3 Reporting
+- **G6.3.1** Add top-up results and conformal coverage to the calibration report (C7). Done: regenerated report. `todo`
+- **G6.3.2** Define the public confidence wording ("honest", "approximate", "not calibrated") per signal. Done: wording table. `todo`
+
+---
+
+## G7. Signals together
+
+**Open goal.** The signals combine into one picture of the person, and that picture makes a real task better.
+
+### G7.1 Combining signals
+- **G7.1.1** Prereg: combine eye, ErrP and P300 scores on ds006593 and test the gain over the best single signal. Done: results page. `todo`
+- **G7.1.2** Check that combined confidence stays calibrated. Done: reliability bins. `todo`
+
+### G7.2 Person model across sensors (P21-23)
+- **G7.2.1** Define what a person model holds (per-signal maps, shift history, device). No raw data. Done: design note. `todo`
+- **G7.2.2** Test whether one sensor's personal settings help another sensor on public multimodal data. Done: results page. `todo`
+
+### G7.3 End-task benefit (P21-25)
+- **G7.3.1** Pick one task where the layer could help (agent action review, reading, search). Write the benefit measure. Done: design note. `todo`
+- **G7.3.2** Replay simulation of the benefit on public data. Done: results page. `todo`
+- **G7.3.3** [kit] Own-data benefit test. `blocked` (kit)
+
+---
+
+## Related
+- [Work split (Phase 0 cards)](ghost-layer-work-split.md)
+- [Calibration report](ghost-calibration-report.md)
+- [Self-recording protocol](ghost-self-recording-protocol.md), [recall test protocol](ghost-recall-test-protocol.md)
+- [Kit buying guide](ghost-kit-buying-guide.md)
