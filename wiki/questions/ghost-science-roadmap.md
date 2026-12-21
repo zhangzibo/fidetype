@@ -78,8 +78,8 @@ Question: how does the layer know an update made things worse?
 **Open goal.** Mark moments the brain treats as important, for example the moments later remembered. The memory app depends on this.
 
 ### G2.1 Find and check data
-- **G2.1.1** Search for public EEG datasets with a later memory test (subsequent-memory paradigm). Record the licence, size, channels and trial counts. Done: candidate table. `todo`
-- **G2.1.2** Search for datasets with naturalistic viewing and a later recall test. Done: candidate table. `todo`
+- **G2.1.1** Search for public EEG datasets with a later memory test (subsequent-memory paradigm). Record the licence, size, channels and trial counts. Done: candidate table. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)): pick OpenNeuro ds009147 (CC0, 5.7 GB).
+- **G2.1.2** Search for datasets with naturalistic viewing and a later recall test. Done: candidate table. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)): BBBD (CC BY, 27 GB, EEG + eye tracking); no EEG story-recall set found.
 - **G2.1.3** Pick 1–2 datasets. Write entity pages. Done: entity pages. `todo`
 - **G2.1.4** Download (owner approval if > 50 GB or a login is needed) and smoke-load. Done: provenance entry. `todo`
 
@@ -100,8 +100,8 @@ Question: how does the layer know an update made things worse?
 **Open goal.** Know when attention is on the task, when it drifts, and where it goes. Confidence must be honest.
 
 ### G3.1 Find and check data
-- **G3.1.1** Search for public datasets: sustained attention / mind wandering, covert spatial attention, vigilance with lapses. Done: candidate table. `todo`
-- **G3.1.2** Check whether gaze-only data can serve as a baseline for each. Done: notes per dataset. `todo`
+- **G3.1.1** Search for public datasets: sustained attention / mind wandering, covert spatial attention, vigilance with lapses. Done: candidate table. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)): pick ATTLAPSE (CC BY, 41 GB, SART + probes + EOG).
+- **G3.1.2** Check whether gaze-only data can serve as a baseline for each. Done: notes per dataset. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)).
 - **G3.1.3** Pick datasets, write entity pages, download and smoke-load. Done: provenance entries. `todo`
 - **G3.1.4** Optional: owner email to the EEGEyeNet authors (outreach is the owner's call). `blocked` (owner)
 
