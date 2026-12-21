@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="562" height="618" viewBox="0 0 562 618" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">
+<title>Reliability curves of the ghost detectors</title>
+<rect width="562" height="618" fill="#ffffff"/>
+<text x="46" y="24" fill="#191919" font-size="12" font-weight="600">error (ECE 0.062, pooled)</text>
+<line x1="46.0" y1="264.0" x2="276.0" y2="264.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="268.0" fill="#666666" text-anchor="end">0</text>
+<text x="46.0" y="279.0" fill="#666666" text-anchor="middle">0</text>
+<line x1="46.0" y1="206.5" x2="276.0" y2="206.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="210.5" fill="#666666" text-anchor="end">0.25</text>
+<text x="103.5" y="279.0" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="46.0" y1="149.0" x2="276.0" y2="149.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="153.0" fill="#666666" text-anchor="end">0.5</text>
+<text x="161.0" y="279.0" fill="#666666" text-anchor="middle">0.5</text>
+<line x1="46.0" y1="91.5" x2="276.0" y2="91.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="95.5" fill="#666666" text-anchor="end">0.75</text>
+<text x="218.5" y="279.0" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="46.0" y1="34.0" x2="276.0" y2="34.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="38.0" fill="#666666" text-anchor="end">1</text>
+<text x="276.0" y="279.0" fill="#666666" text-anchor="middle">1</text>
+<line x1="46.0" y1="264.0" x2="276.0" y2="34.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="56.2,251.5 79.5,231.4 102.5,207.8 126.5,198.3 149.2,181.7 173.2,195.6 195.1,183.7 218.8,154.4 243.2,137.3 267.5,98.0"/>
+<circle cx="56.2" cy="251.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="79.5" cy="231.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="102.5" cy="207.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="126.5" cy="198.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="149.2" cy="181.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="173.2" cy="195.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="195.1" cy="183.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="218.8" cy="154.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="243.2" cy="137.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="251.2" y="141.3" fill="#666666">n 98</text>
+<circle cx="267.5" cy="98.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="316" y="24" fill="#191919" font-size="12" font-weight="600">surprise (ECE 0.022, mean per person)</text>
+<line x1="316.0" y1="264.0" x2="546.0" y2="264.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="268.0" fill="#666666" text-anchor="end">0</text>
+<text x="316.0" y="279.0" fill="#666666" text-anchor="middle">0</text>
+<line x1="316.0" y1="206.5" x2="546.0" y2="206.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="210.5" fill="#666666" text-anchor="end">0.25</text>
+<text x="373.5" y="279.0" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="316.0" y1="149.0" x2="546.0" y2="149.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="153.0" fill="#666666" text-anchor="end">0.5</text>
+<text x="431.0" y="279.0" fill="#666666" text-anchor="middle">0.5</text>
+<line x1="316.0" y1="91.5" x2="546.0" y2="91.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="95.5" fill="#666666" text-anchor="end">0.75</text>
+<text x="488.5" y="279.0" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="316.0" y1="34.0" x2="546.0" y2="34.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="38.0" fill="#666666" text-anchor="end">1</text>
+<text x="546.0" y="279.0" fill="#666666" text-anchor="middle">1</text>
+<line x1="316.0" y1="264.0" x2="546.0" y2="34.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="325.7,256.4 348.3,235.1 371.9,202.5 395.2,174.8 418.8,142.0 441.6,114.0 464.7,90.3 488.1,80.4 511.1,62.8 534.9,52.0"/>
+<circle cx="325.7" cy="256.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="348.3" cy="235.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="371.9" cy="202.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="395.2" cy="174.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="418.8" cy="142.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="441.6" cy="114.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="464.7" cy="90.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="488.1" cy="80.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="511.1" cy="62.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="534.9" cy="52.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="46" y="304" fill="#191919" font-size="12" font-weight="600">confirm (ECE 0.057, mean per person)</text>
+<line x1="46.0" y1="544.0" x2="276.0" y2="544.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="548.0" fill="#666666" text-anchor="end">0</text>
+<text x="46.0" y="559.0" fill="#666666" text-anchor="middle">0</text>
+<line x1="46.0" y1="486.5" x2="276.0" y2="486.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="490.5" fill="#666666" text-anchor="end">0.25</text>
+<text x="103.5" y="559.0" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="46.0" y1="429.0" x2="276.0" y2="429.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="433.0" fill="#666666" text-anchor="end">0.5</text>
+<text x="161.0" y="559.0" fill="#666666" text-anchor="middle">0.5</text>
+<line x1="46.0" y1="371.5" x2="276.0" y2="371.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="375.5" fill="#666666" text-anchor="end">0.75</text>
+<text x="218.5" y="559.0" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="46.0" y1="314.0" x2="276.0" y2="314.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="40.0" y="318.0" fill="#666666" text-anchor="end">1</text>
+<text x="276.0" y="559.0" fill="#666666" text-anchor="middle">1</text>
+<line x1="46.0" y1="544.0" x2="276.0" y2="314.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="63.1,521.9 81.7,509.2 102.5,486.2 124.7,459.9 147.9,437.8 170.6,409.4 193.8,404.2 217.1,406.0 238.3,423.8 261.3,498.0"/>
+<circle cx="63.1" cy="521.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="81.7" cy="509.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="102.5" cy="486.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="124.7" cy="459.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="147.9" cy="437.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="170.6" cy="409.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="193.8" cy="404.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="217.1" cy="406.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="238.3" cy="423.8" r="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="246.3" y="427.8" fill="#666666">n 44</text>
+<circle cx="261.3" cy="498.0" r="4" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="269.3" y="502.0" fill="#666666">n 10</text>
+<text x="316" y="304" fill="#191919" font-size="12" font-weight="600">workload (ECE 0.041, pooled)</text>
+<line x1="316.0" y1="544.0" x2="546.0" y2="544.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="548.0" fill="#666666" text-anchor="end">0</text>
+<text x="316.0" y="559.0" fill="#666666" text-anchor="middle">0</text>
+<line x1="316.0" y1="486.5" x2="546.0" y2="486.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="490.5" fill="#666666" text-anchor="end">0.25</text>
+<text x="373.5" y="559.0" fill="#666666" text-anchor="middle">0.25</text>
+<line x1="316.0" y1="429.0" x2="546.0" y2="429.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="433.0" fill="#666666" text-anchor="end">0.5</text>
+<text x="431.0" y="559.0" fill="#666666" text-anchor="middle">0.5</text>
+<line x1="316.0" y1="371.5" x2="546.0" y2="371.5" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="375.5" fill="#666666" text-anchor="end">0.75</text>
+<text x="488.5" y="559.0" fill="#666666" text-anchor="middle">0.75</text>
+<line x1="316.0" y1="314.0" x2="546.0" y2="314.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="310.0" y="318.0" fill="#666666" text-anchor="end">1</text>
+<text x="546.0" y="559.0" fill="#666666" text-anchor="middle">1</text>
+<line x1="316.0" y1="544.0" x2="546.0" y2="314.0" stroke="#666666" stroke-width="1" stroke-dasharray="4 4"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" points="327.0,532.0 349.9,515.3 373.5,496.2 395.7,475.4 419.6,416.6 442.5,401.2 465.4,379.5 489.1,378.7 511.8,355.4 534.5,332.0"/>
+<circle cx="327.0" cy="532.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="349.9" cy="515.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="373.5" cy="496.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="395.7" cy="475.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="419.6" cy="416.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="442.5" cy="401.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="465.4" cy="379.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="489.1" cy="378.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="511.8" cy="355.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="534.5" cy="332.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="296.0" y="590" fill="#666666" text-anchor="middle">x: mean predicted p in the bin · y: observed positive rate · dashed line: perfect calibration</text>
+<text x="296.0" y="606" fill="#666666" text-anchor="middle">Hollow points: bins with fewer than 100 cases (n printed). Empty bins are left out.</text>
+</svg>

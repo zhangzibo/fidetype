@@ -1,18 +1,18 @@
-23:58:15 prereg sha256 bfe58ca5b48169bad5fccd22a9c95e7ae35142f8c96fde8d793b36e6c47775b5; cache {'space': 10093, 'letter': 19731, 'rest': 10737, 'shift_space': 10093, 'shift_letter': 19731, 'noise': 1900}; 19 people
-23:58:16 fold 0: test ['P15', 'P4', 'P6', 'P19'] thresholds {'0.8': 0.1869377664445407, '0.9': 0.1476786908503581} abstain_conf 1.00; AUC [0.612, 0.68, 0.8, 0.696]
-23:58:16 end-to-end check: [{'p_emit': 0.381256, 'p_cache': 0.381256, 'abstain': True}, {'p_emit': 0.177023, 'p_cache': 0.177023, 'abstain': True}, {'p_emit': 0.260316, 'p_cache': 0.260316, 'abstain': True}]
-23:58:16 fold 1: test ['P17', 'P1', 'P10', 'P9'] thresholds {'0.8': 0.19357015576914008, '0.9': 0.1678500392501781} abstain_conf 0.89; AUC [0.668, 0.841, 0.771, 0.698]
-23:58:16 fold 2: test ['P5', 'P12', 'P7', 'P11'] thresholds {'0.8': 0.19313385080773476, '0.9': 0.16435815072645052} abstain_conf 0.93; AUC [0.767, 0.578, 0.683, 0.564]
-23:58:17 fold 3: test ['P3', 'P14', 'P8', 'P2'] thresholds {'0.8': 0.19417517775776427, '0.9': 0.1466697535690473} abstain_conf 0.95; AUC [0.691, 0.637, 0.653, 0.771]
-23:58:17 fold 4: test ['P18', 'P13', 'P16'] thresholds {'0.8': 0.1860670569667888, '0.9': 0.15096262642044916} abstain_conf 0.92; AUC [0.711, 0.597, 0.737]
-23:58:17 P1_auc_ci_lo_gt_0.85: FAIL
-23:58:17 P2_fcr_letter@0.8_mean_le_0.10_and_ci_hi_le_0.15: FAIL
-23:58:17 P3_fcr_rest@0.8_mean_le_0.02: FAIL
-23:58:17 P4_det@0.8_in_0.70_0.90: PASS
-23:58:17 P5_ece_mean_le_0.10: PASS
-23:58:17 P6a_shuffled_auc_ci_hi_lt_0.60: PASS
-23:58:17 P6b_shifted_auc_letter_mean_lt_0.60: PASS
-23:58:17 P6c_diff_ci_lo_gt_0: PASS
-23:58:17 P6d_noise_fcr@0.8_le_0.01: FAIL
-23:58:17 P6e_flat_all_abstain: PASS
-23:58:17 overall: FAIL; AUC {'mean': 0.6922682453383732, 'ci95': [0.6591616759562278, 0.7257535501296144]}; FCR-letter@0.8 {'mean': 0.5925313450665534, 'ci95': [0.515723932125104, 0.6667439234316823]}; det@0.8 {'mean': 0.7926234458187252, 'ci95': [0.7252737132641298, 0.8528315164687444]}; (2.2 s)
+16:15:19 prereg sha256 bfe58ca5b48169bad5fccd22a9c95e7ae35142f8c96fde8d793b36e6c47775b5; cache {'space': 10093, 'letter': 19731, 'rest': 10737, 'shift_space': 10093, 'shift_letter': 19731, 'noise': 1900}; 19 people
+16:15:20 fold 0: test ['P15', 'P4', 'P6', 'P19'] thresholds {'0.8': 0.1869377664445407, '0.9': 0.1476786908503581} abstain_conf 1.00; AUC [0.612, 0.68, 0.8, 0.696]
+16:15:20 end-to-end check: [{'p_emit': 0.381256, 'p_cache': 0.381256, 'abstain': True}, {'p_emit': 0.177023, 'p_cache': 0.177023, 'abstain': True}, {'p_emit': 0.260316, 'p_cache': 0.260316, 'abstain': True}]
+16:15:20 fold 1: test ['P17', 'P1', 'P10', 'P9'] thresholds {'0.8': 0.19357015576914008, '0.9': 0.1678500392501781} abstain_conf 0.89; AUC [0.668, 0.841, 0.771, 0.698]
+16:15:20 fold 2: test ['P5', 'P12', 'P7', 'P11'] thresholds {'0.8': 0.19313385080773476, '0.9': 0.16435815072645052} abstain_conf 0.93; AUC [0.767, 0.578, 0.683, 0.564]
+16:15:21 fold 3: test ['P3', 'P14', 'P8', 'P2'] thresholds {'0.8': 0.19417517775776427, '0.9': 0.1466697535690473} abstain_conf 0.95; AUC [0.691, 0.637, 0.653, 0.771]
+16:15:21 fold 4: test ['P18', 'P13', 'P16'] thresholds {'0.8': 0.1860670569667888, '0.9': 0.15096262642044916} abstain_conf 0.92; AUC [0.711, 0.597, 0.737]
+16:15:21 P1_auc_ci_lo_gt_0.85: FAIL
+16:15:21 P2_fcr_letter@0.8_mean_le_0.10_and_ci_hi_le_0.15: FAIL
+16:15:21 P3_fcr_rest@0.8_mean_le_0.02: FAIL
+16:15:21 P4_det@0.8_in_0.70_0.90: PASS
+16:15:21 P5_ece_mean_le_0.10: PASS
+16:15:21 P6a_shuffled_auc_ci_hi_lt_0.60: PASS
+16:15:21 P6b_shifted_auc_letter_mean_lt_0.60: PASS
+16:15:21 P6c_diff_ci_lo_gt_0: PASS
+16:15:21 P6d_noise_fcr@0.8_le_0.01: FAIL
+16:15:21 P6e_flat_all_abstain: PASS
+16:15:21 overall: FAIL; AUC {'mean': 0.6922682453383732, 'ci95': [0.6591616759562278, 0.7257535501296144]}; FCR-letter@0.8 {'mean': 0.5925313450665534, 'ci95': [0.515723932125104, 0.6667439234316823]}; det@0.8 {'mean': 0.7926234458187252, 'ci95': [0.7252737132641298, 0.8528315164687444]}; (1.6 s)

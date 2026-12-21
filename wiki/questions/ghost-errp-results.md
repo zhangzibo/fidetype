@@ -3,7 +3,7 @@ title: Ghost ErrP "error" detector results (card C2, internal benchmark)
 type: question
 tags: [ghost-layer, errp, error-detection, eeg, calibration, null-controls, internal-benchmark]
 sources: []
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # Ghost ErrP "error" detector results (card C2, P21-07)
@@ -113,6 +113,8 @@ Literature numbers come from the [ghost-layer components briefing](../../referen
 | **Ours** (internal benchmark) | wet 64-ch Biosemi, 8 ch used, BA (BA on non-abstained) | **71.84 % (76.10 %)** | **67.56 % (71.52 %)** | **73.04 % (77.44 %)** |
 
 > **Our take:** our numbers sit in the published range for wet EEG, a little below the wet 8-channel BA for subject-specific (73.0 % vs 82.3 %). Our subject-specific test is **cross-session** (50–643 days later), which is harder than a within-session split. Abstention at about 20 % adds about 4 BA points (4.0–4.4). Calibration holds across sessions (ECE 0.037–0.062), but the abstain rate drifts up (target 20 %, test 26.5 % subject-specific), so the band needs a short recalibration per session.
+
+> **Update 2026-12-20 (post-hoc reliability bins):** the low ECE hides overconfidence at high `p`. Subject-specific split: in the 0.9–1.0 bin the mean `p` is 0.963 but the observed error rate is 0.722 (n 176); above `p` ≈ 0.3 every bin is below the diagonal. Most epochs have `p` below 0.2, where calibration is good. See the [calibration report](ghost-calibration-report.md#reliability-curves).
 
 ## What the nulls show
 

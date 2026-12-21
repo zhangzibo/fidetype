@@ -4,6 +4,13 @@ Follows prereg.md (frozen in freeze.json; this script refuses to run if the
 file changed). Writes group numbers only to results/aggregate.json. No EEG,
 epochs or weights are written.
 
+Post-hoc reporting addition (2026-12-20, card C7, not in the prereg): the
+per-flash calibrated p, label and abstain flag of the primary evaluation
+(within subject, 32 channels) go to <bci-data>/derived/2026-12-19-ghost-p300/
+per_trial_predictions.npz, outside the repo. This is output only: it changes
+no fitted model and no number in aggregate.json. The reliability bins are then
+computed by experiments/2026-12-20-ghost-calibration-report/reliability.py.
+
 Run from the repo root (CPU only):
 
     OMP_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 \
@@ -29,6 +36,8 @@ from fidetype.ghost.detectors.p300 import P300Detector, bin_features
 
 HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", str(Path.home() / "bci-data"))) / "raw" / "bigp3bci"
+DERIVED = Path(os.environ.get("FIDETYPE_BCI_DATA", str(Path.home() / "bci-data"))) / "derived" / "2026-12-19-ghost-p300"
+PER_TRIAL: dict[str, list] = {"p": [], "y": [], "abstain": [], "subject": []}  # output only (post-hoc, C7)
 WIN_POST = (0.0, 0.8)
 WIN_PRE = (-0.8, 0.0)
 N_BINS = 16
@@ -120,13 +129,19 @@ def avg_k_auc(runs: list[dict], s: np.ndarray) -> list[float]:
     return out
 
 
-def evaluate(det: P300Detector, cols: np.ndarray, fit_X, fit_y, cal_X, cal_y, test_runs, feat="post") -> dict:
+def evaluate(det: P300Detector, cols: np.ndarray, fit_X, fit_y, cal_X, cal_y, test_runs, feat="post",
+             save_subject: int | None = None) -> dict:
     det.fit_lda(fit_X[:, cols], fit_y)
     det.calibrate(cal_X[:, cols], cal_y)
     Xt, yt = cat(test_runs, feat)[:, cols], cat(test_runs, "y")
     s = det.score_features(Xt)
     p = det.proba_from_score(s)
     ab = det.abstains(p)
+    if save_subject is not None:  # output only (post-hoc, C7): keep per-flash p for the reliability bins
+        PER_TRIAL["p"].append(p.copy())
+        PER_TRIAL["y"].append(np.asarray(yt, bool).copy())
+        PER_TRIAL["abstain"].append(np.asarray(ab, bool).copy())
+        PER_TRIAL["subject"].append(np.full(len(p), save_subject))
     kept = ~ab
     sel = float(((p[kept] >= 0.5) == yt[kept]).mean()) if kept.any() else float("nan")
     return {"auc": auc(s, yt), "ece": ece(p, yt), "abstain_rate": float(ab.mean()), "selective_accuracy": sel,
@@ -186,7 +201,8 @@ def main() -> int:
         for name, names in SETS.items():
             cols, nm = cols_for(names)
             within[name].append(evaluate(P300Detector(nm, fs), cols, cat(fit_runs, "post"), cat(fit_runs, "y"),
-                                         cal_run["post"], cal_run["y"], te))
+                                         cal_run["post"], cal_run["y"], te,
+                                         save_subject=si if name == "full" else None))
         cols, nm = cols_for(None)
         within["pre-stimulus"].append(evaluate(P300Detector(nm, fs, window=WIN_PRE), cols, cat(fit_runs, "pre"),
                                                cat(fit_runs, "y"), cal_run["pre"], cal_run["y"], te, feat="pre"))
@@ -252,6 +268,9 @@ def main() -> int:
     res = HERE / "results"
     res.mkdir(exist_ok=True)
     (res / "aggregate.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    DERIVED.mkdir(parents=True, exist_ok=True)  # output only (post-hoc, C7); never inside the repo
+    np.savez(DERIVED / "per_trial_predictions.npz", subjects=np.array(subjects),
+             **{f"within_full__{k}": np.concatenate(v) for k, v in PER_TRIAL.items()})
     print(json.dumps({"pass": out["pass"], "checks": checks}, indent=2))
     return 0
 

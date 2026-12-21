@@ -8,13 +8,13 @@ Run from the repo root:
     .venv/Scripts/python.exe -I experiments/2026-12-20-ghost-calibration-report/build.py
     .venv/Scripts/python.exe -I experiments/2026-12-20-ghost-calibration-report/build.py --check
 
---check exits 1 if the page on disk differs from what the script would write.
+--check exits 1 if the page or the chart on disk differs from what the script would write.
 
-Reliability curves: the inputs hold only summary calibration numbers (ECE and
-Brier), no per-bin reliability data. So the script draws no curves and the
-page lists that as a gap. If a later run adds per-bin data (a key named
-"reliability" with "bins"), extend draw_reliability() to write SVGs to
-wiki/questions/ghost-calibration-report/.
+Reliability curves: each C2-C5 result file holds a key "reliability_bins"
+(10 equal-width bins of the calibrated p: n, mean p, observed rate). That key is
+a post-hoc reporting addition written by reliability.py in this folder from
+per-trial predictions kept outside the repo. This script draws one offline SVG
+(wiki/questions/ghost-calibration-report/reliability.svg) and one table per signal.
 """
 
 from __future__ import annotations
@@ -26,6 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "wiki" / "questions" / "ghost-calibration-report.md"
+SVG = ROOT / "wiki" / "questions" / "ghost-calibration-report" / "reliability.svg"
+SVG_LINK = "ghost-calibration-report/reliability.svg"
 UPDATED = "2026-12-20"  # fixed, so a rerun on the same inputs gives the same bytes
 
 INPUTS = {
@@ -55,16 +57,6 @@ def ci(pair, fmt=f3) -> str:
 
 def pct(x: float) -> str:
     return f"{100 * x:.1f} %"
-
-
-def has_reliability_bins(obj) -> bool:
-    if isinstance(obj, dict):
-        if "reliability" in obj or "bins" in obj:
-            return True
-        return any(has_reliability_bins(v) for v in obj.values())
-    if isinstance(obj, list):
-        return any(has_reliability_bins(v) for v in obj)
-    return False
 
 
 def link(path: str) -> str:
@@ -170,16 +162,119 @@ def signals(d: dict) -> list[dict]:
     return rows
 
 
-def draw_reliability(d: dict) -> list[str]:
-    """Write reliability SVGs if per-bin data exist. Returns the written paths (none today)."""
-    if not any(has_reliability_bins(v) for v in d.values()):
-        return []
-    raise SystemExit("Per-bin reliability data found: extend draw_reliability() before building.")
+REL_KEYS = (("error", "errp"), ("surprise", "p300"), ("confirm", "emg"), ("workload", "workload"))
+
+
+def reliability(d: dict) -> list[tuple[str, dict]]:
+    """(signal, reliability_bins) per signal; stops if a result file lacks the key."""
+    out = []
+    for sig, k in REL_KEYS:
+        if "reliability_bins" not in d[k]:
+            raise SystemExit(f"{INPUTS[k]} has no reliability_bins: run reliability.py in this folder first")
+        out.append((sig, d[k]["reliability_bins"]))
+    return out
+
+
+SMALL_BIN = 100  # bins with fewer cases are drawn hollow, with their n
+
+
+def ece_kind_short(r: dict) -> str:
+    return "mean per person" if r["ece_reported_kind"].startswith("mean over people") else "pooled"
+
+
+def bin_at(r: dict, lo: float) -> dict:
+    return next(b for b in r["bins"] if abs(b["lo"] - lo) < 1e-9)
+
+
+def curves_text(rel: list[tuple[str, dict]]) -> list[str]:
+    """'What the curves show': every number is read from the bins, so the text follows the data."""
+    R = dict(rel)
+    out = []
+    e = R["error"]
+    top = bin_at(e, 0.9)
+    over = [b for b in e["bins"] if b["n"] and b["lo"] >= 0.3]
+    worst = min(over, key=lambda b: b["observed_rate"] - b["mean_p"])
+    low = sum(b["n"] for b in e["bins"] if b["hi"] <= 0.2 + 1e-9) / e["n"]
+    out.append(f"- **Error (ErrP): overconfident above p ≈ 0.3.** In the 0.9–1.0 bin the mean predicted p is "
+               f"{f3(top['mean_p'])}, but the observed error rate is {f3(top['observed_rate'])} (n {top['n']}). "
+               f"The largest gap is in the {worst['lo']:.1f}–{worst['hi']:.1f} bin: {f3(worst['mean_p'])} predicted, "
+               f"{f3(worst['observed_rate'])} observed. The pooled ECE ({f3(e['ece_pooled_from_bins'])}) hides this, because "
+               f"{pct(low)} of the test epochs have p below 0.2, where calibration is good. This matters: the ghost acts on high p.")
+    c = R["confirm"]
+    hi = [b for b in c["bins"] if b["n"] and b["lo"] >= 0.7]
+    out.append("- **Confirm (EMG): the high bins are thin and overconfident.** "
+               + "; ".join(f"{b['lo']:.1f}–{b['hi']:.1f}: {f3(b['mean_p'])} predicted, {f3(b['observed_rate'])} observed, n {b['n']}"
+                           for b in hi)
+               + f". Together these bins hold {sum(b['n'] for b in hi)} of {c['n']} windows. "
+               f"The pooled ECE is {f3(c['ece_pooled_from_bins'])}, but the mean per-person ECE is {f3(c['ece_reported'])}. "
+               "So the miscalibration is mostly per person: pooled over people the curve is near the line, but within one person it is not "
+               "(a small part of this gap is the small-sample bias of a per-person ECE).")
+    s = R["surprise"]
+    mid = [b for b in s["bins"] if b["n"] and 0.4 - 1e-9 <= b["lo"] < 0.7 - 1e-9]
+    out.append("- **Surprise (P300): underconfident in the middle.** "
+               + "; ".join(f"{b['lo']:.1f}–{b['hi']:.1f}: {f3(b['mean_p'])} predicted, {f3(b['observed_rate'])} observed"
+                           for b in mid)
+               + ". Targets are more frequent there than p says. The low bins, which hold most flashes, are close to the line.")
+    w = R["workload"]
+    lo_b = [b for b in w["bins"] if b["n"] and 0.1 - 1e-9 <= b["lo"] < 0.4 - 1e-9]
+    hi_b = [b for b in w["bins"] if b["n"] and 0.4 - 1e-9 <= b["lo"] < 0.7 - 1e-9]
+
+    def gaps(bs):
+        return f"{min(b['observed_rate'] - b['mean_p'] for b in bs):+.3f} to {max(b['observed_rate'] - b['mean_p'] for b in bs):+.3f}"
+
+    out.append(f"- **Workload: S-shaped.** From p 0.1 to 0.4 the observed rate is below p (gap {gaps(lo_b)}); "
+               f"from 0.4 to 0.7 it is above p (gap {gaps(hi_b)}). So around p 0.4 the observed rate rises faster than p: "
+               "the detector is underconfident near its decision point.")
+    return out
+
+
+def draw_reliability(rel: list[tuple[str, dict]]) -> str:
+    """One static SVG: 2 x 2 small multiples, mean predicted p (x) against observed rate (y)."""
+    pw, ph, ml, mt, gap = 230, 230, 46, 34, 40  # panel size, left / top margin, gap between panels
+    W, H = ml + 2 * pw + gap + 16, mt + 2 * ph + gap + 84
+    ink, ink2, grid, blue = "#191919", "#666666", "#e5e5e5", "#257de0"
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+         'font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">',
+         '<title>Reliability curves of the ghost detectors</title>',
+         f'<rect width="{W}" height="{H}" fill="#ffffff"/>']
+    for i, (sig, r) in enumerate(rel):
+        x0 = ml + (i % 2) * (pw + gap)
+        y0 = mt + (i // 2) * (ph + gap + 10)
+
+        def X(v):
+            return x0 + v * pw
+
+        def Y(v):
+            return y0 + (1 - v) * ph
+
+        o.append(f'<text x="{x0}" y="{y0 - 10}" fill="{ink}" font-size="12" font-weight="600">'
+                 f'{sig} (ECE {r["ece_reported"]:.3f}, {ece_kind_short(r)})</text>')
+        for t in (0, 0.25, 0.5, 0.75, 1):
+            o.append(f'<line x1="{X(0):.1f}" y1="{Y(t):.1f}" x2="{X(1):.1f}" y2="{Y(t):.1f}" stroke="{grid}" stroke-width="1"/>')
+            o.append(f'<text x="{X(0) - 6:.1f}" y="{Y(t) + 4:.1f}" fill="{ink2}" text-anchor="end">{t:g}</text>')
+            o.append(f'<text x="{X(t):.1f}" y="{Y(0) + 15:.1f}" fill="{ink2}" text-anchor="middle">{t:g}</text>')
+        o.append(f'<line x1="{X(0):.1f}" y1="{Y(0):.1f}" x2="{X(1):.1f}" y2="{Y(1):.1f}" stroke="{ink2}" '
+                 'stroke-width="1" stroke-dasharray="4 4"/>')
+        pts = [(b["mean_p"], b["observed_rate"], b["n"]) for b in r["bins"] if b["n"]]
+        o.append('<polyline fill="none" stroke="' + blue + '" stroke-width="2" stroke-linejoin="round" points="'
+                 + " ".join(f"{X(a):.1f},{Y(c):.1f}" for a, c, _ in pts) + '"/>')
+        for a, c, n in pts:
+            if n >= SMALL_BIN:
+                o.append(f'<circle cx="{X(a):.1f}" cy="{Y(c):.1f}" r="4" fill="{blue}" stroke="#ffffff" stroke-width="2"/>')
+            else:  # few cases: hollow marker and its n, so the reader does not over-read it
+                o.append(f'<circle cx="{X(a):.1f}" cy="{Y(c):.1f}" r="4" fill="#ffffff" stroke="{blue}" stroke-width="2"/>')
+                o.append(f'<text x="{X(a) + 8:.1f}" y="{Y(c) + 4:.1f}" fill="{ink2}">n {n}</text>')
+    o.append(f'<text x="{ml + pw + gap / 2:.1f}" y="{H - 28}" fill="{ink2}" text-anchor="middle">'
+             'x: mean predicted p in the bin · y: observed positive rate · dashed line: perfect calibration</text>')
+    o.append(f'<text x="{ml + pw + gap / 2:.1f}" y="{H - 12}" fill="{ink2}" text-anchor="middle">'
+             f'Hollow points: bins with fewer than {SMALL_BIN} cases (n printed). Empty bins are left out.</text>')
+    o.append("</svg>")
+    return "\n".join(o) + "\n"
 
 
 def render(d: dict) -> str:
     rows = signals(d)
-    svgs = draw_reliability(d)
+    rel = reliability(d)
     dec = d["deciding"]
     s1 = dec["stage1_errors_bigP3BCI_H"]
     s1p = s1["primary_all_conditions"]
@@ -245,14 +340,37 @@ def render(d: dict) -> str:
 
     a("## Reliability curves")
     a("")
-    if svgs:
-        for s in svgs:
-            a(f"![reliability]({s})")
-    else:
-        a("Not available. The committed result files hold only summary calibration numbers (ECE, and Brier score for ErrP). "
-          "They hold no per-bin reliability data (mean predicted `p` against observed rate per bin). "
-          "So this page cannot draw reliability curves. Only ECE is reported.")
+    a("Each detector's calibrated `p` on its primary test set is put in 10 equal-width bins. "
+      "Each point is one bin: its mean predicted `p` against the observed positive rate. "
+      "A point on the dashed line is perfectly calibrated. A point below the line means the detector is overconfident there. "
+      "The bins are stored in each result file. "
+      "They are a **post-hoc reporting addition** (written by "
+      "[reliability.py](../../experiments/2026-12-20-ghost-calibration-report/reliability.py) from per-trial predictions kept outside the repo). "
+      "It is not in any prereg and changes no other number.")
     a("")
+    a(f"![Reliability curves of the four ghost detectors]({SVG_LINK})")
+    a("")
+    a("### What the curves show")
+    a("")
+    for line in curves_text(rel):
+        a(line)
+    a("")
+    a("### Bins per signal")
+    a("")
+    for sig, r in rel:
+        a(f"**{sig}** ({r['n']} test cases, {r['n_pos']} positive). "
+          f"Reported ECE {f3(r['ece_reported'])} ({ece_kind_short(r)} ECE). "
+          f"ECE of the pooled bins below: {f3(r['ece_pooled_from_bins'])}.")
+        a("")
+        a("| Bin of `p` | n | Mean predicted `p` | Observed rate | Gap (observed − predicted) |")
+        a("|---|---|---|---|---|")
+        for b in r["bins"]:
+            if b["n"]:
+                a(f"| {b['lo']:.1f}–{b['hi']:.1f} | {b['n']} | {f3(b['mean_p'])} | {f3(b['observed_rate'])} | "
+                  f"{b['observed_rate'] - b['mean_p']:+.3f} |")
+            else:
+                a(f"| {b['lo']:.1f}–{b['hi']:.1f} | 0 | — | — | — |")
+        a("")
 
     for r in rows:
         if "pending" in r:
@@ -312,7 +430,7 @@ def render(d: dict) -> str:
     a("")
     a("| Gap | Effect | Fix |")
     a("|---|---|---|")
-    a("| No per-bin reliability data in any result file | No reliability curves; only ECE | Add per-bin counts (mean `p`, observed rate, n per bin) to the C2–C4 aggregate outputs, then extend `draw_reliability()` |")
+    a("| ~~No per-bin reliability data in any result file~~ | **Closed 2026-12-20.** Reliability curves and per-bin tables are above | Done: post-hoc per-bin data added to the C2–C5 result files (see Reliability curves) |")
     if s3.get("status") == "pending":
         a(f"| Deciding experiment stage 3 pending | No result with two or more sessions per person | {s3['reason']} |")
     a("| ECE is computed separately in each experiment script | ECE values are comparable only roughly across signals | Use one shared ECE function when the experiments are rerun |")
@@ -329,13 +447,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="exit 1 if the page is out of date")
     args = ap.parse_args()
-    text = render(load())
+    d = load()
+    outputs = {OUT: render(d), SVG: draw_reliability(reliability(d))}
     if args.check:
-        same = OUT.exists() and OUT.read_bytes() == text.encode("utf-8")
-        print("up to date" if same else f"out of date: {OUT.relative_to(ROOT)}")
-        return 0 if same else 1
-    OUT.write_bytes(text.encode("utf-8"))
-    print(f"wrote {OUT.relative_to(ROOT)}")
+        stale = [p for p, t in outputs.items() if not (p.exists() and p.read_bytes() == t.encode("utf-8"))]
+        print("up to date" if not stale else "out of date: " + ", ".join(str(p.relative_to(ROOT)) for p in stale))
+        return 0 if not stale else 1
+    for p, t in outputs.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(t.encode("utf-8"))
+        print(f"wrote {p.relative_to(ROOT)}")
     return 0
 
 

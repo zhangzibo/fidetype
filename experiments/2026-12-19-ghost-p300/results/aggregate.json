@@ -1333,5 +1333,97 @@
     "P5 mean ECE <= 0.05": true
   },
   "pass": true,
-  "runtime_s": 34.6
+  "runtime_s": 40.4,
+  "reliability_bins": {
+    "note": "Post-hoc reporting addition (2026-12-20, card C7), not in the prereg and not a new analysis: 10 equal-width bins of the calibrated p over the primary evaluation (within subject, single trial, 32 channels; test flashes of all people pooled), from the per-trial predictions saved in <bci-data>/derived/2026-12-19-ghost-p300/ (outside the repo). Bin rule: min(floor(10 p), 9) (as in run.py ece()). Fits nothing and changes no other number. Written by experiments/2026-12-20-ghost-calibration-report/reliability.py.",
+    "n_bins": 10,
+    "n": 55692,
+    "n_pos": 6552,
+    "bins": [
+      {
+        "lo": 0.0,
+        "hi": 0.1,
+        "n": 35309,
+        "n_pos": 1161,
+        "mean_p": 0.04212128355260952,
+        "observed_rate": 0.03288113512135716
+      },
+      {
+        "lo": 0.1,
+        "hi": 0.2,
+        "n": 11456,
+        "n_pos": 1438,
+        "mean_p": 0.14057553809394194,
+        "observed_rate": 0.12552374301675978
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.3,
+        "n": 3985,
+        "n_pos": 1065,
+        "mean_p": 0.24313187526042876,
+        "observed_rate": 0.2672521957340025
+      },
+      {
+        "lo": 0.3,
+        "hi": 0.4,
+        "n": 1804,
+        "n_pos": 700,
+        "mean_p": 0.34427858863255895,
+        "observed_rate": 0.38802660753880264
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.5,
+        "n": 988,
+        "n_pos": 524,
+        "mean_p": 0.4467540464599179,
+        "observed_rate": 0.5303643724696356
+      },
+      {
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 644,
+        "n_pos": 420,
+        "mean_p": 0.5461496089965711,
+        "observed_rate": 0.6521739130434783
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.7,
+        "n": 498,
+        "n_pos": 376,
+        "mean_p": 0.6464170294691486,
+        "observed_rate": 0.7550200803212851
+      },
+      {
+        "lo": 0.7,
+        "hi": 0.8,
+        "n": 377,
+        "n_pos": 301,
+        "mean_p": 0.7482173164213168,
+        "observed_rate": 0.7984084880636605
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 311,
+        "n_pos": 272,
+        "mean_p": 0.848204514705022,
+        "observed_rate": 0.8745980707395499
+      },
+      {
+        "lo": 0.9,
+        "hi": 1.0,
+        "n": 320,
+        "n_pos": 295,
+        "mean_p": 0.9519048919174524,
+        "observed_rate": 0.921875
+      }
+    ],
+    "ece_pooled_from_bins": 0.01643765127549744,
+    "ece_reported": 0.021629265421844804,
+    "ece_reported_kind": "mean over people of the per-person ECE (differs from ece_pooled_from_bins)",
+    "n_people": 13
+  }
 }

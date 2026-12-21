@@ -452,5 +452,96 @@
  "c2_pass": true,
  "n_epochs": 6437,
  "n_errors": 1322,
- "runtime_s": 221.2
+ "runtime_s": 221.2,
+ "reliability_bins": {
+  "note": "Post-hoc reporting addition (2026-12-20, card C7), not in the prereg and not a new analysis: 10 equal-width bins of the calibrated p over the primary evaluation (subject-specific cross-session split, detector_xdawn_ts, all test epochs pooled), from the per-trial predictions saved in <bci-data>/derived/2026-12-19-ghost-errp/ (outside the repo). Bin rule: np.digitize on edges 0.1 ... 0.9 (as in run.py ece()). Fits nothing and changes no other number. Written by experiments/2026-12-20-ghost-calibration-report/reliability.py.",
+  "n_bins": 10,
+  "n": 3330,
+  "n_pos": 657,
+  "bins": [
+   {
+    "lo": 0.0,
+    "hi": 0.1,
+    "n": 1421,
+    "n_pos": 77,
+    "mean_p": 0.044187094335194015,
+    "observed_rate": 0.054187192118226604
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "n": 656,
+    "n_pos": 93,
+    "mean_p": 0.14557718162899638,
+    "observed_rate": 0.14176829268292682
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.3,
+    "n": 315,
+    "n_pos": 77,
+    "mean_p": 0.24549245984365733,
+    "observed_rate": 0.24444444444444444
+   },
+   {
+    "lo": 0.3,
+    "hi": 0.4,
+    "n": 189,
+    "n_pos": 54,
+    "mean_p": 0.35003417778123325,
+    "observed_rate": 0.2857142857142857
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.5,
+    "n": 151,
+    "n_pos": 54,
+    "mean_p": 0.44879995967452974,
+    "observed_rate": 0.3576158940397351
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6,
+    "n": 111,
+    "n_pos": 33,
+    "mean_p": 0.5528782292506188,
+    "observed_rate": 0.2972972972972973
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.7,
+    "n": 106,
+    "n_pos": 37,
+    "mean_p": 0.6482987198621428,
+    "observed_rate": 0.3490566037735849
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 107,
+    "n_pos": 51,
+    "mean_p": 0.7513940149536777,
+    "observed_rate": 0.4766355140186916
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "n": 98,
+    "n_pos": 54,
+    "mean_p": 0.8572953255239849,
+    "observed_rate": 0.5510204081632653
+   },
+   {
+    "lo": 0.9,
+    "hi": 1.0,
+    "n": 176,
+    "n_pos": 127,
+    "mean_p": 0.963172080864371,
+    "observed_rate": 0.7215909090909091
+   }
+  ],
+  "ece_pooled_from_bins": 0.06155726244633612,
+  "ece_reported": 0.06155726244633612,
+  "ece_reported_kind": "pooled over all test epochs (same as ece_pooled_from_bins)"
+ }
 }

@@ -23,7 +23,7 @@ This page puts the calibration numbers of every Phase 0 ghost signal in one plac
 | confirm | [C4 (P21-09)](ghost-emg-confirm-results.md) | Toronto sEMG typing (Achituve et al. 2025), CC BY 4.0, doi:10.5683/SP3/KV65VI | held-out people (19 people, 5 folds) | 0.692 [0.659, 0.726] | 0.057 | 97.4 % | 0.931 (plain accuracy) | shuffled labels 0.500; timing-shifted 0.525 (vs letters) | **FAIL** (6/10 checks) |
 | workload | [C5 (P21-10)](ghost-workload-results.md) | internal benchmark (STEW, CC BY; licence version not yet confirmed) | held-out people (48 people, 8 folds), task vs rest | 0.888 [0.851, 0.920] | 0.041 | 19.7 % | 0.839 (balanced accuracy) | shuffled labels 0.493; artefact-only model 0.842 | **FAIL** (EEG gain p 0.20; detector usable: yes) |
 
-**Deciding experiment (C6): what EEG adds over eyes + machine.** Stage 1, machine errors (bigP3BCI v1.0.0 Study H (CC BY 4.0), 16 people, 232 errors): C − B = -0.0011 [-0.0020, -0.0001], verdict FAIL. Stage 2, target events (OpenNeuro ds006593 v1.0.0 (CC0), 6 of 21 people): C − B = -0.0002 [-0.0008, +0.0004], verdict FAIL; EEG alone over the stimulus model (A + EEG − A) = +0.1724 [+0.0675, +0.2379]. Stage 3: pending. Details: [deciding results](ghost-deciding-results.md).
+**Deciding experiment (C6): what EEG adds over eyes + machine.** Stage 1, machine errors (bigP3BCI v1.0.0 Study H (CC BY 4.0), 16 people, 232 errors): C − B = -0.0011 [-0.0020, -0.0001], verdict FAIL. Stage 2, target events (OpenNeuro ds006593 v1.0.0 (CC0), 6 of 21 people): C − B = -0.0002 [-0.0008, +0.0004], verdict FAIL; EEG alone over the stimulus model (A + EEG − A) = +0.1724 [+0.0675, +0.2379]. Stage 3: not a valid test. Details: [deciding results](ghost-deciding-results.md).
 
 How to read the table:
 
@@ -33,7 +33,78 @@ How to read the table:
 
 ## Reliability curves
 
-Not available. The committed result files hold only summary calibration numbers (ECE, and Brier score for ErrP). They hold no per-bin reliability data (mean predicted `p` against observed rate per bin). So this page cannot draw reliability curves. Only ECE is reported.
+Each detector's calibrated `p` on its primary test set is put in 10 equal-width bins. Each point is one bin: its mean predicted `p` against the observed positive rate. A point on the dashed line is perfectly calibrated. A point below the line means the detector is overconfident there. The bins are stored in each result file. They are a **post-hoc reporting addition** (written by [reliability.py](../../experiments/2026-12-20-ghost-calibration-report/reliability.py) from per-trial predictions kept outside the repo). It is not in any prereg and changes no other number.
+
+![Reliability curves of the four ghost detectors](ghost-calibration-report/reliability.svg)
+
+### What the curves show
+
+- **Error (ErrP): overconfident above p ≈ 0.3.** In the 0.9–1.0 bin the mean predicted p is 0.963, but the observed error rate is 0.722 (n 176). The largest gap is in the 0.8–0.9 bin: 0.857 predicted, 0.551 observed. The pooled ECE (0.062) hides this, because 62.4 % of the test epochs have p below 0.2, where calibration is good. This matters: the ghost acts on high p.
+- **Confirm (EMG): the high bins are thin and overconfident.** 0.7–0.8: 0.744 predicted, 0.600 observed, n 140; 0.8–0.9: 0.836 predicted, 0.523 observed, n 44; 0.9–1.0: 0.936 predicted, 0.200 observed, n 10. Together these bins hold 194 of 40561 windows. The pooled ECE is 0.012, but the mean per-person ECE is 0.057. So the miscalibration is mostly per person: pooled over people the curve is near the line, but within one person it is not (a small part of this gap is the small-sample bias of a per-person ECE).
+- **Surprise (P300): underconfident in the middle.** 0.4–0.5: 0.447 predicted, 0.530 observed; 0.5–0.6: 0.546 predicted, 0.652 observed; 0.6–0.7: 0.646 predicted, 0.755 observed. Targets are more frequent there than p says. The low bins, which hold most flashes, are close to the line.
+- **Workload: S-shaped.** From p 0.1 to 0.4 the observed rate is below p (gap -0.048 to -0.023); from 0.4 to 0.7 it is above p (gap +0.066 to +0.103). So around p 0.4 the observed rate rises faster than p: the detector is underconfident near its decision point.
+
+### Bins per signal
+
+**error** (3330 test cases, 657 positive). Reported ECE 0.062 (pooled ECE). ECE of the pooled bins below: 0.062.
+
+| Bin of `p` | n | Mean predicted `p` | Observed rate | Gap (observed − predicted) |
+|---|---|---|---|---|
+| 0.0–0.1 | 1421 | 0.044 | 0.054 | +0.010 |
+| 0.1–0.2 | 656 | 0.146 | 0.142 | -0.004 |
+| 0.2–0.3 | 315 | 0.245 | 0.244 | -0.001 |
+| 0.3–0.4 | 189 | 0.350 | 0.286 | -0.064 |
+| 0.4–0.5 | 151 | 0.449 | 0.358 | -0.091 |
+| 0.5–0.6 | 111 | 0.553 | 0.297 | -0.256 |
+| 0.6–0.7 | 106 | 0.648 | 0.349 | -0.299 |
+| 0.7–0.8 | 107 | 0.751 | 0.477 | -0.275 |
+| 0.8–0.9 | 98 | 0.857 | 0.551 | -0.306 |
+| 0.9–1.0 | 176 | 0.963 | 0.722 | -0.242 |
+
+**surprise** (55692 test cases, 6552 positive). Reported ECE 0.022 (mean per person ECE). ECE of the pooled bins below: 0.016.
+
+| Bin of `p` | n | Mean predicted `p` | Observed rate | Gap (observed − predicted) |
+|---|---|---|---|---|
+| 0.0–0.1 | 35309 | 0.042 | 0.033 | -0.009 |
+| 0.1–0.2 | 11456 | 0.141 | 0.126 | -0.015 |
+| 0.2–0.3 | 3985 | 0.243 | 0.267 | +0.024 |
+| 0.3–0.4 | 1804 | 0.344 | 0.388 | +0.044 |
+| 0.4–0.5 | 988 | 0.447 | 0.530 | +0.084 |
+| 0.5–0.6 | 644 | 0.546 | 0.652 | +0.106 |
+| 0.6–0.7 | 498 | 0.646 | 0.755 | +0.109 |
+| 0.7–0.8 | 377 | 0.748 | 0.798 | +0.050 |
+| 0.8–0.9 | 311 | 0.848 | 0.875 | +0.026 |
+| 0.9–1.0 | 320 | 0.952 | 0.922 | -0.030 |
+
+**confirm** (40561 test cases, 10093 positive). Reported ECE 0.057 (mean per person ECE). ECE of the pooled bins below: 0.012.
+
+| Bin of `p` | n | Mean predicted `p` | Observed rate | Gap (observed − predicted) |
+|---|---|---|---|---|
+| 0.0–0.1 | 3048 | 0.074 | 0.096 | +0.022 |
+| 0.1–0.2 | 13637 | 0.155 | 0.151 | -0.004 |
+| 0.2–0.3 | 13730 | 0.246 | 0.251 | +0.005 |
+| 0.3–0.4 | 6210 | 0.342 | 0.366 | +0.023 |
+| 0.4–0.5 | 2362 | 0.443 | 0.462 | +0.019 |
+| 0.5–0.6 | 1000 | 0.542 | 0.585 | +0.043 |
+| 0.6–0.7 | 380 | 0.643 | 0.608 | -0.035 |
+| 0.7–0.8 | 140 | 0.744 | 0.600 | -0.144 |
+| 0.8–0.9 | 44 | 0.836 | 0.523 | -0.314 |
+| 0.9–1.0 | 10 | 0.936 | 0.200 | -0.736 |
+
+**workload** (3552 test cases, 1776 positive). Reported ECE 0.041 (pooled ECE). ECE of the pooled bins below: 0.041.
+
+| Bin of `p` | n | Mean predicted `p` | Observed rate | Gap (observed − predicted) |
+|---|---|---|---|---|
+| 0.0–0.1 | 498 | 0.048 | 0.052 | +0.004 |
+| 0.1–0.2 | 329 | 0.147 | 0.125 | -0.023 |
+| 0.2–0.3 | 308 | 0.250 | 0.208 | -0.042 |
+| 0.3–0.4 | 359 | 0.346 | 0.298 | -0.048 |
+| 0.4–0.5 | 269 | 0.450 | 0.554 | +0.103 |
+| 0.5–0.6 | 327 | 0.550 | 0.621 | +0.071 |
+| 0.6–0.7 | 316 | 0.649 | 0.715 | +0.066 |
+| 0.7–0.8 | 313 | 0.753 | 0.719 | -0.034 |
+| 0.8–0.9 | 322 | 0.851 | 0.820 | -0.031 |
+| 0.9–1.0 | 511 | 0.950 | 0.922 | -0.028 |
 
 ## Error (C2 (P21-07), `detectors/errp.py`)
 
@@ -106,8 +177,7 @@ Data: internal benchmark (STEW, CC BY; licence version not yet confirmed). Input
 
 | Gap | Effect | Fix |
 |---|---|---|
-| No per-bin reliability data in any result file | No reliability curves; only ECE | Add per-bin counts (mean `p`, observed rate, n per bin) to the C2–C4 aggregate outputs, then extend `draw_reliability()` |
-| Deciding experiment stage 3 pending | No result with two or more sessions per person | download not finished (no DONE in ghost-c6.download.log; 3 of 31 zips) |
+| ~~No per-bin reliability data in any result file~~ | **Closed 2026-12-20.** Reliability curves and per-bin tables are above | Done: post-hoc per-bin data added to the C2–C5 result files (see Reliability curves) |
 | ECE is computed separately in each experiment script | ECE values are comparable only roughly across signals | Use one shared ECE function when the experiments are rerun |
 
 Related: [ErrP results](ghost-errp-results.md) · [P300 results](ghost-p300-results.md) · [EMG confirm results](ghost-emg-confirm-results.md) · [workload results](ghost-workload-results.md) · [deciding results](ghost-deciding-results.md) · [work split](ghost-layer-work-split.md)

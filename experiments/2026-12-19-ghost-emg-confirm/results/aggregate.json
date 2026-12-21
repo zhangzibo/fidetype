@@ -1138,5 +1138,97 @@
   "seed": 20261219,
   "unit": "person"
  },
- "seconds": 2.2
+ "seconds": 1.6,
+ "reliability_bins": {
+  "note": "Post-hoc reporting addition (2026-12-20, card C7), not in the prereg and not a new analysis: 10 equal-width bins of the calibrated p over the primary evaluation (real windows of held-out people; space vs letter + rest; all people pooled), from the per-trial predictions saved in <bci-data>/derived/2026-12-19-ghost-emg-confirm/ (outside the repo). Bin rule: min(floor(10 p), 9) (as in run.py ece()). Fits nothing and changes no other number. Written by experiments/2026-12-20-ghost-calibration-report/reliability.py.",
+  "n_bins": 10,
+  "n": 40561,
+  "n_pos": 10093,
+  "bins": [
+   {
+    "lo": 0.0,
+    "hi": 0.1,
+    "n": 3048,
+    "n_pos": 293,
+    "mean_p": 0.07421911882800243,
+    "observed_rate": 0.09612860892388451
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "n": 13637,
+    "n_pos": 2063,
+    "mean_p": 0.1551861705953684,
+    "observed_rate": 0.15127960695167558
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.3,
+    "n": 13730,
+    "n_pos": 3450,
+    "mean_p": 0.24579886128117634,
+    "observed_rate": 0.25127458120903134
+   },
+   {
+    "lo": 0.3,
+    "hi": 0.4,
+    "n": 6210,
+    "n_pos": 2271,
+    "mean_p": 0.34228084701901346,
+    "observed_rate": 0.36570048309178743
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.5,
+    "n": 2362,
+    "n_pos": 1091,
+    "mean_p": 0.4432440997099669,
+    "observed_rate": 0.4618966977138019
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6,
+    "n": 1000,
+    "n_pos": 585,
+    "mean_p": 0.5416559291743065,
+    "observed_rate": 0.585
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.7,
+    "n": 380,
+    "n_pos": 231,
+    "mean_p": 0.6425513218814919,
+    "observed_rate": 0.6078947368421053
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "n": 140,
+    "n_pos": 84,
+    "mean_p": 0.7437047377507576,
+    "observed_rate": 0.6
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "n": 44,
+    "n_pos": 23,
+    "mean_p": 0.8362309120379444,
+    "observed_rate": 0.5227272727272727
+   },
+   {
+    "lo": 0.9,
+    "hi": 1.0,
+    "n": 10,
+    "n_pos": 2,
+    "mean_p": 0.9358708716564849,
+    "observed_rate": 0.2
+   }
+  ],
+  "ece_pooled_from_bins": 0.01189600972855014,
+  "ece_reported": 0.057173213632209924,
+  "ece_reported_kind": "mean over people of the per-person ECE (differs from ece_pooled_from_bins)",
+  "n_people": 19
+ }
 }

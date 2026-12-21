@@ -3,6 +3,13 @@
 Reads the feature cache from ``prep.py`` and follows ``prereg.md`` exactly.
 Writes ``results/aggregate.json`` and ``results/run.log``.
 
+Post-hoc reporting addition (2026-12-20, card C7, not in the prereg): the
+per-window calibrated p, label and abstain flag of the primary evaluation
+(real, held-out people) go to <bci-data>/derived/2026-12-19-ghost-emg-confirm/
+per_trial_predictions.npz, outside the repo. Output only: it changes no fitted
+model and no number in aggregate.json. The reliability bins are computed by
+experiments/2026-12-20-ghost-calibration-report/reliability.py.
+
 Run (repo root):
     .venv/Scripts/python.exe -I experiments/2026-12-19-ghost-emg-confirm/run.py
 """
@@ -29,6 +36,7 @@ BCI = Path(os.environ.get("FIDETYPE_BCI_DATA", str(Path.home() / "bci-data")))
 RAW = BCI / "raw" / "toronto-semg" / "extracted"
 CACHE = BCI / "cache" / "ghost-emg-confirm" / "v1"
 OUT = HERE / "results"
+DERIVED = BCI / "derived" / "2026-12-19-ghost-emg-confirm"  # output only (post-hoc, C7); never inside the repo
 SEED = 20261219
 B = 10_000
 RATES = (0.8, 0.9)
@@ -144,6 +152,7 @@ def main() -> None:
     main_kinds = np.isin(kind, [0, 1, 2])
     shift_kinds = np.isin(kind, [3, 4])
     y_all = (kind == 0) | (kind == 3)
+    per_trial = {"p": [], "y": [], "abstain": [], "person": [], "kind": []}  # output only (post-hoc, C7)
     for fi, fd in enumerate(folds):
         fit_p, cal_p, test_p = (np.isin(pid, fd[k]) for k in ("fit", "cal", "test"))
         d = fit_eval(fit_p & main_kinds, cal_p & main_kinds, y_all)
@@ -181,6 +190,8 @@ def main() -> None:
                 r[f"fcr_noise@{dr}"] = float((pn >= tau).mean())
             r["noise_mean_p"] = float(pn.mean())
             per["real"][q] = r
+            for key, val in (("p", p), ("y", y), ("abstain", ab), ("person", np.full(len(p), q)), ("kind", k)):
+                per_trial[key].append(np.asarray(val).copy())
             # shuffled
             ps = ds.proba_features(F[m])
             per["shuffled"][q] = {"auc": auc(ps, y), "fcr_letter@0.8": float((ps >= ds.thresholds[0.8])[k == 1].mean()),
@@ -228,6 +239,9 @@ def main() -> None:
            "pass": bool(all(checks.values())), "per_person": per, "bootstrap": {"B": B, "seed": SEED, "unit": "person"},
            "seconds": round(time.time() - t_start, 1)}
     (OUT / "aggregate.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    DERIVED.mkdir(parents=True, exist_ok=True)
+    np.savez(DERIVED / "per_trial_predictions.npz", people=np.array(people),
+             **{f"real__{k}": np.concatenate(v) for k, v in per_trial.items()})
     for k, v in checks.items():
         log(f"{k}: {'PASS' if v else 'FAIL'}")
     log(f"overall: {'PASS' if out['pass'] else 'FAIL'}; AUC {R['auc']}; FCR-letter@0.8 {R['fcr_letter@0.8']}; "
