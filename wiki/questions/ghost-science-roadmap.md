@@ -51,7 +51,10 @@ Question: how much new-session data fixes calibration drift, and how do we avoid
 - **G1.1.4** Prereg and run: shrinkage between the old map and the top-up map (fixed weights) to stop overshoot. Done: results page. `done` ([results](ghost-topup-shrink-results.md)): FAIL; the half-way blend stays slightly overconfident; w = 0.75 and a 100-trial pooling prior are clean (not primary); a weight picked from the top-up alone is never clean.
 - **G1.1.5** Repeat the best G1.1 rule on P300 (bigP3BCI multi-session). Done: results page. `todo`
 - **G1.1.6** Top-up without labels: does a label-free shift fix (score mean and spread matching) help? Done: results page. `todo`
-- **G1.1.7** Find a licence-clean (CC0 / CC BY) public ErrP dataset with 2 or more sessions per person (found by G1.1.1 as the main data gap). Done: candidate table. `todo`
+- **G1.1.7** Find a licence-clean (CC0 / CC BY) public ErrP dataset with 2 or more sessions per person (found by G1.1.1 as the main data gap). Done: candidate table. `done` ([candidates](ghost-errp-multisession-candidates.md)): pick Iwane et al. 2023 (Zenodo 6415455, CC BY, 8 GB, 16 people, 3 sessions weeks apart).
+- **G1.1.9** Download Iwane 2023, check the file format and event coding, write an entity page. Done: provenance entry. `todo`
+- **G1.1.10** Prereg amendment or new prereg: refit the C2 ErrP recipe on the Iwane 16-channel layout. Done: prereg committed. `todo`
+- **G1.1.11** Fresh test of the G1.1.3 top-up and the G1.1.4 candidates (w = 0.75, pooling n0 = 100, inner-CV) on Iwane sessions 2 and 3. Done: results page. `todo`
 - **G1.1.8** Download one bigP3BCI study with 2 or more sessions per person (B, F, K, N, O, P, Q or R) for G1.1.5. Done: provenance entry. `todo`
 
 ### G1.2 Update gate
@@ -80,8 +83,8 @@ Question: how does the layer know an update made things worse?
 ### G2.1 Find and check data
 - **G2.1.1** Search for public EEG datasets with a later memory test (subsequent-memory paradigm). Record the licence, size, channels and trial counts. Done: candidate table. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)): pick OpenNeuro ds009147 (CC0, 5.7 GB).
 - **G2.1.2** Search for datasets with naturalistic viewing and a later recall test. Done: candidate table. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)): BBBD (CC BY, 27 GB, EEG + eye tracking); no EEG story-recall set found.
-- **G2.1.3** Pick 1–2 datasets. Write entity pages. Done: entity pages. `todo`
-- **G2.1.4** Download (owner approval if > 50 GB or a login is needed) and smoke-load. Done: provenance entry. `todo`
+- **G2.1.3** Pick 1–2 datasets. Write entity pages. Done: entity pages. `done` ([ds009147](../entities/ds009147-production-effect-memory.md)).
+- **G2.1.4** Download (owner approval if > 50 GB or a login is needed) and smoke-load. Done: provenance entry. `done` (ds009147 6.15 GB, MD5-verified; [provenance](../../experiments/2026-12-19-ghost-datasets/provenance.json)).
 
 ### G2.2 Baseline detector
 - **G2.2.1** Read the literature summary of the subsequent-memory effect (timing, sites, effect size). Done: concept page. `todo`
@@ -102,7 +105,7 @@ Question: how does the layer know an update made things worse?
 ### G3.1 Find and check data
 - **G3.1.1** Search for public datasets: sustained attention / mind wandering, covert spatial attention, vigilance with lapses. Done: candidate table. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)): pick ATTLAPSE (CC BY, 41 GB, SART + probes + EOG).
 - **G3.1.2** Check whether gaze-only data can serve as a baseline for each. Done: notes per dataset. `done` ([candidates](ghost-g2-g3-dataset-candidates.md)).
-- **G3.1.3** Pick datasets, write entity pages, download and smoke-load. Done: provenance entries. `todo`
+- **G3.1.3** Pick datasets, write entity pages, download and smoke-load. Done: provenance entries. `done` ([ATTLAPSE](../entities/attlapse-sart-dataset.md); provenance row added; 41.4 GB zip still downloading, events and sub-P01 smoke-loaded from a range-read copy).
 - **G3.1.4** Optional: owner email to the EEGEyeNet authors (outreach is the owner's call). `blocked` (owner)
 
 ### G3.2 Lapse detector
