@@ -1659,3 +1659,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - New [top-up curve results](questions/ghost-topup-curve-results.md). The prereg (`cef770fd`) was committed before run.py. Integrity checks I0–I4 pass (M0, C2b beta and the 20 % map reproduce C2 / C2b exactly).
 - Verdict PASS: S_min 10 %, S_target 40 %, S_clean none. From 20 % up the Platt top-up is underconfident above p ≈ 0.3. The recency arm (trials just before the scoring set) helps a little at 20 %. Internal benchmark (NC-ND, 6 people).
 - Linked from the [C2b results](questions/ghost-errp-recal-results.md); index row added.
+
+## [2026-12-20] query | Ghost ErrP top-up shrinkage (G1.1.4)
+
+- New [shrinkage results](questions/ghost-topup-shrink-results.md). Prereg `ac9b0427…` committed before run.py. Integrity checks I0–I3 pass (w = 1 reproduces the G1.1.3 top-up maps, w = 0 equals M0).
+- Verdict FAIL: the primary blend (w = 0.50, 20 %) stays slightly overconfident and narrowly misses the HCE target. Clean secondary maps: w = 0.75 (20, 40 %), pooling prior n0 = 100 (10, 20, 40 %), n0 = 50 (10 %), n0 = 200 (20, 40 %). The CV arm (weight from the top-up alone) is never clean. Not a fresh test: R was seen in G1.1.3. Internal benchmark (NC-ND, 6 people).
+- Linked from the [top-up curve results](questions/ghost-topup-curve-results.md); index row added; roadmap G1.1.4 marked done.

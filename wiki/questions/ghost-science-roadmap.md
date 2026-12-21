@@ -48,7 +48,7 @@ Question: how much new-session data fixes calibration drift, and how do we avoid
 - **G1.1.1** List every public dataset on disk with 2 or more sessions per person (BNCI 013-2015, bigP3BCI, ds006593, Eye-BCI, Toronto sEMG). Done: table of people, sessions and trials per dataset. `done` ([inventory](ghost-multisession-inventory.md)): BNCI 013-2015 is the only multi-session ErrP set on disk, and it is NC-ND.
 - **G1.1.2** Prereg: top-up size curve (5, 10, 20, 40 % of session 2) for the ErrP Platt map. Done: prereg committed. `done` ([prereg](../../experiments/2026-12-21-ghost-topup-curve/prereg.md))
 - **G1.1.3** Run G1.1.2 and report calibration error by top-up size. Done: results page. `done` ([results](ghost-topup-curve-results.md)): PASS; 20 % top-up fixes most high-p overconfidence; every fitted top-up overshoots into underconfidence, so G1.1.4 is next.
-- **G1.1.4** Prereg and run: shrinkage between the old map and the top-up map (fixed weights) to stop overshoot. Done: results page. `todo`
+- **G1.1.4** Prereg and run: shrinkage between the old map and the top-up map (fixed weights) to stop overshoot. Done: results page. `done` ([results](ghost-topup-shrink-results.md)): FAIL; the half-way blend stays slightly overconfident; w = 0.75 and a 100-trial pooling prior are clean (not primary); a weight picked from the top-up alone is never clean.
 - **G1.1.5** Repeat the best G1.1 rule on P300 (bigP3BCI multi-session). Done: results page. `todo`
 - **G1.1.6** Top-up without labels: does a label-free shift fix (score mean and spread matching) help? Done: results page. `todo`
 - **G1.1.7** Find a licence-clean (CC0 / CC BY) public ErrP dataset with 2 or more sessions per person (found by G1.1.1 as the main data gap). Done: candidate table. `todo`

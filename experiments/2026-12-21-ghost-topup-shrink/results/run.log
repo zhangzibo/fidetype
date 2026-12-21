@@ -1,0 +1,46 @@
+G1.1.4 shrink run; internal benchmark (BNCI 013-2015, CC BY-NC-ND 4.0)
+I0 freeze hashes: {'prereg': True, 'c2_prereg': True, 'c2b_prereg': True, 'g112_prereg': True}
+preprocessed (6437, 8, 52) (4 s)
+subject 1 done (5 s); CV w: [None, 0.75, 0.75]
+subject 2 done (5 s); CV w: [0.0, 0.0, 0.5]
+subject 3 done (5 s); CV w: [None, 1.0, 1.0]
+subject 4 done (5 s); CV w: [None, 0.5, 0.75]
+subject 5 done (5 s); CV w: [1.0, 1.0, 1.0]
+subject 6 done (6 s); CV w: [0.0, 0.5, 0.0]
+integrity: {'I0_freeze_hashes_match': {'prereg': True, 'c2_prereg': True, 'c2b_prereg': True, 'g112_prereg': True}, 'I1_M0_max_abs_dp_vs_C2': 0.0, 'I1_pass': True, 'I2': {'W100_10_vs_G113_U': 0.0, 'W000_10_eq_M0': True, 'W100_20_vs_G113_U': 0.0, 'W000_20_eq_M0': True, 'W100_40_vs_G113_U': 0.0, 'W000_40_eq_M0': True}, 'I2_pass': True, 'I3_label_counts_match_G112': True}
+  bootstrap 500/2000 (17 s)
+  bootstrap 1000/2000 (27 s)
+  bootstrap 1500/2000 (38 s)
+  bootstrap 2000/2000 (48 s)
+map       ECE    HCE [CI]               |H|  Brier   G0.3 [CI]                fb  beats target ovr ovc clean
+M0        0.054  0.252 [0.203, 0.302]   351  0.1350  +0.177 [+0.138, +0.219]  0  
+W000_10   0.054  0.252 [0.203, 0.302]   351  0.1350  +0.177 [+0.138, +0.219]  3  False False False True  False
+W025_10   0.048  0.225 [0.175, 0.277]   326  0.1317  +0.151 [+0.111, +0.193]  3  True  False False True  False
+W050_10   0.039  0.201 [0.149, 0.255]   298  0.1292  +0.128 [+0.086, +0.170]  3  True  False False True  False
+W075_10   0.037  0.195 [0.143, 0.251]   273  0.1282  +0.111 [+0.068, +0.155]  3  True  False False True  False
+W100_10   0.044  0.210 [0.154, 0.268]   251  0.1292  +0.106 [+0.062, +0.152]  3  True  False False True  False
+P050_10   0.011  0.021 [0.023, 0.097]   190  0.1161  -0.011 [-0.058, +0.034]  0  True  True  False False True
+P100_10   0.020  0.063 [0.035, 0.129]   223  0.1181  +0.037 [-0.006, +0.081]  0  True  True  False False True
+P200_10   0.024  0.122 [0.071, 0.178]   258  0.1216  +0.078 [+0.035, +0.119]  0  True  False False True  False
+CV_10     0.039  0.203 [0.147, 0.261]   251  0.1285  +0.100 [+0.056, +0.146]  3  True  False False True  False
+W000_20   0.054  0.252 [0.203, 0.302]   351  0.1350  +0.177 [+0.138, +0.219]  0  False False False True  False
+W025_20   0.034  0.181 [0.128, 0.234]   299  0.1264  +0.115 [+0.072, +0.155]  0  True  False False True  False
+W050_20   0.021  0.093 [0.051, 0.152]   240  0.1201  +0.051 [+0.005, +0.095]  0  True  False False True  False
+W075_20   0.023  0.043 [0.027, 0.112]   188  0.1171  -0.023 [-0.071, +0.026]  0  True  True  False False True
+W100_20   0.033  0.083 [0.052, 0.154]   141  0.1183  -0.115 [-0.169, -0.063]  0  True  False True  False False
+P050_20   0.019  0.055 [0.031, 0.121]   173  0.1161  -0.051 [-0.099, -0.002]  0  True  True  True  False False
+P100_20   0.012  0.012 [0.024, 0.095]   192  0.1161  -0.021 [-0.069, +0.023]  0  True  True  False False True
+P200_20   0.017  0.064 [0.036, 0.129]   224  0.1174  +0.028 [-0.017, +0.072]  0  True  True  False False True
+CV_20     0.030  0.080 [0.051, 0.150]   148  0.1164  -0.090 [-0.143, -0.040]  0  True  False True  False False
+W000_40   0.054  0.252 [0.203, 0.302]   351  0.1350  +0.177 [+0.138, +0.219]  0  False False False True  False
+W025_40   0.034  0.184 [0.132, 0.235]   307  0.1260  +0.118 [+0.076, +0.159]  0  True  False False True  False
+W050_40   0.020  0.102 [0.059, 0.157]   250  0.1188  +0.060 [+0.015, +0.102]  0  True  False False True  False
+W075_40   0.015  0.022 [0.022, 0.095]   197  0.1147  -0.011 [-0.057, +0.035]  0  True  True  False False True
+W100_40   0.028  0.077 [0.049, 0.149]   145  0.1146  -0.106 [-0.158, -0.057]  0  True  True  True  False False
+P050_40   0.024  0.056 [0.032, 0.119]   164  0.1139  -0.068 [-0.116, -0.021]  0  True  True  True  False False
+P100_40   0.018  0.034 [0.025, 0.107]   181  0.1139  -0.047 [-0.094, -0.001]  0  True  True  False False True
+P200_40   0.012  0.037 [0.026, 0.104]   202  0.1145  -0.008 [-0.053, +0.038]  0  True  True  False False True
+CV_40     0.028  0.072 [0.039, 0.141]   154  0.1139  -0.095 [-0.144, -0.045]  0  True  True  True  False False
+CV chosen w: {'10': [None, 0.0, None, None, 1.0, 0.0], '20': [0.75, 0.0, 1.0, 0.5, 1.0, 0.5], '40': [0.75, 0.5, 1.0, 0.75, 1.0, 0.0]}
+headline {'smallest_clean_size': {'W025': None, 'W050': None, 'W075': 0.2, 'W100 (U)': None, 'P050': 0.1, 'P100': 0.1, 'P200': 0.2, 'CV': None}, 'clean_maps': ['P050_10', 'P100_10', 'W075_20', 'P100_20', 'P200_20', 'W075_40', 'P100_40', 'P200_40'], 'clean_w_at_20': [0.75]}
+card verdict G1.1.4 FAIL (primary W050_20); runtime 48.4 s
