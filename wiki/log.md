@@ -1653,3 +1653,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P3-03 closed at `ab9f75ba`. The Windows TSF suite passed 93 tests. The optional C# assembly was unavailable. AppKit and IBus passed 105 generated checks. Review caught mutation of a committed prefix, missed consent loss during iteration and stale audit records after lookup failure. Independent retests passed after the fixes.
 - Android instrumentation rejected malformed word counts that the old fixture expected to insert. `52f7c1ae` checks rejection separately and retains the valid insertion assertions. [Android and macOS](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed on the final code. This verifies isolated editor paths. Physical Apple Switch Control and system-wide input service setup remain separate.
 - [Pages deployment](https://github.com/zhangzibo/fidetype/actions/runs/50727556366) passed. Live checks covered 1,533 search entries, both signed infinities and the paired benchmark table. The dashboard shows 789/875. The registered CPU soak continues.
+
+## [2026-12-20] query | Ghost ErrP top-up size curve (G1.1.3)
+
+- New [top-up curve results](questions/ghost-topup-curve-results.md). The prereg (`cef770fd`) was committed before run.py. Integrity checks I0–I4 pass (M0, C2b beta and the 20 % map reproduce C2 / C2b exactly).
+- Verdict PASS: S_min 10 %, S_target 40 %, S_clean none. From 20 % up the Platt top-up is underconfident above p ≈ 0.3. The recency arm (trials just before the scoring set) helps a little at 20 %. Internal benchmark (NC-ND, 6 people).
+- Linked from the [C2b results](questions/ghost-errp-recal-results.md); index row added.

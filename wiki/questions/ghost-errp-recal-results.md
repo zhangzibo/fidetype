@@ -88,6 +88,8 @@ Per person, only the Platt map is refitted, on the first 20 % of session 2 in ti
 | 0.8–0.9 | 74 / 0.859 / 0.554 | 27 / 0.841 / 0.889 |
 | 0.9–1.0 | 141 / 0.964 / 0.738 | 33 / 0.935 / 0.970 |
 
+> **Follow-up:** the [top-up size curve (G1.1.3)](ghost-topup-curve-results.md) repeats M4 at 5, 10, 20 and 40 % on the last 60 % of session 2. The overshoot stays at every fitted size from 20 % up.
+
 > **Our take:** the top-up removes most of the overconfidence. It also overshoots: above p ≈ 0.3, M4 is now **under**confident (observed rates are higher than p), and far fewer trials reach p ≥ 0.5 (181 vs 468). One possible cause is drift inside session 2. The early 20 % may differ from the later runs. A top-up is the right direction for a system that learns each person, but this card does not show the best size or timing. That needs its own card.
 
 ## Other splits (reported only; they do not change the verdict)
@@ -116,4 +118,4 @@ M1 is the only map that passes on both the subject-specific and LOSO splits. On 
 - M4 uses labels from the start of session 2. Real use needs a short labelled top-up, which costs the person time.
 - Every number here is an internal benchmark (CC BY-NC-ND 4.0 data).
 
-Related: [Ghost ErrP results (C2)](ghost-errp-results.md) · [Ghost calibration report](ghost-calibration-report.md) · [error-related potentials](../concepts/error-related-potentials.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md)
+Related: [Top-up size curve (G1.1.3)](ghost-topup-curve-results.md) · [Ghost ErrP results (C2)](ghost-errp-results.md) · [Ghost calibration report](ghost-calibration-report.md) · [error-related potentials](../concepts/error-related-potentials.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md)

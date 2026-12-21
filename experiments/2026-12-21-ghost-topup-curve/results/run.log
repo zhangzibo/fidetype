@@ -1,0 +1,45 @@
+G1.1.3 top-up curve run; internal benchmark (BNCI 013-2015, CC BY-NC-ND 4.0)
+I0 freeze hashes: {'prereg': True, 'c2_prereg': True, 'c2b_prereg': True}
+epochs 6437; preprocessing ...
+preprocessed (6437, 8, 52) (4 s)
+subject 1 done (5 s); fallbacks: ['U_05', 'U_10', 'L_05']
+subject 2 done (5 s); fallbacks: ['U_05', 'L_05']
+subject 3 done (5 s); fallbacks: ['U_05', 'U_10', 'L_05', 'L_10']
+subject 4 done (5 s); fallbacks: ['U_05', 'U_10', 'L_05']
+subject 5 done (5 s); fallbacks: ['U_05', 'L_05']
+subject 6 done (6 s); fallbacks: ['U_05', 'L_05', 'L_10']
+integrity: {'I0_freeze_hashes_match': {'prereg': True, 'c2_prereg': True, 'c2b_prereg': True}, 'I1_M0_max_abs_dp_vs_C2': 0.0, 'I1_pass': True, 'I2_B_max_abs_dp_vs_C2b_M1': 0.0, 'I2_pass': True, 'I3_U20_max_abs_dparam_vs_C2b_M4': 0.0, 'I3_pass': True, 'I4_label_counts_match_prereg': True}
+point metrics done (6 s); bootstrap ...
+  bootstrap 500/2000 (11 s)
+  bootstrap 1000/2000 (16 s)
+  bootstrap 1500/2000 (20 s)
+  bootstrap 2000/2000 (26 s)
+map      ECE    HCE    |H|  Brier   AUC    G0.3    GH     dHCE vs M0 [CI]           fallbacks
+M0      0.054  0.252   351  0.1350  0.831  +0.177  +0.252  -                            0
+B       0.052  0.240   338  0.1330  0.831  +0.166  +0.240  -0.012 [-0.022, +0.000]      0
+U_05    0.054  0.252   351  0.1350  0.831  +0.177  +0.252  +0.000 [+0.000, +0.000]      6
+U_10    0.044  0.210   251  0.1292  0.831  +0.106  +0.210  -0.042 [-0.075, -0.008]      3
+U_20    0.033  0.083   141  0.1183  0.831  -0.115  -0.083  -0.168 [-0.233, -0.067]      0
+U_40    0.028  0.077   145  0.1146  0.831  -0.106  -0.077  -0.174 [-0.232, -0.073]      0
+F_05    0.046  0.089   109  0.1270  0.831  -0.103  -0.089  -0.163 [-0.236, -0.060]      0
+F_10    0.036  0.138   116  0.1174  0.831  -0.126  -0.138  -0.113 [-0.190, -0.020]      0
+F_20    0.033  0.083   141  0.1183  0.831  -0.115  -0.083  -0.168 [-0.233, -0.067]      0
+F_40    0.028  0.077   145  0.1146  0.831  -0.106  -0.077  -0.174 [-0.232, -0.073]      0
+L_05    0.054  0.252   351  0.1350  0.831  +0.177  +0.252  +0.000 [+0.000, +0.000]      6
+L_10    0.029  0.167   287  0.1265  0.831  +0.106  +0.167  -0.085 [-0.112, -0.046]      2
+L_20    0.021  0.071   174  0.1131  0.831  -0.061  -0.046  -0.180 [-0.236, -0.087]      0
+L_40    0.028  0.077   145  0.1146  0.831  -0.106  -0.077  -0.174 [-0.232, -0.073]      0
+U_05: beats M0 False {'P1_dHCE_upper_lt_0': False, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B False; target False; overshoot False
+U_10: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B False; target False; overshoot False
+U_20: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target False; overshoot True
+U_40: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target True; overshoot True
+F_05: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target False; overshoot True
+F_10: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target False; overshoot True
+F_20: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target False; overshoot True
+F_40: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target True; overshoot True
+L_05: beats M0 False {'P1_dHCE_upper_lt_0': False, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B False; target False; overshoot False
+L_10: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target False; overshoot False
+L_20: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target True; overshoot True
+L_40: beats M0 True {'P1_dHCE_upper_lt_0': True, 'P2_dECE_le_0.010': True, 'P3_dBrier_le_0.002': True, 'P4_n_high_ge_60': True}; beats B True; target True; overshoot True
+headline {'U': {'S_min': 0.1, 'S_target': 0.4, 'S_clean': None}, 'F': {'S_min': 0.05, 'S_target': 0.4, 'S_clean': None}, 'L': {'S_min': 0.1, 'S_target': 0.2, 'S_clean': None}}
+card verdict G1.1.3 PASS; runtime 25.7 s
