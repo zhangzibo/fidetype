@@ -15,5 +15,17 @@
   "sha256": "a47dc1dea6a52d56f0b696dc64c2044ad085361ef22da1b10e7f71c3d791b428"
  },
  "note": "prereg frozen before any trial-epoch EEG sample was read for this card, before any classifier was fitted and before any score, map or metric was computed. Only label counts and online-decoder state-bit counts from the .txt files (label_counts.py) were computed before the freeze (prereg section 2b). G1.1.9 format inspection (person a1: channel spread, label-free channel correlations, trigger values) is listed in prereg section 0. The full data.zip download was still running at freeze time; integrity rule I1 requires the md5-verified extracted copy for the run. run.py is written after the freeze and hashed into results/summary.json.",
- "amendments": []
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-21",
+   "when": "phase 2, after a crashed first start (empty-array bug in person a1, session S2) and before any score, map or metric was logged or seen",
+   "text": "Units clarification. Prereg 2a says 'GDF values as stored (uV; MNE reads them as V, so multiply by 1e6)'. The parenthetical is wrong: for unit field '?', MNE returns the stored values unchanged, and these values are already uV (0.5-10 Hz SD about 7-10). run.py uses the stored values (the main rule of 2a) and does not multiply. The detector pipeline is close to scale-free (xDAWN, shrinkage relative to trace, standardised features), so this changes no rule."
+  },
+  {
+   "id": "A2",
+   "date": "2026-12-21",
+   "text": "Clarification of an unspecified report-only detail: P4 for the without-flagged sensitivity subset (prereg 6a data check) = ceil(0.03 * |R_subset|), |R_subset| counted before drops. Made after the data-check flag (a4, rho 0.36) and before any score, map or metric was seen."
+  }
+ ]
 }

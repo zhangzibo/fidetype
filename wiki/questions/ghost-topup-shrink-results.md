@@ -98,4 +98,6 @@ The chosen weights spread over the whole grid. On average CV leans toward the to
 - G1.1.6: a label-free shift fix.
 - G1.2: the update gate must catch a top-up that overshoots.
 
-Related: [Top-up size curve (G1.1.3)](ghost-topup-curve-results.md) · [C2b ErrP recalibration](ghost-errp-recal-results.md) · [ghost science roadmap](ghost-science-roadmap.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md)
+Fresh test on new data: [Iwane 2023 fresh test (G1.1.11)](ghost-iwane-fresh-results.md). W 0.75 and P 100 are not clean there.
+
+Related: [Top-up size curve (G1.1.3)](ghost-topup-curve-results.md) · [Iwane fresh test (G1.1.11)](ghost-iwane-fresh-results.md) · [C2b ErrP recalibration](ghost-errp-recal-results.md) · [ghost science roadmap](ghost-science-roadmap.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md)

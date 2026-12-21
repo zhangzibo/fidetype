@@ -1,0 +1,214 @@
+G1.1.10/11 Iwane fresh test; Iwane 2023 (Zenodo 6415455, CC BY 4.0)
+I0 freeze hashes: {'prereg.md': True, 'label_counts.py': True, '../2026-12-19-ghost-errp/prereg.md': True, '../2026-12-20-ghost-errp-recal/prereg.md': True, '../2026-12-21-ghost-topup-curve/prereg.md': True, '../2026-12-21-ghost-topup-shrink/prereg.md': True, 'label_counts_output': True}
+I1 md5-verified extracted copy: True
+  a1 S1: 10 runs
+  a1 S2: 10 runs
+  a1 S3: 10 runs
+person a1 done; EOG {'file': 'a1_Asynchronous_20190403140820_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [329.7141321199176, 355.71594920351123, 299.36063960091525], 'q_ratio_1st_2nd': 1.0788617003354188, 'rho_channel_order': 0.76137231752205}
+  a2 S1: 10 runs
+  a2 S2: 10 runs
+  a2 S3: 10 runs
+person a2 done; EOG {'file': 'a2_Asynchronous_20190503164051_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [475.3134203387444, 365.51823427987426, 416.08102160914973], 'q_ratio_1st_2nd': 1.14235784775888, 'rho_channel_order': 0.6318147093548162}
+  a3 S1: 10 runs
+  a3 S2: 10 runs
+  a3 S3: 10 runs
+person a3 done; EOG {'file': 'a3_Asynchronous_20190603103135_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [284.36526197525654, 449.7308805640122, 226.125507601794], 'q_ratio_1st_2nd': 1.5815253854851814, 'rho_channel_order': 0.5881380651434127}
+  a4 S1: 10 runs
+  a4 S2: 10 runs
+  a4 S3: 10 runs
+person a4 done; EOG {'file': 'a4_Asynchronous_20190603143416_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [312.9824272842213, 538.974533870288, 266.02923059132246], 'q_ratio_1st_2nd': 1.722060048377227, 'rho_channel_order': 0.36010834085700394}
+  a5 S1: 10 runs
+  a5 S2: 10 runs
+  a5 S3: 10 runs
+person a5 done; EOG {'file': 'a5_Asynchronous_20190803133508_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [571.5174728355049, 427.3860757224317, 354.9039059748534], 'q_ratio_1st_2nd': 1.3372393376865188, 'rho_channel_order': 0.7086742134870476}
+  a6 S1: 10 runs
+  a6 S2: 10 runs
+  a6 S3: 10 runs
+person a6 done; EOG {'file': 'a6_Asynchronous_20190803164800_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [460.0250500553988, 482.56713193911025, 370.8864979697018], 'q_ratio_1st_2nd': 1.0490018573575435, 'rho_channel_order': 0.7540176401138966}
+  a7 S1: 10 runs
+  a7 S2: 10 runs
+  a7 S3: 10 runs
+person a7 done; EOG {'file': 'a7_Asynchronous_20191103104203_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [330.86867519149314, 433.78984419969464, 270.1153625538142], 'q_ratio_1st_2nd': 1.3110635026075979, 'rho_channel_order': 0.6098756858115145}
+  a8 S1: 10 runs
+  a8 S2: 10 runs
+  a8 S3: 10 runs
+person a8 done; EOG {'file': 'a8_Asynchronous_20191103135640_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [379.2838358082487, 386.3399908182912, 383.89658046977667], 'q_ratio_1st_2nd': 1.006364761951056, 'rho_channel_order': 0.8265157302590457}
+  a9 S1: 10 runs
+  a9 S2: 10 runs
+  a9 S3: 10 runs
+person a9 done; EOG {'file': 'a9_Asynchronous_20191103163510_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [506.4940584514766, 287.46107163415934, 369.7706468002423], 'q_ratio_1st_2nd': 1.369751933622506, 'rho_channel_order': 0.8545523994721855}
+  b0 S1: 10 runs
+  b0 S2: 10 runs
+  b0 S3: 10 runs
+person b0 done; EOG {'file': 'b0_Asynchronous_20191203103145_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [351.6887857721686, 344.23797875647887, 340.10151845498365], 'q_ratio_1st_2nd': 1.0216443491871667, 'rho_channel_order': 0.8594138481839014}
+  b1 S1: 10 runs
+  b1 S2: 10 runs
+  b1 S3: 10 runs
+person b1 done; EOG {'file': 'b1_Asynchronous_20191303111652_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [364.8439597153116, 315.93029301869313, 250.7994690557154], 'q_ratio_1st_2nd': 1.1548242374267172, 'rho_channel_order': 0.6769358983262725}
+  b2 S1: 10 runs
+  b2 S2: 10 runs
+  b2 S3: 10 runs
+person b2 done; EOG {'file': 'b2_Asynchronous_20191303164750_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [541.7635860227655, 363.13079609977336, 361.90413714190925], 'q_ratio_1st_2nd': 1.4919240996401506, 'rho_channel_order': 0.822105701784846}
+  b3 S1: 10 runs
+  b3 S2: 10 runs
+  b3 S3: 10 runs
+person b3 done; EOG {'file': 'b3_Asynchronous_20191503170049_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [431.8326551636268, 747.9706672451329, 345.6107990650964], 'q_ratio_1st_2nd': 1.732084543170357, 'rho_channel_order': 0.6331550802139038}
+  b4 S1: 10 runs
+  b4 S2: 10 runs
+  b4 S3: 10 runs
+person b4 done; EOG {'file': 'b4_Asynchronous_20192603164141_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [595.9985774081091, 462.2441745671906, 454.5547030509869], 'q_ratio_1st_2nd': 1.289358763614827, 'rho_channel_order': 0.7561427876935897}
+  b5 S1: 10 runs
+  b5 S2: 10 runs
+  b5 S3: 10 runs
+person b5 done; EOG {'file': 'b5_Asynchronous_20192703104509_calibration.gdf', 'N': 0, 'A': 1, 'B': 2, 'q': [483.76324657939386, 370.90331490008913, 324.04717270423833], 'q_ratio_1st_2nd': 1.304283966051115, 'rho_channel_order': 0.8144801722341828}
+  b6 S1: 10 runs
+  b6 S2: 10 runs
+  b6 S3: 10 runs
+person b6 done; EOG {'file': 'b6_Asynchronous_20192703132702_calibration.gdf', 'N': 1, 'A': 0, 'B': 2, 'q': [348.01084206099324, 441.9353597656398, 343.2675141012505], 'q_ratio_1st_2nd': 1.2698896308758827, 'rho_channel_order': 0.7891798041530661}
+I2 markers == txt trials in all 480 runs: True
+I3 label counts equal prereg 2b: True
+EOG nasion channel per person: {'a1': 1, 'a2': 0, 'a3': 1, 'a4': 1, 'a5': 0, 'a6': 1, 'a7': 1, 'a8': 1, 'a9': 0, 'b0': 0, 'b1': 0, 'b2': 0, 'b3': 1, 'b4': 0, 'b5': 0, 'b6': 1}; channel-order rho min 0.360; flagged ['a4']
+[primary] person a1 done; CV w S2/S3: 0.0/None
+[primary] person a2 done; CV w S2/S3: 0.75/0.0
+[primary] person a3 done; CV w S2/S3: 0.75/0.5
+[primary] person a4 done; CV w S2/S3: 1.0/0.5
+[primary] person a5 done; CV w S2/S3: 1.0/1.0
+[primary] person a6 done; CV w S2/S3: 1.0/1.0
+[primary] person a7 done; CV w S2/S3: 0.75/1.0
+[primary] person a8 done; CV w S2/S3: 0.0/0.75
+[primary] person a9 done; CV w S2/S3: 0.0/0.75
+[primary] person b0 done; CV w S2/S3: 1.0/1.0
+[primary] person b1 done; CV w S2/S3: 0.75/1.0
+[primary] person b2 done; CV w S2/S3: 0.0/0.5
+[primary] person b3 done; CV w S2/S3: 0.0/1.0
+[primary] person b4 done; CV w S2/S3: 0.0/0.25
+[primary] person b5 done; CV w S2/S3: 0.75/0.75
+[primary] person b6 done; CV w S2/S3: 0.0/0.75
+  [primary S2] bootstrap 1000/2000
+  [primary S2] bootstrap 2000/2000
+  [primary S2 FBX] bootstrap 1000/2000
+  [primary S2 FBX] bootstrap 2000/2000
+  [primary S3] bootstrap 1000/2000
+  [primary S3] bootstrap 2000/2000
+  [primary S3 FBX] bootstrap 1000/2000
+  [primary S3 FBX] bootstrap 2000/2000
+I4: {'M0_vs_detector_max_abs_dp': 0.0, 'S2_W100_eq_U20': 0.0, 'S2_W000_eq_M0': True, 'S3_W100_eq_U20': 0.0, 'S3_W000_eq_M0': True} pass=True
+[SW] person a1 done; CV w S2/S3: 0.25/None
+[SW] person a2 done; CV w S2/S3: 0.25/0.25
+[SW] person a3 done; CV w S2/S3: 0.75/0.5
+[SW] person a4 done; CV w S2/S3: 0.75/0.5
+[SW] person a5 done; CV w S2/S3: 1.0/1.0
+[SW] person a6 done; CV w S2/S3: 1.0/1.0
+[SW] person a7 done; CV w S2/S3: 0.75/1.0
+[SW] person a8 done; CV w S2/S3: 0.0/0.75
+[SW] person a9 done; CV w S2/S3: 0.0/0.25
+[SW] person b0 done; CV w S2/S3: 1.0/0.75
+[SW] person b1 done; CV w S2/S3: 1.0/1.0
+[SW] person b2 done; CV w S2/S3: 0.75/0.5
+[SW] person b3 done; CV w S2/S3: 0.0/1.0
+[SW] person b4 done; CV w S2/S3: 0.0/0.5
+[SW] person b5 done; CV w S2/S3: 1.0/1.0
+[SW] person b6 done; CV w S2/S3: 0.0/0.75
+  [SW S2] bootstrap 1000/2000
+  [SW S2] bootstrap 2000/2000
+  [SW S3] bootstrap 1000/2000
+  [SW S3] bootstrap 2000/2000
+[primary_minus_flagged] person a1 done; CV w S2/S3: 0.0/None
+[primary_minus_flagged] person a2 done; CV w S2/S3: 0.75/0.0
+[primary_minus_flagged] person a3 done; CV w S2/S3: 0.75/0.5
+[primary_minus_flagged] person a5 done; CV w S2/S3: 1.0/1.0
+[primary_minus_flagged] person a6 done; CV w S2/S3: 1.0/1.0
+[primary_minus_flagged] person a7 done; CV w S2/S3: 0.75/1.0
+[primary_minus_flagged] person a8 done; CV w S2/S3: 0.0/0.75
+[primary_minus_flagged] person a9 done; CV w S2/S3: 0.0/0.75
+[primary_minus_flagged] person b0 done; CV w S2/S3: 1.0/1.0
+[primary_minus_flagged] person b1 done; CV w S2/S3: 0.75/1.0
+[primary_minus_flagged] person b2 done; CV w S2/S3: 0.0/0.5
+[primary_minus_flagged] person b3 done; CV w S2/S3: 0.0/1.0
+[primary_minus_flagged] person b4 done; CV w S2/S3: 0.0/0.25
+[primary_minus_flagged] person b5 done; CV w S2/S3: 0.75/0.75
+[primary_minus_flagged] person b6 done; CV w S2/S3: 0.0/0.75
+  [primary_minus_flagged S2] bootstrap 1000/2000
+  [primary_minus_flagged S2] bootstrap 2000/2000
+  [primary_minus_flagged S3] bootstrap 1000/2000
+  [primary_minus_flagged S3] bootstrap 2000/2000
+== [primary] S2: gate AUC 0.898 [0.888, 0.907] pass=True; nulls {'N1_shuffled': 0.522, 'N2_eog': 0.638, 'N3_pre_marker': 0.5} beats nulls=True; R 3840 (1160)
+map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+M0    0.031  0.056 [0.035645668620715575, 0.07918243694522425]   918  0.1098  -0.000 [-0.020, +0.019]  -     -     False False -
+B     0.032  0.062 [0.041438577732397, 0.08530320037899036]   907  0.1103  -0.008 [-0.028, +0.011]  False True  False False False
+U20   0.015  0.027 [0.016099822740305404, 0.050087878639481866]   945  0.1001  -0.018 [-0.038, +0.003]  True  True  False False True
+W050  0.018  0.040 [0.027819492810284684, 0.06419197805743959]   936  0.1000  -0.029 [-0.049, -0.010]  False True  False False False
+W075  0.017  0.032 [0.021132517093282694, 0.0547452222016495]   932  0.0991  -0.030 [-0.050, -0.010]  False True  False False False
+P100  0.029  0.057 [0.03937099386976971, 0.07834535395137872]   914  0.1025  -0.035 [-0.054, -0.015]  False True  False False False
+CV    0.021  0.024 [0.015789469834377116, 0.04987082452884026]   982  0.1002  -0.001 [-0.021, +0.019]  True  True  False False True
+replication: {'C_M0_overconfident': False, 'Q1': 'N/A (M0 not overconfident)', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': True}
+FBX map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+FBX M0    0.032  0.063 [0.04117501072202091, 0.08672384857060597]   895  0.1092  -0.006 [-0.026, +0.014]  -     -     False False -
+FBX B     0.032  0.068 [0.046153019421213345, 0.09281745017736243]   884  0.1098  -0.014 [-0.034, +0.006]  False True  False False False
+FBX U20   0.017  0.034 [0.02052538087040255, 0.056647544775690145]   925  0.0992  -0.023 [-0.045, -0.004]  True  True  False False True
+FBX W050  0.020  0.045 [0.030909843189661168, 0.06955782005034361]   912  0.0992  -0.036 [-0.057, -0.017]  False True  False False False
+FBX W075  0.018  0.039 [0.024596896471140158, 0.061900158267609875]   910  0.0982  -0.036 [-0.058, -0.017]  True  True  False False True
+FBX P100  0.030  0.060 [0.040501597532511556, 0.08435526269878475]   892  0.1019  -0.041 [-0.063, -0.022]  False True  False False False
+FBX CV    0.021  0.030 [0.01948269329471077, 0.055565110796518345]   956  0.0992  -0.008 [-0.029, +0.011]  True  True  False False True
+FBX replication: {'C_M0_overconfident': False, 'Q1': 'N/A (M0 not overconfident)', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': True}
+== [primary] S3: gate AUC 0.920 [0.911, 0.929] pass=True; nulls {'N1_shuffled': 0.519, 'N2_eog': 0.636, 'N3_pre_marker': 0.504} beats nulls=True; R 3483 (823)
+map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+M0    0.054  0.046 [0.028113816968768305, 0.07515095687896407]   757  0.1023  +0.088 [+0.066, +0.110]  -     -     False True  -
+B     0.058  0.048 [0.0266073246814846, 0.07734724586875785]   747  0.1021  +0.083 [+0.061, +0.104]  False True  False True  False
+U20   0.018  0.026 [0.016308586556870838, 0.05551083972190533]   666  0.0835  -0.011 [-0.036, +0.013]  False True  False False False
+W050  0.027  0.034 [0.0191704364117003, 0.06238758909502625]   694  0.0858  +0.016 [-0.007, +0.040]  False True  False False False
+W075  0.023  0.028 [0.018978750918045503, 0.05635438162830585]   674  0.0834  +0.004 [-0.020, +0.028]  False True  False False False
+P100  0.031  0.029 [0.019870009278389434, 0.05947856131041474]   655  0.0891  +0.017 [-0.006, +0.041]  False True  False False False
+CV    0.020  0.026 [0.01577473316130002, 0.05427579107107372]   682  0.0832  +0.003 [-0.020, +0.027]  False True  False False False
+replication: {'C_M0_overconfident': True, 'Q1': 'NOT REPLICATED', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': False}
+FBX map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+FBX M0    0.052  0.036 [0.020395372026481357, 0.06684348607746733]   723  0.0992  +0.076 [+0.054, +0.097]  -     -     False True  -
+FBX B     0.055  0.041 [0.022628100731138138, 0.06935329224465504]   715  0.0992  +0.071 [+0.049, +0.092]  False True  False True  False
+FBX U20   0.020  0.035 [0.020015495716091358, 0.061986673467570454]   640  0.0811  -0.024 [-0.048, +0.001]  False True  False False False
+FBX W050  0.026  0.032 [0.020324166623380734, 0.06122241630989942]   668  0.0831  +0.002 [-0.021, +0.026]  False True  False False False
+FBX W075  0.024  0.037 [0.021747856087295576, 0.06377886819842589]   647  0.0809  -0.010 [-0.034, +0.014]  False True  False False False
+FBX P100  0.032  0.044 [0.02761754490697374, 0.07046956636683009]   631  0.0864  +0.004 [-0.019, +0.027]  False True  False False False
+FBX CV    0.019  0.029 [0.019044994013190184, 0.05932542519661693]   654  0.0806  -0.010 [-0.034, +0.014]  False True  False False False
+FBX replication: {'C_M0_overconfident': True, 'Q1': 'NOT REPLICATED', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': False}
+== [SW] S2: gate AUC 0.904 [0.894, 0.912] pass=True; nulls {'N1_shuffled': 0.53, 'N2_eog': 0.647, 'N3_pre_marker': 0.499} beats nulls=True; R 3840 (1160)
+map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+M0    0.025  0.048 [0.03161967596930479, 0.07180358935673596]   902  0.1085  -0.011 [-0.030, +0.009]  -     -     False False -
+B     0.030  0.058 [0.03906184777960781, 0.08242180310388554]   892  0.1090  -0.020 [-0.039, -0.000]  False True  False False False
+U20   0.023  0.033 [0.023698708599676283, 0.055030065482292216]   933  0.0955  -0.027 [-0.047, -0.007]  False True  False False False
+W050  0.021  0.046 [0.02745136028370859, 0.06595666706441076]   936  0.0970  -0.033 [-0.052, -0.013]  False True  False False False
+W075  0.023  0.040 [0.025460219378535372, 0.05986230366663839]   943  0.0953  -0.027 [-0.047, -0.007]  False True  False False False
+P100  0.030  0.064 [0.04605509056890807, 0.08503404705701603]   912  0.0993  -0.049 [-0.068, -0.029]  False True  False False False
+CV    0.023  0.037 [0.02169227958158228, 0.05767681857747941]   970  0.0970  -0.018 [-0.037, +0.002]  False True  False False False
+replication: {'C_M0_overconfident': False, 'Q1': 'N/A (M0 not overconfident)', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': False}
+== [SW] S3: gate AUC 0.928 [0.919, 0.936] pass=True; nulls {'N1_shuffled': 0.535, 'N2_eog': 0.625, 'N3_pre_marker': 0.514} beats nulls=True; R 3483 (823)
+map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+M0    0.062  0.027 [0.02010099485815077, 0.06029301199156439]   764  0.0974  +0.082 [+0.061, +0.103]  -     -     False True  -
+B     0.064  0.030 [0.017654624049726737, 0.06013137850669704]   759  0.0973  +0.075 [+0.054, +0.096]  False True  False True  False
+U20   0.018  0.044 [0.025713023076621034, 0.0701529955091065]   678  0.0786  -0.005 [-0.029, +0.019]  False True  False False False
+W050  0.027  0.020 [0.013119967481701857, 0.050467156283918964]   720  0.0812  +0.019 [-0.005, +0.042]  False True  False False False
+W075  0.016  0.022 [0.015192173447852843, 0.053217084756873576]   702  0.0788  +0.005 [-0.020, +0.029]  False True  False False False
+P100  0.039  0.027 [0.015865494994060102, 0.054765185137175675]   687  0.0832  -0.000 [-0.023, +0.022]  False True  False False False
+CV    0.020  0.033 [0.02115249280763996, 0.06289140111930029]   699  0.0790  -0.001 [-0.025, +0.024]  False True  False False False
+replication: {'C_M0_overconfident': True, 'Q1': 'NOT REPLICATED', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': False}
+== [minus_flagged] S2: gate AUC 0.894 [0.885, 0.903] pass=True; nulls {'N1_shuffled': 0.569, 'N2_eog': 0.628, 'N3_pre_marker': 0.502} beats nulls=True; R 3600 (1071)
+map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+M0    0.030  0.048 [0.02780457291855539, 0.07420976885635298]   851  0.1112  +0.010 [-0.011, +0.030]  -     -     False False -
+B     0.029  0.049 [0.031615162014644344, 0.07542174095475151]   839  0.1115  +0.003 [-0.017, +0.023]  False True  False False False
+U20   0.015  0.024 [0.013687747616750349, 0.050051710079831765]   873  0.1017  -0.013 [-0.034, +0.009]  False True  False False False
+W050  0.018  0.039 [0.02556982954900527, 0.06436960302820802]   865  0.1014  -0.023 [-0.044, -0.002]  False True  False False False
+W075  0.017  0.028 [0.0188295743115899, 0.055244077741679394]   861  0.1005  -0.025 [-0.047, -0.004]  False True  False False False
+P100  0.027  0.052 [0.034472201970684756, 0.07774266783977538]   842  0.1042  -0.031 [-0.052, -0.009]  False True  False False False
+CV    0.021  0.022 [0.014547401523632207, 0.04988206077423633]   910  0.1017  +0.005 [-0.015, +0.026]  False True  False False False
+replication: {'C_M0_overconfident': False, 'Q1': 'N/A (M0 not overconfident)', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': False}
+== [minus_flagged] S3: gate AUC 0.916 [0.907, 0.925] pass=True; nulls {'N1_shuffled': 0.551, 'N2_eog': 0.623, 'N3_pre_marker': 0.5} beats nulls=True; R 3264 (774)
+map   ECE    HCE [CI]              |H|  Brier   G0.3 [CI]               beats  target ovr   ovc   clean
+M0    0.051  0.056 [0.035952556366407255, 0.08817919544632331]   713  0.1052  +0.097 [+0.074, +0.119]  -     -     False True  -
+B     0.053  0.050 [0.0316269207379607, 0.08335018485205992]   703  0.1049  +0.092 [+0.069, +0.114]  False True  False True  False
+U20   0.020  0.024 [0.014735358987923938, 0.055059531909344234]   628  0.0865  -0.001 [-0.026, +0.026]  False True  False False False
+W050  0.029  0.034 [0.01789486955177531, 0.06343803993019023]   652  0.0888  +0.026 [+0.002, +0.051]  False True  False False False
+W075  0.024  0.021 [0.016612327690347272, 0.05551013738971606]   635  0.0864  +0.014 [-0.011, +0.041]  False True  False False False
+P100  0.026  0.021 [0.014993667270592918, 0.055588929132241456]   612  0.0920  +0.025 [+0.000, +0.049]  False True  False False False
+CV    0.021  0.025 [0.01411024500409164, 0.056631147684115944]   640  0.0861  +0.014 [-0.011, +0.040]  False True  False False False
+replication: {'C_M0_overconfident': True, 'Q1': 'NOT REPLICATED', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': False}
+S3 small rotations (primary): {'3-9': {'mean_auc': 0.6387437894872096, 'n_people': 16, 'n_trials': 302}, '12-17': {'mean_auc': 0.829559404996155, 'n_people': 16, 'n_trials': 282}, '3-17_all': {'mean_auc': 0.7327931735488812, 'n_people': 16}, '>=20 (R errors vs R correct)': {'mean_auc': 0.9158240051208436}}
+card verdict (S2): {'C_M0_overconfident': False, 'Q1': 'N/A (M0 not overconfident)', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': True}; holds on S3: {'C_M0_overconfident': True, 'Q1': 'NOT REPLICATED', 'Q1b_overshoot': 'NOT REPLICATED', 'Q2_W075_clean': 'NOT REPLICATED', 'Q2_P100_clean': 'NOT REPLICATED', 'CV_clean': False}; runtime 267.3 s

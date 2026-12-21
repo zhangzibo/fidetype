@@ -115,4 +115,6 @@ B (the shipped default, fitted on session 1) is only slightly better than M0 on 
 - G1.1.6: a label-free shift fix (score mean and spread matching).
 - A licence-clean ErrP set with 2 or more sessions (see the [multi-session inventory](ghost-multisession-inventory.md)).
 
-Related: [Top-up shrinkage (G1.1.4)](ghost-topup-shrink-results.md) · [C2b ErrP recalibration](ghost-errp-recal-results.md) · [Ghost ErrP results (C2)](ghost-errp-results.md) · [ghost science roadmap](ghost-science-roadmap.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md)
+Fresh test on new data: [Iwane 2023 fresh test (G1.1.11)](ghost-iwane-fresh-results.md). The overshoot does not replicate there.
+
+Related: [Top-up shrinkage (G1.1.4)](ghost-topup-shrink-results.md) · [Iwane fresh test (G1.1.11)](ghost-iwane-fresh-results.md) · [C2b ErrP recalibration](ghost-errp-recal-results.md) · [Ghost ErrP results (C2)](ghost-errp-results.md) · [ghost science roadmap](ghost-science-roadmap.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md)

@@ -1689,3 +1689,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Index rows added; roadmap G2.2.2 and G2.2.3 marked done.
 - Independent review: no label leak, but the gain comes from per-person SD scaling over all 120 silent epochs (no labels, whole session). Post-hoc checks added to the results page: centring only E 0.518; aloud-only baseline Δ +0.001; first-30-epoch baseline A+E 0.496. Usable flag qualified (whole-session baseline only); new roadmap task G2.2.5 (online baseline); G2.2.1 marked done.
 - Code hardening (no number changes): `set_baseline` of `MatteredDetector` and `WorkloadDetector` needs ≥ 60 rows (`min_baseline_rows`) and floors the baseline SD at max(SD, 0.1 × fit-split SD, 1e-3); longer epochs are cropped to the detector window. C5 numbers unaffected (fit-split path; serialised form of detectors without a baseline unchanged).
+
+## [2026-12-21] query | Ghost G1.1.10 + G1.1.11: ErrP top-up fresh test on Iwane 2023
+
+- New [results page](questions/ghost-iwane-fresh-results.md). Prereg `f3fc0fdc…` was frozen before any trial EEG was read. Amendment A1 is a units clarification. Integrity checks I0–I4 pass, and no epoch was dropped. Public data (CC BY 4.0).
+- Detector gate PASS: S1→S2 AUC 0.898 [0.888, 0.907], S3 0.920. It beats the shuffled, EOG and pre-marker nulls.
+- Not replicated. S2: the session-1 map is already calibrated (G_0.3 −0.000), so Q1 is N/A, and U20 is clean anyway. S3: M0 is overconfident (+0.088), and U20 removes this (−0.011, ECE 0.054 → 0.018), but the ΔHCE CI includes 0. No overshoot on either session. W 0.75 and P 100 are not clean on either session. Sensitivities: the 0.80 s window, without feedback trials, and without the flagged person a4.
+- S3 small rotations: AUC 0.64 (3–9°), 0.83 (12–17°), 0.92 (≥ 20°).
+- Iwane provenance SHA-256 filled in and entity status set to verified. Links added from the G1.1.3 and G1.1.4 results pages. Index row added. Roadmap G1.1.10 and G1.1.11 marked done.

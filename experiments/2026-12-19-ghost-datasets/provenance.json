@@ -390,7 +390,7 @@
       "licence_checked": "Zenodo records API (license cc-by-4.0), 2026-12-21; the article itself is CC BY-NC-ND 4.0",
       "commercial_use": true,
       "use_restriction": "attribution (authors + DOI)",
-      "status": "downloading (started 2026-12-21 00:11; complete when <bci-data>/raw/iwane2023.download.log shows 'md5 OK', a 'sha256' line and 'DONE'; unpacked when it shows 'EXTRACT DONE')",
+      "status": "local (downloaded 2026-12-21 02:19, md5 verified; unpacked 2026-12-21 02:20 to raw/iwane2023/extracted/, 2,649 entries)",
       "path": "raw/iwane2023/data.zip (unpacked to raw/iwane2023/extracted/data/ after the md5 check)",
       "files": 1,
       "bytes": 8041051905,
@@ -398,8 +398,8 @@
       "checksums": {
         "kind": "md5 of the zip (Zenodo API); sha256 computed locally by the download script",
         "md5": "324c99737a6758c6ed996627f22416e0",
-        "sha256": "pending: written to raw/iwane2023.download.log as 'sha256 <hash>' when the download ends",
-        "verified": "pending: the download script logs 'md5 OK' or 'md5 MISMATCH'"
+        "sha256": "6cb26343780c88a8af623fa86a961d85145b7eac14a5fe7ff98172a0850b15fd",
+        "verified": "2026-12-21 02:18: size 8041051905 matches; md5 OK (raw/iwane2023.download.log); extraction exit 0 with CRC check per member; listing raw/iwane2023.listing.tsv"
       },
       "download_script": "<bci-data>/scripts/iwane2023-download.sh (resumable); then <bci-data>/scripts/iwane2023-extract.sh (waits for DONE, unpacks with iwane2023_extract.py only if md5 OK; listing raw/iwane2023.listing.tsv)",
       "cards": [
