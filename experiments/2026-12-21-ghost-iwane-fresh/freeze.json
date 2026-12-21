@@ -1,0 +1,19 @@
+{
+ "frozen": "2026-12-21",
+ "card": "G1.1.10 (C2 recipe on Iwane 2023) + G1.1.11 phase 1 (prereg); run = G1.1.11 phase 2",
+ "sha256": {
+  "prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+  "label_counts.py": "716f22f3a79813d0b17b02d4f178b75d4ad276831b460d924aaa1a1fbe58f992",
+  "../2026-12-19-ghost-errp/prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69",
+  "../2026-12-20-ghost-errp-recal/prereg.md": "ef82f10bb702b2dbd39c68dfcf7dda3c6a43de166f4b17502db19977f0edc037",
+  "../2026-12-21-ghost-topup-curve/prereg.md": "9315020623660fd66d287627d1333a669740f60210636263dd12bfffa85c7f33",
+  "../2026-12-21-ghost-topup-shrink/prereg.md": "ac9b04273be232abc5066ff2e94f7e699c427de7c4835b74dba650901caa03ed"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "label_counts_output": {
+  "path": "<bci-data>/derived/2026-12-21-ghost-iwane-fresh/label_counts.txt",
+  "sha256": "a47dc1dea6a52d56f0b696dc64c2044ad085361ef22da1b10e7f71c3d791b428"
+ },
+ "note": "prereg frozen before any trial-epoch EEG sample was read for this card, before any classifier was fitted and before any score, map or metric was computed. Only label counts and online-decoder state-bit counts from the .txt files (label_counts.py) were computed before the freeze (prereg section 2b). G1.1.9 format inspection (person a1: channel spread, label-free channel correlations, trigger values) is listed in prereg section 0. The full data.zip download was still running at freeze time; integrity rule I1 requires the md5-verified extracted copy for the run. run.py is written after the freeze and hashed into results/summary.json.",
+ "amendments": []
+}
