@@ -45,6 +45,23 @@ def target(serial, avd, abi, previous=None):
     return adb, boot
 
 
+def _failure_summary(output):
+    # Never log assertion messages, editor contents, file paths or raw device output.
+    codes = re.findall(r"^INSTRUMENTATION_STATUS_CODE: (-?[0-9]{1,3})$", output, re.M)
+    final = re.findall(r"^INSTRUMENTATION_CODE: (-?[0-9]{1,3})$", output, re.M)
+    frames = re.findall(
+        r"^\s*at org\.fidetype\.[^\s(]+\((OwnedEditorTest|OwnedEditor|CollectorIme|CommitStream|DecisionTracker)\.kt:([0-9]{1,5})\)$",
+        output, re.M)
+    classes = re.findall(
+        r"\b(AssertionError|ComparisonFailure|NullPointerException|UnsatisfiedLinkError|NoClassDefFoundError|"
+        r"SecurityException|IllegalStateException|IllegalArgumentException|ExceptionInInitializerError|"
+        r"PatternSyntaxException|ExecutionException|ClassNotFoundException|NoSuchMethodError|"
+        r"VerifyError|RuntimeException)\b", output)
+    sites = [f"{name}:{line}" for name, line in dict.fromkeys(frames)]
+    return (f"status={codes[:6]} final={final[:2]} ok_summary={'OK (1 test)' in output.splitlines()} "
+            f"errors={sorted(set(classes))} sites={sites[:8]}")
+
+
 def check_result(output):
     # AndroidJUnitRunner emits a start and a finish bundle even for ignored tests.
     expected = {"class": CLASS, "test": METHOD, "numtests": "1", "current": "1"}
@@ -66,7 +83,7 @@ def check_result(output):
     if (bundle or statuses != ["1", "0"] or lines.count("OK (1 test)") != 1
             or [s for s in lines if s.startswith("INSTRUMENTATION_CODE:")] != ["INSTRUMENTATION_CODE: -1"]
             or any(s.startswith(("INSTRUMENTATION_FAILED", "INSTRUMENTATION_ABORTED", "FAILURES!!!")) for s in lines)):
-        raise ValueError("expected exactly one successful OwnedEditorTest")
+        raise ValueError("expected exactly one successful OwnedEditorTest, " + _failure_summary(output))
 
 
 def main(argv=None):

@@ -131,3 +131,18 @@ def test_explicit_selection(fake):
 def test_reject_false_success(output):
     with pytest.raises(ValueError):
         runner.check_result(output)
+
+
+def test_failure_preserves_verdict_without_logging_device_text():
+    output = PASS.replace("CODE: 0", "CODE: -2") + """
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalStateException: private-message
+    at org.fidetype.ime.Helper.accept(OwnedEditor.kt:35)
+    at org.fidetype.ime.Helper.privateMethod(PrivateFile.kt:36)
+"""
+    with pytest.raises(ValueError) as exc:
+        runner.check_result(output)
+    message = str(exc.value)
+    assert "status=['1', '-2']" in message and "ok_summary=True" in message
+    assert "final=['-1']" in message
+    assert "IllegalStateException" in message and "OwnedEditor:35" in message
+    assert "private" not in message.lower() and "Helper" not in message
