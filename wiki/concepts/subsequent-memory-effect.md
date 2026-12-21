@@ -87,7 +87,7 @@ Study details for the rows above:
 
 - Ghost state `"mattered"`: [science roadmap](../questions/ghost-science-roadmap.md) G2.2.
 - Dataset: [ds009147](../entities/ds009147-production-effect-memory.md) (CC0, 38 people, remember / know / forgotten). One of its authors (G. Herzmann) is also an author of Noh et al. 2014.
-- Pre-registration: [`experiments/2026-12-21-ghost-mattered/prereg.md`](../../experiments/2026-12-21-ghost-mattered/prereg.md).
+- Pre-registration: [`experiments/2026-12-21-ghost-mattered/prereg.md`](../../experiments/2026-12-21-ghost-mattered/prereg.md). Results: [ghost "mattered" results](../questions/ghost-mattered-results.md) (FAIL: EEG gain +0.017 AUC over artefact + word/position features, rule ≥ 0.02).
 
 ## References (primary pages read 2026-12-21)
 

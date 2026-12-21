@@ -1,0 +1,67 @@
+[00:40:25] hashes ok: prereg ab129b1f1d166f3f, run.py 094edd09ee48374e
+[00:40:26] sub-01: 240 study epochs, 240 ok
+[00:40:27] sub-02: 240 study epochs, 240 ok
+[00:40:28] sub-03: 240 study epochs, 240 ok
+[00:40:29] sub-04: 240 study epochs, 240 ok
+[00:40:30] sub-05: 240 study epochs, 240 ok
+[00:40:31] sub-06: 240 study epochs, 240 ok
+[00:40:32] sub-07: 240 study epochs, 240 ok
+[00:40:33] sub-08: 240 study epochs, 240 ok
+[00:40:34] sub-09: 240 study epochs, 240 ok
+[00:40:35] sub-10: 240 study epochs, 240 ok
+[00:40:35] sub-11: 240 study epochs, 240 ok
+[00:40:36] sub-12: 240 study epochs, 240 ok
+[00:40:37] sub-13: 240 study epochs, 240 ok
+[00:40:38] sub-14: 240 study epochs, 240 ok
+[00:40:39] sub-15: 240 study epochs, 240 ok
+[00:40:40] sub-16: 240 study epochs, 240 ok
+[00:40:41] sub-17: 240 study epochs, 240 ok
+[00:40:42] sub-18: 240 study epochs, 240 ok
+[00:40:43] sub-19: 240 study epochs, 240 ok
+[00:40:44] sub-20: 240 study epochs, 240 ok
+[00:40:45] sub-21: 240 study epochs, 240 ok
+[00:40:46] sub-22: 240 study epochs, 240 ok
+[00:40:46] sub-23: 240 study epochs, 240 ok
+[00:40:47] sub-24: 240 study epochs, 240 ok
+[00:40:48] sub-25: 240 study epochs, 240 ok
+[00:40:49] sub-26: 240 study epochs, 240 ok
+[00:40:50] sub-27: 240 study epochs, 240 ok
+[00:40:51] sub-28: 240 study epochs, 240 ok
+[00:40:52] sub-29: 240 study epochs, 240 ok
+[00:40:53] sub-30: 240 study epochs, 240 ok
+[00:40:54] sub-31: 240 study epochs, 240 ok
+[00:40:55] sub-32: 240 study epochs, 240 ok
+[00:40:56] sub-33: 240 study epochs, 240 ok
+[00:40:56] sub-34: 240 study epochs, 240 ok
+[00:40:57] sub-35: 240 study epochs, 240 ok
+[00:40:58] sub-36: 240 study epochs, 240 ok
+[00:40:59] sub-37: 240 study epochs, 240 ok
+[00:41:00] sub-38: 240 study epochs, 240 ok
+[00:41:00] 9120 study rows; 9120 ok epochs
+[00:41:00] G-E: onset==sample for all study rows: True; dropped primary rows 0 of 2844 -> hold
+[00:41:00] eligible people: 33 ([15, 27, 29, 30, 32] excluded)
+[00:41:01] primary B             AUC 0.6255 [0.5943, 0.6581] pooled 0.5838 ECE 0.0463 abstain 0.200
+[00:41:01] primary A             AUC 0.5587 [0.5222, 0.5959] pooled 0.5298 ECE 0.0364 abstain 0.222
+[00:41:01] primary E             AUC 0.5834 [0.5539, 0.6136] pooled 0.5498 ECE 0.0530 abstain 0.209
+[00:41:01] primary A+B           AUC 0.6276 [0.5962, 0.6602] pooled 0.5891 ECE 0.0458 abstain 0.203
+[00:41:01] primary A+E           AUC 0.5824 [0.5539, 0.6116] pooled 0.5465 ECE 0.0537 abstain 0.198
+[00:41:01] primary A+B+E         AUC 0.6445 [0.6125, 0.6763] pooled 0.6046 ECE 0.0434 abstain 0.206
+[00:41:01] primary A+B+E_strict  AUC 0.6401 [0.6076, 0.6723] pooled 0.6003 ECE 0.0409 abstain 0.202
+[00:41:01] primary delta: +0.0169 [+0.0031, +0.0307]
+[00:41:01] primary delta_strict: +0.0125 [+0.0006, +0.0248]
+[00:41:01] primary delta_A: +0.0236 [-0.0093, +0.0563]
+[00:41:01] primary delta_B: +0.0021 [-0.0066, +0.0109]
+[00:41:01] shuffled-label null: 99 reps on 8 processes
+[00:41:19] G: null mean AUC A+B+E 0.5035 -> hold; p_E 0.010; p_A+B+E 0.010
+[00:41:19] conditional test: building strata and residuals
+[00:41:19] conditional test: 999 reps; stratum mix {'fit': 0.8494345106463638, 'cal': 0.9367802009311443, 'test': 0.9556962025316456}
+[00:41:54] CP: null mean -0.0117, p 0.001, margin +0.0285, CG1 True, CG2 True
+[00:41:54] VERDICT FAIL; rules {'delta_ci_lower_gt_0': True, 'delta_ge_0.02': False, 'p_E_le_0.05': True}; strict False; conditional False; usable(A+E) True
+[00:41:54] S1a delta +0.0078; S1b K-vs-F 0.5389 (n 38), R-vs-K 0.6091 (n 33)
+[00:41:55] S2 stratified delta +0.0137; aloud (speech EMG present) A+B+E 0.6285
+[00:41:55] S3 delta -0.0300
+[00:41:55] S4 delta_roi +0.0039
+[00:41:56] S5 dropped {'remember': 84, 'forgotten': 221, 'know': 201}; delta +0.0117 (n 31)
+[00:41:56] S7 within-person A 0.5315 E 0.5619 A+E 0.5628
+[00:41:56] S8 (n 28) delta +0.0131
+[00:41:56] done in 91 s

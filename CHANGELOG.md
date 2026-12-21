@@ -19,6 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
   Fit and calibrate each detector before use. Its `predict(epoch)` method returns a probability and an abstention flag.
 - `ErrPDetector` has a `calibration` option. The default `"beta"` uses beta calibration, which slightly reduced overconfident high probabilities in the internal benchmark. High probabilities from a new session are still too high, so do not read them at face value. `"platt"` keeps the earlier Platt scaling.
 - `WorkloadDetector` estimates workload from EEG. The internal benchmark did not establish a benefit over eye and muscle features alone.
+- `MatteredDetector` estimates from EEG whether a person will later remember the item just shown. On public data it was weak (AUC 0.58 on new people). That result needed a baseline from about 12 minutes of the user's own unlabelled recordings; with a short baseline it was at chance, so do not use it online yet.
+- With a per-user baseline (`needs_baseline=True`), `WorkloadDetector` and `MatteredDetector` need at least `min_baseline_rows` baseline windows (default 60) and limit how small the baseline spread can be, so a feature that is flat in the baseline cannot produce extreme probabilities. `apply_baseline` and `normalise_per_person` give the same per-user step for offline, multi-person training; `fit_features` takes the fit rows' `population_sd` and warns when a detector with a per-user baseline is fitted without it.
+  **Behaviour change:** a detector with a per-user baseline saved by the earlier version loads with a new `calibration_id`, and its baseline spread is limited at 1e-3 only.
+- `WorkloadDetector` and `MatteredDetector` crop a longer window to the detector window: they use the first `n_samples` samples, so the window must start at the detector's window start.
 
 ## [0.2.0] - 2026-12-19
 

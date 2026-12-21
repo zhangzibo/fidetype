@@ -1680,3 +1680,12 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Caveats: S2 / S3 colour feedback from an online decoder (about 57 % of errors, 5 % of correct trials, median 837 ms after the marker); S3 has 584 rotations of 3–17°.
 - 8.0 GB zip downloading (resumable `iwane2023-download.sh`, then `iwane2023-extract.sh` after the MD5 check). All 481 `.txt` files and 4 a1 GDF files read early by HTTP range.
 - [Provenance](../experiments/2026-12-19-ghost-datasets/provenance.json) row and an `Iwane` set in the [smoke script](../experiments/2026-12-19-ghost-datasets/smoke_load.py) added; index row added; roadmap G1.1.9 marked done.
+
+## [2026-12-21] query | Ghost "mattered" detector (G2.2.1–G2.2.3)
+
+- New concept page [subsequent-memory effect](concepts/subsequent-memory-effect.md): Dm timing and sites, frequency effects (theta direction contradiction: Hanslmayr 2009 vs Long 2014), single-trial numbers (Li 2024 within-person AUC 0.59–0.60; Noh 2014 59.6 %). Primary pages read; secondary-only claims marked.
+- Prereg frozen before any EEG feature (`ab129b1f…`). New [results](questions/ghost-mattered-results.md): FAIL by rule. Silent words, 33 new people: EEG gain over artefact + word/position features +0.017 (CI +0.003 to +0.031; rule ≥ 0.02); p_E 0.01; conditional test p 0.001 (label only). Word memorability is the strongest feature (B alone 0.626).
+- `MatteredDetector` ships (model A+E, `needs_baseline=True`): AUC 0.582, ECE 0.054, usable flag true but weak; without the per-user baseline, chance. Public data (ds009147, CC0).
+- Index rows added; roadmap G2.2.2 and G2.2.3 marked done.
+- Independent review: no label leak, but the gain comes from per-person SD scaling over all 120 silent epochs (no labels, whole session). Post-hoc checks added to the results page: centring only E 0.518; aloud-only baseline Δ +0.001; first-30-epoch baseline A+E 0.496. Usable flag qualified (whole-session baseline only); new roadmap task G2.2.5 (online baseline); G2.2.1 marked done.
+- Code hardening (no number changes): `set_baseline` of `MatteredDetector` and `WorkloadDetector` needs ≥ 60 rows (`min_baseline_rows`) and floors the baseline SD at max(SD, 0.1 × fit-split SD, 1e-3); longer epochs are cropped to the detector window. C5 numbers unaffected (fit-split path; serialised form of detectors without a baseline unchanged).

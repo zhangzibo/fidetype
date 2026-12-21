@@ -151,7 +151,7 @@ def test_needs_baseline_path(data):
     fresh = WorkloadDetector.from_bytes(det.to_bytes())
     assert fresh.needs_baseline and fresh.calibration_id == det.calibration_id
     nob = WorkloadDetector(needs_baseline=True)
-    nob.fit_features(det.features(tr), ytr).calibrate_features(det.features(ca), yca)
+    nob.fit_features(det.features(tr), ytr, population_sd=det.population_sd).calibrate_features(det.features(ca), yca)
     with pytest.raises(RuntimeError, match="baseline"):
         nob.predict(_ep(te[0]))
     # A new person with a gain shift (x3 amplitude, +ln 9 on every log power):
@@ -183,3 +183,94 @@ def test_to_bytes_without_baseline(data):
     bare.set_baseline(tr)
     assert bare.calibration_id == det.calibration_id
     assert np.allclose(bare.predict_proba(te[:5]), det.predict_proba(te[:5]))
+
+
+def test_baseline_needs_min_rows(data):
+    (tr, ytr), (ca, yca), _ = data
+    det = WorkloadDetector(needs_baseline=True)
+    with pytest.raises(ValueError, match="at least 60 rows"):
+        det.set_baseline(tr[:59])
+    det.set_baseline(tr[:60])
+    assert WorkloadDetector(needs_baseline=True, min_baseline_rows=10).set_baseline(tr[:10]).baseline_mu is not None
+    det.fit(tr, ytr, ca, yca)
+    assert WorkloadDetector.from_bytes(det.to_bytes()).min_baseline_rows == 60
+
+
+def test_flat_baseline_feature_does_not_saturate(data):
+    """A baseline whose features are all flat (60 copies of one window) stays bounded on a raw window."""
+    (tr, ytr), (ca, yca), (te, _) = data
+    det = WorkloadDetector(needs_baseline=True).set_baseline(tr).fit(tr, ytr, ca, yca)
+    assert det.population_sd is not None
+    flat = np.repeat(te[:1], 60, axis=0)
+    det.set_baseline(flat)
+    assert np.all(det.baseline_sd < 1e-6)  # SD 0 (+1e-9) before the floor
+    sd = det.baseline_sd_effective()
+    assert np.all(sd >= 0.1 * det.population_sd - 1e-12) and np.all(sd >= 1e-3)
+    z = det.features(te[1:4])
+    assert np.all(np.isfinite(z)) and np.abs(z).max() < 1e3  # without the floor: about 1e9
+    assert np.all(np.isfinite(det.predict_proba(te[1:4])))
+    # One flat feature in an otherwise normal baseline: raw windows stay unsaturated.
+    base = det.raw_features(tr[:60])
+    base[:, 0] = base[:, 0].mean()
+    det.set_baseline(features=base)
+    p = det.predict_proba(te[:10])
+    assert np.all(np.isfinite(p)) and np.all((p > 1e-6) & (p < 1 - 1e-6))
+    sd = det.baseline_sd_effective()
+    # the floor survives serialisation
+    fresh = WorkloadDetector.from_bytes(det.to_bytes())
+    assert np.allclose(fresh.baseline_sd_effective(), sd)
+
+def test_no_baseline_bytes_unchanged(fitted):
+    """Detectors without a baseline keep their serialised form (and calibration_id) unchanged."""
+    import io
+    z = np.load(io.BytesIO(fitted.to_bytes()), allow_pickle=False)
+    assert "psd" not in z.files and "min_rows" not in z.files
+
+
+def test_longer_window_is_cropped(fitted, data):
+    _, _, (te, _) = data
+    longer = np.concatenate([te[0], np.random.default_rng(7).normal(0, 500, (te.shape[1], 100))], axis=1)
+    assert fitted.predict(_ep(longer)) == fitted.predict(_ep(te[0]))
+
+
+def test_population_sd_checks_and_warning(data):
+    (tr, ytr), (ca, yca), _ = data
+    det = WorkloadDetector(needs_baseline=True).set_baseline(tr)
+    F = det.features(tr)
+    with pytest.raises(ValueError, match="population_sd"):
+        det.fit_features(F, ytr, population_sd=np.ones(3))
+    with pytest.warns(UserWarning, match="population_sd"):
+        det.fit_features(F, ytr)
+    assert det.population_sd is None
+    det.fit_features(F, ytr, population_sd=np.ones(F.shape[1]))
+    assert det.population_sd is not None
+
+
+@pytest.mark.parametrize("bad", [True, 2.5, "60", 1])
+def test_min_baseline_rows_validated(bad):
+    with pytest.raises(ValueError, match="min_baseline_rows"):
+        WorkloadDetector(needs_baseline=True, min_baseline_rows=bad)
+
+
+def test_normalise_per_person_matches_set_baseline(data):
+    (tr, ytr), (ca, yca), (te, _) = data
+    det = WorkloadDetector(needs_baseline=True).set_baseline(tr).fit(tr, ytr, ca, yca)
+    raw = det.raw_features(te)
+    groups = np.zeros(len(raw), int)
+    Z = WorkloadDetector.normalise_per_person(raw, groups, population_sd=det.population_sd)
+    ref = WorkloadDetector.apply_baseline(raw, raw.mean(0), raw.std(0), det.population_sd)
+    assert np.allclose(Z, ref)
+
+
+def test_old_bytes_without_floor_keys_load(data):
+    """Bytes from the version before the floor (no psd / min_rows keys) still load, with a new id."""
+    import io
+    (tr, ytr), (ca, yca), _ = data
+    det = WorkloadDetector(needs_baseline=True).set_baseline(tr).fit(tr, ytr, ca, yca)
+    z = np.load(io.BytesIO(det.to_bytes()), allow_pickle=False)
+    old = {k: z[k] for k in z.files if k not in ("psd", "min_rows")}
+    buf = io.BytesIO()
+    np.savez(buf, **old)
+    loaded = WorkloadDetector.from_bytes(buf.getvalue())
+    assert loaded.population_sd is None and loaded.min_baseline_rows == 60
+    assert loaded.calibration_id != det.calibration_id

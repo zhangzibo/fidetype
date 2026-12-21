@@ -29,7 +29,10 @@ Method (numpy + scipy only, our own code, Apache-2.0), fixed by
    baseline (``needs_baseline=True``): features are first z-scored with the
    mean and SD of the user's own unlabelled windows (:meth:`set_baseline`).
    Such a detector refuses to predict until the baseline is set. The flag is
-   part of :meth:`to_bytes` and so of ``calibration_id``.
+   part of :meth:`to_bytes` and so of ``calibration_id``. The baseline needs at
+   least ``min_baseline_rows`` windows (default 60), and its SD is floored at
+   max(SD, 0.1 x fit-split SD, 1e-3) per feature. The C5 runs used the default
+   fit-split path, so this does not change any C5 number.
 5. L2 logistic regression (lambda 0.1, class-balanced) on the fit split.
 6. Platt scaling and the abstain band (``abstain_fraction`` quantile of
    ``|logit p - logit tau|``) on a **separate calibration split** only.
@@ -39,12 +42,15 @@ from __future__ import annotations
 
 import hashlib
 import io
-from typing import Sequence
+import warnings
+from typing import Any, Sequence
 
 import numpy as np
 from scipy import signal  # type: ignore[import]  # no stubs in the pinned checker
 
 from fidetype.ghost.contract import Epoch
+from fidetype.ghost.detectors import _baseline
+from fidetype.ghost.detectors._baseline import BASELINE_SD_ABS, BASELINE_SD_REL  # noqa: F401  (re-export)
 from fidetype.ghost.detectors.errp import _logit, _sigmoid, logistic_fit, logistic_score, platt_fit
 
 MODEL = "fidetype-ghost-workload-logreg"
@@ -63,6 +69,8 @@ STRICT_BANDS: tuple[str, ...] = ("theta", "alpha", "beta")
 FEATURE_SETS: tuple[str, ...] = ("artefact", "full", "strict")
 N_ARTEFACT = 14
 EPS_POW = 1e-12
+# Floor of the per-user baseline SD: max(SD, BASELINE_SD_REL x population SD, BASELINE_SD_ABS);
+# BASELINE_SD_REL and BASELINE_SD_ABS come from ``fidetype.ghost.detectors._baseline``.
 EPS_AMP = 1e-6
 
 
@@ -140,7 +148,7 @@ class WorkloadDetector:
 
     def __init__(self, channels: Sequence[str] = EPOC_CHANNELS, fs: float = 128.0, window: tuple[float, float] = (0.0, 4.0),
                  feature_set: str = "full", lam: float = 0.1, abstain_fraction: float = 0.2,
-                 needs_baseline: bool = False) -> None:
+                 needs_baseline: bool = False, min_baseline_rows: int = 60) -> None:
         self.channels: tuple[str, ...] = tuple(channels)
         names = [_norm(c) for c in self.channels]
         need = set(FRONTAL) | set(EMG_CHANNELS) | (set(STRICT_CHANNELS) if feature_set == "strict" else set())
@@ -159,6 +167,9 @@ class WorkloadDetector:
         self.lam = float(lam)
         self.abstain_fraction = float(abstain_fraction)
         self.needs_baseline = bool(needs_baseline)
+        self.min_baseline_rows = _baseline.check_min_rows(min_baseline_rows)
+        #: Raw-feature SD over the fit rows (``needs_baseline`` only); floors the baseline SD.
+        self.population_sd: np.ndarray | None = None
         self._idx = {c: i for i, c in enumerate(names)}
         self.baseline_mu: np.ndarray | None = None
         self.baseline_sd: np.ndarray | None = None
@@ -176,6 +187,12 @@ class WorkloadDetector:
     def n_samples(self) -> int:
         return int(round((self.window[1] - self.window[0]) * self.fs))
 
+    @property
+    def n_features(self) -> int:
+        n_eeg = {"artefact": 0, "full": len(self.channels) * len(EEG_BANDS),
+                 "strict": len(STRICT_CHANNELS) * len(STRICT_BANDS)}[self.feature_set]
+        return N_ARTEFACT + n_eeg
+
     def _as3d(self, data: np.ndarray) -> np.ndarray:
         x = np.asarray(data, dtype=np.float64)
         if x.ndim == 2:
@@ -184,7 +201,7 @@ class WorkloadDetector:
             raise ValueError("data must be (C, S) or (n, C, S) with C = len(channels)")
         if x.shape[2] < 0.9 * self.n_samples:
             raise ValueError(f"window has {x.shape[2]} samples; needs about {self.n_samples}")
-        return x
+        return x[:, :, : self.n_samples]  # a longer window is cropped to the detector window
 
     def raw_features(self, data: np.ndarray) -> np.ndarray:
         """Features without any normalisation: ``(n, 14 + n_eeg)``. ``data`` is in this detector's channel order."""
@@ -198,15 +215,48 @@ class WorkloadDetector:
         F = self.raw_features(data)
         if self.needs_baseline:
             self._check_baseline()
-            assert self.baseline_mu is not None and self.baseline_sd is not None
-            F = (F - self.baseline_mu) / self.baseline_sd
+            F = self._apply_baseline(F)
         return F
+
+    def baseline_sd_effective(self) -> np.ndarray:
+        """Baseline SD after the floor: max(SD, 0.1 x population SD, 1e-3) per feature.
+
+        The floor keeps a feature that is flat in the user's baseline (for example no
+        blink in any baseline window) from blowing up to a huge z-score later.
+        """
+        if self.baseline_sd is None:
+            raise RuntimeError("no baseline is set")
+        return _baseline.floored_sd(self.baseline_sd, self.population_sd)
+
+    @staticmethod
+    def apply_baseline(F: np.ndarray, mu: np.ndarray, sd: np.ndarray,
+                       population_sd: np.ndarray | None = None) -> np.ndarray:
+        """(F - mu) / max(sd, 0.1 x population_sd, 1e-3): the per-user step this detector applies."""
+        return _baseline.apply_baseline(F, mu, sd, population_sd)
+
+    @staticmethod
+    def normalise_per_person(F: np.ndarray, groups: np.ndarray, population_sd: np.ndarray | None = None,
+                             base: np.ndarray | None = None) -> np.ndarray:
+        """Per-person z-score of pooled raw feature rows with the floored SD (no labels).
+
+        Use it to prepare multi-person rows for :meth:`fit_features` /
+        :meth:`calibrate_features`, so training uses the same path as
+        :meth:`set_baseline` online. ``base`` selects the rows that set each
+        person's mean and SD. Pass the same ``population_sd`` to :meth:`fit_features`.
+        """
+        return _baseline.normalise_per_person(F, groups, population_sd, base)
+
+    def _apply_baseline(self, F: np.ndarray) -> np.ndarray:
+        assert self.baseline_mu is not None and self.baseline_sd is not None
+        return _baseline.apply_baseline(F, self.baseline_mu, self.baseline_sd, self.population_sd)
 
     def set_baseline(self, windows: np.ndarray | None = None, features: np.ndarray | None = None) -> "WorkloadDetector":
         """Set the label-free per-user baseline: mean and SD of each feature over the user's windows.
 
         Give raw ``windows`` ``(n, C, S)`` or their :meth:`raw_features`. Uses no labels.
-        Only for a detector built with ``needs_baseline=True``.
+        Only for a detector built with ``needs_baseline=True``. Needs at least
+        ``min_baseline_rows`` rows (default 60); fewer raise ``ValueError``. The SD is
+        floored when used (:meth:`baseline_sd_effective`).
         """
         if not self.needs_baseline:
             raise ValueError("set_baseline needs a detector built with needs_baseline=True")
@@ -216,8 +266,10 @@ class WorkloadDetector:
             F = self.raw_features(windows)
         else:
             raise ValueError("set_baseline needs windows or features")
-        if F.ndim != 2 or len(F) < 2 or not np.all(np.isfinite(F)):
-            raise ValueError("baseline needs at least 2 finite feature rows")
+        if F.ndim == 2 and len(F) < self.min_baseline_rows:
+            raise ValueError(f"baseline needs at least {self.min_baseline_rows} rows (got {len(F)})")
+        if F.ndim != 2 or F.shape[1] != self.n_features or len(F) < 2 or not np.all(np.isfinite(F)):
+            raise ValueError("baseline needs at least 2 finite feature rows of the right width")
         self.baseline_mu = F.mean(axis=0)
         self.baseline_sd = F.std(axis=0) + 1e-9
         if self.w is not None:
@@ -246,16 +298,24 @@ class WorkloadDetector:
         return self.proba_features(self.features(data))
 
     # --- fitting -----------------------------------------------------------------
-    def fit_features(self, X: np.ndarray, y: np.ndarray) -> "WorkloadDetector":
+    def fit_features(self, X: np.ndarray, y: np.ndarray,
+                     population_sd: np.ndarray | None = None) -> "WorkloadDetector":
         """Fit standardisation and logistic regression on fit-split feature rows only.
 
         With ``needs_baseline=True``, each row must already be z-scored by its own
-        person's baseline (the same step :meth:`set_baseline` applies online).
+        person's baseline. ``population_sd`` (raw-feature SD over the fit rows,
+        before the per-person step) sets the floor of later baselines (see
+        :meth:`baseline_sd_effective`). Without it the floor is 1e-3 only. (The per-person
+        step is the one :meth:`set_baseline` applies online.)
         """
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y).astype(int)
-        if X.ndim != 2 or len(X) != len(y) or y.min() == y.max():
+        if X.ndim != 2 or len(X) != len(y) or len(y) == 0 or y.min() == y.max():
             raise ValueError("fit split needs (n, D) features with both classes")
+        self.population_sd = _baseline.check_population_sd(population_sd, X.shape[1])
+        if self.needs_baseline and self.population_sd is None:
+            warnings.warn("fit_features without population_sd: the baseline SD floor is 1e-3 only",
+                          UserWarning, stacklevel=2)
         self.mu, self.sd = X.mean(0), X.std(0) + 1e-9
         self.w, self.b = logistic_fit((X - self.mu) / self.sd, y, lam=self.lam, balanced=True)
         return self
@@ -282,9 +342,14 @@ class WorkloadDetector:
         pooled multi-person fit with per-user baselines, use :meth:`fit_features`
         and :meth:`calibrate_features` with rows normalised per person.
         """
-        if self.needs_baseline:
-            self._check_baseline()
-        self.fit_features(self.features(data), y)
+        if not self.needs_baseline:
+            self.fit_features(self.features(data), y)
+            return self.calibrate_features(self.features(cal_data), cal_y)
+        self._check_baseline()
+        raw = self.raw_features(data)
+        psd = raw.std(axis=0)
+        self.population_sd = psd  # the floor of the baseline used just below
+        self.fit_features(self._apply_baseline(raw), y, population_sd=psd)
         return self.calibrate_features(self.features(cal_data), cal_y)
 
     # --- contract ----------------------------------------------------------------
@@ -305,7 +370,9 @@ class WorkloadDetector:
     def predict(self, epoch: Epoch) -> tuple[float, bool]:
         """Return (calibrated probability of high workload, abstain).
 
-        Non-finite input or a flat channel returns (0.5, True). Raises ``RuntimeError``
+        The epoch must start at ``window[0]``; samples after ``n_samples`` are cropped
+        (only the first ``n_samples`` are used). Non-finite input or a flat channel
+        returns (0.5, True). Raises ``RuntimeError``
         if the detector is not fitted, or ``needs_baseline`` and no baseline is set.
         """
         if self.w is None:
@@ -330,18 +397,34 @@ class WorkloadDetector:
         bmu, bsd = empty, empty
         if include_baseline and self.baseline_mu is not None and self.baseline_sd is not None:
             bmu, bsd = self.baseline_mu, self.baseline_sd
-        np.savez(buf, w=self.w, b=np.float64(self.b), mu=self.mu, sd=self.sd, platt=np.array(self.platt),
-                 tau=np.float64(self.tau), delta=np.float64(self.delta), bmu=bmu, bsd=bsd,
-                 meta=np.array([self.fs, self.window[0], self.window[1], self.lam, self.abstain_fraction,
-                                float(self.needs_baseline)]),
-                 channels=np.array(self.channels), feature_set=np.array(self.feature_set))
+        arrays: dict[str, Any] = dict(
+            w=self.w, b=np.float64(self.b), mu=self.mu, sd=self.sd, platt=np.array(self.platt),
+            tau=np.float64(self.tau), delta=np.float64(self.delta), bmu=bmu, bsd=bsd,
+            meta=np.array([self.fs, self.window[0], self.window[1], self.lam, self.abstain_fraction,
+                float(self.needs_baseline)]),
+            channels=np.array(self.channels), feature_set=np.array(self.feature_set),
+        )
+        arrays.update(self._baseline_extra())
+        np.savez(buf, **arrays)
         return buf.getvalue()
+
+    def _baseline_extra(self) -> dict[str, np.ndarray]:
+        # Only detectors with needs_baseline=True carry these keys, so the bytes (and
+        # calibration_id) of a detector without a baseline are unchanged.
+        if not self.needs_baseline:
+            return {}
+        psd = self.population_sd if self.population_sd is not None else np.zeros(0)
+        return {"psd": psd, "min_rows": np.array(self.min_baseline_rows, dtype=np.int64)}
 
     @classmethod
     def from_bytes(cls, data: bytes) -> "WorkloadDetector":
         """Rebuild a fitted detector from :meth:`to_bytes`.
 
         The result has the same ``calibration_id`` when the bytes hold the same baseline state.
+        Behaviour change: a ``needs_baseline=True`` detector saved by the version before the
+        baseline floor (no ``min_rows`` / ``psd`` keys) loads with the default minimum rows
+        and no population SD, and gets a **new** ``calibration_id``. Its baseline SD is
+        floored at 1e-3 only.
         """
         z = np.load(io.BytesIO(data), allow_pickle=False)
         m = z["meta"]
@@ -351,6 +434,10 @@ class WorkloadDetector:
         d.w, d.b, d.mu, d.sd = z["w"], float(z["b"]), z["mu"], z["sd"]
         d.platt = (float(z["platt"][0]), float(z["platt"][1]))
         d.tau, d.delta = float(z["tau"]), float(z["delta"])
+        if "min_rows" in z.files:
+            d.min_baseline_rows = _baseline.check_min_rows(int(z["min_rows"]))
+        if "psd" in z.files and z["psd"].size:
+            d.population_sd = _baseline.check_population_sd(z["psd"], len(z["mu"]))
         if z["bmu"].size:
             d.baseline_mu, d.baseline_sd = z["bmu"], z["bsd"]
         d.calibration_id = d._hash()

@@ -87,10 +87,11 @@ Question: how does the layer know an update made things worse?
 - **G2.1.4** Download (owner approval if > 50 GB or a login is needed) and smoke-load. Done: provenance entry. `done` (ds009147 6.15 GB, MD5-verified; [provenance](../../experiments/2026-12-19-ghost-datasets/provenance.json)).
 
 ### G2.2 Baseline detector
-- **G2.2.1** Read the literature summary of the subsequent-memory effect (timing, sites, effect size). Done: concept page. `todo`
-- **G2.2.2** Prereg: detector for later-remembered vs forgotten, with eye and muscle artefact-only controls (as in C5). Done: prereg. `todo`
-- **G2.2.3** Implement `detectors/mattered.py` and run. Done: results page, calibrated or a clear FAIL. `todo`
+- **G2.2.1** Read the literature summary of the subsequent-memory effect (timing, sites, effect size). Done: concept page. `done` ([subsequent-memory effect](../concepts/subsequent-memory-effect.md))
+- **G2.2.2** Prereg: detector for later-remembered vs forgotten, with eye and muscle artefact-only controls (as in C5). Done: prereg. `done` ([prereg](../../experiments/2026-12-21-ghost-mattered/prereg.md), frozen 2026-12-21)
+- **G2.2.3** Implement `detectors/mattered.py` and run. Done: results page, calibrated or a clear FAIL. `done` ([results](ghost-mattered-results.md): FAIL, EEG gain +0.017 < 0.02; A+E detector AUC 0.58, ECE 0.054)
 - **G2.2.4** Conditional test of the EEG gain over artefacts and over simple behaviour (dwell time, reaction time). Done: results page. `todo`
+- **G2.2.5** Online baseline: how many unlabelled epochs, and which, does the mattered detector need? Prereg first. `todo`
 
 ### G2.3 Usefulness for memory
 - **G2.3.1** Simulate the recall test (C8 protocol) with the detector's scores on public data: does ranking by "mattered" find remembered items better than chance and better than dwell time? Done: results page. `todo`
