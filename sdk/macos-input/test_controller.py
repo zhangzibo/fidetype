@@ -197,6 +197,30 @@ def test_unavailable_selector_cannot_resume_after_restoration(controller, replac
     assert old.writes == [("one two", (999, 999))]
 
 
+def test_selector_failure_immediately_erases_audit(controller):
+    class Proxy(Client):
+        unavailable = False
+
+        @property
+        def insertText_replacementRange_(self):
+            if self.unavailable:
+                raise RuntimeError("selector unavailable")
+            return super().insertText_replacementRange_
+
+    client = controller.target = Proxy()
+    controller.activateServer_(None)
+    send = bind(controller, controller.field_focused(client))
+    send([item(0)])
+    assert len(send.audit_snapshot()) == 1
+    client.unavailable = True
+    with pytest.raises(RuntimeError, match="selector unavailable"):
+        send([item(1)])
+    assert send.audit_snapshot() == controller._bridge._audit.snapshot() == ()
+    client.unavailable = False
+    send([item(2)])
+    assert len(client.writes) == 1
+
+
 @pytest.fixture
 def editor(controller):
     controller.activateServer_(None)
@@ -286,6 +310,7 @@ def test_host_late_events_and_same_widget_refocus(editor):
 
 def test_host_immediate_consent_notification(editor):
     send = authorize(editor)
+    assert send.audit_snapshot() == ()
     original = editor.state
     editor.state = replace(original, consent=False)
     assert not editor.host.changed(editor.token)
@@ -300,6 +325,7 @@ def test_host_consent_lost_mid_batch(editor):
 
     def batch():
         yield item(0)
+        assert send.audit_snapshot()[0].decision == item(0)[1]
         editor.state = replace(original, consent=False)
         yield item(1, is_final=False)
         editor.state = original
@@ -309,6 +335,87 @@ def test_host_consent_lost_mid_batch(editor):
     editor.state = original
     send([item(3)])
     assert original.client.writes == [("one two", (999, 999))]
+    assert not send.audit_snapshot()
+
+
+@pytest.mark.parametrize("empty", [[], (), iter(())])
+def test_empty_submission_revokes_audit_and_delivery(editor, empty):
+    send = authorize(editor)
+    send([item(0)])
+    assert len(send.audit_snapshot()) == 1
+    original = editor.state
+    editor.state = replace(original, consent=False)
+    send(empty)
+    assert not send.audit_snapshot()
+    editor.state = original
+    send([item(1)])
+    assert len(original.client.writes) == 1
+
+
+def test_mapped_hold_cannot_hide_lost_consent(editor):
+    send = authorize(editor)
+    original = editor.state
+
+    def change(seq):
+        editor.state = replace(original, consent=seq != 1)
+        return item(seq, is_final=seq != 1)
+
+    send(map(change, range(3)))
+    editor.state = original
+    send([item(3)])
+    assert original.client.writes == [("one two", (999, 999))]
+    assert not send.audit_snapshot()
+
+
+def test_eligibility_hook_cannot_dispatch_nested_output(editor):
+    send = authorize(editor)
+    callbacks = [lambda: send([item(0, shown=["nested"])])]
+
+    def read():
+        if callbacks:
+            callbacks.pop()()
+        return editor.state
+
+    editor.host._read_state = read
+    send([item(1)])
+    assert editor.state.client.writes == [("one two", (999, 999))]
+    entry, = send.audit_snapshot()
+    assert entry.decision == item(1)[1]
+
+
+@pytest.mark.parametrize("hook", ["policy", "insertion"])
+def test_widget_detaches_batch_before_host_code(editor, hook):
+    send = authorize(editor)
+    client = editor.state.client
+    events = [item(i, shown=["safe withheld"], n_words_committed=1, complete=False,
+                   input={"tags": ["original"]}, action="ABSTAIN" if i == 2 else "COMMIT")
+              for i in range(3)]
+    batch = list(events)
+
+    def mutate():
+        for _, event in events:
+            event["shown"][0] = "more words"
+            event.update(n_words_committed=2, complete=True, action="COMMIT")
+            event["input"]["tags"].clear()
+        batch[:] = [item(10, shown=["injected"])] * 3
+
+    def read():
+        if hook == "policy":
+            mutate()
+        return editor.state
+
+    def insert(text, selection):
+        if hook == "insertion":
+            mutate()
+        client.writes.append(text)
+
+    editor.host._read_state = read
+    client.insertText_replacementRange_ = insert
+    send(batch)
+    assert client.writes == ["safe", "safe"]
+    assert [(a.typed, a.decision) for a in send.audit_snapshot()] == [
+        ("safe", item(i, shown=["safe withheld"], n_words_committed=1, complete=False,
+                      input={"tags": ["original"]})[1]) for i in range(2)]
 
 
 def test_host_move_during_selector_lookup(controller):

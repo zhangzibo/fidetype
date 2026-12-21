@@ -4,7 +4,7 @@ An application can opt into sending final Collector text commits to its own focu
 
 ## Attach in an engine host
 
-Make `engine_bridge.py` available to the host. Linux runtime dependencies are Fidetype, PyGObject and the IBus 1.0 typelib with the `has-focus-id` construction property. On the engine's GLib dispatch thread, attach once to an engine constructed with `has_focus_id=True`, before enable or focus events. Let IBus deliver the real signals. [IBus focus and content signals](https://github.com/ibus/ibus/blob/main/src/ibusengine.c)
+Place `engine_bridge.py` and [fidetype_field_audit.py](fidetype_field_audit.py) together on the host's Python path. Linux runtime dependencies are Fidetype, PyGObject and the IBus 1.0 typelib with the `has-focus-id` construction property. On the engine's GLib dispatch thread, attach once to an engine constructed with `has_focus_id=True`, before enable or focus events. Let IBus deliver the real signals. [IBus focus and content signals](https://github.com/ibus/ibus/blob/main/src/ibusengine.c)
 
 ```python
 from engine_bridge import attach
@@ -33,12 +33,22 @@ Binding requires an enabled engine and identified client focus. Client names sta
 
 IBus can suppress an unchanged purpose/hints notification across focus changes. For that case, the optional host method `read_field_content(context)` reads the currently focused widget and returns its actual `(IBus.InputPurpose, IBus.InputHints)` tuple, or `None` when uncertain. The bridge calls it at binding and at each attempted insertion until focus or content changes. The host must verify the supplied context owns that widget and must never substitute a cached pair or default values. Without either source of current content evidence the bridge withholds output. [IBus proxy content cache](https://github.com/ibus/ibus/blob/1.5.32/bus/engineproxy.c#L1219-L1239)
 
-A focus change, reset, disable, content update, destroy or close invalidates earlier delivery callbacks. Authorize a fresh session on the current field. Deliver directly on the engine thread. Cross-thread calls and nested deliveries to the same binding are dropped without queuing. The bridge has no text history or log.
+A focus change, reset, disable, content update, destroy or close invalidates earlier delivery callbacks. Authorize a fresh session on the current field. Deliver directly on the engine thread. Cross-thread calls and nested deliveries are dropped without queuing.
 
 The bridge uses the Collector's ordered callback mode, currently named `windows-tsf` in `OsTextExporter`. In that mode the exporter calls `on_type` with the authorized extent and consumes sequence and utterance identities before insertion. This path uses no Windows runtime. An empty separator preserves exactly the committed extent. There is no standalone Linux TOML backend. [Collector implementation](../../src/fidetype/collector/exporters.py)
+
+## Private field audit
+
+Submit a list or tuple of plain JSON decisions to protect the whole batch. The bridge copies it before consulting the editor, so a callback cannot expand a later prefix or turn a hold into an insertion. A live iterator submits one decision per yield. The bridge finishes that decision before requesting another. An unreadable submission revokes the binding.
+
+Call `deliver.audit_snapshot()` on the engine thread while the binding is active. Each immutable entry pairs `stream` and the exact `typed` argument with the full NTS decision in `decision_json` (UTF-8 bytes). The `decision` property decodes a detached copy. Treat snapshots as sensitive, including withheld candidates. Discard copies after inspection. Revocation or rebinding clears the bridge's copy. Stale and off-thread calls return an empty tuple.
+
+The bridge reserves an entry immediately before calling the host. Explicit boolean replies give `accepted` or `failed`. IBus gives no insertion acknowledgement, so its status remains `uncertain`. An exception also leaves that status and propagates. Replays cannot repeat the attempt. A hold produces no entry.
+
+Each binding allows 128 attempts and 1 MiB total of UTF-8 decisions, stream IDs and typed text. An unrecordable decision or exhausted budget raises `RuntimeError` before insertion. Stop delivery and obtain fresh authorization. The bridge writes no audit files and sends no telemetry.
 
 ## Verification
 
 Run `python -I -B -m pytest -q sdk/linux-ibus/test_engine_bridge.py` with the CPU environment. The suite uses the real exporter, generated decision vectors and synthetic IBus objects.
 
-Native delivery remains unverified. A Linux integration test still needs an isolated IBus session and a disposable editor with known ordinary and sensitive fields. Verify actual focus IDs and content signal order, final prefix insertion exactly once, rapid focus changes, stale callbacks, engine disconnect and password/PIN suppression. A client that cannot supply fresh content or a reliable editor-side field check must remain disabled.
+The [isolated native check](native-test.md) compares each received prefix with its audit entry and checks revocation. A client that cannot supply fresh content or a reliable editor-side field check must remain disabled.

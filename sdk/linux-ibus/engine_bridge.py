@@ -3,6 +3,7 @@
 import threading
 
 from fidetype.collector.exporters import OsTextExporter
+from fidetype_field_audit import FieldAudit
 
 
 def attach(engine):
@@ -26,6 +27,8 @@ class EngineBridge:
         self._context = None
         self._plain = None
         self._permit = None
+        self._audit = FieldAudit()
+        self._delivering = False
         self._sessions = set()
         self._handlers = []
         try:
@@ -48,6 +51,7 @@ class EngineBridge:
         self._blur()
 
     def _blur(self, *_):
+        self._audit.clear()
         self._context = None
         self._plain = None
         self._permit = object()
@@ -58,6 +62,7 @@ class EngineBridge:
             self._context = path
 
     def _content(self, engine, purpose, hints):
+        self._audit.clear()
         self._permit = object()
         self._plain = self._ordinary_content(purpose, hints)
 
@@ -70,7 +75,7 @@ class EngineBridge:
         """Return a delivery callback for one freshly authorized trusted source."""
         if (threading.current_thread() is not self._owner or not self._enabled or self._plain is False
                 or not context
-                or context != self._context or not all(isinstance(s, str) and s for s in (stream, session))
+                or context != self._context or not all(type(s) is str and s for s in (stream, session))
                 or session in self._sessions or not callable(field_is_plain)):
             raise ValueError("fresh focused session required")
 
@@ -89,44 +94,61 @@ class EngineBridge:
         if not content_confirmed() or generation is not self._permit:
             raise ValueError("current field content required")
         self._sessions.add(session)
+        self._audit.clear()
         permit = self._permit = object()
 
         def active():
             return threading.current_thread() is self._owner and self._permit is permit
 
+        def revoke():
+            if self._permit is permit:
+                self._permit = None
+                self._audit.clear()
+
         def insert(text, event):
             if not active() or event.get("session") != session or "\x00" in text:
                 return
-            try:
-                plain = content_confirmed() and field_is_plain(context)
-            except Exception:
-                plain = False
-            if plain is not True:
-                if active():
-                    self._permit = None
-                return
-            if active():
-                self._engine.commit_text(self._ibus.Text.new_from_string(text))
 
-        # This callback-only exporter mode retains ordering metadata without a text history.
+            def resolve():
+                try:
+                    plain = content_confirmed() and active() and field_is_plain(context)
+                except Exception:
+                    plain = False
+                if not active():
+                    return None
+                if plain is not True:
+                    revoke()
+                    return None
+                try:
+                    commit = self._engine.commit_text
+                except Exception:
+                    revoke()
+                    raise
+                if not callable(commit):
+                    revoke()
+                    return None
+                if not active():
+                    return None
+                native = self._ibus.Text.new_from_string(text)
+                return (commit, (native,)) if active() else None
+
+            self._audit.invoke(stream, text, event, resolve)
+
+        # Only the field audit retains text. The exporter owns replay protection.
         sink = OsTextExporter("ibus", lambda _: None, backend="windows-tsf", separator="", on_type=insert)
 
-        delivering = False
-
         def deliver(items):
-            nonlocal delivering
-            if not active() or delivering:
+            if not active() or self._delivering:
                 return
-            delivering = True
+            self._delivering = True
             try:
-                for sid, event in items:
-                    if not active():
-                        return
+                for sid, event in self._audit.submissions(items, active, revoke):
                     if sid == stream and event.get("session") == session:
                         sink.deliver([(sid, event)])
             finally:
-                delivering = False
+                self._delivering = False
 
+        deliver.audit_snapshot = lambda: self._audit.snapshot() if active() else ()
         return deliver
 
     def close(self, *_):

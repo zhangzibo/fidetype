@@ -8,19 +8,45 @@ import java.io.Closeable
 import org.fidetype.DecisionTracker
 import kotlin.math.floor
 
-/** Per-session high-water marks in one editor. No candidate text is retained. */
+internal enum class InsertionResult { UNCERTAIN, ACCEPTED, FAILED }
+
+/** One editor field, confined to the thread that owns the input connection. */
 internal class CommitStream : Closeable {
     private data class Cursor(var sequence: Long = -1, var utterance: Long = -1, var final: Boolean = false)
+    // No generated toString or copy method for sensitive records.
+    private class Attempt(val line: String, val output: String) {
+        var result = InsertionResult.UNCERTAIN
+    }
+
+    private val owner = Thread.currentThread()
+    private val attempts = ArrayList<Attempt>(MAX_ATTEMPTS)
+    private var remainingUnits = 512 * 1024
+    private var dispatching = false
+    private var closed = false
     private val sessions = mutableMapOf<String, Cursor>()
     private var inserted = false
     private var tracker: DecisionTracker? = null
 
     override fun close() {
+        check(Thread.currentThread() === owner)
+        closed = true
+        attempts.clear()
+        sessions.clear()
         tracker?.close()
         tracker = null
     }
 
+    fun inspectAudit(visit: (String, String, InsertionResult) -> Unit) {
+        check(Thread.currentThread() === owner)
+        for (index in attempts.indices) {
+            if (closed) return
+            val entry = attempts[index]
+            visit(entry.line, entry.output, entry.result)
+        }
+    }
+
     fun deliver(line: String, insert: (String) -> Boolean) {
+        check(Thread.currentThread() === owner && !closed)
         require(line.length <= MAX_RECORD)
         val fields = readFields(line)
         if (fields["type"] != "trust_decision") return
@@ -58,11 +84,28 @@ internal class CommitStream : Closeable {
         val committed = first.substring(0, end)
         // Consume the final identity before crossing into an editor. A failing
         // editor could already have inserted it.
-        if (insert((if (inserted) " " else "") + committed)) inserted = true
+        val output = (if (inserted) " " else "") + committed
+        val units = line.length + output.length
+        check(!dispatching && attempts.size < MAX_ATTEMPTS && units <= remainingUnits) {
+            "Cannot reserve editor audit entry"
+        }
+        val attempt = Attempt(line, output)
+        attempts.add(attempt)
+        remainingUnits -= units
+        dispatching = true
+        try {
+            val accepted = insert(output)
+            attempt.result = if (accepted) InsertionResult.ACCEPTED else InsertionResult.FAILED
+            if (accepted) inserted = true
+        } finally {
+            // A throwing editor may already have inserted the text. Leave it uncertain.
+            dispatching = false
+        }
     }
 
     private object Invalid
     private companion object {
+        const val MAX_ATTEMPTS = 128
         const val MAX_RECORD = 64 * 1024
         val WORD = Regex("[^\\p{javaWhitespace}\\p{Z}\\u0085]+")
         val fieldsOfInterest = setOf("type", "session", "profile", "action", "is_final", "shown",

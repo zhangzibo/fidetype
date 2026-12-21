@@ -20,9 +20,11 @@ internal class EditorDelivery {
     private var connection: InputConnection? = null
     private var grant: String? = null
     private var stream = CommitStream()
-    private var malformed = false
+    private var stopped = false
     val armed get() = connection != null
-    val stoppedAfterError get() = malformed
+    val stoppedAfterError get() = stopped
+
+    fun inspectAudit(visit: (String, String, InsertionResult) -> Unit) = stream.inspectAudit(visit)
 
     fun disarm() {
         connection = null
@@ -33,12 +35,12 @@ internal class EditorDelivery {
         disarm()
         stream.close()
         stream = CommitStream()
-        malformed = false
+        stopped = false
     }
 
     fun arm(editor: InputConnection) {
         disarm()
-        if (malformed) return
+        if (stopped) return
         val id = UUID.randomUUID().toString()
         connection = editor
         grant = id
@@ -54,11 +56,13 @@ internal class EditorDelivery {
         if (action != CollectorCommands.DECISION || editor == null || editor !== connection ||
             data?.getString(CollectorCommands.GRANT) != grant) return
         val line = data?.getString(CollectorCommands.LINE) ?: return
+        val field = stream
         try {
-            stream.deliver(line) { text -> editor.commitText(text, 1) }
+            field.deliver(line) { text -> editor.commitText(text, 1) }
         } catch (_: Exception) {
-            // The unreadable record could have been a final. Stop this stream.
-            malformed = true
+            // A parser, audit or editor failure stops this field, even across rearm.
+            if (field !== stream) return
+            stopped = true
             disarm()
         }
     }
@@ -67,6 +71,11 @@ internal class EditorDelivery {
 open class CollectorIme : InputMethodService() {
     private val delivery = EditorDelivery()
     private var button: Button? = null
+
+    /** Trusted in-process observers only. Never send audit content to the editor. */
+    @JvmSynthetic
+    internal fun inspectAudit(visit: (String, String, InsertionResult) -> Unit) =
+        delivery.inspectAudit(visit)
 
     override fun onCreateInputView(): View = Button(this).also {
         button = it
@@ -97,7 +106,7 @@ open class CollectorIme : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
-        delivery.disarm()
+        if (finishingInput) delivery.finishEditor() else delivery.disarm()
         super.onFinishInputView(finishingInput)
         updateLabel()
     }

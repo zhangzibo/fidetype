@@ -13,12 +13,23 @@ internal fun checkOwnedEditor(context: Context) {
     val field = EditText(context)
     Selection.setSelection(field.text, 0)
     var grant: String? = null
+    lateinit var service: CollectorIme
+    var pendingLine: String? = null
     val editor = object : BaseInputConnection(field, true) {
         var checkWrites = false
         var expectedWrite: String? = null
         var writing = false
 
         override fun commitText(text: CharSequence, newCursorPosition: Int): Boolean {
+            var pending = 0
+            service.inspectAudit { line, output, result ->
+                if (result == InsertionResult.UNCERTAIN) {
+                    pending++
+                    assertTrue("Wrong source decision", line == pendingLine)
+                    assertTrue("Wrong editor payload", output == text.toString())
+                }
+            }
+            assertEquals(1, pending)
             if (!checkWrites) return super.commitText(text, newCursorPosition)
             assertTrue("Unexpected or repeated editor call", expectedWrite != null)
             assertTrue("Incorrect generated insertion", text.toString() == expectedWrite)
@@ -39,12 +50,13 @@ internal fun checkOwnedEditor(context: Context) {
         }
     }
     var target: InputConnection? = editor
-    val service = object : CollectorIme() {
+    service = object : CollectorIme() {
         override fun getCurrentInputConnection(): InputConnection? = target
     }
     fun send(index: Int, key: String?, counts: String = """"n_words_committed":1""") {
         val line = """{"type":"trust_decision","session":"test","seq":$index,"utterance":$index,
             "score_semantics":"calibrated_prob","p_top1":0.9,"is_final":true,"action":"COMMIT","shown":["word hidden"],$counts}"""
+        pendingLine = line
         service.onAppPrivateCommand(CollectorCommands.DECISION, Bundle().apply {
             putString(CollectorCommands.GRANT, key)
             putString(CollectorCommands.LINE, line)
@@ -84,6 +96,7 @@ internal fun checkOwnedEditor(context: Context) {
     send(6, second, """"n_words_top1":$largeInteger,"n_words_committed":1.00000000000000001""")
     checkStage("word word")
     fun submit(line: String) {
+        pendingLine = line
         service.onAppPrivateCommand(CollectorCommands.DECISION, Bundle().apply {
             putString(CollectorCommands.GRANT, second)
             putString(CollectorCommands.LINE, line)
@@ -122,4 +135,16 @@ internal fun checkOwnedEditor(context: Context) {
     send(7, second)
     checkStage(afterPrefix)
     assertEquals("word word word hidden word hidden word one\t\uD83C\uDF1F", field.text.toString())
+    var accepted = 0
+    val dispatched = StringBuilder()
+    service.inspectAudit { _, output, result ->
+        assertEquals(InsertionResult.ACCEPTED, result)
+        accepted++
+        dispatched.append(output)
+    }
+    assertEquals(6, accepted)
+    assertTrue("Audit differs from editor", dispatched.toString() == afterPrefix)
+    service.onFinishInput()
+    service.inspectAudit { _, _, _ -> fail("Ended field retained an audit entry") }
+    checkCommitAudit()
 }

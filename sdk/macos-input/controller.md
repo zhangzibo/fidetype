@@ -1,6 +1,6 @@
 # Connect the Collector bridge to an InputMethodKit controller
 
-An application-owned input method can opt into the controller when its editor can identify the exact focused widget, its editing policy and the user's current consent. The host needs PyObjC Foundation and InputMethodKit, Fidetype, and both adapter files on its Python module path. [Bridge contract](README.md)
+An application-owned input method can opt into the controller when its editor can identify the exact focused widget, its editing policy and the user's current consent. The host needs PyObjC Foundation and InputMethodKit, Fidetype, the controller and bridge, and the [shared audit helper](README.md#host-integration).
 
 During main-thread host setup, load the class once with `from controller import controller_class` and `Controller = controller_class()`. For an existing bundle-configured IMK server, use `FidetypeInputController` as its `InputMethodServerControllerClass` and load the class before the server resolves that name. A host using the explicit controller-class initializer can supply `Controller` directly. IMK creates the instance for each input session. [Apple server initialization](https://developer.apple.com/documentation/inputmethodkit/imkserver)
 

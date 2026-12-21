@@ -42,10 +42,28 @@ def test_native_selection_and_deactivation(monkeypatch):
         deliver = bridge.bind(focus, stream="guard", session="private", field_is_eligible=eligible)
         deliver([item(1, "fresh")])
         assert editor.string() == "left fresh right"
+        entry, = deliver.audit_snapshot()
+        assert entry.decision == item(1, "fresh")[1] and entry.typed == "fresh"
+        assert entry.stream == "guard" and entry.status == "uncertain"
     finally:
         bridge.deactivate()
 
     # A fresh sequence and utterance would pass the exporter's duplicate filter.
+    assert deliver.audit_snapshot() == ()
     deliver([item(2, "stale")])
     assert editor.string() == "left fresh right"
     assert editor.window() is None
+
+    focus = bridge.activate(editor)
+    try:
+        current = bridge.bind(focus, stream="guard", session="new", field_is_eligible=eligible)
+        prefix = item(2, "next withheld")
+        prefix[1].update(session="new", n_words_committed=1, n_words_top1=2, complete=False)
+        editor.setSelectedRange_(NSMakeRange(5, 5))
+        current([prefix, prefix])
+        assert editor.string() == "left next right"
+        entry, = current.audit_snapshot()
+        assert entry.decision == prefix[1] and entry.typed == "next" and entry.status == "uncertain"
+        assert deliver.audit_snapshot() == ()
+    finally:
+        bridge.deactivate()

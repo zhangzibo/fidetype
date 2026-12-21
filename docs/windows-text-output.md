@@ -40,11 +40,17 @@ For live input, the host can queue small batches of Collector `(source, event)` 
 
 The consumer acts on final text commits. It reads the original decision, clips a prefix to its committed word count and drops malformed counts. It tracks sequence and utterance within each session. Replaying the same records into the same consumer types each commit once. Use a source checkpoint if the application resumes an existing document in a new process. If the host reports an insertion error, delivery raises and consumes that event for this consumer's lifetime, because the document may already have changed. An optional `audit_path` records successful insertions with their source decisions. Use a different path from the input log.
 
-The Windows x64 test sends a generated file through the ordinary Collector, then inserts into a windowless in-memory text store through the system TSF manager. General typing into other applications would require a separately installed and activated Windows input service. This component targets applications that own their editing context.
+On the owning thread, call `sink.audit_snapshot()` while the document is active. Each in-memory entry pairs the source stream and exact insertion with the full decision. The decision can include words the user never typed. Treat these records as private. Discard any copies on revocation. Deactivation clears the consumer's records. It cannot erase copies that the host saved separately.
+
+For both replay and live delivery, split large inputs into ordered batches before calling the consumer. Each call accepts up to 1,024 items and 4 MiB of Python objects, including container overhead. Keep the same consumer across calls.
+
+An attempt remains uncertain if the editor fails to acknowledge it. Check the document before trying another insertion. A full audit stops further insertions. The consumer allows up to 128 attempts and 1 MiB of combined UTF-8 payload per document.
+
+The Windows x64 tests use a windowless text store and a hidden EDIT control owned by the application. They check selection replacement, Unicode, duplicate suppression and consent through the system TSF manager. Typing into another application requires a separately installed and activated Windows input service.
 
 ## Use a C# decision tracker in this host
 
-A Windows application hosting Python and .NET can pass a fresh `Fidetype.DecisionTracker` to the same document consumer. The tracker sees the full ordered stream. Insertion requires its `ForwardableText` to match the original first shown string. The TSF consumer also checks sequence, finality and the committed word count. A refused final still closes its utterance. Typed-output audit rows retain the original decision.
+A Windows application hosting Python and .NET can pass a fresh `Fidetype.DecisionTracker` to the same document consumer. The tracker sees the full ordered stream. Insertion requires its `ForwardableText` to match the original top candidate. The TSF consumer also checks sequence, finality and the committed word count. A refused final still closes its utterance. Typed-output audit rows retain the original decision.
 
 Build the [C# binding](../sdk/csharp/README.md) and place its matching native library next to `Fidetype.dll`. The following example uses Python.NET in the application's Python environment. Set `assembly_path` to the full path of that trusted assembly. The host supplies the same synchronous `edit_document` callback as above.
 

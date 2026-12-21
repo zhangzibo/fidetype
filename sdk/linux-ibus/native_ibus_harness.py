@@ -155,15 +155,20 @@ def exercise():
                      seq=seq, utterance=seq, shown=[prefix + " beta"], n_words_committed=1,
                      n_words_top1=2, complete=False)
         callback([("fixture", event)])
+        return event
 
     ordinary = select(0)
     first = bind(ordinary, 0, "first")
-    send(first, "first", 1)
+    original = send(first, "first", 1)
     send(first, "first", 1)
     expected = [(contexts[0].get_object_path(), "alpha")]
     wait(lambda: received == expected, "first client prefix")
+    entry, = first.audit_snapshot()
+    assert entry.decision == original and entry.typed == received[0][1]
+    assert entry.stream == "fixture" and entry.status == "uncertain"
     for i in (1, 2):
         protected = select(i)
+        assert first.audit_snapshot() == ()
         before = len(checks)
         send(first, "first", i + 1)
         assert len(checks) == before
@@ -181,9 +186,11 @@ def exercise():
     active = 1
     current = bind(select(0), 0, "fresh")
     send(first, "first", 4)
-    send(current, "fresh", 1, "omega")
+    latest = send(current, "fresh", 1, "omega")
     expected = [*expected, (contexts[0].get_object_path(), "omega")]
     wait(lambda: received == expected, "second client prefix after focus changes")
+    entry, = current.audit_snapshot()
+    assert entry.decision == latest and entry.typed == received[1][1] and entry.status == "uncertain"
 
     disconnected = []
 
@@ -195,6 +202,7 @@ def exercise():
     bus.connect("disconnected", shutdown)
     (Path.cwd() / "disconnect").touch(exist_ok=False)
     wait(lambda: disconnected, "native bus disconnect")
+    assert current.audit_snapshot() == ()
     before = len(checks)
     send(current, "fresh", 2)
     assert len(checks) == before and received == expected

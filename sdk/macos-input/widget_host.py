@@ -108,13 +108,8 @@ class WidgetHost:
             raise
 
         def deliver(items):
-            def checked_items():
-                for item in items:
-                    if not self.changed(focus):
-                        return
-                    yield item
+            if current_thread() is main_thread() and self._focus is focus:
+                send(items, _check_visit=lambda: self.changed(focus))
 
-            if current_thread() is main_thread() and self.changed(focus):
-                send(checked_items())
-
+        deliver.audit_snapshot = send.audit_snapshot
         return deliver

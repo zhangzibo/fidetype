@@ -1,6 +1,6 @@
 # Android committed-text input method
 
-This source module connects an ordered local Collector decision stream to a cooperating Android editor. It calls Android's `InputConnection.commitText(text, 1)` on the focused field after the user allows delivery. The service requests no Internet permission and writes no decision log. [Android input methods](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method)
+This source module connects an ordered local Collector decision stream to a cooperating Android editor. It calls Android's `InputConnection.commitText(text, 1)` on the focused field after the user allows delivery. The service requests no Internet permission. It keeps a private audit in memory for the current field. [Android input methods](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method)
 
 ## Connect an editor
 
@@ -10,7 +10,15 @@ This source module connects an ordered local Collector decision stream to a coop
 
 The receiver pushes decisions through the Kotlin SDK's native tracker. The record must satisfy the native decision format, including the score fields. Only a forwardable final text COMMIT can reach the editor. A properly shortened prefix arrives exactly as shown, including internal whitespace. If a legacy producer shows extra words, the editor limits insertion to the original substring ending at the last permitted word. Invalid counts suppress insertion. Sequences must increase per session. A final closes that utterance even when the decision is an offer or a withhold. The service consumes each final identity before asking the editor to insert it. The editor's return value controls whether the next successful insertion needs a leading space.
 
-Each field retains only ordering state across stop and rearm. A new editing session starts fresh. Messages are limited to 65,536 UTF-16 units and 64 source sessions per field. An unreadable record stops delivery for that field because it could have carried a final decision. The app must supply its own trusted local Collector input. Other keyboards and ordinary editors do not implement this private command protocol.
+Messages are limited to 65,536 UTF-16 units and 64 source sessions per field. An unreadable record stops delivery for that field because it could have carried a final decision. The app must supply its own trusted local Collector input. Other keyboards and ordinary editors do not implement this private command protocol.
+
+## Inspect delivery inside the IME
+
+Before each editor call, the service pairs the exact incoming NTS JSON with the text it will send, including any leading space. The JSON can include candidates that the editor never receives. The result starts as `UNCERTAIN` and stays uncertain if the call throws. A return of `true` sets `ACCEPTED` and `false` sets `FAILED`. These results describe the callback. They do not confirm what the app saved. The service never retries a final decision.
+
+Trusted code in this module can call `CollectorIme.inspectAudit { line, output, result -> … }` on the IME thread. Treat both strings as private. Do not retain, display, log or transmit them. The service exposes no audit command to the editor and writes no audit files.
+
+The limit per field is 128 attempts or 524,288 UTF-16 units across JSON and output, whichever limit applies sooner. If an attempt will not fit, delivery stops before the editor call. Stop and rearm preserve the audit and replay protection. Ending the field or destroying the service releases the records.
 
 ## Build and exercise the service
 
