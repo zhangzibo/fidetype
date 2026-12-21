@@ -136,9 +136,9 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | X12 | Codex | done (2026-12-20) |
 | X13 | Codex | done (2026-12-20). [All four jobs passed](https://github.com/zhangzibo/fidetype/actions/runs/50655131691), including the default shortcut and custom group transitions. [MNE replay passed](https://github.com/zhangzibo/fidetype/actions/runs/50653652123). |
 | X14 | Codex | done (2026-12-20) |
-| X15 | Codex | todo |
-| X16 | Codex | todo |
-| X17 | Codex | todo |
-| X18 | Codex | todo |
-| X19 | Codex | todo |
-| X20 | Codex | todo |
+| X15 | Codex | in progress. `2313939f` and `a942918c` restore the exported API inventories and change notes. All 38 component jobs passed, including Rust parity. Await the [aggregate verdict](https://github.com/zhangzibo/fidetype/actions/runs/50694616933). |
+| X16 | Codex | done (2026-12-20). `0b773676` matched all nine replay decisions through the local MCP client. No tool ran without a signal. [CI passed](https://github.com/zhangzibo/fidetype/actions/runs/50695438614). |
+| X17 | Codex | done (2026-12-20). `38016197` ran the synthetic board through LSL and the firewall in [CI](https://github.com/zhangzibo/fidetype/actions/runs/50695422401). Local delay was 809 to 819 ms including the 800 ms observation window. Two confirms and one block. |
+| X18 | Codex | done (2026-12-20). `28d01147` started the locked work log on a [clean Windows runner](https://github.com/zhangzibo/fidetype/actions/runs/50695393937/job/156431884273). |
+| X19 | Codex | done (2026-12-20). Shared vectors in `20178354` covered six valid and thirteen invalid cases. Verified [Python and Rust](https://github.com/zhangzibo/fidetype/actions/runs/50659076991) and [TypeScript](https://github.com/zhangzibo/fidetype/actions/runs/50659076980/job/156332760676) at `bbfbc7bf`. |
+| X20 | Codex | done (2026-12-20). `8ad24ada` covers startup network, deletion, derived-only storage and encryption. `ee30b298` gates all three SDKs and the installer at the resolved commit. All 13 cases passed in the [dedicated workflow](https://github.com/zhangzibo/fidetype/actions/runs/50698397881) and [all five jobs passed](https://github.com/zhangzibo/fidetype/actions/runs/50698397841). |
