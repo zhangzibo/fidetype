@@ -15,7 +15,13 @@ class CommitStreamTest {
         val commit = """"action":"COMMIT","is_final":true,"shown":["yes  please"]"""
         send(0, 0, """"is_final":false,"action":"COMMIT","shown":["preview"]""")
         send(1, 0, """$commit,"n_words_committed":1.0,"complete":false""")
+        // The tracker rejects decimal count tokens, even when numerically integral.
+        assertTrue(writes.isEmpty())
         send(2, 0, commit)
+        assertTrue(writes.isEmpty())
+        // Exercise the valid prefix in a separate session with integer counts.
+        send(0, 0, """$commit,"n_words_committed":1,"n_words_top1":2,"complete":false""", "valid")
+        assertEquals(listOf("yes"), writes)
         send(3, 1, """"is_final":true,"action":"OFFER","shown":["offer"]""")
         send(4, 1, commit)
         send(5, 2, """$commit,"n_words_top1":true""")

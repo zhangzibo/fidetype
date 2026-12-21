@@ -92,3 +92,9 @@ jobs:
           timeout 300 bash -c 'until [[ $(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r") == 1 ]]; do kill -0 "$1" || exit 1; sleep 3; done' bash "$pid"
           python3 -I -B sdk/kotlin/ime/run_owned_editor.py --disposable-emulator \
             --serial emulator-5554 --avd "$avd" --abi x86_64 --jni "$RUNNER_TEMP/jni"
+          # Exercise the stream fixture against the same revision of the desktop C ABI.
+          cargo build --locked --release --manifest-path sdk/c/Cargo.toml --target-dir "$RUNNER_TEMP/host"
+          LD_LIBRARY_PATH="$RUNNER_TEMP/host/release:${LD_LIBRARY_PATH:-}" \
+            gradle --no-daemon -p sdk/kotlin/ime -Pandroid.builder.sdkDownload=false \
+            -PfidetypeAbi=x86_64 -PfidetypeJniLibs="$RUNNER_TEMP/jni" testDebugUnitTest \
+            --tests org.fidetype.ime.CommitStreamTest
