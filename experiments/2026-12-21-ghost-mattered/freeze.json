@@ -1,0 +1,19 @@
+{
+ "frozen": "2026-12-21",
+ "sha256": {
+  "prereg.md": "ab129b1f1d166f3fd0aa855b5298c99f8583339e5faf0b620b5661c31c0b09da"
+ },
+ "data_sha256": {
+  "<bci-data>/raw/ds009147.manifest.tsv": "88329e20628a8d283398aa9223d239926abc8673a747ee2cb441402dccd78741",
+  "<bci-data>/derived/ghost-datasets/ds009147.sha256": "1c4b9f03ebac6f29fd5906803feb9e3255823a9b367aedc9db4df0a62a6fe5c4",
+  "ds009147/stimuli/word_lists.tsv": "3239468f5c09c371525dea32d1748916277271dbe824dbebbeb5d0e943b41002",
+  "ds009147/participants.tsv": "35f38eb6518fdc227ed23bd2aff34c11aa676c8ea0de2c130e7eadf21780a930"
+ },
+ "data_note": "ds009147 (OpenNeuro, CC0), 361 files; per-file MD5 in the manifest and per-file SHA-256 in ds009147.sha256, both listed in experiments/2026-12-19-ghost-datasets/provenance.json (list_sha256 / sha256_list_sha256 match the values above). run.py checks every file it reads against ds009147.sha256.",
+ "prefreeze_exposure": {
+  "<bci-data>/derived/2026-12-21-ghost-mattered/prefreeze_label_counts.txt": "7cd346da9ec90db3bf21e84fd9850979f24b46e2cef91b09c535bcf84e49811f",
+  "what": "file listings, events.tsv columns, per-person condition x subsequent_memory counts, study onset gaps, word counts, channels.tsv names, word_lists.tsv header, README, eeg.json reference and line frequency; no EEG samples"
+ },
+ "note": "prereg frozen before any EEG feature, ERP, spectrum or model of this card; run.py and detectors/mattered.py written after the freeze; run.py hashes into results/summary.json",
+ "amendments": []
+}
