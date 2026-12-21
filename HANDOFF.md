@@ -6,9 +6,39 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-20)
+## Where we are (2026-12-20, head `ab4a231d`)
 
 The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected roadmap work. See the [card status](wiki/questions/ghost-layer-work-split.md#status) and the [tracker](wiki/progress/tracker.json). Other parked groups still require an owner request.
+
+**Ghost result so far.** Claude cards C1 to C8 are done. The conclusion: **eyes first, EEG as an optional plug-in.** The open question (does EEG add value over the eyes) needs our own recordings.
+
+| Card | Result |
+|---|---|
+| C2 ErrP | PASS |
+| C3 P300 | PASS |
+| C4 EMG | FAIL |
+| C5 workload | FAIL (`fb3d0280`). C5b EEG-gain test: PASS by the prereg rule, thin margin, re-centred p 0.049 (`6a4863bb`). |
+| C6 deciding experiment | Stages 1 and 2 FAIL (`5caafe2a`). Stage 3 is not a valid test: the public Eye-BCI files have a cue-time shift of about 3.9 s, and the label-free amendment guard tripped (`0353033a`). |
+| C7 | Calibration report (`1f718e69`). |
+| C8 | Recall-test and self-recording protocols, drafts (`20534585`). |
+
+**Codex lane.** X1 to X14 are done. X16 to X19 are done. X15 (main CI `rust-parity` failure) and X20 (privacy suite; release enforcement) are in progress. See the [card status](wiki/questions/ghost-layer-work-split.md#status). More roadmap items were suggested to the owner for Codex: P8-12, P1-05, P3-11, P6-17, P20-03, P19-04, P3-03, P14-37, P14-89, P8-01, P8-05. Codex's uncommitted `kit.py` had 1 new type-check error (the owner knows).
+
+**Decisions and data.** D-62: wait on the EEG kit purchase ([buying guide](wiki/questions/ghost-kit-buying-guide.md)). P12-10 closed (`c224c94b`). STEW is in `D:/bci-data/raw/stew/`. Eye-BCI (35 GB) is downloaded and verified. Its download job is finished.
+
+**Next Claude items.**
+
+1. Per-bin reliability data for the detectors (another agent has it in progress).
+2. A conditional permutation test for workload.
+
+**Open owner options (all optional).**
+
+| Option | Why |
+|---|---|
+| Synapse login, or email the Eye-BCI authors | Fix the Stage 3 timing so C6 Stage 3 becomes a valid test. |
+| P2-48 branch protection | Owner decision. |
+| Kunz Dryad data | Access opens about 2027-01-08. |
+| EEGEyeNet email | Optional. |
 
 | Area | State |
 |---|---|
@@ -16,7 +46,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 | Pretrained weights | On [huggingface.co/fidetype](https://huggingface.co/fidetype). `willett-hw-v2` pinned at commit `91f1c74b`. `toronto-semg-cnn` pinned at commit `f958a035`. Manifests: `src/fidetype/pretrained/manifests/`. |
 | Preprint 1 | **On hold** (owner decision, 2026-12-19). The owner wants only landmark-level papers. The results stay on GitHub as research records ([papers/README.md](papers/README.md), [experiments/README.md](experiments/README.md)). Do not post to bioRxiv. |
 | P19-19 | Done (`3dca8a82`, [results](experiments/2026-12-18-p19-19-front-end/results.md)). H1 passes (H PER 0.3648 against 0.3861). Control C1 fails for 3 of 6 runs. The next step is parked. |
-| Main CI | MNE replay passed with pip (50653652123). For the separate API snapshot fixes and full test workflow, see X15. |
+| Main CI | MNE replay passed with pip (50653652123). The full `tests` workflow failed in `rust-parity`. X15 (Codex) is fixing it. |
 | GPU | Idle. |
 | Long-running jobs | P3-11 started 2026-12-20 16:02 PST at `6a4863bb` on one CPU core, with unchanged independently reviewed dependencies. Keep AC power, uptime and the local timing slot until termination around Dec 21 16:03 PST. No competing native timing runs or heavy jobs. |
 
@@ -39,7 +69,7 @@ Private stdout and stderr logs are beside the run directory. To stop, replace `s
 
 The owner chose the new north star on 2026-12-19: **the ghost layer**, an open layer that turns any body sensor into a few calibrated brain-state signals and learns each person over time. See [the north star](wiki/questions/north-star.md) and [D-61](wiki/questions/decision-queue.md#decided). The roadmap update is separate work.
 
-Work split (2026-12-19): Claude takes the C cards and Codex the X cards in [the work split](wiki/questions/ghost-layer-work-split.md). Both build against the frozen contract `src/fidetype/ghost/contract.py` (v1).
+Work split (2026-12-19, Codex cards X15 to X20 added in `7b5df99e`): Claude takes the C cards and Codex the X cards in [the work split](wiki/questions/ghost-layer-work-split.md). Both build against the frozen contract `src/fidetype/ghost/contract.py` (v1).
 
 Other parked groups (owner start only): new GPU studies (P19-10 and the other D-53 runs, the P19-19 next step), stronger-decoder rows, outside-data rows (P19-20 needs the CSL-EMG data), PR and hosted-check rows, the P8-12 remainder, quiet-machine timing tests.
 
@@ -79,15 +109,15 @@ Key entry files:
 
 ## Status counts
 
-From `wiki/progress/tracker.json` (`tasks`, 945 items, 2026-12-19):
+From `wiki/progress/tracker.json` (`tasks`, 979 items, 2026-12-20, working tree):
 
 | Status | Count |
 |---|---|
-| done | 756 |
-| in_progress | 55 |
-| todo | 35 |
+| done | 787 |
+| in_progress | 52 |
+| todo | 36 |
 | parked | 28 |
-| externally_blocked | 71 |
+| externally_blocked | 76 |
 
 Recount with:
 
