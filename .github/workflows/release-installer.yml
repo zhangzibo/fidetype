@@ -10,6 +10,7 @@
 #
 # What it does:
 #   0. resolve: checks the tag form, gets the commit SHA of the tag, and fails unless that commit is on main.
+#      privacy: requires the work log privacy suite to pass on that same commit.
 #   1. build: calls installer.yml (workflow_call) on that commit SHA. It builds, installs, tests and uninstalls
 #      the installer on windows-latest and uploads it as a workflow artifact. No write permission.
 #   2. release: checks that the version resource of the installer (FileVersion, ProductVersion) and its file name
@@ -78,6 +79,10 @@ jobs:
           # The commit of the tag (the API peels an annotated tag). The build and the release use this SHA.
           sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha) || { echo "::error::tag $TAG not found"; exit 1; }
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected commit id '$sha' for $TAG"; exit 1; }
+          if [[ "$EVENT" == push && "$sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::tag $TAG no longer points at the pushed commit"
+            exit 1
+          fi
           # The tagged commit must be on main: main is ahead of it or equal to it.
           status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$sha" --jq .status) || { echo "::error::compare with main failed"; exit 1; }
           if [ "$status" != "behind" ] && [ "$status" != "identical" ]; then
@@ -89,8 +94,16 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-  build:
+  privacy:
     needs: resolve
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ghost-privacy.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
+  build:
+    needs: [resolve, privacy]
     permissions:
       contents: read
     uses: ./.github/workflows/installer.yml
@@ -98,7 +111,7 @@ jobs:
       ref: ${{ needs.resolve.outputs.sha }}
 
   release:
-    needs: [resolve, build]
+    needs: [resolve, privacy, build]
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:

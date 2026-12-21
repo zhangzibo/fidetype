@@ -31,22 +31,61 @@ on:
 permissions:
   contents: read
 
+env:
+  TAG: ${{ inputs.tag }}
+
 jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
+    steps:
+      - name: Resolve the existing SDK tag to a commit
+        id: tag
+        env:
+          SDK: ${{ inputs.sdk }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SDK" in
+            python) prefix=py ;;
+            typescript) prefix=ts ;;
+            rust) prefix=rs ;;
+            *) exit 1 ;;
+          esac
+          [[ "$TAG" =~ ^${prefix}-v[0-9]+\.[0-9]+\.[0-9]+[a-zA-Z0-9.+-]*$ ]] || { echo "Invalid SDK tag"; exit 1; }
+          # The commits endpoint peels annotated tags. Never resolve a same-named branch.
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  privacy:
+    needs: resolve
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ghost-privacy.yml
+    with:
+      sha: ${{ needs.resolve.outputs.sha }}
+
   # ---------------------------------------------------------------- Python
   python-build:
+    needs: [resolve, privacy]
     if: inputs.sdk == 'python'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
         with:
           python-version: "3.12"
       - name: Tag version = package version
         run: |
           v=$(python -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open('src/fidetype/__init__.py').read())[1])")
-          test "py-v$v" = "${{ inputs.tag }}" || { echo "tag ${{ inputs.tag }} != py-v$v"; exit 1; }
+          test "py-v$v" = "$TAG" || { echo "tag $TAG != py-v$v"; exit 1; }
       - run: uvx --from build pyproject-build --installer uv --outdir dist .
       - run: uvx twine check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
@@ -55,17 +94,26 @@ jobs:
           path: dist/
 
   python-publish:
-    needs: python-build
+    needs: [resolve, privacy, python-build]
     if: inputs.sdk == 'python' && (inputs.target == 'testpypi' || inputs.target == 'pypi')
     runs-on: ubuntu-latest
     environment: release-pypi
     permissions:
+      contents: read
       id-token: write   # PyPI trusted publishing (OIDC) + attestations
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: python-dist
           path: dist/
+      - &check-tag
+        name: Reject a moved or deleted tag before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.resolve.outputs.sha }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+          test "$current" = "$EXPECTED"
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # release/v1
         with:
           repository-url: ${{ inputs.target == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
@@ -73,6 +121,7 @@ jobs:
 
   # ------------------------------------------------------------ TypeScript
   typescript:
+    needs: [resolve, privacy]
     if: inputs.sdk == 'typescript'
     runs-on: ubuntu-latest
     environment: ${{ inputs.target == 'publish' && 'release-npm' || '' }}
@@ -85,7 +134,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6
         with:
           node-version: "24"
@@ -93,10 +143,11 @@ jobs:
       - name: Tag version = package version
         run: |
           v=$(node -p "require('./package.json').version")
-          test "ts-v$v" = "${{ inputs.tag }}" || { echo "tag ${{ inputs.tag }} != ts-v$v"; exit 1; }
+          test "ts-v$v" = "$TAG" || { echo "tag $TAG != ts-v$v"; exit 1; }
       - run: npm ci --no-audit --no-fund
       - run: npm run ci
       - run: npm pack --dry-run
+      - *check-tag
       - name: Publish
         if: inputs.target == 'publish'
         # With an npm trusted publisher, no token is needed. Without one, add the secret NPM_TOKEN
@@ -107,6 +158,7 @@ jobs:
 
   # ------------------------------------------------------------------ Rust
   rust:
+    needs: [resolve, privacy]
     if: inputs.sdk == 'rust'
     runs-on: ubuntu-latest
     environment: ${{ inputs.target == 'publish' && 'release-crates' || '' }}
@@ -119,23 +171,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
       - run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Tag version = crate version
         run: |
           v=$(cargo metadata --no-deps --format-version 1 | python3 -c "import json,sys;print(json.load(sys.stdin)['packages'][0]['version'])")
-          test "rs-v$v" = "${{ inputs.tag }}" || { echo "tag ${{ inputs.tag }} != rs-v$v"; exit 1; }
+          test "rs-v$v" = "$TAG" || { echo "tag $TAG != rs-v$v"; exit 1; }
       - run: cargo test --locked
       - run: cargo package --list --locked
       - run: cargo publish --dry-run --locked
+      - *check-tag
       - name: crates.io token through OIDC
         if: inputs.target == 'publish'
         id: auth
-        # The first upload of a crate cannot use OIDC (crates.io needs the crate to exist before a
-        # trusted publisher can be added). Then this step fails and the secret CRATES_IO_TOKEN in the
-        # release-crates environment is used instead. Delete that secret after the first upload.
+        # Initial crate uploads need the release environment token until the crate exists
+        # and a trusted publisher can be configured. Remove the token after setup.
         continue-on-error: true
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9  # v1
       - name: Publish

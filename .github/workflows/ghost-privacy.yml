@@ -1,0 +1,85 @@
+name: Work log privacy
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      sha:
+        description: Resolved release commit
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  HIP_VISIBLE_DEVICES: "-1"
+  CUDA_VISIBLE_DEVICES: "-1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+
+jobs:
+  privacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify the exact commit before installing anything
+        env:
+          EXPECTED: ${{ inputs.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            EXPECTED="$GITHUB_SHA"
+          fi
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
+        with:
+          python-version: "3.12"
+      - run: python -I -B -m pip install -e '.[sign]' pytest
+      - name: Require all privacy cases to pass
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d)
+          python -I -B -m pytest -q -rs -p no:cacheprovider --basetemp "$scratch/tests" \
+            --junitxml="$scratch/privacy.xml" tests/test_ghost_io_privacy.py tests/test_ghost_io_privacy_checks.py
+          python -I -B - "$scratch/privacy.xml" <<'PY'
+          from collections import Counter
+          import sys
+          import xml.etree.ElementTree as ET
+
+          required = {
+              "tests.test_ghost_io_privacy": [
+                  "test_disabled_and_per_signal",
+                  "test_local_only_no_telemetry",
+                  "test_derived_only_and_delete",
+                  "test_authenticated_encryption",
+                  "test_no_emotion_and_notice",
+              ],
+              "tests.test_ghost_io_privacy_checks": [
+                  "test_no_network_from_import_through_delete[vault]",
+                  "test_no_network_from_import_through_delete[worklog]",
+                  "test_raw_opt_in_is_separate_and_revocable[eeg-emg]",
+                  "test_raw_opt_in_is_separate_and_revocable[emg-eeg]",
+                  "test_only_enabled_eeg_and_emg_can_opt_in",
+                  "test_delete_all_removes_hidden_records_and_preserves_neighbor",
+                  "test_encrypted_file_contains_only_authenticated_records",
+                  "test_modified_raw_record_is_rejected",
+              ],
+          }
+          root = ET.parse(sys.argv[1])
+          if any(root.find(".//" + tag) is not None for tag in ("skipped", "failure", "error")):
+              sys.exit("Skipped or unsuccessful privacy test")
+          cases = Counter((case.get("classname"), case.get("name")) for case in root.iter("testcase"))
+          for module, names in required.items():
+              for name in names:
+                  if cases[module, name] != 1:
+                      sys.exit(f"Expected exactly one result for {module}.{name}")
+          PY
