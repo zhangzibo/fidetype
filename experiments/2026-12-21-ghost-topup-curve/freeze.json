@@ -1,0 +1,11 @@
+{
+ "frozen": "2026-12-20",
+ "card": "G1.1.2 (roadmap G1.1 session top-up design); run = G1.1.3",
+ "sha256": {
+  "prereg.md": "9315020623660fd66d287627d1333a669740f60210636263dd12bfffa85c7f33",
+  "../2026-12-19-ghost-errp/prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69",
+  "../2026-12-20-ghost-errp-recal/prereg.md": "ef82f10bb702b2dbd39c68dfcf7dda3c6a43de166f4b17502db19977f0edc037"
+ },
+ "note": "prereg frozen before any top-up map was fitted and before any score-based number on the scoring set R (last 60 % of session 2) was computed, for any map including M0 and the C2b beta map. Only label counts (trials and errors per top-up set and in R) were computed before the freeze (prereg section 2a). Written after seeing the C2 and C2b aggregate results (prereg section 0). run.py is written after the freeze and hashed into results/summary.json.",
+ "amendments": []
+}
