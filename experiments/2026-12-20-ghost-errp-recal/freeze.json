@@ -1,0 +1,9 @@
+{
+ "frozen": "2026-12-20",
+ "sha256": {
+  "prereg.md": "ef82f10bb702b2dbd39c68dfcf7dda3c6a43de166f4b17502db19977f0edc037",
+  "../2026-12-19-ghost-errp/prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69"
+ },
+ "note": "prereg frozen before any recalibration map was fitted and before any new test metric; written after seeing the C2 reliability bins (stated in prereg section 0). Only split class counts (labels) were computed before the freeze. Revised before commit and before any result: added secondary M4 (session-2 top-up recalibration, section 3a). run.py is written after the freeze and hashed into results/summary.json",
+ "amendments": []
+}
