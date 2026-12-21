@@ -2,7 +2,7 @@
 
 # Experiments index
 
-241 experiment folders, newest first: 206 done, 5 superseded, 30 no results. The rules for experiments are in [README.md](README.md). A plain summary of the results is in [RESEARCH.md](../RESEARCH.md).
+243 experiment folders, newest first: 208 done, 5 superseded, 30 no results. The rules for experiments are in [README.md](README.md). A plain summary of the results is in [RESEARCH.md](../RESEARCH.md).
 
 | Column | Meaning |
 |---|---|
@@ -13,7 +13,9 @@
 
 | Folder | Date | Title | Status | Headline | Cited by |
 |---|---|---|---|---|---|
+| [2026-12-20-ghost-workload-gain](2026-12-20-ghost-workload-gain/prereg.md) | 2026-12-20 | P21-10b (card C5b): is the C5 EEG gain real? EEG-block permutation test (pre-registration) | done | The C5 verdict (FAIL) stands: C5b does not change, re-score or amend C5. C5b has its own verdict. | — |
 | [2026-12-20-ghost-workload](2026-12-20-ghost-workload/prereg.md) | 2026-12-20 | P21-10 (card C5): workload detector on STEW (pre-registration) | done | Windows, channels, bands, features, normalisation, λ, splits, seeds, Platt, abstain rule, metrics, null and the PASS/FAIL rules are fixed… | src 1 |
+| [2026-12-20-ghost-errp-recal](2026-12-20-ghost-errp-recal/README.md) | 2026-12-20 | Card C2b: ErrP recalibration for the high-p range | done | PASS by the pre-registered rules, with a small effect. Beta calibration lowers the high-range calibration error from 0.271 to 0.257. A… | — |
 | [2026-12-20-ghost-deciding](2026-12-20-ghost-deciding/prereg.md) | 2026-12-20 | Pre-registration: the ghost deciding experiment (card C6, P21-11) | done | In speller tasks the person looks at the target. So the eye arm B may explain most of the signal. A result here speaks to overt-attention… | — |
 | [2026-12-20-ghost-calibration-report](2026-12-20-ghost-calibration-report/) | 2026-12-20 | 2026-12-20-ghost-calibration-report | no results | (code only) | — |
 | [2026-12-19-ghost-p300](2026-12-19-ghost-p300/prereg.md) | 2026-12-19 | Pre-registration: P300 "surprise" detector on bigP3BCI Study A (card C3, P21-08) | done | Written 2026-12-19, before any detector was fitted on real data. The SHA-256 of this file is frozen in `freeze.json` before `run.py` runs… | src 1 |

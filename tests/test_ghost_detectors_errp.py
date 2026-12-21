@@ -92,7 +92,7 @@ def test_calibration_uses_only_calibration_split(data):
     (ca2, yca2) = _make(80, 0.3, 7)
     b = ErrPDetector().fit(tr, ytr, ca2, yca2)
     assert np.array_equal(a._fit.w, b._fit.w) and a._fit.b == b._fit.b
-    assert a._platt != b._platt and a.calibration_id != b.calibration_id
+    assert a._cal != b._cal and a.calibration_id != b.calibration_id
 
     # calibrate() scores the calibration epochs only and never refits the classifier.
     c = ErrPDetector().fit_classifier(tr, ytr)
@@ -161,3 +161,96 @@ def test_non_finite_input_abstains(fitted, data, bad):
     x2[CHANNELS.index("Fp1"), :] = np.nan
     ep2 = Epoch(data=x2, fs=e.fs, channels=e.channels, t0=e.t0, t1=e.t1, marker=e.marker)
     assert fitted.predict(ep2) == pytest.approx(fitted.predict(e))
+
+
+# --------------------------------------------------------------------------- calibration option (card C2b)
+
+
+def test_default_calibration_is_beta(fitted):
+    assert ErrPDetector().calibration == "beta"
+    assert fitted.calibration == "beta"
+    assert fitted.calibration_id.startswith("errp-cal-beta-")
+    a, b, _ = fitted._cal
+    assert a >= 0.0 and b >= 0.0 and a + b > 0.0
+
+
+def test_unknown_calibration_rejected():
+    with pytest.raises(ValueError, match="calibration"):
+        ErrPDetector(calibration="isotonic")
+
+
+def test_platt_option_matches_platt_fit(data):
+    from fidetype.ghost.detectors.errp import platt_apply, platt_fit
+
+    (tr, ytr), (ca, yca), (te, _) = data
+    det = ErrPDetector(calibration="platt").fit(tr, ytr, ca, yca)
+    assert det.calibration_id.startswith("errp-cal-") and not det.calibration_id.startswith("errp-cal-beta-")
+    s_ca = det._scores(det._prep_many(ca))
+    assert det._cal == platt_fit(s_ca, yca)
+    p, _ = det.predict_proba_batch(te)
+    assert np.allclose(p, platt_apply(det._scores(det._prep_many(te)), *det._cal), rtol=0, atol=1e-15)
+
+
+def test_beta_is_monotone_and_keeps_ranking(data):
+    (tr, ytr), (ca, yca), (te, yte) = data
+    beta = ErrPDetector().fit(tr, ytr, ca, yca)
+    platt = ErrPDetector(calibration="platt").fit(tr, ytr, ca, yca)
+    s = beta._scores(beta._prep_many(te))
+    pb, _ = beta.predict_proba_batch(te)
+    pp, _ = platt.predict_proba_batch(te)
+    o = np.argsort(s)
+    assert np.all(np.diff(pb[o]) >= -1e-12)  # non-decreasing in the score
+    assert _auc(pb, yte) == pytest.approx(_auc(pp, yte), abs=1e-12)
+
+
+def test_beta_contains_platt():
+    from fidetype.ghost.detectors.errp import _beta_apply, _beta_fit, platt_apply, platt_fit
+
+    # Scores whose true map is a Platt sigmoid: beta gives a close to b and the same p.
+    rng = np.random.default_rng(3)
+    s = rng.normal(0.0, 2.0, 4000)
+    y = (rng.random(4000) < 1.0 / (1.0 + np.exp(-(1.5 * s - 1.0)))).astype(int)
+    a, b, c = _beta_fit(s, y)
+    assert a >= 0 and b >= 0 and abs(a - b) < 0.3
+    pa, pc = platt_fit(s, y)
+    assert np.max(np.abs(_beta_apply(s, a, b, c) - platt_apply(s, pa, pc))) < 0.03
+
+
+def test_beta_fixes_one_sided_overconfidence():
+    from fidetype.ghost.detectors.errp import _beta_apply, _beta_fit, platt_apply, platt_fit
+
+    # Error scores spread more than correct scores: Platt cannot fit both tails, beta can.
+    rng = np.random.default_rng(4)
+    s = np.concatenate([rng.normal(-1.0, 1.0, 6000), rng.normal(1.0, 2.5, 1500)])
+    y = np.concatenate([np.zeros(6000, int), np.ones(1500, int)])
+
+    def nll(p):
+        p = np.clip(p, 1e-12, 1 - 1e-12)
+        return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+
+    assert nll(_beta_apply(s, *_beta_fit(s, y))) < nll(platt_apply(s, *platt_fit(s, y))) - 1e-3
+
+
+def test_beta_negative_coefficient_rule():
+    from fidetype.ghost.detectors.errp import _beta_fit
+
+    # Uninformative scores: the fit must still return a, b >= 0.
+    rng = np.random.default_rng(5)
+    s = rng.normal(0.0, 1.0, 300)
+    y = (rng.random(300) < 0.2).astype(int)
+    a, b, _ = _beta_fit(s, y)
+    assert (a >= 0 and b >= 0) or a == b
+
+
+def test_changing_calibration_after_fit_does_not_change_predictions(data):
+    (tr, ytr), (ca, yca), (te, _) = data
+    det = ErrPDetector().fit(tr, ytr, ca, yca)
+    p_before, ab_before = det.predict_proba_batch(te)
+    det.calibration = "platt"  # the fitted map stays beta until the next calibrate()
+    p_after, ab_after = det.predict_proba_batch(te)
+    assert np.array_equal(p_before, p_after) and np.array_equal(ab_before, ab_after)
+    det.calibrate(ca, yca)
+    assert det.calibration_id.startswith("errp-cal-") and not det.calibration_id.startswith("errp-cal-beta-")
+    det.calibration = "nope"
+    with pytest.raises(ValueError, match="calibration"):
+        det.calibrate(ca, yca)

@@ -4,5 +4,13 @@
   "prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69"
  },
  "note": "prereg frozen before any ErrP analysis; run.py written after the freeze and hashed into results/summary.json",
- "amendments": []
+ "amendments": [
+  {
+   "date": "2026-12-20",
+   "kind": "post-run code pin (no rule change)",
+   "change": "run.py: every ErrPDetector(...) now passes calibration='platt'. Card C2b made 'beta' the detector default; this pin keeps the C2 map. The run.py SHA-256 changed from 9d0dabc2...0280d for this reason only.",
+   "effect": "re-run: results/summary.json and per-trial predictions identical apart from run_py_sha256 and runtime_s",
+   "run_py_sha256": "db121bee87b3387633f1c627b580255c0931b5bf4076a5cad20691049ba7f2d4"
+  }
+ ]
 }

@@ -15,7 +15,7 @@ updated: 2026-12-20
 | Item | Where |
 |---|---|
 | Pre-registration (frozen before any ErrP analysis, no amendments) | [prereg.md](../../experiments/2026-12-19-ghost-errp/prereg.md), SHA-256 `4b4d3be3…cec69` in [freeze.json](../../experiments/2026-12-19-ghost-errp/freeze.json) |
-| Run script and aggregate numbers | [run.py](../../experiments/2026-12-19-ghost-errp/run.py), [results/summary.json](../../experiments/2026-12-19-ghost-errp/results/summary.json) (run.py SHA-256 `9d0dabc2…0280d`) |
+| Run script and aggregate numbers | [run.py](../../experiments/2026-12-19-ghost-errp/run.py), [results/summary.json](../../experiments/2026-12-19-ghost-errp/results/summary.json) (run.py SHA-256 `9d0dabc2…0280d` for the first run; `db121bee…f2d4` since 2026-12-20, when every `ErrPDetector(...)` call was pinned to `calibration="platt"` because card C2b made beta calibration the default. This only keeps the old default. A re-run gave the same numbers; see the amendment in freeze.json.) |
 | Detector | [`src/fidetype/ghost/detectors/errp.py`](../../src/fidetype/ghost/detectors/errp.py), `ErrPDetector`, state `"error"`, sources `("eeg",)`, window (0.0, 0.8) s |
 | Tests (synthetic, no real data) | [`tests/test_ghost_detectors_errp.py`](../../tests/test_ghost_detectors_errp.py), 13 tests |
 | Freeze order | prereg.md and freeze.json were committed in `2692d09f`. The run happened before that commit, so the order prereg -> freeze -> run -> results rests on file times, not on git history. The hash proves only that prereg.md did not change after freeze.json was written. |
@@ -114,7 +114,7 @@ Literature numbers come from the [ghost-layer components briefing](../../referen
 
 > **Our take:** our numbers sit in the published range for wet EEG, a little below the wet 8-channel BA for subject-specific (73.0 % vs 82.3 %). Our subject-specific test is **cross-session** (50–643 days later), which is harder than a within-session split. Abstention at about 20 % adds about 4 BA points (4.0–4.4). Calibration holds across sessions (ECE 0.037–0.062), but the abstain rate drifts up (target 20 %, test 26.5 % subject-specific), so the band needs a short recalibration per session.
 
-> **Update 2026-12-20 (post-hoc reliability bins):** the low ECE hides overconfidence at high `p`. Subject-specific split: in the 0.9–1.0 bin the mean `p` is 0.963 but the observed error rate is 0.722 (n 176); above `p` ≈ 0.3 every bin is below the diagonal. Most epochs have `p` below 0.2, where calibration is good. See the [calibration report](ghost-calibration-report.md#reliability-curves).
+> **Update 2026-12-20 (post-hoc reliability bins):** the low ECE hides overconfidence at high `p`. Subject-specific split: in the 0.9–1.0 bin the mean `p` is 0.963 but the observed error rate is 0.722 (n 176); above `p` ≈ 0.3 every bin is below the diagonal. Most epochs have `p` below 0.2, where calibration is good. See the [calibration report](ghost-calibration-report.md#reliability-curves). Card C2b then tested other calibration maps: beta calibration (now the detector default) helps only a little, and a short top-up from the new session helps much more. See [ErrP recalibration results](ghost-errp-recal-results.md).
 
 ## What the nulls show
 
@@ -134,4 +134,4 @@ Literature numbers come from the [ghost-layer components briefing](../../referen
 - No trial rejection, no ICA. A blink at the action time could still help the detector; the N2 null limits but does not remove this.
 - The detector needs P9/P10 as a reference. A consumer device needs its own reference choice.
 
-Related: [error-related potentials](../concepts/error-related-potentials.md) · [ghost-layer work split](ghost-layer-work-split.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md) · [Ghost P300 results](ghost-p300-results.md)
+Related: [ErrP recalibration (C2b)](ghost-errp-recal-results.md) · [error-related potentials](../concepts/error-related-potentials.md) · [ghost-layer work split](ghost-layer-work-split.md) · [BNCI 013-2015](../entities/bnci-013-2015-errp-dataset.md) · [Ghost P300 results](ghost-p300-results.md)

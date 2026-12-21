@@ -1,7 +1,7 @@
 {
  "label": "internal benchmark (BNCI 013-2015, CC BY-NC-ND 4.0)",
  "prereg_sha256": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69",
- "run_py_sha256": "9d0dabc28982d5d370a818e61a2f44d93eacde48dd24f06daa057ce61350280d",
+ "run_py_sha256": "db121bee87b3387633f1c627b580255c0931b5bf4076a5cad20691049ba7f2d4",
  "splits": {
   "subject_specific": {
    "detector_xdawn_ts": {
@@ -452,7 +452,7 @@
  "c2_pass": true,
  "n_epochs": 6437,
  "n_errors": 1322,
- "runtime_s": 221.2,
+ "runtime_s": 253.1,
  "reliability_bins": {
   "note": "Post-hoc reporting addition (2026-12-20, card C7), not in the prereg and not a new analysis: 10 equal-width bins of the calibrated p over the primary evaluation (subject-specific cross-session split, detector_xdawn_ts, all test epochs pooled), from the per-trial predictions saved in <bci-data>/derived/2026-12-19-ghost-errp/ (outside the repo). Bin rule: np.digitize on edges 0.1 ... 0.9 (as in run.py ece()). Fits nothing and changes no other number. Written by experiments/2026-12-20-ghost-calibration-report/reliability.py.",
   "n_bins": 10,

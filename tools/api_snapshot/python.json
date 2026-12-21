@@ -256,7 +256,7 @@
   "fidetype.ghost.detectors.EmgConfirmDetector.set_baseline": "method (self, blocks: 'np.ndarray | None' = None, rms: 'np.ndarray | None' = None) -> \"'EmgConfirmDetector'\"",
   "fidetype.ghost.detectors.EmgConfirmDetector.to_bytes": "method (self) -> 'bytes'",
   "fidetype.ghost.detectors.EmgConfirmDetector.window_rms": "method (self, data: 'np.ndarray') -> 'np.ndarray'",
-  "fidetype.ghost.detectors.ErrPDetector": "class (channels: 'Sequence[str]' = ('Fz', 'FC1', 'FCz', 'FC2', 'C1', 'Cz', 'C2', 'CPz'), reference: 'Sequence[str]' = ('P9', 'P10'), window: 'tuple[float, float]' = (0.0, 0.8), features: 'str' = 'xdawn-ts', n_filters: 'int' = 2, lowpass_hz: 'float' = 10.0, target_fs: 'float' = 64.0, lam: 'float' = 1.0, abstain_fraction: 'float' = 0.2, sources: 'tuple[str, ...]' = ('eeg',)) -> 'None'",
+  "fidetype.ghost.detectors.ErrPDetector": "class (channels: 'Sequence[str]' = ('Fz', 'FC1', 'FCz', 'FC2', 'C1', 'Cz', 'C2', 'CPz'), reference: 'Sequence[str]' = ('P9', 'P10'), window: 'tuple[float, float]' = (0.0, 0.8), features: 'str' = 'xdawn-ts', n_filters: 'int' = 2, lowpass_hz: 'float' = 10.0, target_fs: 'float' = 64.0, lam: 'float' = 1.0, abstain_fraction: 'float' = 0.2, sources: 'tuple[str, ...]' = ('eeg',), calibration: 'str' = 'beta') -> 'None'",
   "fidetype.ghost.detectors.ErrPDetector.calibrate": "method (self, calib_epochs: 'Sequence[Epoch]', calib_labels: 'Sequence[int]') -> \"'ErrPDetector'\"",
   "fidetype.ghost.detectors.ErrPDetector.calibrate_arrays": "method (self, x: 'np.ndarray', y: 'np.ndarray') -> \"'ErrPDetector'\"",
   "fidetype.ghost.detectors.ErrPDetector.decide": "method (self, p: 'float') -> 'bool'",

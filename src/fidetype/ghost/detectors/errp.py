@@ -13,7 +13,11 @@ Pipeline (numpy / scipy only, CPU):
    covariance, Riemannian tangent space. ``"xdawn-lda"``: xDAWN-filtered samples.
 3. Classifier. Logistic regression (L2, class-balanced) for ``"xdawn-ts"``;
    Ledoit-Wolf shrinkage LDA for ``"xdawn-lda"``.
-4. Calibration. Platt scaling fitted on a separate calibration split only.
+4. Calibration, fitted on a separate calibration split only. ``"beta"`` (default):
+   beta calibration, logit(p) = a ln sigmoid(s) - b ln(1 - sigmoid(s)) + c with
+   a, b >= 0 (Kull et al. 2017); it contains Platt scaling as the case a = b.
+   ``"platt"``: Platt scaling (the map of the C2 benchmark). Card C2b chose
+   ``"beta"`` as the default because it reduced overconfidence at high p.
    Abstain band in logit space, chosen on the calibration split only.
 
 No weights ship with this module. A detector must be fitted on the user's own
@@ -92,6 +96,39 @@ def platt_fit(scores: np.ndarray, y: np.ndarray, lam: float = 1e-3) -> tuple[flo
 
 def platt_apply(scores: np.ndarray, a: float, c: float) -> np.ndarray:
     return _sigmoid(a * np.asarray(scores, dtype=float) + c)
+
+
+def _beta_feats(scores: np.ndarray) -> np.ndarray:
+    s = np.asarray(scores, dtype=float)
+    return np.stack([-np.logaddexp(0.0, -s), np.logaddexp(0.0, s)], axis=1)  # ln sig(s), -ln(1 - sig(s))
+
+
+def _beta_fit(scores: np.ndarray, y: np.ndarray, lam: float = 1e-3) -> tuple[float, float, float]:
+    """Beta calibration (a, b, c) by unweighted L2 MLE (a, b penalized); a, b >= 0.
+
+    A negative coefficient is removed and the rest refitted (Kull et al. 2017). If both
+    are negative, the map falls back to Platt scaling, written as a = b = slope.
+    The fallback keeps the Platt slope as fitted, also when it is negative (scores that
+    rank errors below correct trials); it is not clamped, so such a map is decreasing.
+    """
+    f = _beta_feats(scores)
+    w, c = logistic_fit(f, y, lam=lam, balanced=False)
+    a, b = float(w[0]), float(w[1])
+    if a < 0 <= b:
+        w1, c = logistic_fit(f[:, 1:2], y, lam=lam, balanced=False)
+        a, b = 0.0, float(w1[0])
+    elif b < 0 <= a:
+        w1, c = logistic_fit(f[:, 0:1], y, lam=lam, balanced=False)
+        a, b = float(w1[0]), 0.0
+    if a < 0 or b < 0:
+        s, c = platt_fit(scores, y, lam=lam)
+        a = b = s
+    return a, b, float(c)
+
+
+def _beta_apply(scores: np.ndarray, a: float, b: float, c: float) -> np.ndarray:
+    f = _beta_feats(scores)
+    return _sigmoid(a * f[:, 0] + b * f[:, 1] + c)
 
 
 def _shrunk_cov(x: np.ndarray, shrink: float = 0.01) -> np.ndarray:
@@ -174,7 +211,8 @@ class ErrPDetector:
     """Detector for state ``"error"`` that satisfies ``fidetype.ghost.contract.Detector``.
 
     ``fit(train_epochs, train_labels, calib_epochs, calib_labels)`` trains the
-    classifier on the train split only, then fits Platt scaling, the decision
+    classifier on the train split only, then fits the calibration map (``calibration``:
+    ``"beta"`` by default, or ``"platt"``), the decision
     threshold check and the abstain band on the calibration split only.
     Labels: 1 = error, 0 = correct.
     """
@@ -195,9 +233,13 @@ class ErrPDetector:
         lam: float = 1.0,
         abstain_fraction: float = 0.20,
         sources: tuple[str, ...] = ("eeg",),
+        calibration: str = "beta",
     ) -> None:
         if features not in ("xdawn-ts", "xdawn-lda"):
             raise ValueError(f"unknown features {features!r}")
+        if calibration not in ("beta", "platt"):
+            raise ValueError(f"unknown calibration {calibration!r}; use 'beta' or 'platt'")
+        self.calibration = calibration
         self.pick = tuple(channels)
         self.reference = tuple(reference)
         # What the pipeline must deliver: picked channels plus reference channels.
@@ -213,7 +255,10 @@ class ErrPDetector:
         self.model = f"errp-{features}"
         self.calibration_id = "uncalibrated"
         self._fit: _Fitted | None = None
-        self._platt: tuple[float, float] | None = None
+        # Calibration map parameters: (a, c) for "platt", (a, b, c) for "beta".
+        self._cal: tuple[float, ...] | None = None
+        # Map kind used at calibration time; prediction dispatches on this, not on self.calibration.
+        self._cal_kind: str | None = None
         self.tau: float | None = None
         self.delta: float | None = None
         # Sampling rate of the epochs the classifier was fitted on (None if fitted from arrays without fs).
@@ -325,7 +370,8 @@ class ErrPDetector:
         self.base_rate_train = float(y.mean())
         self.n_train = int(len(y))
         self.fit_fs = None if fs is None else float(fs)
-        self._platt = None
+        self._cal = None
+        self._cal_kind = None
         self.calibration_id = "uncalibrated"
         return self
 
@@ -335,21 +381,35 @@ class ErrPDetector:
         return self.calibrate_arrays(x, np.asarray(calib_labels, dtype=int))
 
     def calibrate_arrays(self, x: np.ndarray, y: np.ndarray) -> "ErrPDetector":
-        """Platt scaling, threshold and abstain band from the calibration split only."""
+        """Calibration map, threshold and abstain band from the calibration split only."""
         y = np.asarray(y, dtype=int)
         if set(np.unique(y)) != {0, 1}:
             raise ValueError("calibration split needs both classes (0 = correct, 1 = error)")
         s = self._scores(x)
-        a, c = platt_fit(s, y)
-        self._platt = (a, c)
+        if self.calibration not in ("beta", "platt"):
+            raise ValueError(f"unknown calibration {self.calibration!r}; use 'beta' or 'platt'")
+        self._cal_kind = self.calibration
+        if self._cal_kind == "platt":
+            self._cal = platt_fit(s, y)
+            prefix = "errp-cal-"  # unchanged from C2, so Platt ids stay reproducible
+        else:
+            self._cal = _beta_fit(s, y)
+            prefix = "errp-cal-beta-"
         n_tot = self.n_train + len(y)
         self.tau = float((self.base_rate_train * self.n_train + y.sum()) / n_tot)
-        p = platt_apply(s, a, c)
+        p = self._apply_cal(s)
         dist = np.abs(_logit(p) - _logit(self.tau))
         self.delta = float(np.quantile(dist, self.abstain_fraction)) if self.abstain_fraction > 0 else 0.0
-        blob = np.concatenate([[a, c, self.tau, self.delta, len(y), float(y.sum())], s]).tobytes()
-        self.calibration_id = "errp-cal-" + hashlib.sha256(blob).hexdigest()[:16]
+        blob = np.concatenate([list(self._cal), [self.tau, self.delta, len(y), float(y.sum())], s]).tobytes()
+        self.calibration_id = prefix + hashlib.sha256(blob).hexdigest()[:16]
         return self
+
+    def _apply_cal(self, s: np.ndarray) -> np.ndarray:
+        if self._cal is None or self._cal_kind is None:
+            raise RuntimeError("detector is not calibrated; call fit() or calibrate()")
+        if self._cal_kind == "platt":
+            return platt_apply(s, self._cal[0], self._cal[1])
+        return _beta_apply(s, self._cal[0], self._cal[1], self._cal[2])
 
     def fit(
         self,
@@ -364,9 +424,9 @@ class ErrPDetector:
     # ----------------------------------------------------------------- inference
 
     def predict_arrays(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        if self._platt is None or self.tau is None or self.delta is None:
+        if self._cal is None or self.tau is None or self.delta is None:
             raise RuntimeError("detector is not calibrated; call fit() or calibrate()")
-        p = platt_apply(self._scores(x), *self._platt)
+        p = self._apply_cal(self._scores(x))
         abstain = np.abs(_logit(p) - _logit(self.tau)) < self.delta
         return p, abstain
 
@@ -379,7 +439,7 @@ class ErrPDetector:
         if ok.any():
             p_ok, ab_ok = self.predict_arrays(self._prep_many([e for e, k in zip(epochs, ok) if k]))
             p[ok], ab[ok] = p_ok, ab_ok
-        elif self._platt is None or self.tau is None or self.delta is None:
+        elif self._cal is None or self.tau is None or self.delta is None:
             raise RuntimeError("detector is not calibrated; call fit() or calibrate()")
         return p, ab
 
@@ -389,7 +449,7 @@ class ErrPDetector:
         Non-finite input (NaN or inf on a channel the detector reads) returns (0.5, True):
         the detector abstains and consumers must not act on it.
         """
-        if self._fit is None or self._platt is None:
+        if self._fit is None or self._cal is None:
             raise RuntimeError("detector is not calibrated; call fit() or calibrate()")
         self._check_fs([epoch])
         if not self._finite(epoch):

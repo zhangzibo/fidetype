@@ -5,5 +5,13 @@
   "../2026-12-19-ghost-errp/prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69"
  },
  "note": "prereg frozen before any recalibration map was fitted and before any new test metric; written after seeing the C2 reliability bins (stated in prereg section 0). Only split class counts (labels) were computed before the freeze. Revised before commit and before any result: added secondary M4 (session-2 top-up recalibration, section 3a). run.py is written after the freeze and hashed into results/summary.json",
- "amendments": []
+ "amendments": [
+  {
+   "date": "2026-12-20",
+   "kind": "post-run code fix (no rule change)",
+   "change": "run.py: (1) ErrPDetector pinned to calibration='platt' after the detector default became 'beta'; (2) the M4 fallback branch reads det._cal (was det._platt, removed from errp.py; the branch was never taken); (3) the R1 monotone check tests fitted a >= 0 and b >= 0 instead of the map kind.",
+   "effect": "results/summary.json identical apart from run_py_sha256 and runtime_s (checked by re-running)",
+   "run_py_sha256": "835921c4f930952ff1e3f3048842b46e2767b5c9a005a583e2dfcfa398c220aa"
+  }
+ ]
 }

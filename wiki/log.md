@@ -1623,3 +1623,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P8-12 still needs the experiment and queue paths. P1-05 gained transport conformance tests (1b4e2ee7). Review corrected the WebSocket sender description. Stable adoption needs maintainer approval. P3-11 launched a fresh registered 24-hour epoch at 6a4863bb. Check and recovery commands in HANDOFF (54eb3cf0).
 - P6-17 and P19-04 share a paired recording replay (1c228596). The guard delivered 25 of 400, including 15 errors. P20-03 showed a label on every word (c941860c). P3-03 added a Windows editor (3a223c28), native CI (4d640277, fb343850, ab4a231d) and an IBus focus fix (ab3ac114).
 - P14-37 still requires a clean VM with the private component. PR 4 passed P14-89 and P14-140 on 7fa9945b with upload and digest skipped. P8-01 and P8-05 passed hosted review. 2877d5b6 fixed search results after an independent table number recheck. See the [roadmap](questions/roadmap-standard.md) and [card checks](questions/ghost-layer-work-split.md#status).
+
+## [2026-12-20] query | Ghost ErrP recalibration for high p (C2b)
+
+- Card C2b, written after the C2 reliability bins showed overconfidence above p ≈ 0.3. [Pre-registration](../experiments/2026-12-20-ghost-errp-recal/prereg.md) frozen and committed before run.py (SHA-256 `ef82f10b...c037`). The C2 verdict stands.
+- Same classifier, splits and τ as C2; only the score-to-p map changes. R0: Platt reproduces C2 exactly. Primary beta calibration: high-range error 0.271 → 0.257 (Δ −0.015, CI [−0.021, −0.008]), ECE 0.062 → 0.059, Brier −0.002, AUC unchanged. Verdict **PASS**, small effect. Secondary: smoothed Platt and isotonic pass on this split; beta is the only map that also passes LOSO.
+- M4 (Platt refit on the first 20 % of session 2, scored on the rest): 0.256 → 0.073, PASS (reported only); it overshoots into underconfidence. Session shift is the main cause.
+- `ErrPDetector` gains `calibration="beta"|"platt"`; default `"beta"` per the prereg. Synthetic tests, API snapshot and CHANGELOG updated. New [results page](questions/ghost-errp-recal-results.md), linked from [C2 results](questions/ghost-errp-results.md).

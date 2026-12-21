@@ -296,12 +296,12 @@ def main() -> int:
     rng_shuf = np.random.default_rng(1)
     sp = splits(d)
     models = {
-        "detector_xdawn_ts": lambda: ErrPDetector(),
-        "secondary_xdawn_lda": lambda: ErrPDetector(features="xdawn-lda"),
-        "N1_shuffled_labels": lambda: ErrPDetector(),
+        "detector_xdawn_ts": lambda: ErrPDetector(calibration="platt"),
+        "secondary_xdawn_lda": lambda: ErrPDetector(features="xdawn-lda", calibration="platt"),
+        "N1_shuffled_labels": lambda: ErrPDetector(calibration="platt"),
         "N2_eye_proxy": None,
-        "N2b_frontal_full_pipeline": lambda: ErrPDetector(channels=FRONTAL, reference=()),
-        "N3_no_signal_pre_marker": lambda: ErrPDetector(window=(-0.8, 0.0)),
+        "N2b_frontal_full_pipeline": lambda: ErrPDetector(channels=FRONTAL, reference=(), calibration="platt"),
+        "N3_no_signal_pre_marker": lambda: ErrPDetector(window=(-0.8, 0.0), calibration="platt"),
     }
     results: dict = {"label": LABEL, "prereg_sha256": prereg_sha, "run_py_sha256": sha256(Path(__file__)), "splits": {}}
     per_trial = {}
@@ -349,7 +349,7 @@ def main() -> int:
 
     # Contract path check on real data: Epoch objects through fit()/predict()/emit().
     f = sp["subject_specific"][0]
-    det = ErrPDetector()
+    det = ErrPDetector(calibration="platt")
     det.fit(
         [epoch_obj(post[i], 0.0) for i in f["fit"]], y[f["fit"]], [epoch_obj(post[i], 0.0) for i in f["cal"]], y[f["cal"]]
     )
