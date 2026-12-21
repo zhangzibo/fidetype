@@ -1637,3 +1637,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Primary null CP: per fold and role, EEG features regressed on the artefact features A (fit rows); residuals swapped inside 10 bins of the A-only score; A and labels fixed (999 permutations). Gates G0–G3 hold (A scores and Δ reproduced exactly; null mean −0.004 in [−0.064, +0.020]; mixed-bin share fit 0.48, cal 0.64, test 0.56).
 - Δ +0.046, margin over the null mean +0.051, p 0.001; strict Δ +0.038, margin +0.043, p 0.001. Verdict **PASS**, strict label true. S1 (raw-EEG swap) null mean −0.012, p 0.005. S2: A+R AUC 0.872, Δ_R +0.030 [−0.004, +0.066]; R-only AUC 0.666 [0.611, 0.719].
 - New [conditional EEG-gain test](questions/ghost-workload-conditional-results.md); linked from [C5](questions/ghost-workload-results.md) and [C5b](questions/ghost-workload-gain-results.md) results. Limits: conditional on the 14 measured A features only; window-level swap gives a narrow null, so p can overstate the evidence. No brain-source claim; C5 and C5b verdicts stand.
+
+## [2026-12-20] setup | Close the main CI and release privacy cards
+
+- X15 passed all 39 jobs in run 50694616933 at 2313939f. X20 passed the dedicated 13-case suite in run 50698397881 at ee30b298. No releases or changes to publishing accounts.
+- Android installed both APKs but the instrumentation check failed. 57434a63 adds failure categories without logging editor text. All 37 offline checks passed. The original criteria still apply.
