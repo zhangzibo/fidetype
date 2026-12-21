@@ -119,9 +119,12 @@ uses generated signals and a simulated judge. Its choices are provisional.
 | C3 | Claude | done (2026-12-19): PASS 5/5, AUC 0.84 |
 | C4 | Claude | done (2026-12-19): FAIL on held-out people (false-confirm 0.59); reviewed, genuine |
 | C5 | Claude | done (2026-12-20): [FAIL](ghost-workload-results.md) by the pre-registered rule. EEG gain over the artefact-only model is +0.046 AUC [+0.017, +0.078], but the permutation p is 0.20. A+E AUC is 0.89 and ECE 0.04, so the detector is usable (internal benchmark) |
-| C6 | Claude | Stages 1-2 done (2026-12-20): FAIL, EEG adds nothing over eyes + machine on screen tasks (no error signal in Study H; ceiling in ds006593); reviewed. Stage 3 pending download |
-| C7 | Claude | done (2026-12-20): [calibration report](ghost-calibration-report.md) generated; workload added 2026-12-20 (C5 FAIL); no per-bin data, so no reliability curves (gap) |
+| C6 | Claude | Stages 1-2 done (2026-12-20): FAIL, EEG adds nothing over eyes + machine on screen tasks (no error signal in Study H; ceiling in ds006593); reviewed. Stage 3: not a valid test with the public files (event times about 4 s off; time-base rule could not fix it), see [deciding results](ghost-deciding-results.md) |
+| C7 | Claude | done (2026-12-20): [calibration report](ghost-calibration-report.md) generated; workload added 2026-12-20 (C5 FAIL); per-bin gap closed 2026-12-20: post-hoc `reliability_bins` in the C2–C5 result files, reliability curves and tables now in the report |
 | C8 | Claude | done (2026-12-19) |
+| C2b | Claude | done (2026-12-20): [PASS, small](ghost-errp-recal-results.md). Beta calibration is the ErrPDetector default; a new-session top-up fixes most high-p overconfidence. |
+| C5b | Claude | done (2026-12-20): [PASS, thin margin](ghost-workload-gain-results.md) (non-conditional null). |
+| C5c | Claude | done (2026-12-20): [PASS with margin](ghost-workload-conditional-results.md) (conditional null, margin +0.051). No brain-source claim. |
 | X1 | Codex | done (2026-12-19) |
 | X2 | Codex | done (2026-12-19) |
 | X3 | Codex | done (2026-12-19) |
