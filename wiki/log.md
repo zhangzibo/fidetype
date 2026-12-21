@@ -1609,3 +1609,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Run 1 ([parse-only amendment](../experiments/2026-12-20-ghost-deciding/amendment-2026-12-20-stage3-parser.md)): FAIL by the rules (C − B −0.0028, CI −0.0061 to +0.0006), but not a valid test. A post-hoc, label-using check puts the P300 about 3.9 s before the `_sync.csv` cue times (pooled t 31.4 at −3.925 s, 1.15 at 0 s).
 - Run 2 ([time-base amendment](../experiments/2026-12-20-ghost-deciding/amendment-2026-12-20-stage3-timebase.md), label-free blink-marker lag + HEO–gaze check): the group guard tripped (median lag 0.00 s; 1 person with ≥ 2 included sessions). No model was fitted. Stage 3 is **not a valid test**; the "≥ 2 sessions" question stays open.
 - Updated [ghost deciding results](questions/ghost-deciding-results.md) (Stage 3: run 2, run 1 as history). `tools/progress/experiments_index.js` now prefers `prereg.md` as a folder's index page.
+
+## [2026-12-20] query | Ghost workload EEG-gain test (C5b)
+
+- Card C5b (P21-10b), written after the C5 result. [Pre-registration](../experiments/2026-12-20-ghost-workload-gain/prereg.md) frozen before any null (SHA-256 `c53aa535...daa2`). [run.py](../experiments/2026-12-20-ghost-workload-gain/run.py) reuses the C5 feature cache and functions (84 s).
+- Primary null: the EEG block is permuted between the 96 recordings, ignoring the class, and the artefact features stay fixed (999 permutations). Gates hold: C5 Δ reproduced exactly; null mean −0.064 ≤ +0.01.
+- Δ +0.046, p 0.001; strict Δ +0.038, p 0.001. Verdict **PASS**, strict label true ("the C5 EEG gain is larger than the gain a no-information EEG block gives"). Post-hoc: with the null shifted to mean 0, p would be 0.049 (strict 0.024). Under S1 (same-class swap between people) Δ is +0.058 (p 0.81); under S2 (shuffle inside each recording) +0.067 (p 1.00), so the gain is a class-level EEG difference.
+- New [ghost workload EEG-gain test](questions/ghost-workload-gain-results.md); linked from [C5 results](questions/ghost-workload-results.md). The C5 verdict stands. No brain-source claim (task vs rest; P is not a conditional test).
