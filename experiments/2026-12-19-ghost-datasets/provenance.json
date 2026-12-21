@@ -331,6 +331,55 @@
       "cards": [
         "C6 (P21-11) deciding experiment, surprise / relevance arm with session bootstrap (1-3 sessions per person)"
       ]
+    },
+    {
+      "name": "OpenNeuro ds009147 (production effect, remember/know)",
+      "entity_page": "wiki/entities/ds009147-production-effect-memory.md",
+      "source": "https://openneuro.org/datasets/ds009147 (files from https://s3.amazonaws.com/openneuro.org/ds009147/)",
+      "doi": "10.18112/openneuro.ds009147.v1.0.0 (paper: Kulin, Jahn, Canda, Herzmann, submitted)",
+      "licence": "CC0",
+      "licence_checked": "dataset_description.json License field and README on the OpenNeuro S3 copy, 2026-12-20",
+      "commercial_use": true,
+      "use_restriction": null,
+      "status": "local (downloaded and verified 2026-12-20 23:54)",
+      "path": "raw/ds009147/",
+      "files": 361,
+      "bytes": 6154090261,
+      "checksums": {
+        "kind": "md5 per file (S3 ETag; all uploads single-part, so ETag = MD5); manifest path\\tsize\\tmd5",
+        "list": "raw/ds009147.manifest.tsv",
+        "list_sha256": "88329e20628a8d283398aa9223d239926abc8673a747ee2cb441402dccd78741",
+        "verified": "2026-12-20 23:54: all 361 sizes match; md5sum -c of all 361 files passes (raw/ds009147.verify.log: exit=0)",
+        "sha256_kind": "sha256 per file, computed locally 2026-12-20 (sha256sum)",
+        "sha256_list": "derived/ghost-datasets/ds009147.sha256",
+        "sha256_list_sha256": "1c4b9f03ebac6f29fd5906803feb9e3255823a9b367aedc9db4df0a62a6fe5c4"
+      },
+      "cards": [
+        "Ghost science roadmap G2.1.3 / G2.1.4: G2a mattered (subsequent memory)"
+      ]
+    },
+    {
+      "name": "ATTLAPSE SART + thought probes (Zenodo 17314289)",
+      "entity_page": "wiki/entities/attlapse-sart-dataset.md",
+      "source": "https://zenodo.org/records/17314289",
+      "doi": "10.5281/zenodo.17314289 (paper: bioRxiv 10.1101/2025.09.19.677328)",
+      "licence": "CC BY 4.0",
+      "licence_checked": "Zenodo record (license cc-by-4.0) via API, 2026-12-20; dataset_description.json says CC BY",
+      "commercial_use": true,
+      "use_restriction": "attribution (authors + DOI)",
+      "status": "downloading (started 2026-12-20 23:54; complete when the log shows 'attlapse md5 OK' and 'DONE')",
+      "path": "raw/attlapse/ATTLAPSE_SART_EEG.zip (unpacked to raw/attlapse/extracted/BIDS/ after the md5 check)",
+      "files": 1,
+      "bytes": 41396488502,
+      "note": "Zip holds 566 entries (BIDS 1.7.0, 56 people, 56 BDF files = 63,743,500,544 bytes unpacked). Before the full download ended, all small files and the sub-P01 BDF were read from the remote zip by HTTP range requests into raw/attlapse-peek/BIDS/ (zip CRC checked per member on extraction).",
+      "checksums": {
+        "kind": "md5 of the zip (Zenodo API)",
+        "md5": "a2e71685634d283bbb737e81aab91653",
+        "verified": "pending: the download script writes raw/attlapse/zip.md5 and logs 'attlapse md5 OK' or 'MISMATCH'"
+      },
+      "cards": [
+        "Ghost science roadmap G3.1.3: G3 attention (sustained attention / mind wandering, EOG baseline)"
+      ]
     }
   ],
   "new_download_total_bytes": 9029490740,
@@ -341,5 +390,12 @@
     "new_download_total_bytes": 40447217006,
     "limit_bytes": 50000000000,
     "download_script": "<bci-data>/scripts/ghost-c6-download.sh (resumable); log <bci-data>/raw/ghost-c6.download.log; pid file <bci-data>/raw/ghost-c6.download.pid"
+  },
+  "g2g3_download": {
+    "added": "2026-12-20",
+    "card": "Ghost science roadmap G2.1.4 / G3.1.3",
+    "new_download_total_bytes": 47550578763,
+    "limit_bytes": 50000000000,
+    "download_script": "<bci-data>/scripts/ghost-g2g3-download.sh (resumable); log <bci-data>/raw/ghost-g2g3.download.log; pid file <bci-data>/raw/ghost-g2g3.download.pid"
   }
 }

@@ -1,4 +1,6 @@
-"""Smoke load: open one recording of each local Ghost Phase 0 and C6 dataset.
+"""Smoke load: open one recording of each local Ghost Phase 0, C6 and G2 / G3 dataset.
+
+Optional arguments select sets by a name substring, e.g. ``smoke_load.py ds009147 ATTLAPSE``.
 
 Prints shape, sampling rate and channel names. Reads files only; it never
 runs anything from the data folders. Data root: FIDETYPE_BCI_DATA, else
@@ -188,6 +190,66 @@ def eye_bci_p300() -> None:
         print(f"  {side.name}: {n} rows; header: {head[:200]}")
 
 
+def count_col(path: Path, *cols: str) -> dict[str, int]:
+    """Counts of the joined values of the given columns in a tab-separated file."""
+    header, rows, _ = tsv_head(path, n=10**7)
+    idx = [header.index(c) for c in cols]
+    out: dict[str, int] = {}
+    for r in rows:
+        key = " / ".join(r[i] for i in idx)
+        out[key] = out.get(key, 0) + 1
+    return dict(sorted(out.items()))
+
+
+def ds009147() -> None:
+    """G2a: production effect, remember/know (OpenNeuro ds009147, CC0)."""
+    import mne
+
+    base = ROOT / "ds009147"
+    vhdrs = sorted(base.glob("sub-*/eeg/*_eeg.vhdr"))
+    print(f"  subjects: {len(list(base.glob('sub-*')))}; EEG recordings (.vhdr): {len(vhdrs)}")
+    vhdr = base / "sub-02" / "eeg" / "sub-02_task-productioneffect_eeg.vhdr"
+    raw = mne.io.read_raw_brainvision(vhdr, preload=False, verbose="ERROR")
+    data = raw.get_data(start=0, stop=int(raw.info["sfreq"] * 2))
+    print(f"  file: {rel(vhdr)}")
+    print(f"  fs: {raw.info['sfreq']} Hz; samples: {raw.n_times} ({raw.n_times / raw.info['sfreq']:.1f} s)")
+    print(f"  channels: {show_channels(raw.ch_names)}; first 2 s array: {data.shape}")
+    ev = vhdr.with_name("sub-02_task-productioneffect_events.tsv")
+    print(f"  trial_type counts: {count_col(ev, 'trial_type')}")
+    counts = count_col(ev, "trial_type", "subsequent_memory")
+    print(f"  study words by later memory: { {k: v for k, v in counts.items() if k.startswith('study')} }")
+
+
+def attlapse() -> None:
+    """G3: SART with thought probes, EOG (Zenodo 17314289 ATTLAPSE, CC BY 4.0)."""
+    import mne
+
+    full = ROOT / "attlapse" / "extracted" / "BIDS"
+    peek = ROOT / "attlapse-peek" / "BIDS"  # P01 + all small files, read from the zip by HTTP range
+    base = full if (full / "sub-P01").exists() else peek
+    print(f"  source: {rel(base)}; subjects with events.tsv: {len(list(base.glob('sub-*/eeg/*_events.tsv')))}")
+    eeg = base / "sub-P01" / "eeg"
+    ev = eeg / "sub-P01_task-sart_events.tsv"
+    print(f"  events.tsv trial_type counts: {count_col(ev, 'trial_type')}")
+    beh = eeg / "sub-P01_task-sart_beh.tsv"
+    # beh.tsv is not tab-separated: comma header, semicolon rows padded with commas.
+    with beh.open("r", encoding="utf-8-sig") as fh:
+        cols = fh.readline().strip().split(",")
+        rows = [ln.split(",")[0].split(";") for ln in fh if ln.strip()]
+    probe = [r for r in rows if r[cols.index("att_state_score")] not in ("0", "")]
+    print(f"  beh.tsv: {len(rows)} trial rows, {len(cols)} columns; rows with a probe score: {len(probe)}")
+    print(f"  beh columns: {cols}")
+    bdf = eeg / "sub-P01_task-sart_eeg.bdf"
+    if not bdf.exists():
+        raise FileNotFoundError(f"{rel(bdf)} not local yet (download still running?)")
+    raw = mne.io.read_raw_bdf(bdf, preload=False, verbose="ERROR")
+    data = raw.get_data(start=0, stop=int(raw.info["sfreq"] * 2))
+    print(f"  file: {rel(bdf)}")
+    print(f"  fs: {raw.info['sfreq']} Hz; samples: {raw.n_times} ({raw.n_times / raw.info['sfreq']:.1f} s)")
+    print(f"  channels: {show_channels(raw.ch_names)}; first 2 s array: {data.shape}")
+    print(f"  non-EEG channels: {raw.ch_names[64:]}")
+
+
 def main() -> int:
     sets = [
         ("bigP3BCI (Study A subset)", bigp3bci),
@@ -198,7 +260,12 @@ def main() -> int:
         ("bigP3BCI Study H (eye tracker)", lambda: bigp3bci_study("H")),
         ("bigP3BCI Study C (ErrP)", lambda: bigp3bci_study("C")),
         ("Eye-BCI P300 Speller 4-letter (S01)", eye_bci_p300),
+        ("OpenNeuro ds009147 (production effect, remember/know; G2a)", ds009147),
+        ("ATTLAPSE SART + thought probes (P01; G3)", attlapse),
     ]
+    only = sys.argv[1:]
+    if only:
+        sets = [s for s in sets if any(o.lower() in s[0].lower() for o in only)]
     failed = 0
     for name, fn in sets:
         print(f"== {name}")

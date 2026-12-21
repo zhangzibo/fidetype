@@ -1665,3 +1665,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - New [shrinkage results](questions/ghost-topup-shrink-results.md). Prereg `ac9b0427…` committed before run.py. Integrity checks I0–I3 pass (w = 1 reproduces the G1.1.3 top-up maps, w = 0 equals M0).
 - Verdict FAIL: the primary blend (w = 0.50, 20 %) stays slightly overconfident and narrowly misses the HCE target. Clean secondary maps: w = 0.75 (20, 40 %), pooling prior n0 = 100 (10, 20, 40 %), n0 = 50 (10 %), n0 = 200 (20, 40 %). The CV arm (weight from the top-up alone) is never clean. Not a fresh test: R was seen in G1.1.3. Internal benchmark (NC-ND, 6 people).
 - Linked from the [top-up curve results](questions/ghost-topup-curve-results.md); index row added; roadmap G1.1.4 marked done.
+
+## [2026-12-21] ingest | Ghost G2 / G3 datasets: ds009147 and ATTLAPSE (G2.1.3, G2.1.4, G3.1.3)
+
+- New entity pages [ds009147](entities/ds009147-production-effect-memory.md) (CC0, 38 people, 31 ch at 500 Hz, 240 study words each with a later remember / know / forgotten label, no EOG) and [ATTLAPSE](entities/attlapse-sart-dataset.md) (CC BY 4.0, 56 people, 64 EEG + 4 EOG at 2048 Hz, 810 SART trials + 15 thought probes each). Licences re-checked on the primary records.
+- ds009147: 6.15 GB, all 361 files MD5-verified against the S3 ETags; SHA-256 list in `<bci-data>/derived/ghost-datasets/`. ATTLAPSE: 41.4 GB zip still downloading (resumable script `ghost-g2g3-download.sh`); all small files and the sub-P01 BDF read early from the remote zip by HTTP range.
+- Findings: ATTLAPSE files say 2048 Hz and BioSemi (the Zenodo page text said 512 Hz shared), `beh.tsv` is semicolon-separated, and the probe codes (39–59, three clusters) do not match `beh.json` (25–44). Mapping is open.
+- Rows added to the [provenance file](../experiments/2026-12-19-ghost-datasets/provenance.json); [smoke script](../experiments/2026-12-19-ghost-datasets/smoke_load.py) extended; index rows added; roadmap G2.1.3, G2.1.4, G3.1.3 marked done.
