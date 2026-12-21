@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mkdtempSync, writeFileSync, rmSync } = require('node:fs');
+const { mkdirSync, mkdtempSync, writeFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { entries } = require('./search');
@@ -65,6 +65,82 @@ test('keeps visible inline code in heading labels with the rendered anchor', t =
   assert.equal(rows[1][3], 'Public description.');
 });
 
+test('keeps signed infinity in rule excerpts without admitting other code or hidden literals', t => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'site-search-literals-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(path.join(dir, 'rule.html'), `<title>Rule</title><main>
+    <h2 id="frames">Frames</h2>
+    <li><strong id="FRM-4">[FRM-4]</strong> Log-probabilities MUST NOT be NaN or <code>+inf</code>. They MAY be <code>-inf</code>.</li>
+    <code>+inf extra</code><code hidden>-inf</code><pre><code>+inf</code></pre>
+    <span aria-hidden="true"><code>-inf</code></span></main>`);
+  const [, section, rule] = JSON.parse(entries(dir, ['rule.html']));
+  const prose = 'Log-probabilities MUST NOT be NaN or +inf. They MAY be -inf.';
+  assert.equal(section[3], '[FRM-4] ' + prose);
+  assert.deepEqual(rule, ['FRM-4', 'Rule', 'rule.html#FRM-4', prose]);
+});
+
+test('removes internal references from searchable fields and keeps the rendered targets', t => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'site-search-public-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(path.join(dir, 'guide.html'), `<title>Guide (P13-06) | Fidetype</title><main>
+    <p>See gap 47, D-44, R-109, G-102 and tcfg-abcdef12.</p>
+    <h3 id="schema-p1-02">Schema (informative; added by roadmap task P1-02, 2026-11-15; updated in RC5)</h3>
+    <p>Frame checks (M4-01/02). See FEP-0010, CC0-1.0 and HB24-1058.</p>
+    <h3 id="results">Results (<code>P5-27a</code>; proposed)</h3>
+    <p><strong id="LSL-X3">[LSL-X3]</strong> Keep this rule (roadmap p1-04).</p></main>`);
+  const rows = JSON.parse(entries(dir, ['guide.html']));
+  assert.deepEqual(rows.map(([label, , href]) => [label, href]), [
+    ['Guide', 'guide.html'],
+    ['Schema (informative; added 2026-11-15; updated in RC5)', 'guide.html#schema-p1-02'],
+    ['Results (proposed)', 'guide.html#results'],
+    ['LSL-X3', 'guide.html#LSL-X3'],
+  ]);
+  for (const [label, page, , body] of rows) {
+    assert.doesNotMatch([label, page, body].join(' '), /\b(?:[PM]\d+-\d+|[DGR]-\d+|gap 47|tcfg-)/i);
+  }
+  assert.equal(rows[1][3], 'Frame checks. See FEP-0010, CC0-1.0 and HB24-1058.');
+  assert.equal(rows[3][3], 'Keep this rule.');
+});
+
+for (const [source, reference] of [['README.md', '8.2.6'], ['data-model.md', '1000']]) {
+  test('preserves the Gap reference in a separate table cell in ' + source, t => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'site-search-reference-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = path.join(__dirname, '../../spec/reference', source);
+    const { html } = require('./md').render(readFileSync(file, 'utf8'));
+    writeFileSync(path.join(dir, 'reference.html'), '<title>Reference</title><main>' + html + '</main>');
+    const rows = JSON.parse(entries(dir, ['reference.html']));
+    assert.ok(rows.some(([, , , body]) => (' ' + body + ' ').includes(' Gap ' + reference + ' ')));
+  });
+}
+
+test('keeps numbers across table cells but removes project references within a cell', t => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'site-search-cells-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(path.join(dir, 'table.html'), '<title>Fields</title><main><table>' +
+    '<tr><th>Gap</th><th>47</th></tr><tr><td>See gap <b>47</b></td><td>Details</td></tr>' +
+    '</table></main>');
+  const [row] = JSON.parse(entries(dir, ['table.html']));
+  assert.equal(row[3], 'Gap 47 See gap Details');
+});
+
+test('distinguishes public conformance references from project codes by page', t => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'site-search-conformance-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const urls = ['spec/nts-1.0-rc5.html', 'spec/index.html', 'sdk/rust/index.html', 'guide.html'];
+  for (const url of urls) {
+    mkdirSync(path.dirname(path.join(dir, url)), { recursive: true });
+    writeFileSync(path.join(dir, url), `<title>Guide</title><main>
+      <p>G-1 G-12 G-102</p><p><strong id="D-44">[D-44]</strong> Note</p>
+      <h2 id="api">Use <code>check()</code></h2></main>`);
+  }
+  const rows = JSON.parse(entries(dir, urls));
+  assert.deepEqual(rows.filter(([label]) => label === 'Guide').map(row => row[3].match(/G-\d+/g) || []),
+    [['G-1', 'G-12'], ['G-12'], ['G-1'], []]);
+  assert.equal(rows.filter(([label]) => label === 'Use check()').length, urls.length);
+  assert.ok(rows.every(([label, page, , body]) => ![label, page, body].join(' ').includes('D-44')));
+});
+
 test('base preview indexes canonical rule targets and confines project links', t => {
   const dir = mkdtempSync(path.join(tmpdir(), 'site-search-preview-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -88,6 +164,11 @@ test('base preview indexes canonical rule targets and confines project links', t
   assert.ok(rows.some(row => row[2] === release + '#3-data-model'));
   const map = require('../../spec/conformance/kit/rule-map.json');
   const rules = rows.filter(([title]) => Object.hasOwn(map.rules, title));
+  assert.equal(rules.find(([title]) => title === 'FRM-4')[3],
+    'Log-probabilities MUST NOT be NaN or +inf. They MAY be -inf.');
+  for (const [label, page, , body] of rows) {
+    assert.doesNotMatch([label, page, body].join(' '), /\b[PM]\d+-\d+[a-z]?\b/i);
+  }
   assert.deepEqual(rules.map(([title]) => title).sort(), Object.keys(map.rules).sort());
   for (const [id, , href] of rules) assert.equal(href, map.source.split(' ')[0].replace(/\.md$/, '.html#') + id);
   assert.ok(!rows.some(([, , href]) => /^(404\.html|spec\/(latest|rule)\/)/.test(href)));
