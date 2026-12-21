@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 55 in progress, 38 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (152 of 198). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 51 in progress, 36 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (147 of 191). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -83,14 +83,11 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P6-15](roadmap-standard.md#p6-15-structure-preserving-timing-only-null-in-every-event-locked-baseline) | "No brain information" null: a structure-preserving timing-only null control for every event-locked non-invasive baseline (synchronous MEG keystrokes, oracle-timed EMG) |
-| [P6-17](roadmap-standard.md#p6-17-public-benchmark-page-latency-guard-overhead-and-wrong-commit-rate-with-and-without-the-trust-guard) | Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard (open gap 451) |
 
 ### P8: Docs, website, demo
 
 | ID | Title |
 |---|---|
-| P8-01 | Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index |
-| P8-05 | GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main) |
 | [P8-12](roadmap-standard.md#p8-12-remove-local-absolute-paths-from-tracked-files) | Remove local absolute paths from tracked files (open gap 457) |
 
 ### P11: Research track
@@ -123,7 +120,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P14-12](roadmap-standard.md#p14-12-willett-hw-word-lm-for-exact-sentence-commits-and-full-test-coverage) | Willett-hw: word LM for exact-sentence commits and full test coverage |
 | [P14-13](roadmap-standard.md#p14-13-conformant-emg-baselines-without-oracle-key-timing-kt-semg-emg2qwerty) | Conformant EMG baselines without oracle key timing (kt-semg, emg2qwerty) |
 | [P14-37](roadmap-standard.md#p14-37-packaged-installer-for-end-users) | Packaged installer for end users (gap 115) |
-| [P14-89](roadmap-standard.md#p14-89-installer-pr-build-upload-skip-seen-in-a-real-pull-request) | Installer PR-build upload skip seen in a real pull request (open gap 376) |
 | [P14-137](roadmap-standard.md#p14-137-signpath-prerequisites-and-the-code-signing-application) | SignPath prerequisites and the code-signing application (open gap 470) |
 
 ### P15: Frontier (leads)
@@ -257,7 +253,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P19-02](roadmap-standard.md#p19-02-reads-more-accurately) | Reads more accurately (open gap 520) |
 | [P19-03](roadmap-standard.md#p19-03-teaches-itself) | Teaches itself (open gap 521) |
-| [P19-04](roadmap-standard.md#p19-04-one-real-path-end-to-end) | One real path end to end (open gap 522) |
 | [P19-10](roadmap-standard.md#p19-10-frozen-ubm-front-end-on-spanishbcbl) | Frozen UBM front end on SpanishBCBL (U1) and new-person curve (U2) (open gap 528) |
 | [P19-20](roadmap-standard.md#p19-20-second-person-or-second-dataset-for-the-emg-path) | Second person or second dataset for the EMG path (open gap 541) |
 | [P19-23](roadmap-standard.md#p19-23-optional-meg-masc-subset-download) | Optional: MEG-MASC subset download (owner decision) (open gap 544) |
@@ -269,7 +264,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P20-01](roadmap-standard.md#p20-01-brain-to-image-and-brain-to-video-with-a-truth-meter) | Brain-to-image and brain-to-video with a truth meter (how much of the picture comes from the brain vs the generator) |
 | [P20-02](roadmap-standard.md#p20-02-brain-to-music-with-a-signal-vs-generator-share) | Brain-to-music with the same signal vs generator share |
-| [P20-03](roadmap-standard.md#p20-03-live-replay-page-for-brain-to-text-with-a-per-word-guard) | Live replay page for brain-to-text with a per-word guard |
 
 ### P21: Ghost layer (leads from 2026-12-19)
 
@@ -403,7 +397,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P14-73](roadmap-standard.md#p14-73-typing-page-tests-with-users-aac-users-and-a-real-screen-reader) | Typing page: tests with users, AAC users and a real screen reader (open gap 312) |
 | [P14-108](roadmap-standard.md#p14-108-upstream-contribution-of-the-bridge-to-asterics-grid) | Upstream contribution of the bridge to Asterics Grid (open gap 396) |
 | [P14-126](roadmap-standard.md#p14-126-accept-audit-measure-the-copy-effect-on-real-users) | Accept audit: measure the copy effect on real users (open gap 435) |
-| [P14-140](roadmap-standard.md#p14-140-hosted-installer-run-for-pr-4) | Hosted installer run for PR 4 |
 | [P14-141](roadmap-standard.md#p14-141-clean-windows-guest-evidence) | Clean Windows guest evidence |
 
 ### P15: Frontier (leads)

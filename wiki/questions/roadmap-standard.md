@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, ghost-layer, passive-bci, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -102,6 +102,8 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 | **P16** | Write side: emotion and memory (exploration; added 2026-11-15, later) | Literature, read-side affect decoding on public data, ethics, offline closed-loop design; real stimulation only with partners | 10–20 / 6 h | P15 core work, trust layer (P5, P14-03) | 2027-07-01 → 2027-12-31 (P16-05 ext. blocked) |
 
 ## P1. Spec to 1.0
+
+**P1-05 (2026-12-20), in_progress.** 1b4e2ee7 added 12 generated transport comparisons. All 40 focused tests passed. Review corrected WebSocket sender and receiver roles. RC5 section 8.4 leaves in-process and gRPC outside the draft. Maintainers need to select the target and approve adoption via FEP before Stable status.
 
 **P1-05 (2026-12-15, a0fe7b60).** Four in-process and eight gRPC probes passed locally for a0fe7b60. The SDK guide clarifies the experimental bindings. Formal standardization remains open.
 
@@ -1111,6 +1113,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 ## P3. Collector (pipeline)
 
+**P3-03 (2026-12-20), in progress.** Windows TSF delivered text into a private EDIT control (`3a223c28`). The windowless AppKit editor passed [macOS CI](https://github.com/zhangzibo/fidetype/actions/runs/50697660487/job/156439092280). The IBus test now waits for identified focus (`ab3ac114`). [All 32 checks passed](https://github.com/zhangzibo/fidetype/actions/runs/50698222062). [Android verification](https://github.com/zhangzibo/fidetype/actions/runs/50699337390) follows the SDK and emulator catalog fixes. Native Apple Switch Control remains unverified.
+
 **P3-03 local review (2026-12-08).** Scratch-only R2 passed for Arrow IPC and Parquet. Both real readers returned the five generated decisions in order. Late file collisions preserved existing files and independent exporters, metrics and shutdown completed. Keep config and service out of the checkout until the registered soak import freeze ends. The other native exporter gates remain open.
 
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -1203,6 +1207,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** the LSL receiver meets the 50 ms budget at its default settings with a two-stream producer (for example: an events-stream heartbeat in the binding that lets the merge release frames at once, or a default `merge_window_s` below the budget with a measured `late_releases` rate), and FEP-0002 and the docs say the same.
 
 #### P3-11 Collector soak test: 24 h run, reconnects, memory
+- **2026-12-20.** The reviewed CPU run started at 16:02 PST, revision 6a4863bb. See 54eb3cf0 in HANDOFF for status, pause and diagnostic resume. Keep local timing isolated. Terminal acceptance requires one uninterrupted epoch of 8,640 pairs, every reconnect, both exports, p95 below 50 ms and memory gates.
 - **Gap:** 114 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P3-04, M6-13, M6-15.
 - **Status:** `in_progress`. The Dec 8 registered soak at e95577e8 was interrupted in epoch 1. The Dec 12 15:29 PST handoff recorded all three launch PIDs absent. The last checkpoint (Dec 8, 23:25 PST) still said running and recorded 3,721/8,640 pairs, 41 WebSocket source resumes, 41 WebSocket client resumes and 20 LSL resumes. The lifetime RSS peak and terminal decision, latency and memory gates are unavailable. A fresh uninterrupted attempt requires a reserved timing slot. The read-only inspector passed 27 synthetic tests. Resuming would start another epoch and cannot establish an uninterrupted pass. [Read-only inspection and recovery](../../experiments/2026-12-07-collector-soak/results.md).
 - **R-107 (2026-12-17)** `9a51c632`. Recovery audit checks saved epoch pairs and RSS rows. The uninterrupted registered 24 h run remains.
@@ -2314,7 +2319,8 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 #### P6-17 Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard
 - **2026-12-17 (R-102).** 914386a0 adds optional aggregate tables for raw EMG decision time and recorded null exposure. Generated reports are excluded. Real paired evidence, end-to-end latency and matched intervals remain outstanding.
 - **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
-- **Status:** `in_progress` (2026-12-15, dfc482dc). The paired raw-window replay CLI passed review for both generated and pinned offline routes. Eight focused tests and independent percentile and resampling checks passed. Decision time excludes acquisition and OS typing. No real measurements were collected. Earlier record. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
+- **Status:** `done` (2026-12-20). 1c228596. docs/paired-null-replay.md and benchmark/site/paired-t12.json report 400 recorded attempts plus 400 matched zero windows. Wrong deliveries fell from 369/400 to 15/400 but 15/25 accepted sentences were wrong. Zero-input activations fell from 377 to zero. Paired session intervals, overhead, licences and local reproduction command verified. All 11 measurement tests and eight site tests passed. Independent review matched 44 estimates and 54 displayed numbers.
+- **Previous status.**  `in_progress` (2026-12-15, dfc482dc). The paired raw-window replay CLI passed review for both generated and pinned offline routes. Eight focused tests and independent percentile and resampling checks passed. Decision time excludes acquisition and OS typing. No real measurements were collected. Earlier record. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
 - **2026-12-17 (R-109).** 77daffb2. Eight checks passed for the paired replay comparison of 120 trials across 40 sessions. Sensor latency, raw EMG, no-text evidence and deployment remain open.
 - **Priority:** medium.
 - **Serves:** outside readers, research labs, BCI companies (credibility of the trust layer).
@@ -2377,6 +2383,8 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** the collector consumer gives the expected verdict on all 36 kit entries (intent and control checks in `validate`; a capture replay into the LSL and WebSocket receivers), and `certified.json` lists it with the profiles `text`, `intent`, `control` and both bindings.
 
 ## P8. Docs, website, demo
+
+**P8-01 and P8-05 (2026-12-20), done.** The combined SDK flag was already active. The [preview](https://github.com/zhangzibo/fidetype/actions/runs/50234753385) and [deployment](https://github.com/zhangzibo/fidetype/actions/runs/50697686941) passed. Independent checks verified five reference routes, 13 proposals, leaderboard, search, redirects, diagrams and dashboard. Eight desktop and phone layouts passed. Only three of 12 demo phrases inserted text. `2877d5b6` fixes the signed infinity excerpt and hides internal references in search. Review caught a table-cell issue. All nine focused cases passed after correction. No change to deployment settings. The historical review date between preview and activation remains unverified.
 
 **P8-01 and P8-05 (2026-12-17, R-110).** Owner authorized combined SDK docs delivery under D-44. Preview 50234753385 queued. Require hosted success and review of five references, existing routes, search and redirects before activation, then verify hosted routes.
 
@@ -2481,6 +2489,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-20.** The home-path check (c9ca0d5c) and CI guard are present. The scan still found 238 experiment files (545 matches) and two GPU queue configs (17 matches). Freeze and lane exclusions prevent editing the remaining files. Recheck the exact inventory after release of those paths.
 - **2026-12-17 (R-110).** bcdb510c covered 34 paths after excluding two source-pin failures (140 checks). 8a8bb5fc removed 179 personal prefixes from 103 reports. Pinned sources remain.
 - **Partial 2026-12-17 (R-106).** 9c2e74de covers 23 replay scripts (two docstring-only changes) and the shared trust loader. All 100 generated path checks and three independent reviews passed. Repository-wide cleanup and end-to-end checks of inherited paths remain open. No evaluation ran.
 - **2026-12-17 (R-102).** af7478e4 uses the current interpreter for live-view snapshots and a sibling pythonw.exe when available. The repository-wide path cleanup remains open.
@@ -3626,6 +3635,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** A pre-registered study (tasks; measures such as SUS and task time; accessibility checks with switch and eye-gaze users) runs with consent. A results page reports the findings and the UI fixes. **`externally_blocked`** (ethics approval, volunteers).
 
 #### P14-37 Packaged installer for end users
+- **2026-12-20.** Confirmed all three local private model hashes. The 17 generated model checks and prerequisite logic passed. A disposable guest test skipped. P14-141 requires a clean Windows VM for private model installation and refusal without the runtime. No VM or sandbox tool was available. The public CI build lacks the private component. No model upload or certificate operation.
 - **R-112 parent scope.** Verify the clean install of the collector, typing UI, model and Start menu entry without Python setup. Check refusal, fix defects and document any certificate step. Outside evidence: [P14-141](#p14-141-clean-windows-guest-evidence).
 - **R-111 (6c7fbbbf).** Generated installer checks passed 20 cases and skipped the disposable guest compiler case. Prerequisite logic passed. Clean VM installation with the private model and missing-runtime refusal remain unverified. No signing.
 - **2026-12-15.** Hosted run 49663792603 verified bundled LSL with the runtime present. A clean Windows VM without the required runtime must still verify installer refusal.
@@ -4078,7 +4088,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **R-112 parent scope.** Verify the exact PR head and run. Require passing build and tests, skipped upload and skipped digest. Repair and reverify any failure. Outside evidence: [P14-140](#p14-140-hosted-installer-run-for-pr-4).
 - **R-111 (6c7fbbbf).** Opened draft PR #4 for the installer workflow. Run 50248526759 needs successful build and test steps with skipped upload and digest.
 - **Gap:** 376 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `in_progress`.
+- **Status:** `done` (2026-12-20). Confirmed PR 4 at 7fa9945b. Hosted installer.yml run 50248526759 passed build, silent installation, smoke, uninstall and PATH tests. Upload and artifact digest were both skipped. Existing code satisfies the acceptance condition.
 - **Priority:** low.
 - **Serves:** the project (CI).
 - **Depends on:** a pull request that touches the installer; CI.
@@ -4540,7 +4550,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-140 Hosted installer run for PR 4
 - **Gap:** 550 of the [open-gap list](open-gaps.md). Parent: P14-89.
-- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Status:** `done` (2026-12-20). GitHub returned success for the exact installer pull_request run 50248526759 on PR 4 at 7fa9945b82946ed95f02b407b0f732ed85f524a1.
 - **Done when:** GitHub returns a conclusion for run 50248526759 on PR #4 at 7fa9945b82946ed95f02b407b0f732ed85f524a1. A failed run is not acceptance.
 
 #### P14-141 Clean Windows guest evidence
@@ -5956,7 +5966,7 @@ Current depth and showcase queue, in order:
 | **P19-01** | Works on a new person | P15-92, P15-103 | in_progress |
 | **P19-02** | Reads more accurately | P15-19 | todo |
 | **P19-03** | Teaches itself | P15-91 | todo |
-| **P19-04** | One real path end to end | P19-01, P19-02 | todo |
+| **P19-04** | One real path end to end | P19-01, P19-02 | done |
 | **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06 (done), D-36 (decided), runner (done), P19-12 (done), P19-13 (done), owner final GPU OK (given) | done (D1; T15 control C-V) |
 | **P19-06** | Per-person input layer on the frozen T15 decoder (under P19-01) | P19-01 | done |
 | **P19-07** | No-brain audit tool and Gaussian-noise control (under P19-02) | P15-16 | done |
@@ -6013,7 +6023,7 @@ Current depth and showcase queue, in order:
 
 #### P19-04 One real path end to end
 - **Gap:** 522 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records).
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-20). 1c228596. Real normalized Brain-to-Text '24 features through the neural decoder, guard and application text callback. Of 400 attempts, 25 typed and 375 were offered. Callback p50 was 277.50 ms, p95 335.54 ms. Fifteen deliveries were wrong. No physical input device or external keyboard injection. Independent code and aggregate review passed.
 - **Done when:** recorded signal -> decoder -> guard -> typed text is measured end to end on real recordings, not generated data.
 
 #### P19-05 Multi-person decoder and guard for new-person onboarding
@@ -6240,7 +6250,7 @@ Current depth and showcase queue, in order:
 |---|---|---|---|
 | **P20-01** | Brain-to-image and brain-to-video with a truth meter | D-39 checkpoint, pre-registration, owner GPU approval | todo |
 | **P20-02** | Brain-to-music with a signal vs generator share | D-39 checkpoint, dataset and licence check, pre-registration, owner GPU approval | todo |
-| **P20-03** | Live replay page for brain-to-text with a per-word guard | D-39 checkpoint | todo |
+| **P20-03** | Live replay page for brain-to-text with a per-word guard | D-39 checkpoint | done |
 | **P20-04** | Live control with one consumer EEG or EMG device | device purchase, [P12-09](#p12-09-guard-for-actions) | **externally blocked** |
 | **P20-05** | Own-mood display (opt-in) | device purchase, legal check | **externally blocked** |
 | **P20-06** | Two-person "share a state" demo | device purchase (two people), P20-05 | **externally blocked** |
@@ -6262,7 +6272,7 @@ Current depth and showcase queue, in order:
 - **Done when:** a pre-registered run reports the decoded quality and the signal share against the controls; or numbers say why not.
 
 #### P20-03 Live replay page for brain-to-text with a per-word guard
-- **Status:** `todo`. Starts at the D-39 checkpoint. Tier 1, CPU.
+- **Status:** `done` (2026-12-20). c941860c. One offline command replays recorded speech. A fresh browser review at recorded pace checked 22 of 22 words across three offers with no early releases or external calls. Labels inherit the utterance state. The matched-zero comparison is descriptive, not causal. Ten tests passed including generated commit and abstain cases.
 - **Plan:** a page that replays a public brain-to-text recording in real time. Each word shows its guard state (commit, offer or abstain) and its signal share. Reuse the typing page and the replay adapters.
 - **Done when:** the page runs offline from one command on a public recording, and a fresh reviewer can read the guard state of each word.
 

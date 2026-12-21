@@ -22,7 +22,9 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 | C7 | Calibration report (`1f718e69`). |
 | C8 | Recall-test and self-recording protocols, drafts (`20534585`). |
 
-**Codex lane.** X1 to X14 are done. X16 to X19 are done. X15 (main CI `rust-parity` failure) and X20 (privacy suite; release enforcement) are in progress. See the [card status](wiki/questions/ghost-layer-work-split.md#status). More roadmap items were suggested to the owner for Codex: P8-12, P1-05, P3-11, P6-17, P20-03, P19-04, P3-03, P14-37, P14-89, P8-01, P8-05. Codex's uncommitted `kit.py` had 1 new type-check error (the owner knows).
+**Codex lane.** See the [card status](wiki/questions/ghost-layer-work-split.md#status) for the CI gates. X16 to X19 passed. The kit typing fix shipped in `38016197`. Release checks now depend on the privacy suite (`ee30b298`). No release was started.
+
+**Ordered roadmap pass.** P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component. Check [Android](https://github.com/zhangzibo/fidetype/actions/runs/50699337390) for P3-03. Windows, AppKit and IBus editor checks passed. Keep the P3-11 slot below clear.
 
 **Decisions and data.** D-62: wait on the EEG kit purchase ([buying guide](wiki/questions/ghost-kit-buying-guide.md)). P12-10 closed (`c224c94b`). STEW is in `D:/bci-data/raw/stew/`. Eye-BCI (35 GB) is downloaded and verified. Its download job is finished.
 
@@ -46,7 +48,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 | Pretrained weights | On [huggingface.co/fidetype](https://huggingface.co/fidetype). `willett-hw-v2` pinned at commit `91f1c74b`. `toronto-semg-cnn` pinned at commit `f958a035`. Manifests: `src/fidetype/pretrained/manifests/`. |
 | Preprint 1 | **On hold** (owner decision, 2026-12-19). The owner wants only landmark-level papers. The results stay on GitHub as research records ([papers/README.md](papers/README.md), [experiments/README.md](experiments/README.md)). Do not post to bioRxiv. |
 | P19-19 | Done (`3dca8a82`, [results](experiments/2026-12-18-p19-19-front-end/results.md)). H1 passes (H PER 0.3648 against 0.3861). Control C1 fails for 3 of 6 runs. The next step is parked. |
-| Main CI | MNE replay passed with pip (50653652123). The full `tests` workflow failed in `rust-parity`. X15 (Codex) is fixing it. |
+| Main CI | MNE replay passed with pip (50653652123). Rust parity passed after `2313939f`. See [main tests](https://github.com/zhangzibo/fidetype/actions/runs/50694616933) for the aggregate verdict. |
 | GPU | Idle. |
 | Long-running jobs | P3-11 started 2026-12-20 16:02 PST at `6a4863bb` on one CPU core, with unchanged independently reviewed dependencies. Keep AC power, uptime and the local timing slot until termination around Dec 21 16:03 PST. No competing native timing runs or heavy jobs. |
 
