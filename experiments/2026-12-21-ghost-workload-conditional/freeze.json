@@ -1,0 +1,15 @@
+{
+ "frozen": "2026-12-20",
+ "sha256": {
+  "prereg.md": "b488c6ccc25c73b30217e5aab3ff424da759e1e4f5ee33545c9e65348eb8cea9"
+ },
+ "parent_sha256": {
+  "../2026-12-20-ghost-workload/prereg.md": "954fefdfc5ee115d283a4c7290111e1263ae2fef4ce22a246dd0215d21ae0e4e",
+  "../2026-12-20-ghost-workload-gain/prereg.md": "c53aa5357ab1dcf7e6a47762dc1122c48ca55478baddbbd354dbc268fcb1daa2"
+ },
+ "data_sha256": {
+  "STEW Dataset.zip": "539aeb2c307b267548278638b2fcba16b205ce107775b7dd5b88f639367bee1d"
+ },
+ "note": "C5c prereg frozen after the C5 and C5b results and before any C5c null or EEG-related number; only C5 A-only OOF test scores (A__p, y, subject) were inspected for the strata; run.py written after the freeze",
+ "amendments": []
+}
