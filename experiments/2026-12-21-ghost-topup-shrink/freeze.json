@@ -1,0 +1,13 @@
+{
+ "frozen": "2026-12-20",
+ "card": "G1.1.4 phase 1 (prereg); run = G1.1.4 phase 2",
+ "sha256": {
+  "prereg.md": "ac9b04273be232abc5066ff2e94f7e699c427de7c4835b74dba650901caa03ed",
+  "../2026-12-19-ghost-errp/prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69",
+  "../2026-12-20-ghost-errp-recal/prereg.md": "ef82f10bb702b2dbd39c68dfcf7dda3c6a43de166f4b17502db19977f0edc037",
+  "../2026-12-21-ghost-topup-curve/prereg.md": "9315020623660fd66d287627d1333a669740f60210636263dd12bfffa85c7f33"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "note": "prereg frozen before any blended, pooled or CV-weighted map was fitted and before any new number on the scoring set R was computed. Written after seeing the G1.1.3 results on the same R (prereg section 0). run.py is written after the freeze and hashed into results/summary.json.",
+ "amendments": []
+}
