@@ -1,0 +1,238 @@
+{
+  "amendment": 1,
+  "original_verdict": "invalid",
+  "provenance": {
+    "sources_sha256_lf": {
+      "run.py": "c1afc111ad14f9d7d34798b752dfbcfb5ecbf063acd793f2b7c44c55e36d3458",
+      "wrist.py": "1b4267f14e7f73c7234eb58b7f60fdc143836e6cbab9300908f0cd14c846eabf",
+      "prereg.md": "6bf05a11ee1f759f4103e52e45937b74473ebe1b0b51f57db70336bb2b11a64f",
+      "freeze.json": "4aae3d23b2277a65e5eb58755f44fcea1d5153b7bf199a0a610ce50e7f4ad828",
+      "amendment-1.md": "ccceee221dd8095fed4af95d998f62b542ec6a70fa35197da4436d79772e4d52",
+      "amendment-1.json": "f31ce91b565140fbc9cee9e88e8739e041331fb534dc0055b1fad32240213600",
+      "run_complete.py": "4b2dd23faef35bbdb59968130d9c7a911e1e0fc8a534251a59f6dcb71363991e"
+    },
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "inputs": {
+      "uci481.zip": {
+        "doi": "10.24432/C5ZP5C",
+        "licence": "CC BY 4.0",
+        "record": "https://archive.ics.uci.edu/dataset/481/emg+data+for+gestures",
+        "sha256": "e82247b6478e5a1c5ad621c1f2cc1bb878547c51f01f4e6226abb2a4819ce4ee",
+        "bytes": 17699840
+      },
+      "physical-action-v2.zip": {
+        "doi": "10.17632/bcv9vsxkyc.2",
+        "licence": "CC BY 4.0",
+        "record": "https://data.mendeley.com/datasets/bcv9vsxkyc/2",
+        "sha256": "16fdf5775141c9090c4106cdf0644e147265d9b339f79fe2e173de290801dcc6",
+        "bytes": 5254766
+      }
+    },
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "transformations": "Clock alignment, episode selection, window features and offline detection, one incomplete terminal UCI row omitted before gridding",
+    "original_revision": "e58e25a66ddb606dee4fec65fbb1896b59e9456f"
+  },
+  "accounting": {
+    "uci": {
+      "fit": {
+        "short_episodes": 0,
+        "short_seconds": 0,
+        "unmarked_seconds": 1414.1250000000011
+      },
+      "calibration": {
+        "short_episodes": 0,
+        "short_seconds": 0,
+        "unmarked_seconds": 481.9549999999999
+      },
+      "test": {
+        "short_episodes": 0,
+        "short_seconds": 0,
+        "unmarked_seconds": 948.7449999999998
+      }
+    },
+    "uci_data_rows": {
+      "complete_10_fields": 4237907,
+      "omitted_terminal_9_fields": 1
+    },
+    "physical_action": {
+      "skipped_activities": 8,
+      "spans": {
+        "rest": {
+          "nominal_seconds": 276.84,
+          "timestamp_span_seconds": 277.46415,
+          "trimmed_seconds": 40
+        },
+        "typing": {
+          "nominal_seconds": 283.77,
+          "timestamp_span_seconds": 284.44223,
+          "trimmed_seconds": 43.93
+        }
+      }
+    }
+  },
+  "uci": {
+    "fit": {
+      "extension": {
+        "episodes": 72,
+        "planned_seconds": 83.9,
+        "usable_seconds": 83.9,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 36
+      },
+      "flexion": {
+        "episodes": 72,
+        "planned_seconds": 84.4,
+        "usable_seconds": 84.4,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 36
+      },
+      "rest": {
+        "episodes": 72,
+        "planned_seconds": 83.3,
+        "usable_seconds": 83.3,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 36
+      },
+      "other": {
+        "episodes": 224,
+        "planned_seconds": 258.7,
+        "usable_seconds": 258.7,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 36
+      }
+    },
+    "calibration": {
+      "extension": {
+        "episodes": 24,
+        "planned_seconds": 28.6,
+        "usable_seconds": 28.6,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 12
+      },
+      "flexion": {
+        "episodes": 24,
+        "planned_seconds": 27.1,
+        "usable_seconds": 27.1,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 12
+      },
+      "rest": {
+        "episodes": 24,
+        "planned_seconds": 26.6,
+        "usable_seconds": 26.6,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 12
+      },
+      "other": {
+        "episodes": 72,
+        "planned_seconds": 86.1,
+        "usable_seconds": 86.1,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 12
+      }
+    },
+    "test": {
+      "extension": {
+        "episodes": 48,
+        "planned_seconds": 54.5,
+        "usable_seconds": 54.5,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 24,
+        "triggers": 42,
+        "episodes_with_trigger": 42,
+        "detection_fraction": 0.875,
+        "triggers_per_hour": 2774.3119266055046,
+        "median_initial_seconds": 0.7
+      },
+      "flexion": {
+        "episodes": 48,
+        "planned_seconds": 54.5,
+        "usable_seconds": 54.5,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 24,
+        "triggers": 8,
+        "episodes_with_trigger": 8,
+        "detection_fraction": 0.16666666666666666,
+        "triggers_per_hour": 528.440366972477
+      },
+      "rest": {
+        "episodes": 48,
+        "planned_seconds": 56.4,
+        "usable_seconds": 56.4,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 24,
+        "triggers": 9,
+        "episodes_with_trigger": 9,
+        "detection_fraction": 0.1875,
+        "triggers_per_hour": 574.468085106383
+      },
+      "other": {
+        "episodes": 144,
+        "planned_seconds": 158.2,
+        "usable_seconds": 158.2,
+        "coverage": 1,
+        "episodes_without_triples": 0,
+        "series_present": 24,
+        "triggers": 30,
+        "episodes_with_trigger": 29,
+        "detection_fraction": 0.2013888888888889,
+        "triggers_per_hour": 682.6801517067004
+      }
+    }
+  },
+  "physical_action": {
+    "rest": {
+      "episodes": 4,
+      "planned_seconds": 234.3,
+      "usable_seconds": 234.3,
+      "coverage": 1,
+      "episodes_without_triples": 0,
+      "triggers": 0,
+      "episodes_with_trigger": 0,
+      "detection_fraction": 0,
+      "triggers_per_hour": 0,
+      "zero_poisson_upper95_per_hour": 46.029177058448
+    },
+    "typing": {
+      "episodes": 4,
+      "planned_seconds": 237.4,
+      "usable_seconds": 237.4,
+      "coverage": 1,
+      "episodes_without_triples": 0,
+      "triggers": 4,
+      "episodes_with_trigger": 4,
+      "detection_fraction": 1,
+      "triggers_per_hour": 60.65711878685762
+    }
+  },
+  "invalid_reasons": [],
+  "verdict": "fail",
+  "control": {
+    "mean_person_extension": 0.875,
+    "mean_person_flexion": 0.16666666666666666,
+    "paired_difference": 0.7083333333333334,
+    "assignments": 4096,
+    "at_least_observed": 2,
+    "tail": 0.00048828125
+  },
+  "checks": {
+    "detection": true,
+    "positive_difference": true,
+    "chance": true,
+    "uci_rest": false,
+    "external_rest": true,
+    "external_typing": false
+  }
+}
