@@ -22,6 +22,7 @@ from fidetype.adapters import bigp3bci as p3, edf
 from fidetype.ghost.detectors import errp
 
 FREEZE = "8dc9347bcd71c93420e7ca4effc38dda614afc91ad9480215fbadc6a1246f980"
+AMENDMENT_1 = "a7fb0eefb466483b25e6b9f2d696413e88a03c16f370705ef25cba81068dfaac"
 SITES = "F3 Fz F4 T7 C3 Cz C4 T8 CP3 CP4 P3 Pz P4 PO7 PO8 Oz".split()
 SINGLES = "MGE"
 BLOCKS = "MGEOP"
@@ -54,6 +55,16 @@ def pins():
         require(source(REPO / path) == value, "source")
     require(spec["data"]["eeg_sites"] == SITES, "montage")
     return spec
+
+
+def amendment_pins():
+    lock = HERE / "amendment-1.json"
+    require(source(lock) == AMENDMENT_1, "amendment lock")
+    amendment = json.loads(lock.read_bytes())
+    for path, value in amendment["sha256_lf"].items():
+        require(source(HERE / path) == value, "amendment source")
+    require(amendment["file_start_interval_samples"] == [0, 8], "amendment interval")
+    return amendment
 
 
 def inventory(root, d):
@@ -120,12 +131,20 @@ def rises(x):
     return np.flatnonzero(on & ~np.r_[False, on[:-1]])
 
 
-def events(sig, train):
+def events(sig, train, timing=None):
     phase = np.rint(sig["PhaseInSequence"]) == 2
     a = rises(phase)
     b = np.flatnonzero(phase & ~np.r_[phase[1:], False]) + 1
     display = sig["DisplayResults"] > .5
     o = rises(display)
+    if timing is not None:
+        # Amendment 1 changes only phase enumeration. Keep file-relative samples.
+        omit = bool(len(a) and a[0] == 0 and b[0] == 8 and not display[:9].any()
+                    and not (sig["StimulusBegin"][:8] > .5).any())
+        timing.update(files=1, raw_phases=len(a), omitted=int(omit),
+                      phases=len(a)-int(omit), displays=len(o))
+        if omit:
+            a, b = a[1:], b[1:]
     require(len(a) and (not len(o) if train else np.array_equal(b, o)), "phase alignment")
     if train:
         return a, b, None
@@ -187,11 +206,11 @@ def signals(sig, a, b, counts):
     return SimpleNamespace(x=x, s=s, lit=lit, eeg=eeg, gaze=gaze, pupil=pupil)
 
 
-def personal(train, counts):
+def personal(train, counts, timing=None):
     parts, rows = [], []
     for path, h in train:
         sig = read(path, h)
-        a, b, _ = events(sig, True)
+        a, b, _ = events(sig, True, timing)
         z = signals(sig, a, b, counts)
         parts.append((z.x, np.rint(sig["StimulusType"][z.s])))
         for lo, hi in zip(a, b):
@@ -273,15 +292,15 @@ def check_counts(mode, y, spec):
             "selection counts")
 
 
-def extract(roster, spec):
+def extract(roster, spec, timing=None):
     flashes = {k: Counter() for k in ("CB", *spec["data"]["test"])}
     chunks = []
     for i, (train, test) in enumerate(roster):
-        model = personal(train, flashes["CB"])
+        model = personal(train, flashes["CB"], timing["train"] if timing is not None else None)
         for path, h in test:
             mode = path.parent.name
             sig = read(path, h)
-            a, b, choice = events(sig, False)
+            a, b, choice = events(sig, False, timing["test"] if timing is not None else None)
             z = signals(sig, a, b, flashes[mode])
             x = blocks(z, a, b, choice, model)
             y = outcomes(sig, b, choice)
@@ -290,6 +309,15 @@ def extract(roster, spec):
     data = {k: np.concatenate([c[k] for c in chunks]) for k in chunks[0]}
     check_counts(data["mode"], data["y"], spec["event"])
     return data, flashes
+
+
+def amended_extract(roster, spec, amendment):
+    timing = {"train": Counter(), "test": Counter()}
+    data, flashes = extract(roster, spec, timing)
+    for mode, counts in flashes.items():
+        timing["train" if mode == "CB" else "test"].update(counts)
+    require(timing == amendment["timing"], "amendment timing")
+    return data, flashes, timing
 
 
 def standard_fit(x, y, missing=False):
@@ -545,14 +573,16 @@ def output_dir(base, name):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--output", required=True, help="fresh private derived directory name")
+    parser.add_argument("--amendment-1", action="store_true", help="apply the pinned file-start phase rule")
     args = parser.parse_args(argv)
     try:
         for key in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES", "OMP_NUM_THREADS",
                     "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
             require(os.getenv(key) == ("-1" if "DEVICES" in key else "1"), "CPU mask")
         spec = pins()
+        amendment = amendment_pins() if args.amendment_1 else None
         code = source(HERE / "run.py")
         root = Path(os.environ.get("FIDETYPE_BCI_DATA", Path.home() / "bci-data")).resolve(strict=True)
         out = output_dir(root, args.output)
@@ -560,9 +590,15 @@ def main(argv=None):
         require(raw.resolve(strict=True) == raw, "input location")
         roster = inventory(raw, spec["data"])
         with np.errstate(over="raise", divide="raise", invalid="raise"):
-            data, flashes = extract(roster, spec)
+            if amendment is None:
+                data, flashes = extract(roster, spec)
+            else:
+                data, flashes, timing = amended_extract(roster, spec, amendment)
             result = analyse(data)
         require(pins() == spec and source(HERE / "run.py") == code, "source changed")
+        if amendment is not None:
+            require(amendment_pins() == amendment, "amendment changed")
+            result.update(amendment=1, amendment_sha256_lf=AMENDMENT_1, timing=timing)
         result.update(gates="valid", flashes=flashes, python=platform.python_version(),
                       numpy=np.__version__, scipy=scipy.__version__, code_sha256_lf=code,
                       freeze_sha256_lf=FREEZE, inventory_sha256=spec["data"]["inventory_sha256"])

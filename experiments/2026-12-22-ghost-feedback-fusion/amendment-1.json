@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-22",
+  "amendment": 1,
+  "registration_revision": "612b75fd36c69d23c841e7edceff8fe53cb495b6",
+  "original_code_revision": "116e7d5498f3bb6c7acfd9a6e8b69b9834bb6b80",
+  "original_status": "invalid",
+  "hash_rule": "Study-relative SHA-256 after CRLF to LF. Original code hashes identify historical files at the original code revision.",
+  "sha256_lf": {
+    "prereg.md": "015512a020b119ce753a2d7f30d5d50fd4a8a95b731affd306319006aea2238b",
+    "freeze.json": "8dc9347bcd71c93420e7ca4effc38dda614afc91ad9480215fbadc6a1246f980",
+    "amendment-1.md": "7a50801ee471acc939f89f9b17c029a7ed89913507d0ff3b9f40a5b0bc6513df"
+  },
+  "original_code_sha256_lf": {
+    "run.py": "218a92a6f7c1ccc2ae0fe781d880e3d05f7145d26c8496912e8d78fe7707427a",
+    "test_feedback_fusion.py": "0fd9f29f5985c2b7715de21c40d5b42959dc0c2caa7a65c68bf9d129f4ad8c40"
+  },
+  "file_start_interval_samples": [
+    0,
+    8
+  ],
+  "timing": {
+    "train": {
+      "files": 51,
+      "raw_phases": 307,
+      "omitted": 1,
+      "phases": 306,
+      "displays": 0,
+      "retained": 49572,
+      "truncated": 1836
+    },
+    "test": {
+      "files": 321,
+      "raw_phases": 1927,
+      "omitted": 1,
+      "phases": 1926,
+      "displays": 1926,
+      "retained": 64676,
+      "truncated": 11556
+    }
+  }
+}

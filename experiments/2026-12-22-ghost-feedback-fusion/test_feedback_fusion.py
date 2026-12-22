@@ -46,7 +46,7 @@ def generated(seed=0, train=False):
     return sig
 
 
-def generated_set(root, people=1):
+def generated_set(root, people=1, file_start=False):
     d = r.pins()["data"].copy()
     d.update(people=people, train={"CB": 2*people}, test=dict.fromkeys(d["test"], people))
     records = []
@@ -58,6 +58,8 @@ def generated_set(root, people=1):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 sig = generated(len(records), role == "Train")
+                if file_start and i == 0 and mode in ("CB", "CBGazeNo"):
+                    sig["PhaseInSequence"][:8] = 2
                 r.p3.write_edf(path, np.column_stack(list(sig.values())), list(sig), 256)
                 records.append((name, r.digest(path.read_bytes())))
     b = "".join(f"{h}  {k}\n" for k, h in sorted(records)).encode()
@@ -384,3 +386,98 @@ def test_all_folds_from_generated_edfs(tmp_path, monkeypatch):
     assert report["discrimination"]["mean_auc"]["G"]["estimate"] == 1
     assert report["flashes"]["CB"] == {"retained": 384, "truncated": 96}
     assert report["modes"]["CBGazeNo"]["discrimination"]["errors"] == 16
+
+
+@pytest.mark.parametrize("train", [True, False])
+def test_exact_file_start_only_and_original_clock(train):
+    sig = generated(train=train)
+    expected = r.events(sig, train)
+    sig["PhaseInSequence"][:8] = 2
+    if train:
+        a, b, _ = r.events(sig, True)
+        with pytest.raises(r.Invalid, match="no complete flash"):
+            r.signals(sig, a, b, Counter())
+    else:
+        with pytest.raises(r.Invalid, match="phase alignment"):
+            r.events(sig, False)
+    del sig["CurrentTarget"], sig["StimulusType"]
+    timing = Counter()
+    actual = r.events(sig, train, timing)
+    assert timing == dict(files=1, raw_phases=4, omitted=1, phases=3, displays=0 if train else 3)
+    for value, reference in zip(actual, expected):
+        np.testing.assert_array_equal(value, reference)
+    z = r.signals(sig, actual[0], actual[1], Counter())
+    np.testing.assert_array_equal(z.s, [j*1024+32+k*100 for j in range(3) for k in range(4)])
+
+
+@pytest.mark.parametrize("start,stop,flash,display", [
+    (0, 7, None, None), (0, 9, None, None), (1, 9, None, None),
+    (0, 8, 0, None), (0, 8, 7, None), (0, 8, None, 0), (0, 8, None, 8)])
+def test_amendment_cannot_remove_other_phases(start, stop, flash, display):
+    sig = generated()
+    sig["PhaseInSequence"][start:stop] = 2
+    if flash is not None:
+        sig["StimulusBegin"][flash] = 1
+    if display is not None:
+        sig["DisplayResults"][display] = 1
+    timing = Counter()
+    with pytest.raises(r.Invalid):
+        a, b, _ = r.events(sig, False, timing)
+        r.signals(sig, a, b, Counter())
+    assert timing["omitted"] == 0
+
+
+def test_amendment_keeps_lag_and_flash_gate():
+    sig = generated()
+    sig["PhaseInSequence"][:8] = 2
+    sig["SelectedTarget"][719] = 3
+    with pytest.raises(r.Invalid, match="choice lag"):
+        r.events(sig, False, Counter())
+    sig["SelectedTarget"][719] = 0
+    sig["StimulusBegin"][:432] = 0
+    a, b, choice = r.events(sig, False, Counter())
+    assert len(choice) == 3
+    with pytest.raises(r.Invalid, match="no complete flash"):
+        r.signals(sig, a, b, Counter())
+
+
+def test_amendment_pins(monkeypatch):
+    spec = r.amendment_pins()
+    assert spec["sha256_lf"]["freeze.json"] == r.FREEZE
+    assert spec["timing"]["test"]["displays"] == r.pins()["event"]["selections"]
+    source = r.source
+    monkeypatch.setattr(r, "source", lambda path: "changed" if path.name == "amendment-1.md" else source(path))
+    with pytest.raises(r.Invalid, match="amendment source"):
+        r.amendment_pins()
+
+
+def test_amended_generated_entry(tmp_path, monkeypatch, capsys):
+    root = tmp_path / "raw/bigp3bci"
+    lock = r.pins()
+    lock["data"] = generated_set(root, people=16, file_start=True)
+    lock["event"].update(selections=192, errors=64, CBGazeNo_selections=48, CBGazeNo_errors=16)
+    monkeypatch.setattr(r, "pins", lambda: lock)
+    monkeypatch.setenv("FIDETYPE_BCI_DATA", str(tmp_path))
+    out = tmp_path / "derived" / r.HERE.name
+    assert r.main(["--output", "original"]) == 1
+    assert json.loads(capsys.readouterr().out)["reason"] == "no complete flash"
+    assert not list((out / "original").iterdir())
+    timing = dict(train=dict(files=32, raw_phases=97, omitted=1, phases=96, displays=0,
+                             retained=384, truncated=96),
+                  test=dict(files=64, raw_phases=193, omitted=1, phases=192, displays=192,
+                            retained=768, truncated=192))
+    monkeypatch.setattr(r, "amendment_pins", lambda: {"timing": timing})
+    assert r.main(["--amendment-1", "--output", "amended"]) == 0
+    report = json.loads((out / "amended/aggregate.json").read_bytes())
+    assert report["timing"] == timing
+    assert report["amendment"] == 1 and report["amendment_sha256_lf"] == r.AMENDMENT_1
+    assert report["freeze_sha256_lf"] == r.FREEZE
+    assert report["discrimination"]["selections"] == 192
+    assert report["discrimination"]["errors"] == 64
+    assert not list((out / "original").iterdir())
+    capsys.readouterr()
+    timing["test"]["omitted"] = 2
+    monkeypatch.setattr(r, "analyse", lambda *_: pytest.fail("scored before timing check"))
+    assert r.main(["--amendment-1", "--output", "wrong-count"]) == 1
+    assert json.loads(capsys.readouterr().out)["reason"] == "amendment timing"
+    assert not list((out / "wrong-count").iterdir())
