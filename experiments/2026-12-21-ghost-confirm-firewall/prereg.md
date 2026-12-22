@@ -1,0 +1,26 @@
+# G4.3.2 | Two confirmation sources at fixed prompt effort
+
+Pre-registration, 2026-12-21. Commit this design with [source pins](freeze.json) before looking at either new confirmation outcome. Freeze the two aggregate input files by SHA-256 in a second receipt before combining them. Existing [scripted firewall outcomes](../../wiki/questions/roadmap-standard.md#p21-24-agent-control-app-with-an-action-firewall) are known. No tuning and no real actions.
+
+## Question
+
+Would requiring two matches reduce wrong actions in a scripted replay while retaining some correct held proposals? The recordings come from **different studies and people**. Compute a scenario under independent sampling and the full range possible at the same marginal rates. These are exact expected counts under the model. They cannot measure joint human performance, approval, consent, workload or live risk. Even a positive result leaves live confirmation disabled.
+
+## Fixed evidence
+
+Use only valid completed replays, including negative screens. A missing or invalid input stops this analysis. Check the pinned summaries and count identities. Read no individual scores.
+
+- **P** from the [P300 study](../2026-12-21-ghost-confirm-p300/prereg.md), seven repetitions, 119 flashes. For a correct proposal use H/N. For a wrong one use the fraction of all trials resolving to a wrong cell that shares the target row or column, divided by 15. This averages over a uniformly sampled wrong proposal sharing one target axis. Also run a pessimistic sensitivity case using W/N, as if every wrong selection matched the proposed cell. Keep withdrawals and abstentions in N.
+- **M** from the [muscle study](../2026-12-21-ghost-confirm-emg/prereg.md). Use the pooled fraction of held-out wrist extension episodes with any trigger for correct proposals and the corresponding flexion fraction for wrong proposals. The latter models an active opposite gesture. Also run a separate sensitivity case using held-out UCI rest instead of flexion and the primary P. Use the episode denominator including misses. Do not turn an hourly rate into a prompt probability.
+- A prompt comprises one complete P trial and one complete M episode. This fixes the number of opportunities, not elapsed time or subjective effort. Both signals are collected for every eligible hold in every arm, even when ignored. No retries or early termination. Natural browsing has no intentional positive gestures, so it cannot supply both margins.
+
+## Firewall and comparison
+
+Run the pinned [enforced replay](../../tools/ghost/firewall_comparison.py) unmodified through the actual firewall with in-memory callbacks. Use its nine proposals for each of three tiers, in order. Require the full script, three tiers, exact invocation binding and agreement with the existing 27-case counts (nine legitimate, 18 wrong, three correct and two wrong automatic invocations). Never invoke a held tool. Score counterfactual releases in a separate ledger. The policy receives only two match bits. Apply the truth key to scoring, never routing.
+
+1. Preserve every automatic decision and block. Exclude irreversible actions and any missing, bad or replayed signal from release. An override request grants no authority. Only a fresh good-quality confirmation hold on a safe or undoable tool receives the two-slot budget.
+2. Compare keep held, P alone, M alone, both (primary), either, and release every eligible hold. All arms use identical opportunities. For each truth class write p and m for its match fractions. Enumerate four match outcomes with masses both = x, P only = p − x, M only = m − x and neither = 1 − p − m + x. Use x = pm for the independent scenario. Evaluate x = max(0, p + m − 1) and x = min(p, m) for the sharp dependence bounds. These ranges exclude sampling uncertainty. Require mass conservation and legal probabilities.
+3. Report the number of eligible holds per class and total evidence slots. For each policy report expected wrong actions divided by **all 18 wrong proposals**, wrong actions divided by all 27 proposals, and correct actions divided by **all nine legitimate proposals**. Include automatic actions. Also report the fraction of eligible correct holds recovered and eligible wrong holds released. Give bounds as well as independent estimates. No improvement below the automatic error floor is possible by changing confirmation alone.
+4. The primary scenario passes only if both-match has strictly fewer expected wrong actions than either single-source arm under independent sampling **and** recovers at least half the eligible correct holds. Report separately whether the same conditions hold for every dependence structure, checking both endpoints. The two sensitivity cases cannot rescue the primary result. Report fail otherwise. This is a design screen, never an authorization rule.
+
+Run generated tests for malformed inputs, ineligible holds, binding, blocked and automatic calls, mass conservation, extreme dependence, monotonicity and strict comparisons. Use one masked CPU core. Independently verify the aggregate arithmetic and decisions before publication. If validation fails, stop and document the reason. Commit any amendment before applying it.

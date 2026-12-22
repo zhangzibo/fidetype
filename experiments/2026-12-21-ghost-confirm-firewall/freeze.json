@@ -1,0 +1,13 @@
+{
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-confirm-firewall/prereg.md": "55fe01dcf60d6033cf1c4b311b6ce1fe7457e0b4fa6419fce33bb9c1bc561c80",
+    "experiments/2026-12-21-ghost-confirm-p300/prereg.md": "abb81c411048e901719611ef0bb0142bf08e4d8dfae27af2fca8d9085149ce99",
+    "experiments/2026-12-21-ghost-confirm-emg/prereg.md": "6bf05a11ee1f759f4103e52e45937b74473ebe1b0b51f57db70336bb2b11a64f",
+    "tools/ghost/firewall_comparison.py": "7847f691053402d34abf79e741aa443a1d88070095778180d5f9d018634af675",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+    "src/fidetype/ghost/io/action_gate.py": "c1ee46d0afc9a31b952ce4423bf50373acd16df7faec12d8da9c056883112beb",
+    "src/fidetype/ghost/io/events.py": "a40c34b1014fde79d524e58128cc2df96e08563151aae2218c78b7784f7559ab",
+    "src/fidetype/ghost/io/firewall.py": "989d1a950c67d6da37232e33be882c76b45ec1036a75b18caade1588e820dff7",
+    "src/fidetype/ghost/io/mcp_proxy.py": "444cdc999951e8c87025435c927452ac6347af7bd60b2892c6733f7bf25c9da1"
+  }
+}
