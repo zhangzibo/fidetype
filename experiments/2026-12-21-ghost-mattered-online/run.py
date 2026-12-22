@@ -51,6 +51,15 @@ def load_private(old):
     return old.load_all(old.load_sha_list())
 
 
+def public_metrics(metrics):
+    """Small reliability bins can identify single outcomes. Release pooled scores only."""
+    models = {
+        name: {key: value for key, value in model.items() if key != "reliability"}
+        for name, model in metrics["models"].items()
+    }
+    return {**metrics, "models": models}
+
+
 def main():
     for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[key] = "1"
@@ -82,7 +91,7 @@ def main():
         "freeze_sha256_lf": sources["freeze.json"],
         "runner_sha256_lf": sources["run.py"],
         "analysis_sha256_lf": sources["analysis.py"],
-        "metrics": metrics,
+        "metrics": public_metrics(metrics),
     }
     output = json.dumps(report, indent=2, allow_nan=False) + "\n"
     try:

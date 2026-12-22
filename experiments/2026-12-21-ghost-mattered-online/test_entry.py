@@ -20,6 +20,18 @@ def test_pins_fail_closed(monkeypatch):
         app["verify"]()
 
 
+def test_public_output_excludes_bins_of_every_size():
+    bins = [{"n": 1}, {"n": 10}]
+    raw = {"gate": {"pass": False}, "models": {
+        name: {"ece": 0.09, "reliability": bins} for name in ("primary", "control")
+    }}
+    assert entry()["public_metrics"](raw) == {
+        "gate": {"pass": False},
+        "models": {"primary": {"ece": 0.09}, "control": {"ece": 0.09}},
+    }
+    assert raw["models"]["primary"]["reliability"] == bins
+
+
 @pytest.mark.parametrize("failure", [SystemExit, ValueError, OSError])
 def test_loader_error_keeps_names_private(tmp_path, monkeypatch, capsys, failure):
     app = entry()
