@@ -1,6 +1,6 @@
 """Card C7 (P21-12): one calibration report for all Phase 0 ghost signals.
 
-Reads ONLY the committed aggregate results of C2, C3, C4, C5 and C6 and writes
+Reads only committed aggregate results, including later calibration studies, and writes
 wiki/questions/ghost-calibration-report.md. No data, no model fitting.
 
 Run from the repo root:
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "wiki" / "questions" / "ghost-calibration-report.md"
 SVG = ROOT / "wiki" / "questions" / "ghost-calibration-report" / "reliability.svg"
 SVG_LINK = "ghost-calibration-report/reliability.svg"
-UPDATED = "2026-12-20"  # fixed, so a rerun on the same inputs gives the same bytes
+UPDATED = "2026-12-21"  # fixed, so a rerun on the same inputs gives the same bytes
 
 INPUTS = {
     "errp": "experiments/2026-12-19-ghost-errp/results/summary.json",
@@ -36,6 +36,10 @@ INPUTS = {
     "emg": "experiments/2026-12-19-ghost-emg-confirm/results/aggregate.json",
     "workload": "experiments/2026-12-20-ghost-workload/results/aggregate.json",
     "deciding": "experiments/2026-12-20-ghost-deciding/results/aggregate.json",
+    "topup": "experiments/2026-12-21-ghost-topup-curve/results/summary.json",
+    "fresh": "experiments/2026-12-21-ghost-iwane-fresh/results/summary.json",
+    "sets": "experiments/2026-12-21-ghost-conformal/results/aggregate.json",
+    "visits": "experiments/2026-12-21-ghost-visit-coverage/results/aggregate.json",
 }
 
 
@@ -272,6 +276,88 @@ def draw_reliability(rel: list[tuple[str, dict]]) -> str:
     return "\n".join(o) + "\n"
 
 
+def topup_rows(d: dict) -> list[str]:
+    """Compare maps on the same scoring tail within each registered visit."""
+    visits = d["fresh"]["primary"]
+    rows = [
+        "## What changes after a labelled top-up?",
+        "",
+        "Each pair compares the original error map with a map fitted on the early "
+        "20% of the later visit when enough labels exist. Both score the same held-out tail "
+        "after reserving the initial 40% within that study. "
+        "Lower is better for all three measures. The high range uses p ≥ 0.5. "
+        "Its membership can change after refitting.",
+        "",
+        "| Error benchmark | Scoring cases | ECE before → after | High-range error before → after | Brier before → after |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for name, n, maps, key in (
+        ("BNCI visit 2 (internal benchmark)", d["topup"]["scoring_set"]["n"], d["topup"]["maps"], "U_20"),
+        ("Iwane visit 2", visits["S2"]["n_R"], visits["S2"]["maps"], "U20"),
+        ("Iwane visit 3", visits["S3"]["n_R"], visits["S3"]["maps"], "U20"),
+    ):
+        cells = [f"{f3(maps['M0'][metric])} → {f3(maps[key][metric])}"
+                 for metric in ("ece", "hce", "brier")]
+        rows.append(f"| {name} | {n} | " + " | ".join(cells) + " |")
+    return rows + [
+        "",
+        "The [BNCI study](ghost-topup-curve-results.md) found overconfidence and then overshoot. "
+        "The [fresh test](ghost-iwane-fresh-results.md) found a different starting point. "
+        "The full high-range result did not replicate. A top-up needs a later check.",
+        "",
+    ]
+
+
+def coverage_rows(d: dict) -> list[str]:
+    """Mean raw set coverage and selective risk have different denominators."""
+    rows = [
+        "## Does a 90% prediction set include the true label?",
+        "",
+        "A set can contain both labels, one label or neither. Coverage counts sets "
+        "that include the truth. Only a single label that passes the native veto is kept. "
+        "The table averages people equally. Kept error uses only people with kept answers. "
+        "The 90% target applies to overall coverage before the veto, even if nobody gets an answer.",
+        "",
+        "| Evaluation | Overall coverage | Positive coverage | People at ≥90% | Kept | Kept error (people) |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+
+    def add(name, overall, positive):
+        stats = overall["person"]
+        risk = stats["retained_risk"]
+        kept_error = "—" if risk["mean"] is None else pct(risk["mean"])
+        rows.append(
+            f"| {name} | {pct(stats['coverage']['mean'])} | {pct(positive['person']['coverage']['mean'])} "
+            f"| {overall['people_at_target']}/{stats['coverage']['contributors']} "
+            f"| {pct(stats['retention']['mean'])} | {kept_error} ({risk['contributors']}) |"
+        )
+
+    for key, label in (
+        ("ErrP visits", "Error, Iwane visit 2 → 3"),
+        ("P300 runs", "P300, Study A later runs"),
+        ("STEW, internal benchmark", "Task vs rest, STEW, new people (internal benchmark)"),
+    ):
+        split = d["sets"]["results"][key]["splits"]["primary"]["conformal"]
+        add(label, split["all"], split["presence"])
+    for key, label in (
+        ("p300", "P300, Study N visit 2 and changed electrodes"),
+        ("workload", "Difficult vs easy, MATB-II visit 2"),
+    ):
+        arm = d["visits"]["results"][key]["tables"]["conformal"]
+        add(label, arm["all"]["visit2"], arm["presence"]["visit2"])
+    return rows + [
+        "",
+        "The [three original streams](../../experiments/2026-12-21-ghost-conformal/README.md) "
+        "use the original probability maps without the labelled top-up. The [additional visits]"
+        "(../../experiments/2026-12-21-ghost-visit-coverage/README.md) use separate recordings and fits. "
+        "Task difficulty and task versus rest have different labels. A high average can hide "
+        "missed targets, especially for P300. These offline checks give no live guarantee. "
+        "See [how to read the sets](ghost-conformal-application.md) and "
+        "[confidence wording](../../docs/ghost-confidence.md).",
+        "",
+    ]
+
+
 def render(d: dict) -> str:
     rows = signals(d)
     rel = reliability(d)
@@ -338,6 +424,8 @@ def render(d: dict) -> str:
     a("- Non-commercial data give **internal benchmark** results only.")
     a("")
 
+    L.extend(topup_rows(d))
+    L.extend(coverage_rows(d))
     a("## Reliability curves")
     a("")
     a("Each detector's calibrated `p` on its primary test set is put in 10 equal-width bins. "
