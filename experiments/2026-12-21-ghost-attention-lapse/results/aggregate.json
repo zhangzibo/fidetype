@@ -1,0 +1,156 @@
+{
+  "provenance": {
+    "sources_sha256_lf": {
+      "experiments/2026-12-21-ghost-attention-lapse/prereg.md": "e74c422d8ecce6b8c8dfeecc6597119ad30e94bf4fcb4698b8b1358b1ec5ea8e",
+      "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+      "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+      "experiments/2026-12-21-ghost-attention-lapse/freeze.json": "063fd6d0e557482c9eb03b1ca418a239681c6649d5b4929bc598e803576fabfa",
+      "experiments/2026-12-21-ghost-attention-lapse/run.py": "513df967270a990e2a0ec9deec16c6f5633627a2fc7fbed696453e024a87da11",
+      "experiments/2026-12-21-ghost-attention-lapse/recordings.py": "ac761227ad3922679747e5becaeaa238cc693ee46495c6aadaa26fdabe887cc1",
+      "experiments/2026-12-21-ghost-attention-lapse/scoring.py": "0f764e1b124ea785b0653b32e1972ce044e28d08d7d4873c3e0bc36c7f83659a",
+      "src/fidetype/ghost/detectors/attention.py": "94e5b8316f4f4e30e2cf58184fc5a6061e5db6bc5e48c8840b775ff803a7b21d"
+    },
+    "manifest_sha256": "a049a35d58424735b5774fbf7023e193d6cde82425679960dcff51a515ee71b6",
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "data_gate": {
+    "recordings": 56,
+    "go": 40317,
+    "nogo": 5040,
+    "response_markers": 41187,
+    "probe_pairs": 840,
+    "outside_complete_windows": {
+      "tail": 56,
+      "history": 728,
+      "outcome": 0
+    },
+    "complete": 39533,
+    "before_quality": {
+      "anticipations": 0,
+      "multiple": 0,
+      "miss": 449,
+      "slow": 6356,
+      "timely": 32728
+    },
+    "excluded": {
+      "nonfinite": 0,
+      "constant_physical": 0,
+      "constant_bipolar": 0
+    },
+    "kept": 39533,
+    "retained_lapses": 6805,
+    "below_person_floor": 0,
+    "pass": true
+  },
+  "analysis": {
+    "rows": 39533,
+    "prevalence": 0.1721346722990919,
+    "eligible": 54,
+    "eligible_by_prefix": {
+      "P": 27,
+      "T": 27
+    },
+    "eligibility_pass": true,
+    "eye_pass": false,
+    "incremental_pass": false,
+    "status": "scored",
+    "brier_fit_prevalence": 0.1426615248251199,
+    "E": {
+      "brier": 0.14430484057935128,
+      "ece": 0.02304342289576665,
+      "reliability": [
+        {
+          "bin": 0,
+          "rows": 1014,
+          "mean_q": 0.09167001000162255,
+          "frequency": 0.1844181459566075
+        },
+        {
+          "bin": 2,
+          "rows": 6516,
+          "mean_q": 0.22390942710195938,
+          "frequency": 0.15577041129527316
+        },
+        {
+          "bin": 3,
+          "rows": 99,
+          "mean_q": 0.32867782743408047,
+          "frequency": 0.2222222222222222
+        }
+      ],
+      "bins_suppressed": true,
+      "abstention": 0.18655300634912605,
+      "sensitivity": 0.5244038748137109,
+      "specificity": 0.47263904441955956,
+      "mean_auc": 0.5038731943806204,
+      "ci95": [
+        0.49050453472485683,
+        0.5173468823286269
+      ],
+      "by_prefix": {
+        "P": 0.5012184737664311,
+        "T": 0.5065279149948096
+      },
+      "temporal_mean_auc": 0.4986210917442014,
+      "temporal_tail": 0.178
+    },
+    "E+S": {
+      "brier": 0.1447982860821866,
+      "ece": 0.025123726478679616,
+      "reliability": [
+        {
+          "bin": 0,
+          "rows": 713,
+          "mean_q": 0.05496602027227804,
+          "frequency": 0.14305750350631136
+        },
+        {
+          "bin": 2,
+          "rows": 4964,
+          "mean_q": 0.2292404416145653,
+          "frequency": 0.18916196615632555
+        },
+        {
+          "bin": 3,
+          "rows": 821,
+          "mean_q": 0.3362236922125342,
+          "frequency": 0.08647990255785627
+        },
+        {
+          "bin": 4,
+          "rows": 179,
+          "mean_q": 0.4361881263334801,
+          "frequency": 0.10614525139664804
+        }
+      ],
+      "bins_suppressed": true,
+      "abstention": 0.15791870083221612,
+      "sensitivity": 0.5029501162166995,
+      "specificity": 0.5651153554536592,
+      "mean_auc": 0.4975895318615301,
+      "ci95": [
+        0.48430246670897187,
+        0.5108602069730405
+      ],
+      "by_prefix": {
+        "P": 0.49637462767544027,
+        "T": 0.49880443604761987
+      },
+      "temporal_mean_auc": 0.4969270614885757,
+      "temporal_tail": 0.459
+    },
+    "gain": {
+      "mean": -0.00628366251909029,
+      "ci95": [
+        -0.0202674901960148,
+        0.007303690506413742
+      ],
+      "by_prefix": {
+        "P": -0.004843846090990829,
+        "T": -0.00772347894718975
+      }
+    }
+  }
+}
