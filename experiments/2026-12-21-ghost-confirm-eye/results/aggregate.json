@@ -1,0 +1,1304 @@
+{
+  "original_verdict": "invalid",
+  "amendment": 1,
+  "inventory": {
+    "empty": 1,
+    "short_single_reversal": 1,
+    "passing_clocks": 43,
+    "excluded_people": 2,
+    "included_people": 13,
+    "included_files": 39
+  },
+  "tracks": {
+    "gaze_only_dwell": {
+      "status": "assessable",
+      "groups": {
+        "news.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.188308,
+          "tail_seconds": 0,
+          "coverage": 0.8284995945512821,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 1,
+          "valid_armed_seconds": 1519.537955,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 74,
+              "fraction": 0.047435897435897434
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1108,
+              "fraction": 0.7102564102564103
+            },
+            "sequence": {
+              "count": 377,
+              "fraction": 0.24166666666666667
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0.46153846153846156,
+              "ci95": [
+                0,
+                1.3846153846153846
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.000641025641025641,
+              "ci95": [
+                0,
+                0.0019230769230769232
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 2.3691412170089556,
+              "ci95": [
+                0,
+                7.092107851798668
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "shopping.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.312751,
+          "tail_seconds": 0,
+          "coverage": 0.6764471375,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 1,
+          "valid_armed_seconds": 970.40747,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 36,
+              "fraction": 0.023076923076923078
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1035,
+              "fraction": 0.6634615384615384
+            },
+            "sequence": {
+              "count": 488,
+              "fraction": 0.3128205128205128
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0.46153846153846156,
+              "ci95": [
+                0,
+                1.3846153846153846
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.000641025641025641,
+              "ci95": [
+                0,
+                0.0019230769230769232
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 3.7097818301007104,
+              "ci95": [
+                0,
+                11.673411963917188
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "video.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 1293.428591,
+          "tail_seconds": 0,
+          "coverage": 0.796205871474359,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 6,
+          "valid_armed_seconds": 956.36542,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 52,
+              "fraction": 0.03333333333333333
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 929,
+              "fraction": 0.5955128205128205
+            },
+            "sequence": {
+              "count": 573,
+              "fraction": 0.36730769230769234
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 2.769230769230769,
+              "ci95": [
+                1.3846153846153846,
+                4.153846153846154
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.0038461538461538464,
+              "ci95": [
+                0.0019230769230769232,
+                0.0057692307692307696
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 22.585509208394424,
+              "ci95": [
+                10.136540368195407,
+                39.678901670920766
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "pooled": {
+          "attempts": 4680,
+          "scheduled_seconds": 23400,
+          "nominal_arm_seconds": 18720,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 0,
+          "coverage": 0.7670508678418804,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 8,
+          "valid_armed_seconds": 3446.310845,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 162,
+              "fraction": 0.03461538461538462
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3072,
+              "fraction": 0.6564102564102564
+            },
+            "sequence": {
+              "count": 1438,
+              "fraction": 0.3072649572649573
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 1.2307692307692308,
+              "ci95": [
+                0.6153846153846154,
+                2
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.0017094017094017094,
+              "ci95": [
+                0.0008547008547008547,
+                0.002777777777777778
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 8.356762142272746,
+              "ci95": [
+                4.069951681185473,
+                12.91733154640991
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "shifted": {
+          "attempts": 4641,
+          "scheduled_seconds": 23205,
+          "nominal_arm_seconds": 18564,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 97.5,
+          "coverage": 0.76819373055376,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 5,
+          "valid_armed_seconds": 3453.627993,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 159,
+              "fraction": 0.03425985778926956
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3007,
+              "fraction": 0.6479207067442362
+            },
+            "sequence": {
+              "count": 1470,
+              "fraction": 0.3167420814479638
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0.7756948933419522,
+              "ci95": [
+                0.15513897866839044,
+                1.5513897866839044
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.0010773540185304892,
+              "ci95": [
+                0.00021547080370609782,
+                0.0021547080370609784
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 5.211910500054834,
+              "ci95": [
+                1.1982473525167037,
+                9.03321055844685
+              ],
+              "interval": "percentile"
+            }
+          }
+        }
+      }
+    },
+    "gaze_only_return": {
+      "status": "assessable",
+      "groups": {
+        "news.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.188308,
+          "tail_seconds": 0,
+          "coverage": 0.8284995945512821,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 1531.971559,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 77,
+              "fraction": 0.04935897435897436
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1116,
+              "fraction": 0.7153846153846154
+            },
+            "sequence": {
+              "count": 367,
+              "fraction": 0.23525641025641025
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "shopping.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.312751,
+          "tail_seconds": 0,
+          "coverage": 0.6764471375,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 976.640988,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 37,
+              "fraction": 0.023717948717948717
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1038,
+              "fraction": 0.6653846153846154
+            },
+            "sequence": {
+              "count": 485,
+              "fraction": 0.3108974358974359
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "video.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 1293.428591,
+          "tail_seconds": 0,
+          "coverage": 0.796205871474359,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 971.582486,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 54,
+              "fraction": 0.03461538461538462
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 934,
+              "fraction": 0.5987179487179487
+            },
+            "sequence": {
+              "count": 572,
+              "fraction": 0.36666666666666664
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "pooled": {
+          "attempts": 4680,
+          "scheduled_seconds": 23400,
+          "nominal_arm_seconds": 18720,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 0,
+          "coverage": 0.7670508678418804,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 3480.195033,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 168,
+              "fraction": 0.035897435897435895
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3088,
+              "fraction": 0.6598290598290598
+            },
+            "sequence": {
+              "count": 1424,
+              "fraction": 0.30427350427350425
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "shifted": {
+          "attempts": 4641,
+          "scheduled_seconds": 23205,
+          "nominal_arm_seconds": 18564,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 97.5,
+          "coverage": 0.76819373055376,
+          "open_coverage": null,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 3481.445351,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 160,
+              "fraction": 0.034475328592975654
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3018,
+              "fraction": 0.6502908855850033
+            },
+            "sequence": {
+              "count": 1463,
+              "fraction": 0.3152337858220211
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        }
+      }
+    },
+    "dwell": {
+      "status": "assessable",
+      "groups": {
+        "news.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.188308,
+          "tail_seconds": 0,
+          "coverage": 0.8315525491987179,
+          "open_coverage": 0.8282298246794871,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 1,
+          "valid_armed_seconds": 1510.662722,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 74,
+              "fraction": 0.047435897435897434
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1109,
+              "fraction": 0.7108974358974359
+            },
+            "sequence": {
+              "count": 376,
+              "fraction": 0.24102564102564103
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0.46153846153846156,
+              "ci95": [
+                0,
+                1.3846153846153846
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.000641025641025641,
+              "ci95": [
+                0,
+                0.0019230769230769232
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 2.3830600620328273,
+              "ci95": [
+                0,
+                7.14673852932645
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "shopping.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.312751,
+          "tail_seconds": 0,
+          "coverage": 0.6769973703525641,
+          "open_coverage": 0.6755964253205128,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 1,
+          "valid_armed_seconds": 947.281897,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 36,
+              "fraction": 0.023076923076923078
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1048,
+              "fraction": 0.6717948717948717
+            },
+            "sequence": {
+              "count": 475,
+              "fraction": 0.30448717948717946
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0.46153846153846156,
+              "ci95": [
+                0,
+                1.3846153846153846
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.000641025641025641,
+              "ci95": [
+                0,
+                0.0019230769230769232
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 3.8003470892888815,
+              "ci95": [
+                0,
+                12.503297014988432
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "video.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 1293.428591,
+          "tail_seconds": 0,
+          "coverage": 0.8025615317307693,
+          "open_coverage": 0.7961658064102564,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 6,
+          "valid_armed_seconds": 956.36542,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 52,
+              "fraction": 0.03333333333333333
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 929,
+              "fraction": 0.5955128205128205
+            },
+            "sequence": {
+              "count": 573,
+              "fraction": 0.36730769230769234
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 2.769230769230769,
+              "ci95": [
+                1.3846153846153846,
+                4.153846153846154
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.0038461538461538464,
+              "ci95": [
+                0.0019230769230769232,
+                0.0057692307692307696
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 22.585509208394424,
+              "ci95": [
+                10.136540368195407,
+                39.678901670920766
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "pooled": {
+          "attempts": 4680,
+          "scheduled_seconds": 23400,
+          "nominal_arm_seconds": 18720,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 0,
+          "coverage": 0.7703704837606837,
+          "open_coverage": 0.7666640188034188,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 8,
+          "valid_armed_seconds": 3414.310039,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 162,
+              "fraction": 0.03461538461538462
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3086,
+              "fraction": 0.6594017094017094
+            },
+            "sequence": {
+              "count": 1424,
+              "fraction": 0.30427350427350425
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 1.2307692307692308,
+              "ci95": [
+                0.6153846153846154,
+                2
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.0017094017094017094,
+              "ci95": [
+                0.0008547008547008547,
+                0.002777777777777778
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 8.435086348641931,
+              "ci95": [
+                4.108336132537237,
+                13.055671871206021
+              ],
+              "interval": "percentile"
+            }
+          }
+        },
+        "shifted": {
+          "attempts": 4641,
+          "scheduled_seconds": 23205,
+          "nominal_arm_seconds": 18564,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 97.5,
+          "coverage": 0.7715439265783236,
+          "open_coverage": 0.7677942027580262,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 5,
+          "valid_armed_seconds": 3429.094073,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 157,
+              "fraction": 0.033828916181857356
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3024,
+              "fraction": 0.6515837104072398
+            },
+            "sequence": {
+              "count": 1455,
+              "fraction": 0.31351001939237233
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0.7756948933419522,
+              "ci95": [
+                0.15513897866839044,
+                1.5513897866839044
+              ],
+              "interval": "percentile"
+            },
+            "attempt": {
+              "estimate": 0.0010773540185304892,
+              "ci95": [
+                0.00021547080370609782,
+                0.0021547080370609784
+              ],
+              "interval": "percentile"
+            },
+            "valid_armed_hour": {
+              "estimate": 5.249199822696145,
+              "ci95": [
+                1.2059992197868117,
+                9.073771497713478
+              ],
+              "interval": "percentile"
+            }
+          }
+        }
+      }
+    },
+    "return": {
+      "status": "assessable",
+      "groups": {
+        "news.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.188308,
+          "tail_seconds": 0,
+          "coverage": 0.8315525491987179,
+          "open_coverage": 0.8282298246794871,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 1523.096326,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 77,
+              "fraction": 0.04935897435897436
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1117,
+              "fraction": 0.716025641025641
+            },
+            "sequence": {
+              "count": 366,
+              "fraction": 0.23461538461538461
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "shopping.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.312751,
+          "tail_seconds": 0,
+          "coverage": 0.6769973703525641,
+          "open_coverage": 0.6755964253205128,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 952.323703,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 37,
+              "fraction": 0.023717948717948717
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 1051,
+              "fraction": 0.6737179487179488
+            },
+            "sequence": {
+              "count": 472,
+              "fraction": 0.30256410256410254
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "video.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 1293.428591,
+          "tail_seconds": 0,
+          "coverage": 0.8025615317307693,
+          "open_coverage": 0.7961658064102564,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 971.582486,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 54,
+              "fraction": 0.03461538461538462
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 934,
+              "fraction": 0.5987179487179487
+            },
+            "sequence": {
+              "count": 572,
+              "fraction": 0.36666666666666664
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "pooled": {
+          "attempts": 4680,
+          "scheduled_seconds": 23400,
+          "nominal_arm_seconds": 18720,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 0,
+          "coverage": 0.7703704837606837,
+          "open_coverage": 0.7666640188034188,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 3447.002515,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 168,
+              "fraction": 0.035897435897435895
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3102,
+              "fraction": 0.6628205128205128
+            },
+            "sequence": {
+              "count": 1410,
+              "fraction": 0.30128205128205127
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        },
+        "shifted": {
+          "attempts": 4641,
+          "scheduled_seconds": 23205,
+          "nominal_arm_seconds": 18564,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 97.5,
+          "coverage": 0.7715439265783236,
+          "open_coverage": 0.7677942027580262,
+          "closure_gate": null,
+          "gate": true,
+          "matches": 0,
+          "valid_armed_seconds": 3456.769757,
+          "people_with_attempts": 13,
+          "people_with_exposure": 12,
+          "cancellations": {
+            "expiry": {
+              "count": 158,
+              "fraction": 0.03404438698556345
+            },
+            "external": {
+              "count": 0,
+              "fraction": 0
+            },
+            "gap": {
+              "count": 0,
+              "fraction": 0
+            },
+            "invalid": {
+              "count": 3033,
+              "fraction": 0.6535229476405947
+            },
+            "sequence": {
+              "count": 1450,
+              "fraction": 0.31243266537384184
+            }
+          },
+          "rates": {
+            "scheduled_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "attempt": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            },
+            "valid_armed_hour": {
+              "estimate": 0,
+              "ci95": null,
+              "interval": "zero_matches_uninformative"
+            }
+          }
+        }
+      }
+    },
+    "double_blink": {
+      "status": "withheld",
+      "groups": {
+        "news.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.188308,
+          "tail_seconds": 0,
+          "coverage": 0.8315525491987179,
+          "open_coverage": 0.8282298246794871,
+          "closure_gate": false,
+          "gate": false
+        },
+        "shopping.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 5.312751,
+          "tail_seconds": 0,
+          "coverage": 0.6769973703525641,
+          "open_coverage": 0.6755964253205128,
+          "closure_gate": false,
+          "gate": false
+        },
+        "video.tsv": {
+          "attempts": 1560,
+          "scheduled_seconds": 7800,
+          "nominal_arm_seconds": 6240,
+          "span_seconds": 7800,
+          "beyond_cap_seconds": 1293.428591,
+          "tail_seconds": 0,
+          "coverage": 0.8025615317307693,
+          "open_coverage": 0.7961658064102564,
+          "closure_gate": false,
+          "gate": false
+        },
+        "pooled": {
+          "attempts": 4680,
+          "scheduled_seconds": 23400,
+          "nominal_arm_seconds": 18720,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 0,
+          "coverage": 0.7703704837606837,
+          "open_coverage": 0.7666640188034188,
+          "closure_gate": false,
+          "gate": false
+        },
+        "shifted": {
+          "attempts": 4641,
+          "scheduled_seconds": 23205,
+          "nominal_arm_seconds": 18564,
+          "span_seconds": 23400,
+          "beyond_cap_seconds": 1303.92965,
+          "tail_seconds": 97.5,
+          "coverage": 0.7715439265783236,
+          "open_coverage": 0.7677942027580262,
+          "closure_gate": false,
+          "gate": false
+        }
+      }
+    }
+  },
+  "sources_sha256_lf": {
+    "experiments/2026-12-21-ghost-confirm-eye/amendment-1.json": "b693c19cd034575eda256d875c1e89a9ff15da70b898fc5fef47aad5275900fc",
+    "experiments/2026-12-21-ghost-confirm-eye/freeze.json": "20dc345d428395c0288422c723a06bfbeee02cf56829d2fa8b58a18d8a2237f7",
+    "experiments/2026-12-21-ghost-confirm-eye/run.py": "4ed124c2836cc17271a2a5cbf8b1fa06004bd5ea97937010407c558d186905d7",
+    "experiments/2026-12-21-ghost-confirm-eye/amendment-1.md": "b59e6ec3960e0d9e78102b5051d09cd6a63f711db4b2c51aeee34b26139e4d99",
+    "wiki/questions/ghost-confirm-gestures.md": "d302a27207f50653693f9dcbef97ba4f8af063f7b808e68aaf62df028b97d468",
+    "wiki/questions/ghost-confirm-eye-data.md": "c64e115ca1c1d92987986cbe4056b6f7b03f7b624480f0fb227b016106f6a7ff",
+    "experiments/2026-12-21-ghost-confirm-eye/prereg.md": "e58806889ce1878b6a733801f56cff91325694c4351ee77af118f9c1934a6aca",
+    "experiments/2026-12-21-ghost-confirm-eye/run_complete.py": "b419f3d67c2577172a264a7c336d5c8b4a7a6d7483ad5be7d8a8d9c18dd834c8",
+    "experiments/2026-12-21-ghost-confirm-eye/test_complete.py": "46fd26084f45943ef7b42cb2dc21c3de458739442bec554bde484a57ca1c8104",
+    "experiments/2026-12-21-ghost-confirm-eye/test_confirm_eye.py": "71b1edec176cd0e0cc7f86d0b0866dbefab1220e49e06a201d485bab10b90411"
+  },
+  "archive_md5": "1c844a5ec004d951baf85b62a4d9b719",
+  "python": "3.12.16",
+  "numpy": "2.5.4"
+}
