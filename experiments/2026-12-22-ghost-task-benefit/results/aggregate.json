@@ -1,0 +1,253 @@
+{
+  "provenance": {
+    "plan_commit": "4cb02e6d",
+    "freeze_sha256_lf": "6cb95338d09b6445e39744921dcd3ccee3b6657789a0815592d6c3eecdb9cad3",
+    "sources_sha256_lf": {
+      "run.py": "5e78ff2bed568b992c175885133aa7b6a36191a6c02b565ad6788f0387debce7",
+      "test_task_benefit.py": "d078ae153df2b56012a03e22206573201a9d0e3899a42a7cb5233b874844806c"
+    },
+    "manifest_sha256": "d0b3a014df4e3c9b82209612206a4fa076767298fb044535ed727e51a658fb82",
+    "checksum_list_sha256": "c6a9265571a918d995fab139265ed3670773fc929c5df019eb8fbf0b01bef279",
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "mne": "1.13.2",
+    "alignment_seed": 7301,
+    "bootstrap_seed": 7302
+  },
+  "disclosure_checked": {
+    "people": 6,
+    "inquiries": 600,
+    "ceiling_per_100": 90,
+    "budgets": {
+      "1": {
+        "arms": {
+          "Order": {
+            "attempts": 600,
+            "slots": 600,
+            "successes": 54,
+            "absent_misses": 60,
+            "present_misses": 486,
+            "success_per_100": {
+              "mean": 9,
+              "ci95": [
+                9,
+                9
+              ]
+            },
+            "present_hit_fraction": 0.1
+          },
+          "Fixed": null,
+          "Position": {
+            "attempts": 600,
+            "slots": 600,
+            "successes": 76,
+            "absent_misses": 60,
+            "present_misses": 464,
+            "success_per_100": {
+              "mean": 12.666666666666666,
+              "ci95": [
+                11,
+                14.166666666666666
+              ]
+            },
+            "present_hit_fraction": 0.14074074074074075
+          },
+          "Eye": null,
+          "EEG": {
+            "attempts": 600,
+            "slots": 600,
+            "successes": 205,
+            "absent_misses": 60,
+            "present_misses": 335,
+            "success_per_100": {
+              "mean": 34.166666666666664,
+              "ci95": [
+                24.833333333333332,
+                40.333333333333336
+              ]
+            },
+            "present_hit_fraction": 0.37962962962962965
+          },
+          "Combined": null
+        },
+        "differences_pp": {
+          "Combined - Order": null,
+          "Combined - Fixed": null,
+          "Combined - Position": null,
+          "Combined - Eye": null,
+          "Combined - EEG": null,
+          "Eye - Fixed": null,
+          "EEG - Fixed": null
+        },
+        "chance_per_100": 8.999999999999998
+      },
+      "2": {
+        "arms": {
+          "Order": {
+            "attempts": 600,
+            "slots": 1200,
+            "successes": 108,
+            "absent_misses": 60,
+            "present_misses": 432,
+            "success_per_100": {
+              "mean": 18,
+              "ci95": [
+                18,
+                18
+              ]
+            },
+            "present_hit_fraction": 0.2
+          },
+          "Fixed": {
+            "attempts": 600,
+            "slots": 1200,
+            "successes": 26,
+            "absent_misses": 60,
+            "present_misses": 514,
+            "success_per_100": {
+              "mean": 4.333333333333333,
+              "ci95": [
+                2.8333333333333335,
+                5.5
+              ]
+            },
+            "present_hit_fraction": 0.04814814814814815
+          },
+          "Position": {
+            "attempts": 600,
+            "slots": 1200,
+            "successes": 149,
+            "absent_misses": 60,
+            "present_misses": 391,
+            "success_per_100": {
+              "mean": 24.833333333333332,
+              "ci95": [
+                23.833333333333332,
+                25.833333333333332
+              ]
+            },
+            "present_hit_fraction": 0.2759259259259259
+          },
+          "Eye": null,
+          "EEG": {
+            "attempts": 600,
+            "slots": 1200,
+            "successes": 290,
+            "absent_misses": 60,
+            "present_misses": 250,
+            "success_per_100": {
+              "mean": 48.333333333333336,
+              "ci95": [
+                36.833333333333336,
+                55.333333333333336
+              ]
+            },
+            "present_hit_fraction": 0.5370370370370371
+          },
+          "Combined": null
+        },
+        "differences_pp": {
+          "Combined - Order": null,
+          "Combined - Fixed": null,
+          "Combined - Position": null,
+          "Combined - Eye": null,
+          "Combined - EEG": null,
+          "Eye - Fixed": null,
+          "EEG - Fixed": {
+            "mean": 44,
+            "ci95": [
+              33.833333333333336,
+              50.5
+            ]
+          }
+        },
+        "chance_per_100": 17.999999999999996
+      },
+      "3": {
+        "arms": {
+          "Order": {
+            "attempts": 600,
+            "slots": 1800,
+            "successes": 162,
+            "absent_misses": 60,
+            "present_misses": 378,
+            "success_per_100": {
+              "mean": 27,
+              "ci95": [
+                27,
+                27
+              ]
+            },
+            "present_hit_fraction": 0.3
+          },
+          "Fixed": {
+            "attempts": 600,
+            "slots": 1800,
+            "successes": 53,
+            "absent_misses": 60,
+            "present_misses": 487,
+            "success_per_100": {
+              "mean": 8.833333333333334,
+              "ci95": [
+                7.333333333333333,
+                10.166666666666666
+              ]
+            },
+            "present_hit_fraction": 0.09814814814814815
+          },
+          "Position": {
+            "attempts": 600,
+            "slots": 1800,
+            "successes": 205,
+            "absent_misses": 60,
+            "present_misses": 335,
+            "success_per_100": {
+              "mean": 34.166666666666664,
+              "ci95": [
+                33,
+                35.5
+              ]
+            },
+            "present_hit_fraction": 0.37962962962962965
+          },
+          "Eye": null,
+          "EEG": {
+            "attempts": 600,
+            "slots": 1800,
+            "successes": 356,
+            "absent_misses": 60,
+            "present_misses": 184,
+            "success_per_100": {
+              "mean": 59.333333333333336,
+              "ci95": [
+                47.5,
+                66.5
+              ]
+            },
+            "present_hit_fraction": 0.6592592592592592
+          },
+          "Combined": null
+        },
+        "differences_pp": {
+          "Combined - Order": null,
+          "Combined - Fixed": null,
+          "Combined - Position": null,
+          "Combined - Eye": null,
+          "Combined - EEG": null,
+          "Eye - Fixed": null,
+          "EEG - Fixed": {
+            "mean": 50.5,
+            "ci95": [
+              39.666666666666664,
+              57.666666666666664
+            ]
+          }
+        },
+        "chance_per_100": 27
+      }
+    },
+    "alignment": null,
+    "verdict": null
+  }
+}
