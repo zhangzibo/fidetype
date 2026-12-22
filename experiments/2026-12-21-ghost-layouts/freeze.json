@@ -1,0 +1,120 @@
+{
+  "frozen": "2026-12-21",
+  "source_revision": "1f31d12831599ef4dbf953fbdbc56a28395dd5ea",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-layouts/prereg.md": "7b0301a591f93a0fe4645c043d38ae51731273cd89b8ae3f7b2007ffce1c94bb",
+    "experiments/2026-12-19-ghost-datasets/provenance.json": "874934c6ea34390729298264ba3b2c572eac8c034923461ebcdafbf5df8348eb",
+    "experiments/2026-12-19-ghost-errp/prereg.md": "4b4d3be377c6cec8cbcdb964faddc7bef677dd5d23240da95cc0f402831cec69",
+    "experiments/2026-12-19-ghost-errp/run.py": "db121bee87b3387633f1c627b580255c0931b5bf4076a5cad20691049ba7f2d4",
+    "experiments/2026-12-19-ghost-p300/prereg.md": "292e56c7cff008affdb6cb0789f0046dba63fa6ac7e1550f0154a6a46a4d8b93",
+    "experiments/2026-12-21-ghost-confirm-p300/run.py": "1472877e5727913f17400f7ea2d9d46e0ed5820673f903d8e0e7967d85490604",
+    "src/fidetype/adapters/bigp3bci.py": "a7d29fb69473f295d38d2428afb59c34cf5019d0d2614560069b7c256e26a394",
+    "src/fidetype/adapters/edf.py": "519f219a1ad81161ee6798696fa50bf9846e7f2339a84059f16fd5a52d28c731",
+    "src/fidetype/benchmark/hub/manifests/bigp3bci-physionet-1.0.0-study-a-rc.json": "495ebdfa92b3b7d770a0d80487fcac15b942ac28e9c5d1fe074bf349d3d09b29",
+    "wiki/entities/bigp3bci-dataset.md": "182d23ddfeec7fea1f8305f51c71b1185b42ab56f083b3629ddb1ea6e2381c81"
+  },
+  "sources": {
+    "errp": {
+      "task": 0,
+      "label": "internal benchmark",
+      "licence": "CC BY-NC-ND 4.0",
+      "raw": "raw/bnci-013-2015",
+      "inventory": "experiments/2026-12-19-ghost-datasets/provenance.json",
+      "selection": "datasets[2].checksums.files, MAT entries only",
+      "files": 12,
+      "people": 6,
+      "native_hz": 512,
+      "recorded_sites": 64
+    },
+    "p300": {
+      "task": 1,
+      "licence": "CC BY 4.0",
+      "raw": "raw/bigp3bci",
+      "inventory": "src/fidetype/benchmark/hub/manifests/bigp3bci-physionet-1.0.0-study-a-rc.json",
+      "selection": "files, all Study A RC entries",
+      "files": 130,
+      "people": 13,
+      "native_hz": 256,
+      "recorded_sites": 32
+    }
+  },
+  "sites": [
+    "F3",
+    "Fz",
+    "F4",
+    "T7",
+    "C3",
+    "Cz",
+    "C4",
+    "T8",
+    "CP3",
+    "CP4",
+    "P3",
+    "Pz",
+    "P4",
+    "PO7",
+    "PO8",
+    "Oz",
+    "FP1",
+    "FP2",
+    "F7",
+    "F8",
+    "FC5",
+    "FC1",
+    "FC2",
+    "FC6",
+    "CPz",
+    "P7",
+    "P5",
+    "PO3",
+    "POz",
+    "PO4",
+    "O1",
+    "O2"
+  ],
+  "subsets_per_task": {
+    "2": 496,
+    "4": 35960,
+    "8": 10518300
+  },
+  "screen_rows_per_person_per_class": 16,
+  "simulation": {
+    "rates_hz": [
+      "native",
+      200,
+      128
+    ],
+    "added_noise_uv_rms": [
+      0,
+      5
+    ],
+    "noisy_replicates": 3
+  },
+  "seeds": {
+    "screen": 511,
+    "controls": 512,
+    "noise": 513,
+    "bootstrap": 514,
+    "nested_errp": 515
+  },
+  "supplemental_errp": {
+    "screen": 2,
+    "label": "internal benchmark",
+    "recorded_sites": 64,
+    "order": "sites, then FCz C1 C2, then all other EEG names sorted by uppercase ASCII",
+    "subsets": {
+      "2": 2016,
+      "4": 635376,
+      "8": 4426165368
+    },
+    "nested_rows_per_person_per_class": 4,
+    "auc_denominator": 192,
+    "score_type": "uint8"
+  },
+  "rank_index": {
+    "primary_score_type": "uint16_le",
+    "minimum_unsigned_index_bits": 64,
+    "max_scores_per_chunk": 16777216,
+    "order": "lexicographic"
+  }
+}
