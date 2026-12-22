@@ -1,0 +1,28 @@
+{
+  "frozen": "2026-12-21",
+  "scope": "G3.2.1 design only. The loader and detector are separate work.",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-attention-lapse/prereg.md": "e74c422d8ecce6b8c8dfeecc6597119ad30e94bf4fcb4698b8b1358b1ec5ea8e",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b"
+  },
+  "data": {
+    "doi": "10.5281/zenodo.17314289",
+    "license": "CC BY 4.0",
+    "archive": "ATTLAPSE_SART_EEG.zip",
+    "archive_bytes": 41396488502,
+    "archive_md5": "a2e71685634d283bbb737e81aab91653",
+    "root": "<bci-data>/raw/attlapse/extracted/BIDS",
+    "suffixes": [
+      "_eeg.bdf",
+      "_channels.tsv",
+      "_events.tsv",
+      "_eeg.json"
+    ],
+    "file_count": 224,
+    "total_bytes": 63747409688,
+    "manifest_sha256": "a049a35d58424735b5774fbf7023e193d6cde82425679960dcff51a515ee71b6",
+    "manifest_format": "Select regular files recursively by exact case-sensitive suffix. Sort POSIX relative paths from the BIDS root in Unicode code point order. For each, concatenate the lowercase SHA-256 hex digest of the original bytes, two ASCII spaces, the relative path and LF. SHA-256 the concatenated UTF-8 bytes with no BOM, including the final LF.",
+    "checked": "All 224 sizes and CRC32 values matched the corresponding BIDS/ archive entries at registration. Both EEG data and metadata hashes use original bytes."
+  }
+}
