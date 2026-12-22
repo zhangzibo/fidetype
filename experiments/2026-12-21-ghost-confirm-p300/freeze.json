@@ -1,0 +1,28 @@
+{
+  "frozen": "2026-12-21",
+  "scope": "Offline proposed-cell matching on Study A RC. Design only.",
+  "source_revision": "8d2c34f1775ed6697c20195567b4e43c71c4e1c4",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-confirm-p300/prereg.md": "abb81c411048e901719611ef0bb0142bf08e4d8dfae27af2fca8d9085149ce99",
+    "experiments/2026-12-19-ghost-p300/prereg.md": "292e56c7cff008affdb6cb0789f0046dba63fa6ac7e1550f0154a6a46a4d8b93",
+    "experiments/2026-12-19-ghost-p300/freeze.json": "b428b8662048f1900b2d68d8405faf66886e5e4447d96b5151ae84032c0f6bd6",
+    "experiments/2026-12-19-ghost-p300/run.py": "db222ad6a049d243b5db3ae25cb2831851a5093873358b14288989cc4b495fb0",
+    "experiments/2026-12-19-ghost-p300/results/aggregate.json": "0318c83397e79c57695da6883ff794b4d62b00fea8f222465f039c427be557ae",
+    "src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+    "src/fidetype/adapters/bigp3bci.py": "a7d29fb69473f295d38d2428afb59c34cf5019d0d2614560069b7c256e26a394",
+    "src/fidetype/adapters/edf.py": "519f219a1ad81161ee6798696fa50bf9846e7f2339a84059f16fd5a52d28c731",
+    "src/fidetype/benchmark/hub/manifests/bigp3bci-physionet-1.0.0-study-a-rc.json": "495ebdfa92b3b7d770a0d80487fcac15b942ac28e9c5d1fe074bf349d3d09b29"
+  },
+  "data": {
+    "doi": "10.13026/0byy-ry86",
+    "version": "1.0.0",
+    "license": "CC BY 4.0",
+    "study": "A",
+    "paradigm": "RC",
+    "manifest": "src/fidetype/benchmark/hub/manifests/bigp3bci-physionet-1.0.0-study-a-rc.json",
+    "file_count": 130,
+    "participants": 13,
+    "verification": "Match files[].name under the local bigP3BCI root to files[].sha256 on original EDF bytes. Normalize CRLF to LF only for the repository pins above."
+  }
+}
