@@ -1,0 +1,45 @@
+{
+  "frozen": "2026-12-21",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-confirm-emg/prereg.md": "6bf05a11ee1f759f4103e52e45937b74473ebe1b0b51f57db70336bb2b11a64f"
+  },
+  "root": "<bci-data>/raw/g4-emg-transfer",
+  "integrity": "SHA-256 of unmodified ZIP bytes, unique paths and all member CRCs. Entry counts include directories.",
+  "archives": {
+    "uci481.zip": {
+      "title": "EMG Data for Gestures",
+      "doi": "10.24432/C5ZP5C",
+      "licence": "CC BY 4.0",
+      "record": "https://archive.ics.uci.edu/dataset/481/emg+data+for+gestures",
+      "url": "https://archive.ics.uci.edu/static/public/481/emg+data+for+gestures.zip",
+      "bytes": 17699840,
+      "sha256": "e82247b6478e5a1c5ad621c1f2cc1bb878547c51f01f4e6226abb2a4819ce4ee",
+      "digest_source": "Local SHA-256 of the official archive. No publisher SHA-256 verified.",
+      "entries": 110,
+      "files": 73,
+      "recordings": 72,
+      "pattern": "EMG_data_for_gestures-master/*/[12]_raw_data_*.txt",
+      "header": "time\tchannel1\tchannel2\tchannel3\tchannel4\tchannel5\tchannel6\tchannel7\tchannel8\tclass"
+    },
+    "physical-action-v2.zip": {
+      "title": "Physical Action Dataset",
+      "version": 2,
+      "doi": "10.17632/bcv9vsxkyc.2",
+      "licence": "CC BY 4.0",
+      "record": "https://data.mendeley.com/datasets/bcv9vsxkyc/2",
+      "metadata": "https://data.mendeley.com/public-api/datasets/bcv9vsxkyc/files?folder_id=root&version=2",
+      "file_id": "8b50ad59-254c-4316-81a7-7d52545e2d16",
+      "original_filename": "Dataset.zip",
+      "bytes": 5254766,
+      "sha256": "16fdf5775141c9090c4106cdf0644e147265d9b339f79fe2e173de290801dcc6",
+      "digest_source": "Matched content_details.sha256_hash for the individual file from the v2 public listing.",
+      "entries": 98,
+      "files": 81,
+      "recordings": 16,
+      "pattern": "Dataset/subject_*/file_*/emg-*.csv",
+      "header": "TimeStamp,emg1,emg2,emg3,emg4,emg5,emg6,emg7,emg8",
+      "mapping": "Dataset/subject_details.xlsx",
+      "mapping_headers": {"J2": "Folder Name", "K2": "Action"}
+    }
+  }
+}
