@@ -1,0 +1,78 @@
+{
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-visit-coverage/prereg.md": "16d4ae97635c0384e3f3d309331a827c571b757e9f3b41d51bfcd745ac620452",
+    "experiments/2026-12-21-ghost-dry-wet/freeze.json": "f7e2d801255caf880f3cfbe405362c5d99b9f8b0512ecab76ec4ffa874011b45",
+    "experiments/2026-12-21-ghost-conformal/freeze.json": "7e7205a7ec62d7c22a3eca37408819004b28b230a749391b94c595989be9f0e1",
+    "src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5",
+    "src/fidetype/ghost/detectors/workload.py": "6913c99279a5ee3a5b48beacf3ad96e7a3466dcbd83f9663d3b7e2942a559a45",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/detectors/_baseline.py": "3a965a0bf3d759faf840f36a9497357827e7c2446e7e3f509588b0c732317a2e",
+    "src/fidetype/trust/conformal.py": "4868e2b70a40e3c13a6ece12339fd511d718709fa734e66b6ca7c02b36290ede",
+    "experiments/2026-12-21-ghost-dry-wet/run.py": "9af41c6ba02af2c15938587467a4a4fefcf461091f29f0a9bac560b7f2f0fd84",
+    "experiments/2026-12-21-ghost-conformal/conformal_replay.py": "138323b2868107d2a5971175dcdb5e6776077d022e75b9586e4fdef6fffd615d"
+  },
+  "matb_release": "https://doi.org/10.5281/zenodo.5055046",
+  "archive_order": "ascending two-digit archive number, 1 through 15",
+  "archives": [
+    {
+      "bytes": 181032275,
+      "md5": "e54f3873a07500a8649cab1f567656cb"
+    },
+    {
+      "bytes": 181083091,
+      "md5": "b1906fa43d1483c69ba02cc0341a41d9"
+    },
+    {
+      "bytes": 181262858,
+      "md5": "f09382e996bfe59e1d2d7bf9c6bfc33f"
+    },
+    {
+      "bytes": 181024179,
+      "md5": "cededfbc3cbf00b7eb5d09b53441e62a"
+    },
+    {
+      "bytes": 180254624,
+      "md5": "05ea67a33520bbcf1745ff56e677b0c4"
+    },
+    {
+      "bytes": 181039834,
+      "md5": "50d16798d14c1c698b4dd4f9b526d4b3"
+    },
+    {
+      "bytes": 180297451,
+      "md5": "e1bd1931965c3117c000e3ea91579258"
+    },
+    {
+      "bytes": 181048090,
+      "md5": "281ecf30e5139046d37e6045e0cfda26"
+    },
+    {
+      "bytes": 180610915,
+      "md5": "6ebeeb5fe0a7f4033cc60135f1e3f901"
+    },
+    {
+      "bytes": 180648957,
+      "md5": "0a5fad9f7c2fdc1e169128d4f548eaed"
+    },
+    {
+      "bytes": 181786771,
+      "md5": "3f266e6d8f1e61bb3dd9005a74123c08"
+    },
+    {
+      "bytes": 181705302,
+      "md5": "c4f9a83bd2dc8fd9ca189821d14e5b72"
+    },
+    {
+      "bytes": 180788156,
+      "md5": "779744d692c1ae34f1ff42328a197d64"
+    },
+    {
+      "bytes": 180954834,
+      "md5": "db2309ced29fbe6a285a6355d6747361"
+    },
+    {
+      "bytes": 181677980,
+      "md5": "c6894fdc339c8d31f22d02237b14404d"
+    }
+  ]
+}
