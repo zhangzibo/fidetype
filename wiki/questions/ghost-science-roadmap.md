@@ -91,7 +91,7 @@ Question: how does the layer know an update made things worse?
 - **G2.2.2** Prereg: detector for later-remembered vs forgotten, with eye and muscle artefact-only controls (as in C5). Done: prereg. `done` ([prereg](../../experiments/2026-12-21-ghost-mattered/prereg.md), frozen 2026-12-21)
 - **G2.2.3** Implement `detectors/mattered.py` and run. Done: results page, calibrated or a clear FAIL. `done` ([results](ghost-mattered-results.md): FAIL, EEG gain +0.017 < 0.02; A+E detector AUC 0.58, ECE 0.054)
 - **G2.2.4** Conditional test of the EEG gain over artefacts and over simple behaviour (dwell time, reaction time). Done: results page. `todo`
-- **G2.2.5** Online baseline: how many unlabelled epochs, and which, does the mattered detector need? Prereg first. `todo`
+- **G2.2.5** Online baseline: how many unlabelled epochs, and which, does the mattered detector need? `doing` 2026-12-21. Codex temporary handoff for this task only. [Frozen design](../../experiments/2026-12-21-ghost-mattered-online/prereg.md). Keep the existing detector and earlier study unchanged.
 
 ### G2.3 Usefulness for memory
 - **G2.3.1** Simulate the recall test (C8 protocol) with the detector's scores on public data: does ranking by "mattered" find remembered items better than chance and better than dwell time? Done: results page. `todo`

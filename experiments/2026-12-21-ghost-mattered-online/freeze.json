@@ -1,0 +1,12 @@
+{
+  "frozen": "2026-12-21",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-mattered-online/prereg.md": "9044d54c50dfdf26f2ee63242d713fbdd01d8e55378f557ba5e16f2dc0192d0e",
+    "experiments/2026-12-21-ghost-mattered/run.py": "094edd09ee48374e34f7e9f6d568cd5624a908093a1e7d39a95d825cf01ba7ca",
+    "experiments/2026-12-21-ghost-mattered/prereg.md": "ab129b1f1d166f3fd0aa855b5298c99f8583339e5faf0b620b5661c31c0b09da",
+    "experiments/2026-12-21-ghost-mattered/freeze.json": "015fdb0f396113c9d3b897ba1bce2ccc5abb20714d9257d9f2b194193151707d",
+    "src/fidetype/ghost/detectors/mattered.py": "b0b6ba9db1cf1e6a88a9fa7e375d5c296bc55c70c385864798178140f8a5769d",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/detectors/_baseline.py": "3a965a0bf3d759faf840f36a9497357827e7c2446e7e3f509588b0c732317a2e"
+  }
+}
