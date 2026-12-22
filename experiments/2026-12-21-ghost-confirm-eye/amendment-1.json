@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-21",
+  "original_commit": "6bfe45982c1a52b1d6e1595decc28e95fb7fa7ee",
+  "original_verdict": "invalid",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-confirm-eye/freeze.json": "20dc345d428395c0288422c723a06bfbeee02cf56829d2fa8b58a18d8a2237f7",
+    "experiments/2026-12-21-ghost-confirm-eye/run.py": "4ed124c2836cc17271a2a5cbf8b1fa06004bd5ea97937010407c558d186905d7",
+    "experiments/2026-12-21-ghost-confirm-eye/amendment-1.md": "b59e6ec3960e0d9e78102b5051d09cd6a63f711db4b2c51aeee34b26139e4d99"
+  },
+  "inventory": {
+    "empty": 1,
+    "short_single_reversal": 1,
+    "passing_clocks": 43,
+    "excluded_people": 2,
+    "included_people": 13,
+    "included_files": 39
+  },
+  "paired_bootstrap": {"seed": 413, "draws": 10000, "people": 13}
+}
