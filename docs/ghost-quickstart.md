@@ -71,6 +71,9 @@ confirmation and irreversible actions are blocked.
 
 ## Privacy and limits
 
+See [how to read a ghost score](ghost-confidence.md) for the limits of each
+signal and what to show when a detector abstains.
+
 The [work log](../apps/ghost-worklog/README.md) starts locked with signals
 off. Enable signals individually. The default is local, encrypted storage
 of derived events, with no raw video or telemetry. Use **Delete all** to
