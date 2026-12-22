@@ -1,0 +1,544 @@
+{
+  "provenance": {
+    "freeze_sha256_lf": "dfc7dd060c5d6e683d26e1c58c55d91f172898335b2f9a2f062b1d19f893ab58",
+    "sources_sha256_lf": {
+      "run.py": "a8fc55d8bcf1af46a5be3d391ed270d200007159402ab082e2953d0e214b4581",
+      "shift_inputs.py": "a5e51a759e890c5c6a44d54bab3354c8b654d6b118c16704022ba9648aec3e67",
+      "shift_stats.py": "9d9626f8181530253c00475edd1dd459d75b5351d15788bc04d4bee6442ac695",
+      "regenerate.py": "856f5bba3be2e6faf92d574dbda1c37d36b6da543b462410de687801f97b0e7d"
+    },
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "reference": {
+    "seed": 20261221,
+    "draws": 999,
+    "levels": [
+      "map_shape",
+      "person_or_unresolved",
+      "session",
+      "bernoulli"
+    ]
+  },
+  "arms": {
+    "BNCI 013-2015 LOSO M1_beta (internal benchmark)": {
+      "status": "scored",
+      "rows": 6437,
+      "people": 6,
+      "visits_per_person": 2,
+      "prevalence": 0.20537517477085598,
+      "mean_p": 0.22912047535036376,
+      "abstention": 0.17694578219667548,
+      "signed_bias_pp": -2.3745300579507767,
+      "brier": null,
+      "ece_pp": 4.36235823752121,
+      "terms_pp2": {
+        "offset": {
+          "value": 5.638392996111719,
+          "bernoulli": {
+            "mean": 0.2092139442052063,
+            "range95": [
+              0.000320008117017945,
+              1.0464651077450793
+            ],
+            "excess": 5.429179051906512,
+            "upper_tail": 0.001
+          }
+        },
+        "person": {
+          "cells": 51,
+          "supported_fraction": 1.0,
+          "value": 140.43591120044272,
+          "matched": {
+            "mean": 11.887096985373514,
+            "range95": [
+              7.110456354782148,
+              17.598195105519586
+            ],
+            "excess": 128.5488142150692,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 11.533480792721582,
+            "range95": [
+              7.020975965359491,
+              16.65948416528985
+            ],
+            "excess": 128.90243040772114,
+            "upper_tail": 0.001
+          }
+        },
+        "session": {
+          "status": "suppressed",
+          "cells": null,
+          "supported_fraction": null,
+          "value": null
+        },
+        "unresolved": null,
+        "map_shape": {
+          "cells": 10,
+          "supported_fraction": 1.0,
+          "value": 46.75025251696346,
+          "matched": {
+            "mean": 2.0887027873573065,
+            "range95": [
+              0.6143753748370028,
+              4.483488594072411
+            ],
+            "excess": 44.66154972960615,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 2.456141976634632,
+            "range95": [
+              0.6580313873859481,
+              5.271191981109182
+            ],
+            "excess": 44.29411054032882,
+            "upper_tail": 0.001
+          }
+        }
+      },
+      "total_pp2": null
+    },
+    "bigP3BCI A RC within_full": {
+      "status": "scored",
+      "rows": 55692,
+      "people": 13,
+      "visits_per_person": 1,
+      "prevalence": 0.11764705882352941,
+      "mean_p": 0.1194634954161952,
+      "abstention": 0.3608417726064785,
+      "signed_bias_pp": -0.18164365926657897,
+      "brier": 0.07520043678061662,
+      "ece_pp": 1.6437651275497482,
+      "terms_pp2": {
+        "offset": {
+          "value": 0.032994418951753035,
+          "bernoulli": {
+            "mean": 0.015595963643679031,
+            "range95": [
+              1.5056310642833237e-05,
+              0.0753646712778662
+            ],
+            "excess": 0.017398455308074004,
+            "upper_tail": 0.149
+          }
+        },
+        "person": null,
+        "session": null,
+        "unresolved": {
+          "cells": 126,
+          "supported_fraction": 1.0,
+          "value": 14.274033315961395,
+          "matched": {
+            "mean": 3.293537229347348,
+            "range95": [
+              2.439685365277091,
+              4.3072217028549655
+            ],
+            "excess": 10.980496086614046,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 3.52467069744389,
+            "range95": [
+              2.607683881713369,
+              4.60468303350053
+            ],
+            "excess": 10.749362618517505,
+            "upper_tail": 0.001
+          }
+        },
+        "map_shape": {
+          "cells": 10,
+          "supported_fraction": 1.0,
+          "value": 5.866592912972668,
+          "matched": {
+            "mean": 0.12245655359842143,
+            "range95": [
+              0.03577279133572395,
+              0.25136563993471106
+            ],
+            "excess": 5.744136359374247,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 0.2811320230471584,
+            "range95": [
+              0.07895322540996598,
+              0.5988877555460926
+            ],
+            "excess": 5.58546088992551,
+            "upper_tail": 0.001
+          }
+        }
+      },
+      "total_pp2": 20.173620647885816
+    },
+    "Toronto real": {
+      "status": "scored",
+      "rows": 40561,
+      "people": 19,
+      "visits_per_person": 2,
+      "prevalence": 0.24883508789231035,
+      "mean_p": 0.2422503299995309,
+      "abstention": 0.9739158304775524,
+      "signed_bias_pp": 0.6584757892779481,
+      "brier": 0.17231423190888076,
+      "ece_pp": 1.1896009728550119,
+      "terms_pp2": {
+        "offset": {
+          "value": 0.4335903650652168,
+          "bernoulli": {
+            "mean": 0.03698321408540755,
+            "range95": [
+              5.167125806945509e-05,
+              0.19504784311908568
+            ],
+            "excess": 0.39660715097980925,
+            "upper_tail": 0.001
+          }
+        },
+        "person": {
+          "cells": 151,
+          "supported_fraction": 1.0,
+          "value": 61.32758762061318,
+          "matched": {
+            "mean": 6.963625081760985,
+            "range95": [
+              5.3043971183979295,
+              8.604583382881545
+            ],
+            "excess": 54.36396253885219,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 6.3737024298157525,
+            "range95": [
+              4.940405646346717,
+              8.035389603498906
+            ],
+            "excess": 54.95388519079743,
+            "upper_tail": 0.001
+          }
+        },
+        "session": {
+          "cells": 281,
+          "supported_fraction": 0.998126278937896,
+          "value": 20.781917435386646,
+          "matched": {
+            "mean": 5.7597457130662635,
+            "range95": [
+              4.38878523274366,
+              7.118281307252365
+            ],
+            "excess": 15.022171722320383,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 6.061321818113824,
+            "range95": [
+              4.6478283995542125,
+              7.605503382935016
+            ],
+            "excess": 14.72059561727282,
+            "upper_tail": 0.001
+          }
+        },
+        "unresolved": null,
+        "map_shape": {
+          "cells": 10,
+          "supported_fraction": 1.0,
+          "value": 4.811989508501292,
+          "matched": {
+            "mean": 0.372028287443101,
+            "range95": [
+              0.11384005329128559,
+              0.7518596600095643
+            ],
+            "excess": 4.439961221058192,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 0.3833638120323293,
+            "range95": [
+              0.11150767329359051,
+              0.831451906352991
+            ],
+            "excess": 4.428625696468963,
+            "upper_tail": 0.001
+          }
+        }
+      },
+      "total_pp2": 87.35508492956633
+    },
+    "STEW AE (internal benchmark)": {
+      "status": "scored",
+      "rows": 3552,
+      "people": 48,
+      "visits_per_person": 1,
+      "prevalence": 0.5,
+      "mean_p": 0.4997233728421378,
+      "abstention": 0.19707207207207209,
+      "signed_bias_pp": 0.027662715786215455,
+      "brier": 0.15393035341857222,
+      "ece_pp": 4.13685898478578,
+      "terms_pp2": {
+        "offset": {
+          "value": 0.0007652258446689338,
+          "bernoulli": {
+            "mean": 0.43352237107369274,
+            "range95": [
+              0.000765225844668924,
+              2.141754763050336
+            ],
+            "excess": -0.4327571452290238,
+            "upper_tail": 0.972
+          }
+        },
+        "person": null,
+        "session": null,
+        "unresolved": {
+          "cells": 439,
+          "supported_fraction": 1.0,
+          "value": 560.065039397845,
+          "matched": {
+            "mean": 203.4986559520264,
+            "range95": [
+              178.03056518986867,
+              231.66267824313704
+            ],
+            "excess": 356.5663834458186,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 208.3775403991989,
+            "range95": [
+              180.90825882892565,
+              239.22581742783152
+            ],
+            "excess": 351.6874989986461,
+            "upper_tail": 0.001
+          }
+        },
+        "map_shape": {
+          "cells": 10,
+          "supported_fraction": 1.0,
+          "value": 24.04853202522699,
+          "matched": {
+            "mean": 3.896090970094623,
+            "range95": [
+              1.149649911532768,
+              8.3605387998265
+            ],
+            "excess": 20.152441055132368,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 4.276319071192393,
+            "range95": [
+              1.0446743197189543,
+              9.823399944904834
+            ],
+            "excess": 19.772212954034597,
+            "upper_tail": 0.001
+          }
+        }
+      },
+      "total_pp2": 584.1143366489167
+    },
+    "ds009147 fixed60": {
+      "status": "scored",
+      "rows": 1458,
+      "people": 38,
+      "visits_per_person": 1,
+      "prevalence": 0.39026063100137176,
+      "mean_p": 0.38981575313821815,
+      "abstention": 0.21262002743484226,
+      "signed_bias_pp": 0.04448778631536192,
+      "brier": null,
+      "ece_pp": 9.427288724406624,
+      "terms_pp2": {
+        "offset": {
+          "value": 0.0019791631312413033,
+          "bernoulli": {
+            "mean": 1.614037884511786,
+            "range95": [
+              0.0005807771911465895,
+              7.665182137596313
+            ],
+            "excess": -1.6120587213805446,
+            "upper_tail": 0.965
+          }
+        },
+        "person": null,
+        "session": null,
+        "unresolved": {
+          "status": "suppressed",
+          "cells": null,
+          "supported_fraction": null,
+          "value": null
+        },
+        "map_shape": {
+          "cells": 8,
+          "supported_fraction": 1.0,
+          "value": 110.42863888224578,
+          "matched": {
+            "mean": 11.893980022658956,
+            "range95": [
+              3.4857786463239524,
+              26.1565312942893
+            ],
+            "excess": 98.53465885958683,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 7.63970062276871,
+            "range95": [
+              1.4069447744125356,
+              18.2020851518577
+            ],
+            "excess": 102.78893825947706,
+            "upper_tail": 0.001
+          }
+        }
+      },
+      "total_pp2": null
+    },
+    "ATTLAPSE E": {
+      "status": "scored",
+      "rows": 39533,
+      "people": 56,
+      "visits_per_person": 1,
+      "prevalence": 0.1721346722990919,
+      "mean_p": 0.17226217562085716,
+      "abstention": 0.18655300634912605,
+      "signed_bias_pp": -0.012750332176526512,
+      "brier": 0.14430484057935128,
+      "ece_pp": 2.3043422895766486,
+      "terms_pp2": {
+        "offset": {
+          "value": 0.00016257097061176732,
+          "bernoulli": {
+            "mean": 0.033893207651758246,
+            "range95": [
+              2.6539627820948713e-05,
+              0.17228543671747087
+            ],
+            "excess": -0.03373063668114648,
+            "upper_tail": 0.926
+          }
+        },
+        "person": null,
+        "session": null,
+        "unresolved": {
+          "cells": 119,
+          "supported_fraction": 1.0,
+          "value": 317.67615015740444,
+          "matched": {
+            "mean": 4.10125317273216,
+            "range95": [
+              3.140937510635235,
+              5.260958257844394
+            ],
+            "excess": 313.57489698467225,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 4.17583783423963,
+            "range95": [
+              3.10104417063539,
+              5.388159422213155
+            ],
+            "excess": 313.5003123231648,
+            "upper_tail": 0.001
+          }
+        },
+        "map_shape": {
+          "cells": 5,
+          "supported_fraction": 1.0,
+          "value": 11.54623937067589,
+          "matched": {
+            "mean": 0.1413810230932984,
+            "range95": [
+              0.016695957281454284,
+              0.38991379978840224
+            ],
+            "excess": 11.404858347582591,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 0.1794582760548229,
+            "range95": [
+              0.02104008678674616,
+              0.5159646388235846
+            ],
+            "excess": 11.366781094621068,
+            "upper_tail": 0.001
+          }
+        }
+      },
+      "total_pp2": 329.2225520990509
+    },
+    "ATTLAPSE E+S sensitivity": {
+      "status": "scored",
+      "rows": 39533,
+      "people": 56,
+      "visits_per_person": 1,
+      "prevalence": 0.1721346722990919,
+      "mean_p": 0.17068104979357127,
+      "abstention": 0.15791870083221612,
+      "signed_bias_pp": 0.14536225055206475,
+      "brier": null,
+      "ece_pp": 2.5123726478679584,
+      "terms_pp2": {
+        "offset": {
+          "value": 0.02113018388556125,
+          "bernoulli": {
+            "mean": 0.03349711490481368,
+            "range95": [
+              4.108408508838146e-05,
+              0.1628203489728956
+            ],
+            "excess": -0.012366931019252427,
+            "upper_tail": 0.43
+          }
+        },
+        "person": null,
+        "session": null,
+        "unresolved": {
+          "status": "suppressed",
+          "cells": null,
+          "supported_fraction": null,
+          "value": null
+        },
+        "map_shape": {
+          "cells": 6,
+          "supported_fraction": 1.0,
+          "value": 23.378152222037464,
+          "matched": {
+            "mean": 0.18318222227833217,
+            "range95": [
+              0.03086290136094779,
+              0.4774356350972735
+            ],
+            "excess": 23.19496999975913,
+            "upper_tail": 0.001
+          },
+          "bernoulli": {
+            "mean": 0.2359386801973304,
+            "range95": [
+              0.036842291327272195,
+              0.6045401497630817
+            ],
+            "excess": 23.142213541840135,
+            "upper_tail": 0.001
+          }
+        }
+      },
+      "total_pp2": null
+    }
+  }
+}
