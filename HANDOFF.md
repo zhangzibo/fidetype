@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-21 20:57 PST, head `fb66e263`)
+## Where we are (2026-12-21 21:56 PST, head `e60d789e`)
 
 The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected roadmap work. See the [card status](wiki/questions/ghost-layer-work-split.md#status) and the [tracker](wiki/progress/tracker.json). Other parked groups still require an owner request.
 
@@ -28,7 +28,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Attention.** Both [G3.2.2 screens](experiments/2026-12-21-ghost-attention-lapse/README.md) failed (`aa7fb7b4`, `3b21689f`, `be93576b`). Eyes alone scored AUC 0.5039 and adding scalp EEG scored 0.4976. [G3.2.3](experiments/2026-12-21-ghost-attention-conditional/README.md) used the same recordings. Plan `c2f21e3f`, code `f76589d9`, results `a7806860`. The analysis passed all validity checks and failed all four positive criteria. Conditional shuffles matched or exceeded the observed gain in 952 of 999 draws. Independent review passed. Keep this forecast of slow or missed Go responses offline. No replay remains running.
 
-**Eye gestures.** Codex completed [G4.1.1](wiki/questions/ghost-confirm-gestures.md) at `fb66e263`. Independent review passed. The three proposed gestures are for offline replay only. Next, G4.1.2 needs public recordings of natural viewing with timed gaze and reliable eyelid states. Keep tracking loss distinct from eyelid closure.
+**Confirmation.** All seven [G4 studies and design tasks](wiki/questions/ghost-science-roadmap.md#g4-confirm-signal) have outcomes. Live confirmation stays off. [Eyes](experiments/2026-12-21-ghost-confirm-eye/README.md) `5ac20f1d` measured eight accidental dwells and zero returns over 6.5 scheduled hours. Double blink was unassessable. [Wrist](experiments/2026-12-21-ghost-confirm-emg/README.md) `720197fd` fired during typing. [P300](experiments/2026-12-21-ghost-confirm-p300/README.md) `f38f303a` withheld 418/468 selections. The [combined model](experiments/2026-12-21-ghost-confirm-firewall/README.md) `e60d789e` recovered only 9.16% of eligible correct holds under independent sampling. The eye and wrist reports preserve the invalid original runs and separate amendments. All 161 focused tests and independent reviews passed. No replay remains active.
 
 **Agent control.** The [scripted comparison](tools/ghost/firewall_comparison.py) at `f223d983` checks enforcement at matched clean utility. P21-24 still needs a real advisory-prompt comparison and an independent confirmation channel.
 

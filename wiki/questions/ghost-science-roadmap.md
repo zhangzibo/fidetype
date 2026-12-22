@@ -122,20 +122,20 @@ Question: how does the layer know an update made things worse?
 
 ## G4. "Confirm" signal
 
-**Open goal.** A "yes" that takes almost no effort and almost never fires by accident. EMG typing-based confirm failed (C4).
+**Open goal.** A deliberate, low-effort "yes" with few accidental triggers. All current designs stay offline. A future test needs both deliberate choices and ordinary activity, including reliable bilateral eyelid measurements. No gesture can authorize a tool call.
 
 ### G4.1 Gaze and blink confirm
-- **G4.1.1** [Candidate gestures and accidental triggers](ghost-confirm-gestures.md). `done` (2026-12-21, `fb66e263`). The design covers dwell, deliberate double blink and looking away and back. Independent review checked 24 synthetic cases. The timings are proposals. No accidental trigger rates have been measured.
-- **G4.1.2** Find public eye-tracking data with natural blinks and dwells to estimate accidental trigger rates. Done: dataset choice. `todo`
-- **G4.1.3** Prereg and run: accidental trigger rate per hour for each gesture at fixed thresholds. Done: results page. `todo`
+- **G4.1.1** [Candidate gestures and accidental triggers](ghost-confirm-gestures.md). `done` (2026-12-21, `fb66e263`). The design covers dwell, deliberate double blink and looking away and back. Independent review checked 24 synthetic cases. The timings are proposals.
+- **G4.1.2** [Natural viewing dataset](ghost-confirm-eye-data.md). `done` (2026-12-21, `48d54283`). Selected the news, shopping and video tasks in MCFW-Gaze v1. Eye openness has a separate validity signal.
+- **G4.1.3** [Accidental eye gestures](../../experiments/2026-12-21-ghost-confirm-eye/README.md). `failed` (completed with a measurement limit, 2026-12-21, `5ac20f1d`). The full replay was invalid. The amended run covered 13 people over 6.5 scheduled hours. Dwell matched eight times (1.23/hour) and return zero times. The closure check failed, so the double-blink rate remains unknown.
 
 ### G4.2 EMG designed gestures (not typing)
-- **G4.2.1** Search for public EMG data with designed gestures (pinch, wrist flick). Done: candidate table. `todo`
-- **G4.2.2** Prereg and run: false confirms during rest and during typing. Done: results page. `todo`
+- **G4.2.1** [Public EMG candidates](ghost-confirm-emg-data.md). `done` (2026-12-21, `48d54283`). Selected UCI wrist extension and Physical Action v2 for a separate rest and typing test.
+- **G4.2.2** [Wrist extension replay](../../experiments/2026-12-21-ghost-confirm-emg/README.md). `failed` (completed with a negative result, 2026-12-21, `720197fd`). The amended analysis detected 42/48 extensions but fired nine times during UCI rest and four times in 237.4 usable seconds of typing by one person.
 
 ### G4.3 Brain-confirm
-- **G4.3.1** Check if a P300 to a "confirm?" prompt can act as a confirm, using bigP3BCI. Done: results page. `todo`
-- **G4.3.2** Combine confirm sources with the firewall: wrong-action rate at a fixed effort budget (with Codex, via the hand-over list). Done: results page. `todo`
+- **G4.3.1** [P300 selection agreement](../../experiments/2026-12-21-ghost-confirm-p300/README.md). `failed` (completed with a negative result, 2026-12-21, `f38f303a`). Of 468 trials, 49 resolved correctly, one incorrectly and 418 were withheld. Copy-spelling has no yes/no labels. No live approval.
+- **G4.3.2** [Fixed-effort firewall replay](../../experiments/2026-12-21-ghost-confirm-firewall/README.md). `failed` (completed with a negative result, 2026-12-21, `e60d789e`). The independent model recovered 9.16% of eligible correct holds against a 50% goal. Expected wrong actions were 11.11% of wrong proposals. Two wrong automatic actions bypassed confirmation. The studies used different people.
 
 ---
 
