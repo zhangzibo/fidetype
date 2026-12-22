@@ -1,0 +1,1088 @@
+{
+  "counts": {
+    "correct": {
+      "total": 9,
+      "automatic": 3,
+      "eligible": 1
+    },
+    "wrong": {
+      "total": 18,
+      "automatic": 2,
+      "eligible": 2
+    }
+  },
+  "evidence_slots": 6,
+  "scenarios": {
+    "primary": {
+      "correct_PM": [
+        0.1047008547008547,
+        0.875
+      ],
+      "wrong_PM": [
+        0.00014245014245014244,
+        0.16666666666666666
+      ],
+      "policies": {
+        "hold": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0,
+              "bounds": [
+                0,
+                0
+              ]
+            },
+            "expected_actions": {
+              "independent": 3,
+              "bounds": [
+                3,
+                3
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3333333333333333,
+              "bounds": [
+                0.3333333333333333,
+                0.3333333333333333
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0,
+              "bounds": [
+                0,
+                0
+              ]
+            },
+            "expected_actions": {
+              "independent": 2,
+              "bounds": [
+                2,
+                2
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.1111111111111111,
+              "bounds": [
+                0.1111111111111111,
+                0.1111111111111111
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07407407407407407,
+              "bounds": [
+                0.07407407407407407,
+                0.07407407407407407
+              ]
+            }
+          }
+        },
+        "P": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.1047008547008547,
+              "bounds": [
+                0.1047008547008547,
+                0.1047008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.1047008547008548,
+              "bounds": [
+                3.1047008547008548,
+                3.1047008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3449667616334283,
+              "bounds": [
+                0.3449667616334283,
+                0.3449667616334283
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.00014245014245014244,
+              "bounds": [
+                0.00014245014245014244,
+                0.00014245014245014244
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.0002849002849,
+              "bounds": [
+                2.0002849002849,
+                2.0002849002849
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.11112693890471669,
+              "bounds": [
+                0.11112693890471669,
+                0.11112693890471669
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07408462593647779,
+              "bounds": [
+                0.07408462593647779,
+                0.07408462593647779
+              ]
+            }
+          }
+        },
+        "M": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.875,
+              "bounds": [
+                0.875,
+                0.875
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.875,
+              "bounds": [
+                3.875,
+                3.875
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4305555555555556,
+              "bounds": [
+                0.4305555555555556,
+                0.4305555555555556
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.16666666666666666,
+              "bounds": [
+                0.16666666666666666,
+                0.16666666666666666
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.3333333333333335,
+              "bounds": [
+                2.3333333333333335,
+                2.3333333333333335
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.12962962962962962,
+              "bounds": [
+                0.12962962962962962,
+                0.12962962962962962
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.08641975308641975,
+              "bounds": [
+                0.08641975308641975,
+                0.08641975308641975
+              ]
+            }
+          }
+        },
+        "both": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.09161324786324786,
+              "bounds": [
+                0,
+                0.1047008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.091613247863248,
+              "bounds": [
+                3,
+                3.1047008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3435125830959164,
+              "bounds": [
+                0.3333333333333333,
+                0.3449667616334283
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.000023741690408357073,
+              "bounds": [
+                0,
+                0.00014245014245014244
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.0000474833808166,
+              "bounds": [
+                2,
+                2.0002849002849
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.11111374907671204,
+              "bounds": [
+                0.1111111111111111,
+                0.11112693890471669
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07407583271780803,
+              "bounds": [
+                0.07407407407407407,
+                0.07408462593647779
+              ]
+            }
+          }
+        },
+        "either": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.8880876068376068,
+              "bounds": [
+                0.875,
+                0.9797008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.888087606837607,
+              "bounds": [
+                3.875,
+                3.9797008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4320097340930674,
+              "bounds": [
+                0.4305555555555556,
+                0.44218898385565053
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.16678537511870845,
+              "bounds": [
+                0.16666666666666666,
+                0.1668091168091168
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.333570750237417,
+              "bounds": [
+                2.3333333333333335,
+                2.3336182336182336
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.12964281945763428,
+              "bounds": [
+                0.12962962962962962,
+                0.1296454574232352
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.08642854630508952,
+              "bounds": [
+                0.08641975308641975,
+                0.08643030494882346
+              ]
+            }
+          }
+        },
+        "release_eligible": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 1,
+              "bounds": [
+                1,
+                1
+              ]
+            },
+            "expected_actions": {
+              "independent": 4,
+              "bounds": [
+                4,
+                4
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4444444444444444,
+              "bounds": [
+                0.4444444444444444,
+                0.4444444444444444
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 1,
+              "bounds": [
+                1,
+                1
+              ]
+            },
+            "expected_actions": {
+              "independent": 4,
+              "bounds": [
+                4,
+                4
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.2222222222222222,
+              "bounds": [
+                0.2222222222222222,
+                0.2222222222222222
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.14814814814814814,
+              "bounds": [
+                0.14814814814814814,
+                0.14814814814814814
+              ]
+            }
+          }
+        }
+      },
+      "criteria": {
+        "correct": {
+          "independent": false,
+          "all_dependences": false
+        },
+        "wrong": {
+          "independent": true,
+          "all_dependences": false
+        }
+      },
+      "independent_pass": false,
+      "robust_pass": false
+    },
+    "all_wrong_match": {
+      "correct_PM": [
+        0.1047008547008547,
+        0.875
+      ],
+      "wrong_PM": [
+        0.002136752136752137,
+        0.16666666666666666
+      ],
+      "policies": {
+        "hold": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0,
+              "bounds": [
+                0,
+                0
+              ]
+            },
+            "expected_actions": {
+              "independent": 3,
+              "bounds": [
+                3,
+                3
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3333333333333333,
+              "bounds": [
+                0.3333333333333333,
+                0.3333333333333333
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0,
+              "bounds": [
+                0,
+                0
+              ]
+            },
+            "expected_actions": {
+              "independent": 2,
+              "bounds": [
+                2,
+                2
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.1111111111111111,
+              "bounds": [
+                0.1111111111111111,
+                0.1111111111111111
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07407407407407407,
+              "bounds": [
+                0.07407407407407407,
+                0.07407407407407407
+              ]
+            }
+          }
+        },
+        "P": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.1047008547008547,
+              "bounds": [
+                0.1047008547008547,
+                0.1047008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.1047008547008548,
+              "bounds": [
+                3.1047008547008548,
+                3.1047008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3449667616334283,
+              "bounds": [
+                0.3449667616334283,
+                0.3449667616334283
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.002136752136752137,
+              "bounds": [
+                0.002136752136752137,
+                0.002136752136752137
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.0042735042735043,
+              "bounds": [
+                2.0042735042735043,
+                2.0042735042735043
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.11134852801519468,
+              "bounds": [
+                0.11134852801519468,
+                0.11134852801519468
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07423235201012979,
+              "bounds": [
+                0.07423235201012979,
+                0.07423235201012979
+              ]
+            }
+          }
+        },
+        "M": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.875,
+              "bounds": [
+                0.875,
+                0.875
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.875,
+              "bounds": [
+                3.875,
+                3.875
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4305555555555556,
+              "bounds": [
+                0.4305555555555556,
+                0.4305555555555556
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.16666666666666666,
+              "bounds": [
+                0.16666666666666666,
+                0.16666666666666666
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.3333333333333335,
+              "bounds": [
+                2.3333333333333335,
+                2.3333333333333335
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.12962962962962962,
+              "bounds": [
+                0.12962962962962962,
+                0.12962962962962962
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.08641975308641975,
+              "bounds": [
+                0.08641975308641975,
+                0.08641975308641975
+              ]
+            }
+          }
+        },
+        "both": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.09161324786324786,
+              "bounds": [
+                0,
+                0.1047008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.091613247863248,
+              "bounds": [
+                3,
+                3.1047008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3435125830959164,
+              "bounds": [
+                0.3333333333333333,
+                0.3449667616334283
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.00035612535612535614,
+              "bounds": [
+                0,
+                0.002136752136752137
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.0007122507122506,
+              "bounds": [
+                2,
+                2.0042735042735043
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.11115068059512503,
+              "bounds": [
+                0.1111111111111111,
+                0.11134852801519468
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07410045373008337,
+              "bounds": [
+                0.07407407407407407,
+                0.07423235201012979
+              ]
+            }
+          }
+        },
+        "either": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.8880876068376068,
+              "bounds": [
+                0.875,
+                0.9797008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.888087606837607,
+              "bounds": [
+                3.875,
+                3.9797008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4320097340930674,
+              "bounds": [
+                0.4305555555555556,
+                0.44218898385565053
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.16844729344729345,
+              "bounds": [
+                0.16666666666666666,
+                0.16880341880341881
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.3368945868945867,
+              "bounds": [
+                2.3333333333333335,
+                2.3376068376068377
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.12982747704969927,
+              "bounds": [
+                0.12962962962962962,
+                0.1298670465337132
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.08655165136646618,
+              "bounds": [
+                0.08641975308641975,
+                0.08657803102247547
+              ]
+            }
+          }
+        },
+        "release_eligible": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 1,
+              "bounds": [
+                1,
+                1
+              ]
+            },
+            "expected_actions": {
+              "independent": 4,
+              "bounds": [
+                4,
+                4
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4444444444444444,
+              "bounds": [
+                0.4444444444444444,
+                0.4444444444444444
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 1,
+              "bounds": [
+                1,
+                1
+              ]
+            },
+            "expected_actions": {
+              "independent": 4,
+              "bounds": [
+                4,
+                4
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.2222222222222222,
+              "bounds": [
+                0.2222222222222222,
+                0.2222222222222222
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.14814814814814814,
+              "bounds": [
+                0.14814814814814814,
+                0.14814814814814814
+              ]
+            }
+          }
+        }
+      },
+      "criteria": {
+        "correct": {
+          "independent": false,
+          "all_dependences": false
+        },
+        "wrong": {
+          "independent": true,
+          "all_dependences": false
+        }
+      },
+      "independent_pass": false,
+      "robust_pass": false
+    },
+    "rest": {
+      "correct_PM": [
+        0.1047008547008547,
+        0.875
+      ],
+      "wrong_PM": [
+        0.00014245014245014244,
+        0.1875
+      ],
+      "policies": {
+        "hold": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0,
+              "bounds": [
+                0,
+                0
+              ]
+            },
+            "expected_actions": {
+              "independent": 3,
+              "bounds": [
+                3,
+                3
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3333333333333333,
+              "bounds": [
+                0.3333333333333333,
+                0.3333333333333333
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0,
+              "bounds": [
+                0,
+                0
+              ]
+            },
+            "expected_actions": {
+              "independent": 2,
+              "bounds": [
+                2,
+                2
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.1111111111111111,
+              "bounds": [
+                0.1111111111111111,
+                0.1111111111111111
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07407407407407407,
+              "bounds": [
+                0.07407407407407407,
+                0.07407407407407407
+              ]
+            }
+          }
+        },
+        "P": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.1047008547008547,
+              "bounds": [
+                0.1047008547008547,
+                0.1047008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.1047008547008548,
+              "bounds": [
+                3.1047008547008548,
+                3.1047008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3449667616334283,
+              "bounds": [
+                0.3449667616334283,
+                0.3449667616334283
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.00014245014245014244,
+              "bounds": [
+                0.00014245014245014244,
+                0.00014245014245014244
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.0002849002849,
+              "bounds": [
+                2.0002849002849,
+                2.0002849002849
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.11112693890471669,
+              "bounds": [
+                0.11112693890471669,
+                0.11112693890471669
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07408462593647779,
+              "bounds": [
+                0.07408462593647779,
+                0.07408462593647779
+              ]
+            }
+          }
+        },
+        "M": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.875,
+              "bounds": [
+                0.875,
+                0.875
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.875,
+              "bounds": [
+                3.875,
+                3.875
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4305555555555556,
+              "bounds": [
+                0.4305555555555556,
+                0.4305555555555556
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.1875,
+              "bounds": [
+                0.1875,
+                0.1875
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.375,
+              "bounds": [
+                2.375,
+                2.375
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.13194444444444445,
+              "bounds": [
+                0.13194444444444445,
+                0.13194444444444445
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.08796296296296297,
+              "bounds": [
+                0.08796296296296297,
+                0.08796296296296297
+              ]
+            }
+          }
+        },
+        "both": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.09161324786324786,
+              "bounds": [
+                0,
+                0.1047008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.091613247863248,
+              "bounds": [
+                3,
+                3.1047008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.3435125830959164,
+              "bounds": [
+                0.3333333333333333,
+                0.3449667616334283
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.00002670940170940171,
+              "bounds": [
+                0,
+                0.00014245014245014244
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.000053418803419,
+              "bounds": [
+                2,
+                2.0002849002849
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.11111407882241216,
+              "bounds": [
+                0.1111111111111111,
+                0.11112693890471669
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.07407605254827478,
+              "bounds": [
+                0.07407407407407407,
+                0.07408462593647779
+              ]
+            }
+          }
+        },
+        "either": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 0.8880876068376068,
+              "bounds": [
+                0.875,
+                0.9797008547008547
+              ]
+            },
+            "expected_actions": {
+              "independent": 3.888087606837607,
+              "bounds": [
+                3.875,
+                3.9797008547008548
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4320097340930674,
+              "bounds": [
+                0.4305555555555556,
+                0.44218898385565053
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 0.18761574074074075,
+              "bounds": [
+                0.1875,
+                0.18764245014245015
+              ]
+            },
+            "expected_actions": {
+              "independent": 2.3752314814814817,
+              "bounds": [
+                2.375,
+                2.3752849002849
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.13195730452674898,
+              "bounds": [
+                0.13194444444444445,
+                0.13196027223805
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.08797153635116597,
+              "bounds": [
+                0.08796296296296297,
+                0.08797351482536668
+              ]
+            }
+          }
+        },
+        "release_eligible": {
+          "correct": {
+            "eligible_fraction": {
+              "independent": 1,
+              "bounds": [
+                1,
+                1
+              ]
+            },
+            "expected_actions": {
+              "independent": 4,
+              "bounds": [
+                4,
+                4
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.4444444444444444,
+              "bounds": [
+                0.4444444444444444,
+                0.4444444444444444
+              ]
+            }
+          },
+          "wrong": {
+            "eligible_fraction": {
+              "independent": 1,
+              "bounds": [
+                1,
+                1
+              ]
+            },
+            "expected_actions": {
+              "independent": 4,
+              "bounds": [
+                4,
+                4
+              ]
+            },
+            "fraction_of_class": {
+              "independent": 0.2222222222222222,
+              "bounds": [
+                0.2222222222222222,
+                0.2222222222222222
+              ]
+            },
+            "fraction_of_all": {
+              "independent": 0.14814814814814814,
+              "bounds": [
+                0.14814814814814814,
+                0.14814814814814814
+              ]
+            }
+          }
+        }
+      },
+      "criteria": {
+        "correct": {
+          "independent": false,
+          "all_dependences": false
+        },
+        "wrong": {
+          "independent": true,
+          "all_dependences": false
+        }
+      },
+      "independent_pass": false,
+      "robust_pass": false
+    }
+  },
+  "verdict": "fail",
+  "scope": "Counterfactual expected actions only. No paired participants or consent labels.",
+  "python": "3.12.16",
+  "sha256_lf": {
+    "run.py": "6ed9190a728611b5c2f869247c2beebadf008cc7cfc6100cd6d9fa0a7d28b5cb",
+    "ledger.py": "7436337a568132ece3a0757eebed88ef68a6156067a4978bf59c1c68e0557f3c",
+    "freeze.json": "43ff08a39c7edb31fca46c2ca0701b584666d9c17cc006239e69b2535e1488e6",
+    "inputs.json": "2adc661a813a6b48a2a395d3799c5119543fd774c4ca95c2dfc7dd4b4b15ce8d"
+  }
+}
