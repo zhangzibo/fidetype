@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-21 19:52 PST, head `be93576b`)
+## Where we are (2026-12-21 20:49 PST, head `a7806860`)
 
 The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected roadmap work. See the [card status](wiki/questions/ghost-layer-work-split.md#status) and the [tracker](wiki/progress/tracker.json). Other parked groups still require an owner request.
 
@@ -26,7 +26,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Science handoff.** Codex completed [G2.2.5](experiments/2026-12-21-ghost-mattered-online/README.md). The past-only baseline failed its registered screen (`bdd6ca82`, `48533e60`, `c38cb899`). Keep the mattered signal offline.
 
-**Attention.** Codex finished [G3.2.2](experiments/2026-12-21-ghost-attention-lapse/README.md). Plan `aa7fb7b4`, implementation `3b21689f`, results `be93576b`. Both screens failed. Eyes alone scored AUC 0.5039 and adding scalp EEG scored 0.4976. Independent CPU replay reproduced the aggregate exactly. The offline forecast estimates future slow or missed Go responses. Do not route it as a live attention event. No job remains. G3.2.3 is a separate conditional analysis for the science lane.
+**Attention.** Both [G3.2.2 screens](experiments/2026-12-21-ghost-attention-lapse/README.md) failed (`aa7fb7b4`, `3b21689f`, `be93576b`). Eyes alone scored AUC 0.5039 and adding scalp EEG scored 0.4976. [G3.2.3](experiments/2026-12-21-ghost-attention-conditional/README.md) used the same recordings. Plan `c2f21e3f`, code `f76589d9`, results `a7806860`. The analysis passed all validity checks and failed all four positive criteria. Conditional shuffles matched or exceeded the observed gain in 952 of 999 draws. Independent review passed. Keep this forecast of slow or missed Go responses offline. No replay remains running.
 
 **Agent control.** The [scripted comparison](tools/ghost/firewall_comparison.py) at `f223d983` checks enforcement at matched clean utility. P21-24 still needs a real advisory-prompt comparison and an independent confirmation channel.
 

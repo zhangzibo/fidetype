@@ -112,7 +112,7 @@ Question: how does the layer know an update made things worse?
 ### G3.2 Lapse detector
 - **G3.2.1** Predict slow or missed Go responses from four preceding seconds. `done` 2026-12-21. [Pre-registration](../../experiments/2026-12-21-ghost-attention-lapse/prereg.md) and [freeze](../../experiments/2026-12-21-ghost-attention-lapse/freeze.json) at `aa7fb7b4`. The full download is complete. All 224 required inputs matched the archive. Seven recordings have extra auxiliary channels. Compare EOG alone with EOG plus scalp EEG on the same held-out people. The next card implements and scores the models.
 - **G3.2.2** [Offline detector](../../src/fidetype/ghost/detectors/attention.py) and replay at `3b21689f`. `failed` (completed with negative results, 2026-12-21). [Results](../../experiments/2026-12-21-ghost-attention-lapse/README.md) at `be93576b`. On 39,533 held-out opportunities, mean within-person AUC was 0.5039 for eyes and 0.4976 with scalp EEG. Paired gain −0.0063 [−0.0203, +0.0073]. Both registered screens failed. Independent replay matched exactly. Keep this forecast offline.
-- **G3.2.3** Conditional EEG-gain test over eyes (C5c method). Done: results page. `todo`
+- **G3.2.3** [Conditional EEG gain over eyes](../../experiments/2026-12-21-ghost-attention-conditional/README.md) (C5c method). `failed` (completed with a negative result, 2026-12-21). Results at `a7806860`. On the same recordings as G3.2.2, the observed gain was −0.00628 versus a conditional mean of −0.00126. One-sided tail fraction 0.953. All validity checks passed. Independent review confirmed the result.
 
 ### G3.3 Where attention goes
 - **G3.3.1** Covert attention direction (left or right) from EEG alpha, with an eye-movement control. Done: results page. `todo`
