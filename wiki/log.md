@@ -1727,3 +1727,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Codex completed G3.2.3. [Plan](../experiments/2026-12-21-ghost-attention-conditional/prereg.md) `c2f21e3f`, CPU implementation `f76589d9`, [results](../experiments/2026-12-21-ghost-attention-conditional/README.md) `a7806860`. Review found a fractional checkpoint index could pass validation. The fix passed re-review. All 70 generated tests passed.
 - The replay verified 224 inputs and reproduced the earlier result on the same data. All validity checks passed. The practical criteria already failed in the parent. The conditional result also failed both new checks. AUC gain -0.00628, conditional mean -0.00126, margin -0.00502, one-sided tail fraction 0.953. The raw shuffle control gave 0.960.
 - Independent review checked all 1,198 aggregate draws and reproduced four selected seeds exactly. Keep this forecast offline. No P21 parent closed. Checkpoints remain private. Earlier CI run 50966909757 hit the known desktop keyboard timeout. Run 50966985261 passed.
+
+## [2026-12-21] setup | Offline eye gestures for confirmation
+
+- Codex completed G4.1.1 in [the design note](questions/ghost-confirm-gestures.md) at `fb66e263`. It defines dwell, deliberate double blink and looking away and back. Each has an accidental match example. A match cannot authorize a tool call.
+- Independent review passed 24 synthetic sequence and boundary checks. These checks do not measure human performance. Dataset choice and accidental triggers per hour remain open under G4.1.2 and G4.1.3. No P21 parent closed.

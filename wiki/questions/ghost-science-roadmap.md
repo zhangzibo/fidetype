@@ -125,7 +125,7 @@ Question: how does the layer know an update made things worse?
 **Open goal.** A "yes" that takes almost no effort and almost never fires by accident. EMG typing-based confirm failed (C4).
 
 ### G4.1 Gaze and blink confirm
-- **G4.1.1** Define candidate gestures: dwell, deliberate double blink, look-away-and-back. Write the false-trigger risk of each. Done: design note. `todo`
+- **G4.1.1** [Candidate gestures and accidental triggers](ghost-confirm-gestures.md). `done` (2026-12-21, `fb66e263`). The design covers dwell, deliberate double blink and looking away and back. Independent review checked 24 synthetic cases. The timings are proposals. No accidental trigger rates have been measured.
 - **G4.1.2** Find public eye-tracking data with natural blinks and dwells to estimate accidental trigger rates. Done: dataset choice. `todo`
 - **G4.1.3** Prereg and run: accidental trigger rate per hour for each gesture at fixed thresholds. Done: results page. `todo`
 
