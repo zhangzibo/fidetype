@@ -1,0 +1,18 @@
+{
+  "frozen": "2026-12-21",
+  "parent_result_revision": "be93576b",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-attention-lapse/prereg.md": "e74c422d8ecce6b8c8dfeecc6597119ad30e94bf4fcb4698b8b1358b1ec5ea8e",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+    "experiments/2026-12-21-ghost-attention-lapse/freeze.json": "063fd6d0e557482c9eb03b1ca418a239681c6649d5b4929bc598e803576fabfa",
+    "experiments/2026-12-21-ghost-attention-lapse/run.py": "513df967270a990e2a0ec9deec16c6f5633627a2fc7fbed696453e024a87da11",
+    "experiments/2026-12-21-ghost-attention-lapse/recordings.py": "ac761227ad3922679747e5becaeaa238cc693ee46495c6aadaa26fdabe887cc1",
+    "experiments/2026-12-21-ghost-attention-lapse/scoring.py": "0f764e1b124ea785b0653b32e1972ce044e28d08d7d4873c3e0bc36c7f83659a",
+    "src/fidetype/ghost/detectors/attention.py": "94e5b8316f4f4e30e2cf58184fc5a6061e5db6bc5e48c8840b775ff803a7b21d",
+    "experiments/2026-12-21-ghost-attention-conditional/prereg.md": "b748c2a105f4ac864e7fea4b5f1cde7266996155797270c9b8facad9b8bfb5ec",
+    "experiments/2026-12-21-ghost-attention-lapse/results/aggregate.json": "add20966ea684f511184bdc507cef5ceb9f69d4fa1013bbe7a3dc4353e7d96f7",
+    "experiments/2026-12-21-ghost-workload-conditional/prereg.md": "b488c6ccc25c73b30217e5aab3ff424da759e1e4f5ee33545c9e65348eb8cea9"
+  },
+  "manifest_sha256": "a049a35d58424735b5774fbf7023e193d6cde82425679960dcff51a515ee71b6"
+}
