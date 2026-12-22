@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 49 in progress, 36 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (146 of 189). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 50 in progress, 35 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (146 of 189). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -148,6 +148,12 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P19-01](roadmap-standard.md#p19-01-works-on-a-new-person) | Works on a new person (open gap 519) |
 | [P19-08](roadmap-standard.md#p19-08-label-free-self-teaching-behind-the-update-gate) | Label-free self-teaching behind the update gate (open gap 526) |
 
+### P21: Ghost layer (leads from 2026-12-19)
+
+| ID | Title |
+|---|---|
+| [P21-24](roadmap-standard.md#p21-24-agent-control-app-with-an-action-firewall) | Agent control app with an action firewall (deterministic gate outside the LLM) |
+
 ## To do
 
 ### M1: Baseline decoder
@@ -263,7 +269,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P21-23](roadmap-standard.md#p21-23-person-model-across-sensors) | Person model across sensors (EEG, EMG, gaze, behaviour) |
-| [P21-24](roadmap-standard.md#p21-24-agent-control-app-with-an-action-firewall) | Agent control app with an action firewall (deterministic gate outside the LLM) |
 | [P21-25](roadmap-standard.md#p21-25-augmented-mind-app-with-an-end-task-benefit-test) | Augmented-mind app with an end-task benefit test |
 
 ## Externally blocked (waits for outside people)

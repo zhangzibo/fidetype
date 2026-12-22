@@ -6374,7 +6374,7 @@ Current depth and showcase queue, in order:
 | **P21-21** | Small study with volunteers | ethics review, volunteers, P21-18 | outside | **externally blocked** |
 | **P21-22** | Open consumer dataset release | P21-21 | outside | **externally blocked** |
 | **P21-23** | Person model across sensors | P21-12, P21-19 | depth | todo |
-| **P21-24** | Agent control app with an action firewall | P21-09, P21-12, P12-09 | breadth | todo |
+| **P21-24** | Agent control app with an action firewall | P21-09, P21-12, P12-09 | breadth | in progress |
 | **P21-25** | Augmented-mind app with an end-task benefit test | P21-11 or P21-18 result | depth | todo |
 
 #### P21-01 Competitors in full text and a differentiation note
@@ -6491,7 +6491,7 @@ Current depth and showcase queue, in order:
 - **Done when:** a design note and a replay test on public data show the cross-sensor model beats the single-sensor models with calibrated confidence.
 
 #### P21-24 Agent control app with an action firewall
-- **Status:** `todo`. Later (north-star rung 2 app). Builds on [P12-09](#p12-09-guard-for-actions).
+- **Status:** `in_progress`. Builds on [P12-09](#p12-09-guard-for-actions). The [scripted replay](../../tools/ghost/firewall_comparison.py) at `f223d983` exercises the real firewall with memory-only tools. All three arms completed the same legitimate requests per tier (safe 2/3, undoable 1/3, irreversible 0/3). On 18 incorrect proposals, the firewall invoked two tools. The advisory script invoked 14 when instructed to override 12 holds and two when it obeyed all warnings. Scripted compliance explains the difference. This checks enforcement mechanics. A real advisory-prompt comparison and evidence for the independent confirmation channel remain open.
 - **Goal:** state events steer an LLM agent. A deterministic gate outside the LLM decides each action; the LLM never reads confidence as prompt text. EMG "yes" is the confirm channel for risky actions.
 - **Done when:** a replay test runs the agent with planted errors and attacks, and reports the false-action rate at a fixed utility, against an advisory-prompt baseline.
 
