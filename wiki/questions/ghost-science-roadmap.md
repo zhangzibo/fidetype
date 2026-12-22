@@ -110,7 +110,7 @@ Question: how does the layer know an update made things worse?
 - **G3.1.4** Optional: owner email to the EEGEyeNet authors (outreach is the owner's call). `blocked` (owner)
 
 ### G3.2 Lapse detector
-- **G3.2.1** Prereg: predict lapses (slow or missed responses) from the preceding seconds. Eye-only baseline first. Done: prereg. `todo`
+- **G3.2.1** Predict slow or missed Go responses from four preceding seconds. `done` 2026-12-21. [Pre-registration](../../experiments/2026-12-21-ghost-attention-lapse/prereg.md) and [freeze](../../experiments/2026-12-21-ghost-attention-lapse/freeze.json) at `aa7fb7b4`. The full download is complete. All 224 required inputs matched the archive. Seven recordings have extra auxiliary channels. Compare EOG alone with EOG plus scalp EEG on the same held-out people. The next card implements and scores the models.
 - **G3.2.2** Implement `detectors/attention.py` and run. Done: results page. `todo`
 - **G3.2.3** Conditional EEG-gain test over eyes (C5c method). Done: results page. `todo`
 
