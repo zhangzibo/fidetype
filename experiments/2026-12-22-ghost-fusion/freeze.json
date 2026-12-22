@@ -1,0 +1,20 @@
+{
+  "reference_commit": "a0ee80fbe93c8d58899716156fa6bf6a404ecfab",
+  "sha256_lf": {
+    "experiments/2026-12-22-ghost-fusion/prereg.md": "0a3ad1625f45451d2ce07fe8b6c21a925ea142e6770581d6ae882ff81d3d1fd7",
+    "experiments/2026-12-19-ghost-datasets/provenance.json": "874934c6ea34390729298264ba3b2c572eac8c034923461ebcdafbf5df8348eb",
+    "experiments/2026-12-20-ghost-deciding/prereg.md": "5b58a4e835603c280aa90fe2740a001d05c0a97bfdad762bf84825f8071c57b3",
+    "experiments/2026-12-20-ghost-deciding/run.py": "e851b34632dc41a29ab13d54940586b5fcc006a768dea48538ff03e0ea8a8610",
+    "wiki/questions/ghost-deciding-results.md": "884527b0f80405c4a74f28f1cfd56364d2c5843bd7da4264860eb8e75235f5ce",
+    "wiki/entities/ds006593-cbci-matrix-multimodal-dataset.md": "b9ef63daf4c0b6083cf056415052b1451669f814331a73b44d286f84c63c13f0",
+    "wiki/entities/bigp3bci-study-h-dataset.md": "b3ef1e9ae700b906991ccb5cca2f06ed3a030e26882151d4cb87e0ba67d7c073",
+    "src/fidetype/adapters/edf.py": "519f219a1ad81161ee6798696fa50bf9846e7f2339a84059f16fd5a52d28c731",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5"
+  },
+  "private_inventory_sha256": {
+    "raw/ds006593.manifest.tsv": "d0b3a014df4e3c9b82209612206a4fa076767298fb044535ed727e51a658fb82",
+    "raw/ds006593.sha256": "c6a9265571a918d995fab139265ed3670773fc929c5df019eb8fbf0b01bef279",
+    "raw/bigp3bci/studyH.sha256": "5fedf557e72385bb3d5ba6d60d5222496f1e7579aaee8e27740522f3c4b12ccf"
+  }
+}
