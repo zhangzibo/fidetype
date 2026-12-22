@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-21",
+  "amendment": 1,
+  "original_revision": "e58e25a66ddb606dee4fec65fbb1896b59e9456f",
+  "original_verdict": "invalid",
+  "sha256_lf": {
+    "prereg.md": "6bf05a11ee1f759f4103e52e45937b74473ebe1b0b51f57db70336bb2b11a64f",
+    "freeze.json": "4aae3d23b2277a65e5eb58755f44fcea1d5153b7bf199a0a610ce50e7f4ad828",
+    "run.py": "c1afc111ad14f9d7d34798b752dfbcfb5ecbf063acd793f2b7c44c55e36d3458",
+    "wrist.py": "1b4267f14e7f73c7234eb58b7f60fdc143836e6cbab9300908f0cd14c846eabf",
+    "amendment-1.md": "ccceee221dd8095fed4af95d998f62b542ec6a70fa35197da4436d79772e4d52"
+  },
+  "uci_data_rows": {
+    "complete_10_fields": 4237907,
+    "omitted_terminal_9_fields": 1
+  }
+}
