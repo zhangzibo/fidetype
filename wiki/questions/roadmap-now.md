@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 50 in progress, 36 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (147 of 190). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 49 in progress, 36 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (146 of 189). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -51,12 +51,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P2-18](roadmap-standard.md#p2-18-miopen-batchnorm-kernel-on-gfx1101) | Environment note: the MIOpen BatchNorm kernel does not compile on this ROCm build (gfx1101) |
 | [P2-19](roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race) | No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress) |
-
-### P3: Collector (pipeline)
-
-| ID | Title |
-|---|---|
-| [P3-11](roadmap-standard.md#p3-11-collector-soak-test-24-h-run-reconnects-memory) | Collector soak test: 24 h run, reconnects, memory (gap 114) |
 
 ### P4: Device + toolkit adapters
 

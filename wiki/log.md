@@ -1697,3 +1697,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Not replicated. S2: the session-1 map is already calibrated (G_0.3 −0.000), so Q1 is N/A, and U20 is clean anyway. S3: M0 is overconfident (+0.088), and U20 removes this (−0.011, ECE 0.054 → 0.018), but the ΔHCE CI includes 0. No overshoot on either session. W 0.75 and P 100 are not clean on either session. Sensitivities: the 0.80 s window, without feedback trials, and without the flagged person a4.
 - S3 small rotations: AUC 0.64 (3–9°), 0.83 (12–17°), 0.92 (≥ 20°).
 - Iwane provenance SHA-256 filled in and entity status set to verified. Links added from the G1.1.3 and G1.1.4 results pages. Index row added. Roadmap G1.1.10 and G1.1.11 marked done.
+
+## [2026-12-21] setup | Registered collector endurance pass
+
+- P3-11 and gap 114 closed. [Results](progress/collector-soak-2026-12-21.md) at `cc6560a0`. One uninterrupted 24-hour run at `6a4863bb` passed all gates. All 17,280 file decisions matched the WebSocket output. Added latency p95 was 14.613 ms, with a maximum of 649.842 ms. Memory peaked at 60.488 MiB and grew by 4 MiB after warmup.
+- Independent review verified the 17,280 saved decisions and 1,440 working set samples. Wire equality and latency percentiles rely on live checks and retained aggregates. The recovery tool only accepts interrupted or paused runs. The completed checkpoint and its files were checked read-only. The timing slot is free.
+- Eight of the eleven selected items are done. The dashboard shows 790/875. P8-12, P1-05 and P14-37 still need protected path access, a standards decision and a clean Windows guest respectively. P18-10 records the unrelated macOS profile and Ubuntu browser timeouts.

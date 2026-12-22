@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, ghost-layer, passive-bci, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -1207,10 +1207,10 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** the LSL receiver meets the 50 ms budget at its default settings with a two-stream producer (for example: an events-stream heartbeat in the binding that lets the merge release frames at once, or a default `merge_window_s` below the budget with a measured `late_releases` rate), and FEP-0002 and the docs say the same.
 
 #### P3-11 Collector soak test: 24 h run, reconnects, memory
-- **2026-12-20.** The reviewed CPU run started at 16:02 PST, revision 6a4863bb. See 54eb3cf0 in HANDOFF for status, pause and diagnostic resume. Keep local timing isolated. Terminal acceptance requires one uninterrupted epoch of 8,640 pairs, every reconnect, both exports, p95 below 50 ms and memory gates.
+- **Status:** `done` (2026-12-21). [Independent verification and operating commands](../progress/collector-soak-2026-12-21.md) at `cc6560a0`. Registered revision `6a4863bb` ran for 86,400.344 s in one epoch. All 17,280 decisions matched on both outputs. Every scheduled reconnect succeeded. Added p95 latency was 14.613 ms. Peak memory was 60.488 MiB and growth was 4 MiB. This result covers the generated workload.
 - **Gap:** 114 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P3-04, M6-13, M6-15.
-- **Status:** `in_progress`. The Dec 8 registered soak at e95577e8 was interrupted in epoch 1. The Dec 12 15:29 PST handoff recorded all three launch PIDs absent. The last checkpoint (Dec 8, 23:25 PST) still said running and recorded 3,721/8,640 pairs, 41 WebSocket source resumes, 41 WebSocket client resumes and 20 LSL resumes. The lifetime RSS peak and terminal decision, latency and memory gates are unavailable. A fresh uninterrupted attempt requires a reserved timing slot. The read-only inspector passed 27 synthetic tests. Resuming would start another epoch and cannot establish an uninterrupted pass. [Read-only inspection and recovery](../../experiments/2026-12-07-collector-soak/results.md).
-- **R-107 (2026-12-17)** `9a51c632`. Recovery audit checks saved epoch pairs and RSS rows. The uninterrupted registered 24 h run remains.
+- **Previous attempt.** The Dec 8 registered soak at e95577e8 was interrupted in epoch 1. The Dec 12 15:29 PST handoff recorded all three launch PIDs absent. The last checkpoint (Dec 8, 23:25 PST) still said running and recorded 3,721/8,640 pairs, 41 WebSocket source resumes, 41 WebSocket client resumes and 20 LSL resumes. The lifetime RSS peak and terminal decision, latency and memory gates are unavailable. The next attempt used a reserved timing slot. The read-only inspector passed 27 synthetic tests. Resuming would start another epoch and cannot establish an uninterrupted pass. [Read-only inspection and recovery](../../experiments/2026-12-07-collector-soak/results.md).
+- **R-107 (2026-12-17)** `9a51c632`. Recovery audit checks saved epoch pairs and RSS rows. The registered attempt above supersedes this recovery work.
 - **Depends on:** P3-04 (done); the M6-15 soak harness (done).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" M6-13 (1 h+) and M6-15 (7 h) soak-tested the live path (BrainFlow -> LSL -> trust). No soak test covers the collector (receivers, guard processor, exporters, WebSocket clients that connect and drop).
 - **Done when:** A pre-registered 24 h collector run (replay input over WebSocket and LSL, guard on, file and WebSocket exporters, forced client and source reconnects) meets written criteria: no crash, bounded memory growth, no lost or duplicate decisions, p95 added latency inside the 50 ms budget. A results page gives the check, stop and resume commands.
@@ -5892,6 +5892,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
   - L. After run 49718191652 failed type checking, fc486dc2 separated NumPy and Python maxima in frame normalization. The independent pinned checker found 853 diagnostics against 853 recorded. GitHub typecheck passed on fc486dc2 in run 49944117904 (job 153949252687, 35 seconds). P18-10 remains open for the broader CI criteria.
   - M. [Run 50177965132](https://github.com/zhangzibo/fidetype/actions/runs/50177965132) exposed TD-4 live-kt and macOS failures. 8698eed2 separates decisions from NTS and rejects aliased destinations. Local re-review passed. Hosted verification pending. The earlier macOS issue in F remains separate.
   - N. Chromium startup failed in run 50177965132. Root cause and introducing commit unconfirmed. Recheck on hosted CI.
+  - O. The macOS profile launch check timed out at `tests/test_typing_ui_profiles.py:64` on both attempts of [run 50743573603](https://github.com/zhangzibo/fidetype/actions/runs/50743573603) at `ab9f75ba`. This is the earliest observation in this review. The introducing commit is unknown. [Run 50767384504](https://github.com/zhangzibo/fidetype/actions/runs/50767384504) passed at `2103b9a9`. The Ubuntu browser handshake timed out in `headless_page` on [run 50783119931](https://github.com/zhangzibo/fidetype/actions/runs/50783119931) at `02f5f82e` (see G and J).
 - **Note:** about 100 CI runs queue, because each push to `main` gets its own concurrency group. D-16 keeps this behaviour.
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 

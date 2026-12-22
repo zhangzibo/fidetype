@@ -6,6 +6,8 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 
 **Progress:** open [progress/index.html](progress/index.html) for actual effort and dates against the targets (source: `progress/tracker.json`).
 
+[Windows collector endurance test, 2026-12-21](progress/collector-soak-2026-12-21.md)
+
 [Historical owner review and final disposition of 14 items](progress/owner-review.md)
 
 [Historical engineering batch and verification receipts](progress/engineering-batch.md)

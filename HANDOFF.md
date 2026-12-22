@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-20 22:36 PST, head `ab9f75ba`)
+## Where we are (2026-12-21 16:04 PST, head `cc6560a0`)
 
 The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected roadmap work. See the [card status](wiki/questions/ghost-layer-work-split.md#status) and the [tracker](wiki/progress/tracker.json). Other parked groups still require an owner request.
 
@@ -24,9 +24,9 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Codex lane.** [X15 to X20 passed](wiki/questions/ghost-layer-work-split.md#status). The kit typing fix shipped in `38016197`. Release checks now depend on the privacy suite (`ee30b298`). [All 13 privacy checks passed](https://github.com/zhangzibo/fidetype/actions/runs/50698397881). No release was started.
 
-**Ordered roadmap pass.** Seven of eleven requested items are done. The dashboard shows 789/875. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 790/875. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
-**Open items.** Keep the P3-11 slot below clear. P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
+**Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 
 **Decisions and data.** D-62: wait on the EEG kit purchase ([buying guide](wiki/questions/ghost-kit-buying-guide.md)). P12-10 closed (`c224c94b`). STEW is in `D:/bci-data/raw/stew/`. Eye-BCI (35 GB) is downloaded and verified. Its download job is finished.
 
@@ -50,24 +50,11 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 | Pretrained weights | On [huggingface.co/fidetype](https://huggingface.co/fidetype). `willett-hw-v2` pinned at commit `91f1c74b`. `toronto-semg-cnn` pinned at commit `f958a035`. Manifests: `src/fidetype/pretrained/manifests/`. |
 | Preprint 1 | **On hold** (owner decision, 2026-12-19). The owner wants only landmark-level papers. The results stay on GitHub as research records ([papers/README.md](papers/README.md), [experiments/README.md](experiments/README.md)). Do not post to bioRxiv. |
 | P19-19 | Done (`3dca8a82`, [results](experiments/2026-12-18-p19-19-front-end/results.md)). H1 passes (H PER 0.3648 against 0.3861). Control C1 fails for 3 of 6 runs. The next step is parked. |
-| Main CI | MNE replay passed with pip (50653652123). All 39 [main tests jobs](https://github.com/zhangzibo/fidetype/actions/runs/50694616933) passed at `2313939f`. |
+| Main CI | [Tests passed](https://github.com/zhangzibo/fidetype/actions/runs/50767384504) at `2103b9a9`. The [later run](https://github.com/zhangzibo/fidetype/actions/runs/50783119931) at `02f5f82e` hit a browser handshake timeout. See P18-10 for the macOS profile launch timeout as well. |
 | GPU | Idle. |
-| Long-running jobs | P3-11 started 2026-12-20 16:02 PST at `6a4863bb` on one CPU core, with unchanged independently reviewed dependencies. Keep AC power, uptime and the local timing slot until termination around Dec 21 16:03 PST. No competing native timing runs or heavy jobs. |
+| Long-running jobs | P3-11 ended on Dec 21 at 16:02 PST. The timing slot is free. [Results and commands](wiki/progress/collector-soak-2026-12-21.md) at `cc6560a0`. |
 
-**Collector endurance check.** From the repo root in PowerShell, run the following to check progress. The [protocol](experiments/2026-12-07-collector-soak/plan.md) requires one epoch, 8,640 pairs and all latency, reconnect, equality and memory gates. Preserve private evidence and leave this open until terminal review.
-
-```powershell
-$env:HIP_VISIBLE_DEVICES='-1'
-$env:CUDA_VISIBLE_DEVICES='-1'
-$env:OMP_NUM_THREADS='1'
-$env:OPENBLAS_NUM_THREADS='1'
-$env:MKL_NUM_THREADS='1'
-$run = Join-Path $env:LOCALAPPDATA 'Fidetype\CollectorSoak\20261220-1602-6a4863bb\run'
-$soak = 'experiments/2026-12-07-collector-soak/soak.py'
-.venv\Scripts\python.exe -I -B $soak status $run
-```
-
-Private stdout and stderr logs are beside the run directory. To stop, replace `status` with `pause`. A pause forfeits the uninterrupted result. Diagnostic resume only, with `resume` on the exact original revision `6a4863bb2f019d4abe9e8549a8f620c8d9200d9f`. A new qualifying attempt needs a fresh directory and preflight.
+**Collector endurance check.** Independent review passed. The registered Windows CPU run completed 8,640 pairs in one epoch. All 17,280 decisions matched across both outputs. Added p95 latency was 14.613 ms. Peak working set was 60.488 MiB. Keep the private evidence.
 
 ## Direction chosen: the ghost layer (D-61)
 
