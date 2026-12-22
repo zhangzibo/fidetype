@@ -3,7 +3,7 @@ title: Ghost layer science roadmap (Claude lane, after Phase 0)
 type: question
 tags: [ghost-layer, roadmap, planning, internal]
 sources: []
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -182,17 +182,17 @@ Question: how does the layer know an update made things worse?
 **Open goal.** The signals combine into one picture of the person, and that picture makes a real task better.
 
 ### G7.1 Combining signals
-- **G7.1.1** Prereg: combine eye, ErrP and P300 scores on ds006593 and test the gain over the best single signal. Done: results page. `todo`
-- **G7.1.2** Check that combined confidence stays calibrated. Done: reliability bins. `todo`
+- **G7.1.1** [Three scores on target flashes](../../experiments/2026-12-22-ghost-fusion/README.md). `failed` (completed with a negative result, 2026-12-22, `8b14dfaf`). Mean AUC was 0.994426 versus 0.994302 with gaze alone. The paired 95% interval for the gain included zero. The transferred error score cannot verify error detection on this task. The [separate selection-error replay](../../experiments/2026-12-22-ghost-feedback-fusion/README.md) (`10f734b4`) beat gaze alone but showed no clear gain from feedback EEG over machine plus gaze. The amended run retained all 1,926 choices.
+- **G7.1.2** [Target confidence and reliability bins](../../experiments/2026-12-22-ghost-fusion/README.md#target-calibration). `done` (2026-12-22, `8b14dfaf`). Combined mean ECE was 0.008186. Both calibration gates passed on the six aligned recordings. The combined table includes all ten bins.
 
 ### G7.2 Person model across sensors (P21-23)
-- **G7.2.1** Define what a person model holds (per-signal maps, shift history, device). No raw data. Done: design note. `todo`
-- **G7.2.2** Test whether one sensor's personal settings help another sensor on public multimodal data. Done: results page. `todo`
+- **G7.2.1** [Person model design](ghost-person-model.md). `done` (2026-12-22, `9bca9ef7`). Local sensor and device settings, drift history, rollback, opt-in and revocation. No raw data in the profile.
+- **G7.2.2** [Personal settings across sensors](../../experiments/2026-12-22-ghost-personal-transfer/README.md). `failed` (completed with a negative result, 2026-12-22, `0dbab134`). In 56 people the eye-electrode setting improved scalp baseline estimation. Later attention forecasts were worse than scalp alone (Brier 0.170807 versus 0.154340). P21-23 stays open.
 
 ### G7.3 End-task benefit (P21-25)
-- **G7.3.1** Pick one task where the layer could help (agent action review, reading, search). Write the benefit measure. Done: design note. `todo`
-- **G7.3.2** Replay simulation of the benefit on public data. Done: results page. `todo`
-- **G7.3.3** [kit] Own-data benefit test. `blocked` (kit)
+- **G7.3.1** [Two-slot symbol search](ghost-task-benefit.md). `done` (2026-12-22, `4cb02e6d`). Count successes per 100 assigned searches, including target absences.
+- **G7.3.2** [Public-data search simulation](../../experiments/2026-12-22-ghost-task-benefit/README.md). `done` (replay completed, 2026-12-22, `95417a4e`). In 600 searches, EEG alone included the target 290 times versus 108 in presentation order. Privacy rules withhold the combined verdict and gaze comparison. No evidence of a live benefit from this simulation.
+- **G7.3.3** [kit] [Own-data benefit test](ghost-task-benefit.md). `blocked` (D-62). The [software rehearsal](../../tools/ghost/search_rehearsal.py) uses generated decisions only (`e8ff52c6`). It needs an approved kit, measured timing, a locked protocol and explicit choices in later sessions. P21-25 remains open.
 
 ---
 
