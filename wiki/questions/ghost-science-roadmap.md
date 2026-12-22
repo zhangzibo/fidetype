@@ -144,17 +144,17 @@ Question: how does the layer know an update made things worse?
 **Open goal.** For each signal, know the cheapest device and sensor layout that still works, and say plainly where it does not.
 
 ### G5.1 Sensor-layout search
-- **G5.1.1** For ErrP and P300, rank every subset of 2, 4 and 8 channels by held-out AUC. Fix the method in a prereg first. Done: results page. `todo`
-- **G5.1.2** Map the best subsets to real devices (Muse, Ganglion, Cyton, Emotiv layouts). Done: table. `todo`
-- **G5.1.3** Add device noise and sampling-rate limits to the simulation. Done: results page. `todo`
+- **G5.1.1** [Exhaustive ranking](../../experiments/2026-12-21-ghost-layouts/README.md). `done` (2026-12-21, `bc7b7127`). 4,447,912,272 scores over nine searches. The primary four-site layouts reached 0.8116 AUC for error (internal benchmark) and 0.6832 for P300 on held-out recordings.
+- **G5.1.2** [Device mapping](ghost-device-layouts.md). `done` (2026-12-21, `bc7b7127`). Configurable boards can place the selected sites within their channel limits. The two fixed layouts lack Cz or C4. Physical performance is unknown.
+- **G5.1.3** [Rate and noise replay](../../experiments/2026-12-21-ghost-layouts/README.md). `done` (2026-12-21, `bc7b7127`). At 200 Hz plus 5 µV RMS noise the primary four-site scores were 0.8078 for error (internal benchmark) and 0.6805 for P300.
 
 ### G5.2 Dry versus wet sensors
-- **G5.2.1** Find public data recorded with dry electrodes. Done: candidate table. `todo`
-- **G5.2.2** Compare signal quality and detector AUC dry vs wet. Done: results page. `todo`
+- **G5.2.1** [Dry EEG sources](ghost-dry-wet-data.md). `done` (2026-12-21, `d4c5a641`). Selected Study N with one dry and one wet visit for each of eight people.
+- **G5.2.2** [Dry and wet comparison](../../experiments/2026-12-21-ghost-dry-wet/README.md). `done` (2026-12-21, `f27042b3`). Flash AUC was 0.608 dry and 0.778 wet. Waveform flags affected 65.30% and 3.88%. Setup and visit changed together.
 
 ### G5.3 Real device path
-- **G5.3.1** [kit] Timing check with the photodiode (P21-16). `blocked` (kit)
-- **G5.3.2** [kit] Repeat the best G5.1 layout on own recordings. `blocked` (kit)
+- **G5.3.1** [kit] Timing check with the photodiode (P21-16). `blocked` (D-62, physical kit). The [session tool](../../docs/ghost-photodiode.md#check-a-session) recovered 40 ms over 100 synthetic flashes (`db6eaa16`). Measure offset and jitter on the real path.
+- **G5.3.2** [kit] Repeat the best G5.1 layout on own recordings. `blocked` (D-62, kit and own recordings). See [placements and prerequisites](ghost-device-layouts.md#what-still-needs-the-kit).
 
 ---
 
@@ -163,17 +163,17 @@ Question: how does the layer know an update made things worse?
 **Open goal.** A "70 %" means 70 % for every signal, person, day and device. When it cannot, the layer abstains and says so.
 
 ### G6.1 Shift diagnosis
-- **G6.1.1** For each detector, split calibration error into the person part, the session part and the map-shape part. Done: table. `todo`
-- **G6.1.2** Write a "known shifts" list per signal. Done: page section. `todo`
+- **G6.1.1** [Calibration decomposition](../../experiments/2026-12-21-ghost-shifts/README.md#decomposition). `done` (2026-12-21, `10f5c3e5`). Six signals and one sensitivity analysis. Single visits cannot separate person from session effects. Sparse effects stay withheld.
+- **G6.1.2** [Known shifts by signal](../../experiments/2026-12-21-ghost-shifts/README.md#known-shifts-and-limits). `done` (2026-12-21, `10f5c3e5`). The report separates measured differences from untested transfer risks.
 
 ### G6.2 Guarantees
-- **G6.2.1** Read the existing trust-guard conformal work and write how it applies to ghost events. Done: page section. `todo`
-- **G6.2.2** Prereg and run: conformal abstention for ErrP across sessions, with coverage measured. Done: results page. `todo`
-- **G6.2.3** Same for P300 and workload. Done: results page. `todo`
+- **G6.2.1** [Applying the conformal guard to ghost events](ghost-conformal-application.md). `done` (2026-12-21, `f5f62734`). Measure raw coverage before the native veto and errors among kept answers separately.
+- **G6.2.2** [ErrP across visits](../../experiments/2026-12-21-ghost-conformal/README.md). `done` (2026-12-21, `9f07f41e`). Mean coverage reached 91.71% with 74.82% kept. Only 11/16 people reached 90%.
+- **G6.2.3** [P300 and workload across visits](../../experiments/2026-12-21-ghost-visit-coverage/README.md). `failed` (completed with a negative result, 2026-12-21, `92c827cc`). Coverage was 84.65% with a P300 electrode change and 77.94% for task difficulty. Neither reached 90%. The [other splits](../../experiments/2026-12-21-ghost-conformal/README.md) test later runs and different people (STEW, internal benchmark).
 
 ### G6.3 Reporting
-- **G6.3.1** Add top-up results and conformal coverage to the calibration report (C7). Done: regenerated report. `todo`
-- **G6.3.2** Define the public confidence wording ("honest", "approximate", "not calibrated") per signal. Done: wording table. `todo`
+- **G6.3.1** [Regenerated calibration report](ghost-calibration-report.md). `done` (2026-12-21, `e6fca031`). Three top-up comparisons and five coverage checks, including positive-class coverage and retained error.
+- **G6.3.2** [Confidence wording](../../docs/ghost-confidence.md). `done` (2026-12-21, `c703dc23`). Signal-specific wording and conditions for use.
 
 ---
 

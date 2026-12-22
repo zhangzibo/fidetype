@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-21 21:56 PST, head `e60d789e`)
+## Where we are (2026-12-21 22:50 PST, head `bc7b7127`)
 
 The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected roadmap work. See the [card status](wiki/questions/ghost-layer-work-split.md#status) and the [tracker](wiki/progress/tracker.json). Other parked groups still require an owner request.
 
@@ -29,6 +29,8 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 **Attention.** Both [G3.2.2 screens](experiments/2026-12-21-ghost-attention-lapse/README.md) failed (`aa7fb7b4`, `3b21689f`, `be93576b`). Eyes alone scored AUC 0.5039 and adding scalp EEG scored 0.4976. [G3.2.3](experiments/2026-12-21-ghost-attention-conditional/README.md) used the same recordings. Plan `c2f21e3f`, code `f76589d9`, results `a7806860`. The analysis passed all validity checks and failed all four positive criteria. Conditional shuffles matched or exceeded the observed gain in 952 of 999 draws. Independent review passed. Keep this forecast of slow or missed Go responses offline. No replay remains running.
 
 **Confirmation.** All seven [G4 studies and design tasks](wiki/questions/ghost-science-roadmap.md#g4-confirm-signal) have outcomes. Live confirmation stays off. [Eyes](experiments/2026-12-21-ghost-confirm-eye/README.md) `5ac20f1d` measured eight accidental dwells and zero returns over 6.5 scheduled hours. Double blink was unassessable. [Wrist](experiments/2026-12-21-ghost-confirm-emg/README.md) `720197fd` fired during typing. [P300](experiments/2026-12-21-ghost-confirm-p300/README.md) `f38f303a` withheld 418/468 selections. The [combined model](experiments/2026-12-21-ghost-confirm-firewall/README.md) `e60d789e` recovered only 9.16% of eligible correct holds under independent sampling. The eye and wrist reports preserve the invalid original runs and separate amendments. All 161 focused tests and independent reviews passed. No replay remains active.
+
+**Hardware and confidence.** [G5 and G6](wiki/questions/ghost-science-roadmap.md#g5-cheap-and-real-hardware) have 12 of 14 outcomes. [Layouts](wiki/questions/ghost-device-layouts.md) `bc7b7127` and [dry/wet](experiments/2026-12-21-ghost-dry-wet/README.md) `f27042b3` are offline. D-62 blocks the actual timing check and personal repeat. The [tool](docs/ghost-photodiode.md) `db6eaa16` passed synthetic timing only. [Shifts](experiments/2026-12-21-ghost-shifts/README.md) `10f5c3e5` cover six signals. [Coverage](wiki/questions/ghost-calibration-report.md) `e6fca031` reached 91.71% for error on a later visit (`9f07f41e`). P300 with changed electrodes and task difficulty missed 90% (`92c827cc`). Keep [confidence wording](docs/ghost-confidence.md) `c703dc23` conservative. All 110 tests and independent reviews passed. No live change or study process remains. Ghost science has 41/69 outcomes including eight negative results.
 
 **Agent control.** The [scripted comparison](tools/ghost/firewall_comparison.py) at `f223d983` checks enforcement at matched clean utility. P21-24 still needs a real advisory-prompt comparison and an independent confirmation channel.
 
