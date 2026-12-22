@@ -1,0 +1,95 @@
+{
+  "frozen": "2026-12-22",
+  "source_revision": "a0ee80fbe93c8d58899716156fa6bf6a404ecfab",
+  "scope": "Offline protocol only. Review and commit protocol and implementation separately before recordings. Earlier study material is reference only.",
+  "hash_rule": "Repository-relative SHA-256 after CRLF to LF. Manifest and EDF digests use original bytes.",
+  "sha256_lf": {
+    "experiments/2026-12-22-ghost-feedback-fusion/prereg.md": "015512a020b119ce753a2d7f30d5d50fd4a8a95b731affd306319006aea2238b",
+    "src/fidetype/adapters/edf.py": "519f219a1ad81161ee6798696fa50bf9846e7f2339a84059f16fd5a52d28c731",
+    "src/fidetype/adapters/bigp3bci.py": "a7d29fb69473f295d38d2428afb59c34cf5019d0d2614560069b7c256e26a394",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+    "experiments/2026-12-20-ghost-deciding/prereg.md": "5b58a4e835603c280aa90fe2740a001d05c0a97bfdad762bf84825f8071c57b3",
+    "experiments/2026-12-20-ghost-deciding/run.py": "e851b34632dc41a29ab13d54940586b5fcc006a768dea48538ff03e0ea8a8610",
+    "experiments/2026-12-20-ghost-deciding/freeze.json": "07beda80403caaf3ed31452424b8c9847fc56ef21fe1de9cccf2ff378caa5d1b",
+    "wiki/questions/ghost-deciding-results.md": "884527b0f80405c4a74f28f1cfd56364d2c5843bd7da4264860eb8e75235f5ce",
+    "wiki/entities/bigp3bci-study-h-dataset.md": "b3ef1e9ae700b906991ccb5cca2f06ed3a030e26882151d4cb87e0ba67d7c073"
+  },
+  "data": {
+    "doi": "10.13026/0byy-ry86",
+    "version": "1.0.0",
+    "license": "CC BY 4.0",
+    "manifest": "SHA256SUMS.txt",
+    "manifest_bytes": 980915,
+    "manifest_sha256": "75ce052ae8626a73b43887c994c4c0d17e5b0d775ad3083f759af20028e32fbb",
+    "prefix": "bigP3BCI-data/StudyH/",
+    "inventory_format": "Select all paths under prefix. Sort by POSIX manifest path. Concatenate lowercase digest, two ASCII spaces, path and LF per entry. SHA-256 of ASCII including final LF.",
+    "inventory_sha256": "61c121922dd1b29dd7fb2f2a95d4691928521a9c45446e505d7abb1883d6f88c",
+    "edf_count": 372,
+    "total_bytes": 1544415224,
+    "people": 16,
+    "session": "SE001",
+    "train": {
+      "CB": 51
+    },
+    "test": {
+      "CBGaze01": 81,
+      "CBGaze10": 78,
+      "CBGazeNo": 82,
+      "CBGazeReal": 80
+    },
+    "hz": 256,
+    "eeg_sites": [
+      "F3",
+      "Fz",
+      "F4",
+      "T7",
+      "C3",
+      "Cz",
+      "C4",
+      "T8",
+      "CP3",
+      "CP4",
+      "P3",
+      "Pz",
+      "P4",
+      "PO7",
+      "PO8",
+      "Oz"
+    ],
+    "grid_rows_cols": [
+      9,
+      8
+    ]
+  },
+  "event": {
+    "selection_lag_samples": 176,
+    "window_samples": 205,
+    "baseline_samples": 51,
+    "selections": 1926,
+    "errors": 232,
+    "CBGazeNo_selections": 492,
+    "CBGazeNo_errors": 75
+  },
+  "roles": {
+    "fit": 11,
+    "calibration": 4,
+    "evaluation": 1,
+    "outer_folds": 16,
+    "inner_folds": 11
+  },
+  "models": {
+    "balanced_l2": 0.1,
+    "platt_l2": 0.001
+  },
+  "bootstrap": {
+    "seed": 711,
+    "draws": 10000
+  },
+  "alignment": {
+    "seed": 712,
+    "draws": 999,
+    "max_tail": 0.05
+  },
+  "max_ece": 0.05
+}
