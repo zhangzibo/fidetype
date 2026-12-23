@@ -2,7 +2,7 @@
 title: P5-02 precision-type guarantee rerun on the M4-13 decoder - results
 type: experiment
 task: P5-02, P5-08
-updated: 2026-11-18
+updated: 2026-12-23
 ---
 
 # P5-02 rerun on M4-13: "when it types, it is right" - results
@@ -65,3 +65,7 @@ Without `min_commit_p` (extra diagnostic, as in P5-02; exploratory): 0.5: 993 fe
 
 ## Deviations
 - None in the method. The queue deferred this stage once (2026-11-17 18:51, only 327 MB free RAM) and resumed at 20:21 from the start. The run itself started only once.
+
+## 2026-12-23 word-decoder sensitivity
+
+The [paired replay](../2026-12-22-edit8-followup/results.md#precision) reproduced the required edit-12 aggregates. At the 0.80 target, edit 8 made 64 commits with five wrong on 701 evaluation items. Edit 12 made no commits at that target, so the change in precision is undefined. The historical results above remain unchanged.
