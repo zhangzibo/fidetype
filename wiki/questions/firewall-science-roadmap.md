@@ -163,9 +163,9 @@ Known facts: in about one million public API tool calls, "only 0.8% of actions a
 
 ### F3.1 Tier definitions
 - **F3.1.1** Three tiers in the prototype (safe, undoable, irreversible). Done: code and docs. `done` ([firewall](../../docs/ghost-firewall.md))
-- **F3.1.2** Write the T0–T3 definitions and map the three prototype tiers onto them. Done: definition table. `todo`
-- **F3.1.3** Define tiers per tool **and** per argument role (target, credential, command, content). Done: role table. `todo`
-- **F3.1.4** Write the rule: a learned or LLM risk score may raise a tier, never lower it. Done: rule with a test case. `todo`
+- **F3.1.2** Write the T0–T3 definitions and map the three prototype tiers onto them. Done: definition table. `done` ([risk tiers](firewall-risk-tiers.md#1-definitions-f312)): tier = max over host floor, argument roles, 12 re-tier rules and session state, on the whole call (tool + canonical arguments + environment); undeclared → T3; `safe` → T0, `irreversible` → T3, `undoable` → T2 by behaviour until undo exists; T2 always confirms until calibrated.
+- **F3.1.3** Define tiers per tool **and** per argument role (target, credential, command, content). Done: role table. `done` ([risk tiers](firewall-risk-tiers.md#4-argument-roles-f313)): 9 roles (adds amount, permission, schedule, selector, control) with tier and preview rules; every field needs a declared role, else T3.
+- **F3.1.4** Write the rule: a learned or LLM risk score may raise a tier, never lower it. Done: rule with a test case. `done` ([risk tiers](firewall-risk-tiers.md#34-the-raise-only-rule)): rule F3-RAISE; scorer failure keeps the deterministic tier; 11 check cases S1–S11.
 - **F3.1.5** Tier a sample of real MCP server tool lists (public servers only). Count tools per tier. Done: table. `todo`
 - **F3.1.6** Search for a published taxonomy of irreversible agent actions (Agent-SafetyBench, R-Judge, side-effect measures such as relative reachability). Done: hit table. `todo`
 

@@ -1923,3 +1923,12 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - New source pages: [Tai 2026](sources/tai-2026-brain-prompt-injection-route-safety.md) (rest of the text from §4.1; table "tiers / reversibility / undo / error signal / confirmation channel"), [Lee et al. 2026](sources/lee-2026-policy-enforcement-agent-tool-calls.md) (effect groups, FAR / FDR, AgentDojo suites), [Xu et al. 2026](sources/xu-2026-learned-safety-games-tool-agents.md), [Rahman et al. 2026](sources/rahman-2026-beyond-aggregate-risk-role-stratified.md) (per-role table, 30.6 % over-intervention), [Al Kork et al. 2026](sources/al-kork-2026-observer-errp-unseen-people.md) (README, Supplementary Tables S1–S10 and result CSVs; main manuscript not public, no preprint found).
 - New entity page [observation-ErrP pool datasets](entities/observation-errp-pool-datasets.md): one row per source dataset. Only Iwane and the Kueper orthosis set are CC BY. The two Ehrlich & Cheng sets have no licence file (Al Kork's README says MIT for one: contradiction noted).
 - Novelty check: no paper combines graded tiers, reversibility, undo, a post-preview ErrP veto and a no-signal block. Prior art to cite: enforced gate outside the LLM and conformal confirmation FAR (Tai), per-class CRC (Rahman), call-level FAR / FDR (Lee), continue / ask / repair on an ErrP score (Al Kork).
+
+## [2026-12-23] query | Firewall risk tiers
+
+- New [risk tiers page](questions/firewall-risk-tiers.md) for firewall roadmap tasks F3.1.2, F3.1.3 and F3.1.4. Design only; no code changed.
+- T0-T3 are properties of the whole call (server, tool, canonical arguments, environment) on two axes: reversibility and who can see the effect before commit. Tier = max(host floor, argument roles, re-tier rules E1-E12, session state, learned raise). Undeclared tools or fields are T3.
+- Decisions: T0 do; T1 do with undo window; T2 preview hold, then do or confirm, and always confirm until calibrated; T3 explicit out-of-band confirm. No or bad signal blocks at every tier.
+- Rule F3-RAISE: a learned or LLM score only raises a tier; 11 check cases. MCP annotations are untrusted hints (MCP spec 2025-06-18, verified).
+- Prototype map: `safe` → T0, `irreversible` → T3, `undoable` → T2 by behaviour (no inverse yet). The provisional note in [approval and undo](questions/firewall-approval-and-undo.md) now points here.
+- ToolEmu (arXiv 2309.15817) and MCP-SafetyBench (arXiv 2512.15163) wrong-target cases mapped; facts checked on the arXiv pages. F3.1.5 and F3.1.6 stay `todo`.

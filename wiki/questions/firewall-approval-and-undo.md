@@ -20,7 +20,7 @@ This page is a design note for three tasks of the [firewall roadmap](firewall-sc
 
 It is design only. No code changed. The tests in [1.8](#18-check-cases-for-f323-and-f324) are the input for F3.2.3 and F3.2.4. The window lengths in [3](#3-t1-undo-window-and-the-errp-veto-f332) are the input for F3.3.3.
 
-The tier names T0–T3 follow the draft table on the roadmap page. F3.1.2 (the formal T0–T3 definitions) is still `todo`. This page uses a provisional mapping: prototype `safe` ≈ T0, `undoable` ≈ T1, `irreversible` ≈ T3. The prototype has no T2.
+The tier names T0–T3 are defined in [firewall risk tiers](firewall-risk-tiers.md#1-definitions-f312) (F3.1.2). This page was written with a provisional mapping: prototype `safe` ≈ T0, `undoable` ≈ T1, `irreversible` ≈ T3. The settled mapping is in [risk tiers, section 5](firewall-risk-tiers.md#5-map-from-the-prototype-tiers-f312). One change: the prototype `undoable` tier has no inverse, so it acts as T2 until undo is built. The prototype has no T2 name.
 
 ## 0. What the prototype has today
 
