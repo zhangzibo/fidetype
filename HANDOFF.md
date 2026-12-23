@@ -6,7 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-22 23:29 PST, head `2c901e91`)
+## Where we are (2026-12-22 23:42 PST, head `b376d9ec`)
+
+**Running.** P4-24 started at 23:34 PST on one CPU thread at `b376d9ec`. Check `Get-Process -Id 15348` and `Get-Content "$env:TEMP/bounded-receiver-a1e793b4b13d4463aa683d1bf3a6461f.out" -Tail 2`. Keep network policy and both replay folders, the trust, stream, LSL and decoder code frozen. For a planned stop create the empty `pause` flag under `<bci-data>/derived/2026-12-22-lsl-receiver-coalesced`. Wait for exit 3. Follow [the registered resume procedure](experiments/2026-12-22-lsl-receiver/plan.md) with fresh logs. P14-24 waits for review and the CPU slot.
 
 **Input holds.** P11-24 needs independent paired sessions. The [inventory](experiments/2026-12-22-emg-margin-holdout/README.md) at `9626bddc` accounted for every session. The [T15 audit](experiments/2026-12-22-t15-source-audit/README.md) at `2c901e91` found no independent ordered output digest. Keep P5-25 and P5-26 on hold. The T12 result stands. No new inference or scoring on either T15 projection.
 

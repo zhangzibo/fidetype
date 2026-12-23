@@ -1831,3 +1831,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P11-24. The independent check at `9626bddc` reconstructed the session partition. All 1,135 sessions have prior roles. Move to externally blocked for new data. No closure. Dashboard 797/873.
 - P5-25 and P5-26. Independent review reproduced the synthetic convolution differences at `2c901e91`. The historical cause remains unknown. The provenance search covered 1,668 reachable commits, 10 tags, seven T15 release manifest revisions, 12 derived study directories, model and benchmark records and 23 relevant temporary directories. No independent ordered output record was found. The checkpoint hash alone is insufficient. The joint replay also lacks verified features, eligibility, loss and original null draw records.
 - P4-24. The diagnostic at `cb557301` passed 21 generated tests and 40 native pairs per arm. The follow-up remains under review. P14-24 needs reference checks before any edit-8 comparison.
+
+## [2026-12-22] ingest | Full receiver comparison started
+
+- P4-24. Review caught missing malformed-read checks, incomplete failure totals and isolation failures that allowed resume. Re-review found peer verification exceptions could also escape. All fixes passed independent review before registration `b376d9ec`. All 83 synthetic tests passed. The revised bounded pull also passed 20 generated native pairs. No prior attempt was changed or retried.
+- P14-24. Fixed comparator checks for precision, split counts and incomplete score cards. Re-review passed. Runner recovery and logging fixes are in progress. Dashboard 797/873.
