@@ -1766,3 +1766,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P300 `f20169ed`, `9c3142ba`, `4e495fd3`. Review caught a sparse fallback disclosure. The revised release suppresses dependent contrasts. Spatial adaptation `ca93adc1`, `562dc001`, `0acac874`. Review caught possible session substitution. The archive now fixes visit order. A shared start beat personal-only.
 - Word ranking `a4933315`, `76e05f30`, `177e6b2b`. Review caught possible recovery of an excluded count. Suppressed chance precision on partial cohorts. Conditional gain missed the threshold. Measured dwell and encoding RT are absent.
 - Direction test `4cead1c7`, `3270c5ba`. Two input stops before scoring. Amendment `73deec26` miscounted the labels. Amendment `22738498` used all 13 listeners and the 63 shared EEG channels. No clear gain beyond eye signals (`8883eab9`). No new state or owner decision.
+
+## [2026-12-22] ingest | Measured dwell and response time close the two remaining offline memory tests
+
+- Plans `a7076c63`, code `16f94912`, revised input check `eb94578b`, aggregate results `b7e7f483`. Review found a cue alignment error. The correction rejects displaced cues even when counts match. A join preflight found five scenes per Search task before any fitting. The reviewed amendment retains the sample, controls and thresholds.
+- All 29 joins passed. Both endpoints used 28 people with both outcomes. Adding EEG did not clearly help. Selection beat neither chance nor dwell reliably. All 29 focused generated tests and independent reviews passed. No new signal, owner approval or GPU job.
+- The science roadmap now records 48 done and 15 completed negative outcomes. Five tests need hardware and optional outreach remains with the owner. No product tracker rows changed.

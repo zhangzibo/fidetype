@@ -6,13 +6,13 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-22 17:25 PST, head `177e6b2b`)
+## Where we are (2026-12-22 17:36 PST, head `b7e7f483`)
 
-**Personalization and attention.** The [science roadmap](wiki/questions/ghost-science-roadmap.md) has 61/69 completed outcomes including 13 negative tests. Six rows wait for hardware or owner outreach. Two memory comparisons need measured behaviour. No change to live states, detectors, the action gate or the contract.
+**Personalization and attention.** The [science roadmap](wiki/questions/ghost-science-roadmap.md) has 63/69 completed outcomes including 15 negative tests. Five rows need hardware and one needs optional owner outreach. No science row remains ready for offline work. No change to live states, detectors, the action gate or the contract.
 
 * A [shared start](experiments/2026-12-22-ghost-spatial-adaptation/README.md) with a personal update beat personal-only by 0.0536 AUROC (`0acac874`). Updating the personal spatial filter did not clearly help. [P300](experiments/2026-12-22-ghost-p300-adaptation/README.md) high-confidence verdicts are withheld (`4e495fd3`). [Three visits](experiments/2026-12-22-ghost-visit-drift/README.md) show no clear day effect (`d1f5b84f`).
 * The [update check](experiments/2026-12-22-ghost-update-check/README.md) caught 85/94 harmful updates but rejected 5/28 useful ones. A withheld control prevents approval (`5b75ee28`). [Listening direction](experiments/2026-12-22-ghost-covert-alpha/README.md) stays outside the state set (`8883eab9`).
-* [Word selection](experiments/2026-12-22-ghost-memory-ranking/README.md) beat chance but fell behind simple context and artefact features (`177e6b2b`). Use the Search supplement for measured viewing and response times. All six replays ended. CPU only.
+* [Word selection](experiments/2026-12-22-ghost-memory-ranking/README.md) beat chance but fell behind simple context and artefact features (`177e6b2b`). The [Search replay](experiments/2026-12-22-ghost-search-memory/README.md) used measured dwell and response time (`b7e7f483`). Neither the conditional EEG test nor the ranking test passed. All seven replays ended. CPU only.
 
 The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected roadmap work. See the [card status](wiki/questions/ghost-layer-work-split.md#status) and the [tracker](wiki/progress/tracker.json). Other parked groups still require an owner request.
 

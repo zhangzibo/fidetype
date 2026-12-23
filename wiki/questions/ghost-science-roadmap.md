@@ -90,11 +90,11 @@ Question: how does the layer know an update made things worse?
 - **G2.2.1** Read the literature summary of the subsequent-memory effect (timing, sites, effect size). Done: concept page. `done` ([subsequent-memory effect](../concepts/subsequent-memory-effect.md))
 - **G2.2.2** Prereg: detector for later-remembered vs forgotten, with eye and muscle artefact-only controls (as in C5). Done: prereg. `done` ([prereg](../../experiments/2026-12-21-ghost-mattered/prereg.md), frozen 2026-12-21)
 - **G2.2.3** Implement `detectors/mattered.py` and run. Done: results page, calibrated or a clear FAIL. `done` ([results](ghost-mattered-results.md): FAIL, EEG gain +0.017 < 0.02; A+E detector AUC 0.58, ECE 0.054)
-- **G2.2.4** Conditional test of the EEG gain over artefacts and over simple behaviour (dwell time, reaction time). Done: results page. `todo`
+- **G2.2.4** Conditional test of the EEG gain over artefacts and over simple behaviour (dwell time, reaction time). Done: results page. `failed` [Evidence](../../experiments/2026-12-22-ghost-search-memory/README.md) `b7e7f483`. Measured dwell and response time included. EEG gain −0.0269 AUROC [−0.1145, +0.0573]. The [word comparison](../../experiments/2026-12-22-ghost-memory-ranking/README.md) also missed its registered threshold.
 - **G2.2.5** Online baseline. `failed` (completed with a negative result, 2026-12-21). [Results](../../experiments/2026-12-21-ghost-mattered-online/README.md) at `c38cb899`. With 60 earlier silent trials the mean AUC was 0.5118 [0.4738, 0.5528], ECE 0.0943. No tested history establishes a warm-up rule for live use. Independent replay reproduced the results. The Codex handoff ends here.
 
 ### G2.3 Usefulness for memory
-- **G2.3.1** Simulate the recall test (C8 protocol) with the detector's scores on public data: does ranking by "mattered" find remembered items better than chance and better than dwell time? Done: results page. `todo`
+- **G2.3.1** Simulate the recall test (C8 protocol) with the detector's scores on public data: does ranking by "mattered" find remembered items better than chance and better than dwell time? Done: results page. `failed` [Evidence](../../experiments/2026-12-22-ghost-search-memory/README.md) `b7e7f483`. Three objects of 50 covered 5.75% of later Remember responses versus 6.00% chance and 5.27% dwell. Neither paired gain was clear. The [word ranking](../../experiments/2026-12-22-ghost-memory-ranking/README.md) beat chance but failed the stronger robustness check.
 - **G2.3.2** [kit] Own-data recall test (C8 protocol). `blocked` (kit)
 
 ---
