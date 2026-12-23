@@ -89,7 +89,12 @@ def test_verify_and_refuse_before_load(archive, monkeypatch):
     path.write_bytes(b"shorter")
     with pytest.raises(ValueError, match="wrong file"):
         cpu.main(["--run"])
-    monkeypatch.setenv("HIP_VISIBLE_DEVICES", "")
+    getenv = cpu.os.getenv
+
+    def simulated_getenv(key, default=None):
+        return "" if key == "HIP_VISIBLE_DEVICES" else getenv(key, default)
+
+    monkeypatch.setattr(cpu, "os", SimpleNamespace(getenv=simulated_getenv))
     with pytest.raises(ValueError, match="CPU masks"):
         cpu.main(["--run"])
     assert not report.exists()
