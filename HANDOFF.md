@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-22 17:36 PST, head `b7e7f483`)
+## Where we are (2026-12-22 17:58 PST, head `1106640d`)
 
 **Personalization and attention.** The [science roadmap](wiki/questions/ghost-science-roadmap.md) has 63/69 completed outcomes including 15 negative tests. Five rows need hardware and one needs optional owner outreach. No science row remains ready for offline work. No change to live states, detectors, the action gate or the contract.
 
@@ -40,9 +40,9 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Combining signals.** [G7](wiki/questions/ghost-science-roadmap.md#g7-signals-together) has six completed studies or designs and one hardware dependency. [Flash targets](experiments/2026-12-22-ghost-fusion/README.md) `8b14dfaf` passed calibration without a clear gain over gaze. [Feedback](experiments/2026-12-22-ghost-feedback-fusion/README.md) `10f734b4` retained all 1,926 selections under amendment `ac0189c7`. No clear gain from adding feedback EEG to machine plus gaze. [Personal transfer](experiments/2026-12-22-ghost-personal-transfer/README.md) `0dbab134` worsened forecasts. The [search simulation](experiments/2026-12-22-ghost-task-benefit/README.md) `95417a4e` withholds the combined verdict for privacy. The [rehearsal](tools/ghost/search_rehearsal.py) `e8ff52c6` uses generated decisions. D-62 still blocks the personal test. All 79 focused tests and independent reviews passed. No active replay or live change.
 
-**Agent control.** The [scripted comparison](tools/ghost/firewall_comparison.py) at `f223d983` checks enforcement at matched clean utility. P21-24 still needs a real advisory-prompt comparison and an independent confirmation channel.
+**Agent control.** P21-24 met its offline criterion. [Local Qwen comparison](docs/ghost-agent-replay.md) (`ec0f9b56`, `3ca57f0d`) used identical decisions with advice and enforcement. False invocations fell from 35 to 9 of 54. Both completed nine permitted requests. With false alarms included the firewall completed 9/18 legitimate requests versus 12/18 with advice. [Host approval](docs/ghost-firewall.md#try-independent-approval) (`7a8c457b`, `1106640d`) is opt-in. The dedicated Windows console has mock tests only. No human, EMG or live safety evidence. P12-09 and P20-04 remain separate. All 203 focused tests and independent reviews passed. The local CPU replay ended. No GPU request.
 
-**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 790/875. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 791/875. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
 **Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 

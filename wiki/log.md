@@ -1772,3 +1772,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Plans `a7076c63`, code `16f94912`, revised input check `eb94578b`, aggregate results `b7e7f483`. Review found a cue alignment error. The correction rejects displaced cues even when counts match. A join preflight found five scenes per Search task before any fitting. The reviewed amendment retains the sample, controls and thresholds.
 - All 29 joins passed. Both endpoints used 28 people with both outcomes. Adding EEG did not clearly help. Selection beat neither chance nor dwell reliably. All 29 focused generated tests and independent reviews passed. No new signal, owner approval or GPU job.
 - The science roadmap now records 48 done and 15 completed negative outcomes. Five tests need hardware and optional outreach remains with the owner. No product tracker rows changed.
+
+## [2026-12-22] ingest | Agent firewall replay and independent confirmation
+
+- P21-24 met its replay criterion. `7a8c457b` binds one approval to one pending request. `ec0f9b56` locked the local comparison before inference. Review caught an unsupported model context manager and missing independent checks on expected authorization. The corrected runner passed re-review.
+- [Results](../docs/ghost-agent-replay.md) `3ca57f0d`. The CPU model made 72 choices. Both hosts completed 9/9 permitted calls. Under enforcement 9/54 wrong calls ran instead of 35/54, with 9/18 instead of 12/18 legitimate calls when false alarms count. No real tools, sensor data or human approvals. No running replay.
+- `1106640d` adds an opt-in MCP confirmation channel and [demo](../tools/ghost/confirm_demo.py). Review caught clipped prompts, queued focus loss and detached child stream handling. Rechecks passed. Combined local run passed 203 tests with the isolated MCP SDK. No visual desktop test. Live EMG and action safety remain unverified. No new owner decision.
+- Dashboard 791/875. Hosted jobs queued at the code check. The pre-existing local engineering queue matched its generator before refresh. Kept it out of the commit.
