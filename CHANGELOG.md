@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- `fidetype.fast_ctc.CTCScorer` sums all CTC alignments for each candidate on the CPU. It uses NumPy by default. Use `CTCScorer.compile()` to build a temporary native scorer with a local compiler. Check `backend` to see which implementation is active. Use a context manager or call `close()` to release resources.
+- `fidetype.typing_decoder.TypingDecoder` accepts chunks of frame log probabilities with `push()` and shows provisional text with `preview()`. Call `finish()` to rank distinct beam and caller-supplied candidates by exact CTC score. Each `TypingCandidate.share` measures relative mass within that set and can be high even when every candidate is wrong. Try the [simulated typing and correction demo](docs/streaming-typing.md) with `python -m fidetype.demo.typing`.
 - `fidetype.ghost.detectors` adds experimental detectors. `ErrPDetector` looks for EEG responses associated with errors, and `P300Detector` looks for P300 responses associated with surprise.
   `EmgConfirmDetector` looks for a confirmation gesture in wrist muscle signals. It failed evaluation on people outside the training group. Do not use it to confirm actions.
   Fit and calibrate each detector before use. Its `predict(epoch)` method returns a probability and an abstention flag.
