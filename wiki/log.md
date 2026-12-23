@@ -1861,3 +1861,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - The owner requested faster typing, completion of P14-24 where possible and a new verification method for P5-25 and P5-26. Added P11-31 and gap 560. Dashboard 798/874.
 - The earlier timing trial and failed T15 provenance check remain unchanged. CPU only. No external access or acquisition authorized.
+
+## [2026-12-23] ingest | Fast scorer and two verification paths passed generated checks
+
+- P11-31. Review reproduced a rounding issue on long inputs, two missing source pins and acceptance of incomplete timing spans. The revised [scorer and timing plan](../experiments/2026-12-23-fast-ctc/plan.md) passed re-review before c9d84df6. A file access error stopped preflight before any attempt. The benchmark account rebuilt the kernel from the registered source and matched the reviewed DLL byte for byte.
+- P5-25 and P5-26. The [verification path](../experiments/2026-12-23-t15-verification/README.md) at e114f5d6 passed 57 generated tests and independent checks. Review caught invalid actions accepted at maximum risk and after finalization. The revised method verifies both gates. No real release or study access follows from generated checks.
+- P14-24. The two language model runs need 8 GiB of free RAM. No eligible slot yet. Dashboard 798/874.

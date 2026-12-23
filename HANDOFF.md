@@ -6,9 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 10:08 PST, head `b7373df0`)
+## Where we are (2026-12-23 10:26 PST, head `e114f5d6`)
 
-**Active work.** P11-31 targets the cost of exact CTC scoring. The new T15 verification work uses generated evidence only. No real study has started in this batch. Both P14-24 language model families still require 8 GiB of free memory.
+**Active work.** At 10:25 PST the CPU supervisor for [P11-31](experiments/2026-12-23-fast-ctc/plan.md) began checking for quiet conditions. PID 58080. Check `Get-Content "$env:TEMP/fast-ctc-supervisor-b74f167153ff490386233ca6886d7bf1.out" -Tail 2`. For a planned stop create the empty STOP flag under `$env:TEMP/fast-ctc-p11-31` and follow the plan for resumption. Keep the scorer, DLL, prior runners and SDK dependencies fixed. P14-24 remains below memory admission.
 
 **Streaming.** P4-24 closed. [New results](experiments/2026-12-22-lsl-receiver/results.md) at `e7092446`. All three routes agreed on every trial and all 816 completed without faults. Earlier failures remain unexplained. The change is limited to the experiment caller.
 
