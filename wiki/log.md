@@ -1851,3 +1851,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - All 28 proposals used the current noninferiority test instead of the historical sign test. Eight acceptance decisions differed. The initial invocation stopped before edit 8. Review confirmed this mismatch and the separate [offline correction](../experiments/2026-12-22-edit8-followup/amendments-2-updates.md) at `4c182294`. The SDK default is unchanged. Both earlier results remain intact.
 - Dashboard 798/873. P14-24 remains open.
+
+## [2026-12-23] ingest | Historical updates complete and language model comparisons await RAM
+
+- The [corrected update replay](../experiments/2026-12-22-edit8-followup/results.md#updates) at `4c182294` finished at 03:01 PST. Review confirmed all 16 comparisons, 112 passing null controls and one change meeting the effect rule. In seed 1 with simulated feedback, wrong commits rose from 2 to 6 out of 365. Report `858729d6`. Both language model families await the registered memory minimum. No application was stopped to make room.
+- Dashboard 798/873. P14-24 remains open.
