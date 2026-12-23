@@ -1,35 +1,42 @@
 # KT-sEMG full-run decoder and v0.2 scoring
 
-Engineering draft for P14-13. Generated checks only. There is no benchmark result, conformance finding, registration or approval to run a study here.
+P14-13 uses the archived live LDA, its causal scaler and the original D-lin detector. See the [preregistration](plan.md) for prior test exposure, asset history, the fixed scoring intervals and stop rules. This is a separate benchmark. The stopped P4-12 activity-gate study stays closed to further replay. No new fit, gate, release or board submission is part of this runner.
 
-## Generated checks
+## Generated checks and metadata audit
 
-From the repository root in PowerShell, use the CPU environment below. The integration tests create small CSVs, key logs, an LDA card and a matching synthetic split. They exercise the CLI entry point, [decoder](decode.py), submission writer and normal [v0.2 scorer](../../src/fidetype/benchmark/scorecard.py). They reduce the bootstrap count for tests only.
+Use PowerShell from the repository root. The tests build small generated CSVs, key logs, a split and asset manifests. They exercise the normal CLI, [decoder](decode.py), file checks, submission writer and [v0.2 scorer](../../src/fidetype/benchmark/scorecard.py). They reduce bootstrap draws only for tests.
 
 ```powershell
-$env:OMP_NUM_THREADS='1'
 $env:HIP_VISIBLE_DEVICES='-1'
 $env:CUDA_VISIBLE_DEVICES='-1'
+$env:OMP_NUM_THREADS='1'
+$env:OPENBLAS_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
 $d='experiments/2026-12-17-kt-causal'
-.venv\Scripts\python.exe -I -B -m pytest --noconftest -p no:cacheprovider -q "$d/test_score.py" --basetemp (Join-Path $env:TEMP ('kt-score-'+[guid]::NewGuid()))
+$root=Join-Path $HOME 'bci-data'
+$derived=Join-Path $root 'derived'
+.venv\Scripts\python.exe -I -B -m pytest --noconftest -p no:cacheprovider -q $d --basetemp (Join-Path $env:TEMP ('kt-score-'+[guid]::NewGuid()))
+if ($LASTEXITCODE -ne 0) { throw 'Generated checks failed' }
+.venv\Scripts\python.exe -I -B "$d/provenance.py" $derived
+if ($LASTEXITCODE -ne 0) { throw 'Asset audit failed' }
 ```
 
-## Local interface
+[The audit](provenance.py) checks packaged metadata, file digests and development rosters. It reads no recording, key file, start file or activity-gate artifact. A match alone cannot authorize evaluation or prove the original fitting process. Detector hashes are retrospective. No fresh training is needed for this descriptive benchmark.
 
-The following syntax uses placeholders. Supply a complete local KT directory, a **new private output directory outside the checkout**, a live KeyWindowModel card and its weights, and either an onset JSON file or `envelope`. Use an independently checked list of run IDs for each detector roster. Never substitute guesses for unknown history.
+## Benchmark after independent review and commit only
+
+Use the environment above. Record the reviewed revision privately. Run once in a detached, logged CPU slot with no concurrent heavy work. Keep all inputs read-only. Reserve **8 GiB free RAM** before launch. Allow **4 GiB peak working set** for the scoring process and **60 minutes** wall time. Monitor the actual Python worker, including any child of the Windows virtual environment launcher. Stop incomplete at either limit. The command below is the worker payload. The supervisor supplies monitoring and logging.
+
+These are planning estimates. The [inventory](../../src/fidetype/benchmark/hub/manifests/kt-semg-dataverse-v1.1.json) gives about 5.1 GB of test CSVs and a 1.52 GB largest file. The [worker](score.py) reads one recording at a time using the [adapter's row parser](../../src/fidetype/adapters/kt_semg.py). Its float32 chunks and contiguous channel copy can coexist. Allow about 2–3 GiB including parser buffers and Python. The controls reuse one signal buffer. Budget roughly **10–30 minutes** for hashing, parsing, 18 passes and scoring, based on the scale of the [earlier CPU processing](../2026-11-17-p4-10-onset/results/run.log). Neither estimate is a measurement of this runner.
 
 ```powershell
-.venv\Scripts\python.exe -I -B "$d/score.py" $data $out --model $card --onset $detector --detector-fit $fitRuns --detector-tune $tuneRuns
+$data=Join-Path $root 'raw/kt-semg'
+$out=Join-Path $derived 'p14-13-kt-causal'
+$card=Join-Path $derived 'p14-04-live/kt/kt-semg-lda.model.json'
+$detector=Join-Path $derived 'p4-10-onset/d-lin.onset.json'
+.venv\Scripts\python.exe -I -B "$d/score.py" $data $out --model $card --onset $detector --detector-fit run1 run2 run3 run4 run8 run10 --detector-tune run21
 ```
 
-- Each roster is a space-separated sequence of IDs such as `run1`. For an envelope detector with no fit, supply the empty option explicitly as `--detector-fit --detector-tune $tuneRuns`. A linear detector requires fit runs. Tuning history must be nonempty. If the history is unavailable, stop.
-- Before reading signals, the CLI matches CSV names to the public v0.2 run hashes. It calls `decode.check_split` on the resulting train, calibration and test partitions, the card's `training.model_runs` and the declared detector rosters. Fits must be on training runs. Tuning may use training or calibration runs. The historical onset work used calibration for tuning. Its segment-end information and guard are excluded here.
-- This checks declarations only. Independently verify the model, scaler, detector and all selection records against their actual assets. Confirm the raw files separately. The track fingerprint uses CSV size and a key-log digest, so it cannot detect a same-size signal substitution. Keep inputs unchanged throughout scoring. This CLI does not train, tune or certify assets.
-- The output contains private per-burst submission rows in `submission/` and a local `report.json` with the normal score card, declared run IDs and counts outside scored intervals. Keep both local. Exit 0 means the scorer's controls passed, 1 means they failed or were incomplete, and 2 means invalid inputs or scoring failure. Use a fresh output directory after any failure.
+Use a new private output directory outside the repository. The [worker](score.py) repeats the audit before reading signals. It requires the archived detector's untuned file and tuning record alongside it. It checks the six CSVs up front and hashes the exact bytes parsed before each decode. Start files and key logs are checked only after all three streams for every run are complete. The worker parses each test clock from verified bytes in memory and checks the SDK's burst boundaries, durations and references against that clock and the pinned split. It rechecks the inputs before writing.
 
-## Inference and scoring boundary
-
-1. For every test run, call the decoder separately on raw EMG, shuffled EMG and zeros. The shuffle permutes complete 32-channel rows across the full recording with NumPy seed 0 reset per run. Zeros have the same shape as the signal. Each pass starts at sample zero with fresh detector and scaler state. No key files, run start times, burst boundaries or desired key counts enter inference. Warm-up occurs once per pass. The detector can estimate an earlier onset after seeing a peak and must wait for the full feature window. An onset is not an output availability time.
-2. After **all** runs and controls finish, verify the local units against the pinned split. The adapter aligns each recording clock using the start file, key log and signal duration. Use official test bursts (at least five keys, split at gaps over two seconds). For this draft, assign detections in `[first key - 0.25 s, last key + 0.25 s)` to each burst. This fixed scoring choice needs review before evaluation. The intervals cannot overlap. Keep repeated and extra detections. Count detections outside the intervals separately for each input. The burst score excludes those detections and cannot measure all false activations in idle periods.
-3. Commit the sequence of per-detection top-1 key codes, or abstain with an empty prediction when no detector fires. Retain every scored burst on all three inputs. Silence incurs deletion errors. There is no learned guard or risk guarantee. The scorer uses the official key references and durations, run-level resampling, paired error gaps for both controls, and the zero-input commit check. Identical silent outputs fail the gap checks.
-4. This is an offline burst score for one typist. JSONL rows do not establish stream conformance. The separate decoder timing-only control, authenticated training overlap evidence, live latency and continuous-use safety evidence are absent. No board entry is created.
+Keep `submission/` and `report.json` private. The report includes provenance, alignment, counts outside scoring intervals and the score card. Exit 0 means the controls passed. Exit 1 with a complete report means the controls failed. Exit 2 indicates invalid inputs or a scoring error. Treat any missing report or incomplete arm as incomplete. Preserve logs and partial files. There is no automatic restart. Do not rerun after exposure without review.
