@@ -1986,3 +1986,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P1-15 has a [draft](proposals/0014-eeg-channel-labels.md) at `86e84fee`. D-63 is open. The [Rust build](progress/rc5-scope.md) passed 368 golden vectors and 36 kit checks. P1-01 stays open. M1-11 lacks separate per-person training. Windows denied the normal P2-55 prune.
 - P14-24 stopped twice for low available memory at the M4-12 rescore. Four checksums passed before manual resume. The second attempt lasted 2,777 seconds. Both waiters exited without starting M4-13. No new comparison result.
 - The local dashboard shows 805/878. Public wording passed. Three example addresses on two unrelated firewall pages failed hygiene. No firewall edits in this batch.
+
+## [2026-12-23] query | Firewall replay pairing prereg
+
+- F2.2.2: [prereg](../experiments/2026-12-23-firewall-replay-pairing/prereg.md) frozen (SHA-256 `e00aa371…21751d`) before `sampler.py` existed and before any epoch was drawn. `label_counts.py` read only the label arrays of the parent epoch cache (no EEG array).
+- Rules R1–R9: class by truth key, without replacement within (replicate, condition, virtual subject), 2 reserve epochs per slot (a second need of one class in a slot gives `missing`), one frozen trace for all arms, whole-run splits, stop on an empty pool, truth never routed, scores before draws.
+- Pools: clean = Iwane S2 half A (calibration) / half B (test), 5 runs each by seed; drift = S2 / S3 (≥ 20° errors + correct). Cross-person defined, built after F5.4.3. Pool minimum: clean 51 errors / 127 correct; drift 70 / 261. N = 40 slots per virtual subject fits ρ = 5, 10 and 20 %.
+- Counts match the [entity page](entities/iwane-2023-errp-multisession.md): S2 6,400 / 1,915; S3 6,400 / 1,976 (1,392 ≥ 20°, 584 at 3–17°).
+- Roadmap: F2.2.2 marked `done`. Index row added.

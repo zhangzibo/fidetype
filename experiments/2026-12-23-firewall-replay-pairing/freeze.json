@@ -1,0 +1,27 @@
+{
+ "frozen": "2026-12-23",
+ "card": "F2.2.2 (prereg of the pairing rule); sampler and run = F2.2.3",
+ "sha256": {
+  "prereg.md": "e00aa3716f9e9ff2f88b75bb91cc26616bcf263b382cfb6ccead2d315021751d",
+  "label_counts.py": "a0e6ca76164198a772aa7275bcb532625f3cbfed8fd80567d89d13a3bbc3e0a6",
+  "../../wiki/questions/firewall-replay-harness.md": "d4d7f1eaa84c721fbe7d3ca8d6bde5d87497817ad195f9f5ae14216f7b7cdc24",
+  "../2026-12-21-ghost-iwane-fresh/prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+  "../2026-12-21-ghost-iwane-fresh/run.py": "e8b475572851e21f6b6e5283ada35cd63af7cbb49a79040662e39e8a74bc45ac",
+  "../../src/fidetype/ghost/detectors/errp.py": "c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "label_counts_output": {
+  "path": "<bci-data>/derived/2026-12-23-firewall-replay-pairing/label_counts.txt",
+  "sha256": "a3aad3f5b18d39980dffba4ff3a5632d7bd7aff10454b718a5e71507d32bba71"
+ },
+ "parent_results_seen": {
+  "path": "../2026-12-21-ghost-iwane-fresh/results/summary.json",
+  "sha256": "9b5ae5bb409e09afeec1b51c33815960fbc0528dcfa31af21a1f325b719e9752"
+ },
+ "data": {
+  "iwane_zip_md5": "324c99737a6758c6ed996627f22416e0",
+  "epoch_cache": "<bci-data>/derived/2026-12-21-ghost-iwane-fresh/epochs_cache.npz"
+ },
+ "note": "prereg frozen before sampler.py existed, before any trace was built and before any epoch was drawn. label_counts.py read only the person, session, run and rot arrays of the parent epoch cache (never the EEG array) and computed pool sizes per replicate. sampler.py is written after the freeze and hashed into results/summary.json.",
+ "amendments": []
+}

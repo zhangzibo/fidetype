@@ -132,7 +132,7 @@ Question: what is the smallest harness that measures the firewall honestly?
 ### F2.2 Synthetic pairing
 Question: how do we pair error epochs with agent previews, and what does that assume?
 - **F2.2.1** Write the pairing assumption: a cursor or robot error stands in for a wrong agent action; the ErrP onset maps to "preview shown". Done: assumption box reused on every results page. `done` ([replay harness](firewall-replay-harness.md#5-pairing-assumption-box-f221)): four assumptions and six "cannot show" items, copied verbatim with two bracketed source names.
-- **F2.2.2** Prereg: pairing rule (wrong action → draw an error epoch; right action → draw a correct epoch; draw without replacement within a virtual subject). Done: prereg committed. `todo`
+- **F2.2.2** Prereg: pairing rule (wrong action → draw an error epoch; right action → draw a correct epoch; draw without replacement within a virtual subject). Done: prereg committed. `done` ([prereg](../../experiments/2026-12-23-firewall-replay-pairing/prereg.md)): rules R1–R9, pools by whole runs, seed keys, 40 slots per virtual subject with 2 reserves each, stop on an empty pool, 13 generated checks.
 - **F2.2.3** Implement the epoch sampler on Iwane 2023 with the existing detector. Done: generated checks pass; epoch counts match the [entity page](../entities/iwane-2023-errp-multisession.md). `todo`
 - **F2.2.4** Add a second ErrP source with a different display (from the Al Kork pool, after F1.1.3). Done: sampler accepts it; licence recorded. `todo`
 - **F2.2.5** Measure how the error rate of the replay changes the result (decoder error rates 5, 10, 20 %). Done: table. `todo`
