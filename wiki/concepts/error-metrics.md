@@ -3,7 +3,7 @@ title: Error metrics for brain-to-text (HER, CER, WER, SemER)
 type: concept
 tags: [evaluation, metrics]
 sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, jayalath-timing-shortcuts, brosler-speech-gesture, careil2026-brain-perception-decoder]
-updated: 2026-12-10
+updated: 2026-12-22
 ---
 
 > **User doc (canonical):** [Metrics](../../docs/concept-metrics.md) and [safe WPM](../../docs/safe-wpm.md). This page keeps the research notes.
@@ -44,7 +44,15 @@ A CER alone does not show that a model decodes the brain signal. A strong text p
 | **Structure-preserving null** (timing-only) | Keep the event times, window layout and overlaps; replace the neural content with a synthetic signal, or give the model only the event intervals | Gains from timing or alignment cues in the input, not from the brain. A shuffled trial breaks these cues too, so the shuffled control can miss them | MEG word decoding: joint decoder 22.0 % on synthetic vs 22.3 % on real MEG; timing-only input 22.9 % ([Jayalath & Parker Jones](../sources/jayalath-timing-shortcuts.md), Fig. 1b). Brain2Qwerty passes: 6.8 % synthetic vs 34.9 % real (test; App. A.7) |
 | **Non-target false-activation rate** | Run the decoder on attempts of another behaviour (other effector, other task) and count non-rest outputs | Output that the user did not intend, caused by real but unrelated brain activity. True-rest tests miss it | ECoG speech decoder: opposite-modality FPR 76.0 % vs true-rest FPR 2.7 % (Bravo-1r); 0.0 % after cross-modality training ([Brosler et al.](../sources/brosler-speech-gesture.md), Fig. 4b) |
 
-> **Our take:** report the structure-preserving null for every decoder that takes event-locked windows (synchronous MEG keystrokes, oracle-timed EMG key presses). Report the non-target rate whenever a recording has periods of other activity. Neither is in our scorer yet.
+### How to read the timing control
+
+The [v0.2 scorer](../../src/fidetype/benchmark/scorecard.py) accepts paired timing evidence with `--timing-evidence`. The [protocol](../../experiments/2026-12-07-p6-15-timing-only/plan.md) fits the same decoder on recorded signals and on continuous noise. Both fits use the same event times, windows, labels and splits. Substituting noise before cutting windows preserves shared samples where windows overlap.
+
+Read the difference in top-1 accuracy in percentage points. The interval resamples paired people, or runs for a single typist. A lower endpoint at or below zero flags timing ambiguity. Multiple policies can share one decoder comparison. Check shuffled input, zero input and commit behavior separately.
+
+The [local report](../../experiments/2026-12-07-p6-15-timing-only/card-report.md) checks the EMG cards and standalone EEG and synchronous MEG comparisons. The MEG CPU rerun has its own scores. The original signal bytes cannot be verified against the historical fit.
+
+Report the non-target rate whenever a recording has periods of other activity. Timing controls alone cannot measure that rate.
 
 ## Usefulness metrics: a no-BCI baseline
 Error rates do not show if a BCI saves the user time. We report effective WPM (eWPM) and the keystroke saving rate (KSR = 1 − fallback keystrokes / target characters, as in Cai et al. 2024). We compare them with a **no-BCI baseline**: the same user types with the fallback method alone (for example, a gaze keyboard). On real MEG (2026-11-08), every BCI policy was below gaze typing alone (trust 2.96 vs gaze 3.14 eWPM) ([trust core v0 results](../questions/trust-core-v0-results.md#7-per-word-offer-and-partial-correction-2026-11-08)).

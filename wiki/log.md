@@ -1802,3 +1802,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Independent review reproduced the CPU selections, uncertainty intervals and historical mismatch checks at `aadaadf9`. Counts differ from the earlier fit. The cause is unresolved. The new comparison stands alone.
 - The [local report](../experiments/2026-12-07-p6-15-timing-only/card-report.md) at `b8f0cb12` rejects withheld diagnostics, inconsistent policy coverage or controls and impossible intervals. The three review findings passed re-review. All 41 generated checks passed.
 - Toronto began after the MEG run exited. One CPU thread, private checkpoints. The final report awaits the completed policy cards.
+
+## [2026-12-22] ingest | Timing controls complete for the registered decoders
+
+- Toronto completed both CPU arms at 21:01 PST. Independent review verified all nine card bindings, historical metrics and status, denominators and paired intervals at `1e6cdde8`. The historical trainer emitted a scalar-conversion warning while logging loss. All fits completed.
+- The [combined report](../experiments/2026-12-07-p6-15-timing-only/card-report.md) at `b8f0cb12` passed on the actual private outputs. Independent review verified full coverage. The five always-commit control failures remain visible. The CPU MEG comparison remains separate from the historical fit. Updated [error metrics](concepts/error-metrics.md#how-to-read-the-timing-control) to describe scorer support.
+- P6-15 closed for the registered decoder controls. The private results stay outside Git. Dashboard 795/874. P19-25 waits on data access. No GPU or CPU job remains active.

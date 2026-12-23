@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 47 in progress, 33 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (142 of 185). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-22T19:20:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 33 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (141 of 184). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-22T21:03:00-08:00.
 
 ## In progress
 
@@ -70,12 +70,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P5-26](roadmap-standard.md#p5-26-learned-commit-score-with-the-precision-and-hallucination-bounds) | Learned commit score with the precision and hallucination bounds (gap 74) |
 | [P5-34](roadmap-standard.md#p5-34-offer-gate-for-kt-semg-lda) | Offer gate for kt-semg-lda (gap 155) |
 | [P5-49](roadmap-standard.md#p5-49-on-device-trust-core-f32-or-fixed-point-compute-path-and-a-speed-test-on-an-embedded-target) | On-device trust core: f32 or fixed-point compute path and a speed test on an embedded target (open gap 296) |
-
-### P6: Public benchmark + leaderboard
-
-| ID | Title |
-|---|---|
-| [P6-15](roadmap-standard.md#p6-15-structure-preserving-timing-only-null-in-every-event-locked-baseline) | "No brain information" null: a structure-preserving timing-only null control for every event-locked non-invasive baseline (synchronous MEG keystrokes, oracle-timed EMG) |
 
 ### P8: Docs, website, demo
 
