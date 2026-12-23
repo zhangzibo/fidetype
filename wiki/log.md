@@ -1900,3 +1900,26 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P1-05. All 36 selected gRPC checks ran on Windows with temporary pinned packages. Five new cases preserved the earlier commit. Only a clean close finalized the unfinished segment. Reviewed at `2438db3f`. Hosted CI pending. The working draft does not change RC5.
 - P13-35. Review found inconsistent job identities, ordering and digest warnings could pass. The corrected read-only check at `fadf8f07` passed 84 generated tests, 16 independent probes and the public archive for run 50243479278. No new scoring or label action.
 - The dashboard stays at 804/878. Formal adoption and a fresh repeatable dispatch remain open. The running comparison is unchanged.
+
+## [2026-12-23] query | Firewall calibration budget
+
+- New [calibration budget page](questions/firewall-calibration-budget.md) for firewall roadmap tasks F4.1.1, F4.1.2, F4.1.3 and F4.2.5. Numbers from [budget.py](../experiments/2026-12-23-firewall-calibration-budget/budget.py) (numpy only, no data).
+- CRC needs n ≥ B/α − 1 for any threshold and n ≥ 2B/α − 1 for a useful one: 99 / 199 at α = 1 %, B = 1; 999 / 1,999 at B = 10.
+- Days to reach n use the published 0.8 % irreversible share (Anthropic, 18 Feb 2026) and assumed T0-T2 shares. At 100 actions a day: T2 (2 %, B = 5) 27 days; T3 (1 %, B = 10) about 1,249 days. These are lower bounds: each item needs a labelled outcome.
+- Rule F4-T3: T3 always confirms by an explicit out-of-band gesture; no statistical promise; explicit cancel always; the ErrP is never the only veto.
+- LTT for joint do / block cut-offs: best-case n 230 at α = 1 %, δ = 0.1, 688 with a 100-point Bonferroni grid; prefer a fixed-sequence path. The four roadmap tasks are marked `done`.
+
+## [2026-12-23] query | Firewall approval binding and undo
+
+- New [approval and undo design page](questions/firewall-approval-and-undo.md) for firewall roadmap tasks F3.2.2, F3.3.1 and F3.3.2. Design only; no code changed. It records what the prototype has (three host-fixed tiers, a uuid-bound in-process approval with 30 s expiry, single-flight) and what is missing (argument hash, server and schema identity, consumed-nonce store, any undo).
+- F3.2.2: binding = HMAC-SHA256(run key, JCS envelope of server ID, tool-schema digest, tool, canonical arguments, tier, session, 128-bit nonce, expiry). Canonical form: RFC 8785 JCS, duplicate keys rejected, no type coercion, safe-integer range, non-NFC strings rejected (not normalised), defaults filled before hashing; the firewall forwards the canonical bytes. Atomic pending → consumed before forward. 15 change cases and 10 replay cases for F3.2.3 / F3.2.4.
+- Prior practice verified: chio-kernel 0.1.0 binds approvals to a SHA-256 of canonical JSON arguments with a single-use replay store; Open Agent Passport (arXiv 2603.20953) abstract confirms signed audit records, other details unread. Gateway and blog claims marked "reported".
+- F3.3.1: undo table for 10 T1 tool classes (file write, file delete, draft, own calendar event, local setting, form fill, navigation, editor buffer, note, clipboard) with inverse, window, effects that cannot be undone and re-tier triggers.
+- F3.3.2: commit point max(W, 1.05 s) for W = 1 / 3 / 10 s; explicit cancel always; ErrP never the only veto; any channel may cancel, none may approve alone; one uncommitted action at a time; signal loss before commit → undo, then confirm. The three roadmap tasks are marked `done`.
+
+## [2026-12-23] ingest | Firewall prior art F1.1
+
+- Firewall roadmap tasks F1.1.1, F1.1.2, F1.1.3, F1.1.8 and F1.1.9 marked `done`. Full texts read; raw copies in `references/papers/` (git-ignored) and rows in `references/README.md`.
+- New source pages: [Tai 2026](sources/tai-2026-brain-prompt-injection-route-safety.md) (rest of the text from §4.1; table "tiers / reversibility / undo / error signal / confirmation channel"), [Lee et al. 2026](sources/lee-2026-policy-enforcement-agent-tool-calls.md) (effect groups, FAR / FDR, AgentDojo suites), [Xu et al. 2026](sources/xu-2026-learned-safety-games-tool-agents.md), [Rahman et al. 2026](sources/rahman-2026-beyond-aggregate-risk-role-stratified.md) (per-role table, 30.6 % over-intervention), [Al Kork et al. 2026](sources/al-kork-2026-observer-errp-unseen-people.md) (README, Supplementary Tables S1–S10 and result CSVs; main manuscript not public, no preprint found).
+- New entity page [observation-ErrP pool datasets](entities/observation-errp-pool-datasets.md): one row per source dataset. Only Iwane and the Kueper orthosis set are CC BY. The two Ehrlich & Cheng sets have no licence file (Al Kork's README says MIT for one: contradiction noted).
+- Novelty check: no paper combines graded tiers, reversibility, undo, a post-preview ErrP veto and a no-signal block. Prior art to cite: enforced gate outside the LLM and conformal confirmation FAR (Tai), per-class CRC (Rahman), call-level FAR / FDR (Lee), continue / ask / repair on an ErrP score (Al Kork).

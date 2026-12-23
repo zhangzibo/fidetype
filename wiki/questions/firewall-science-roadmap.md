@@ -85,15 +85,15 @@ Known facts (from the report):
 
 ### F1.1 Read the unread full texts
 Question: does any unread text already claim graded tiers, reversibility, a post-preview error veto or undo?
-- **F1.1.1** Read the last 37k characters of Tai 2606.09315 (HTML). Write a source page. Done: source page with a table "tiers / reversibility / undo / error signal / confirmation channel". `todo`
-- **F1.1.2** Read the full text of arXiv 2612.05202. Record the tool-effect groups, the FAR/FDR numbers and the AgentDojo suites. Done: source page. `todo`
-- **F1.1.3** Read the Al Kork Zenodo 25321331 README. Record the six source datasets, their licences, people counts and the per-display results. Check for a paper or preprint. Done: source page plus one row per source dataset. `todo`
+- **F1.1.1** Read the last 37k characters of Tai 2606.09315 (HTML). Write a source page. Done: source page with a table "tiers / reversibility / undo / error signal / confirmation channel". `done` ([Tai](../sources/tai-2026-brain-prompt-injection-route-safety.md), 2026-12-23): two route levels only; no reversibility, undo, ErrP or no-signal block; confirmation is a second motor-imagery window with a split-conformal FAR bound that fails (FAR ≈ 1) if the attacker controls it.
+- **F1.1.2** Read the full text of arXiv 2612.05202. Record the tool-effect groups, the FAR/FDR numbers and the AgentDojo suites. Done: source page. `done` ([Lee et al.](../sources/lee-2026-policy-enforcement-agent-tool-calls.md), 2026-12-23): 683 rules in five effect groups (send, alter, collect, create, recon) → reject / approve / redact; FAR 0.031–1.000, FDR 0.000–0.420 on four suites; no tiers, confirm, undo or body signal.
+- **F1.1.3** Read the Al Kork Zenodo 25321331 README. Record the six source datasets, their licences, people counts and the per-display results. Check for a paper or preprint. Done: source page plus one row per source dataset. `done` ([Al Kork](../sources/al-kork-2026-observer-errp-unseen-people.md), [pool rows](../entities/observation-errp-pool-datasets.md), 2026-12-23): unseen-person AUC 0.934 (orthosis) to 0.567 (virtual hand); only Iwane and Kueper are CC BY; two Ehrlich sets have no licence file; no preprint (submitted to Sci. Rep.); a continue / ask / repair ErrP policy exists.
 - **F1.1.4** Read the NeuroSkill full text and code. Done: source page. `done` ([NeuroSkill](../sources/kosmyna-2026-neuroskill.md), 2026-12-19): a regex tool gate and an OS approval dialog; brain state never gates a tool call.
 - **F1.1.5** Check NeuroSkill for a newer arXiv version since v1. Done: one line on the source page. `todo`
 - **F1.1.6** Read the Gorenshtein full text. Done: source page. `done` ([Gorenshtein](../sources/gorenshtein-agents-bci.md), 2026-11-29)
 - **F1.1.7** Add the parse-failure detail (confirmation tool repaired malformed output; parse failures 0.052) to the Gorenshtein page, with a page number. Done: page updated. `todo`
-- **F1.1.8** Read Xu et al. ([arXiv 2612.23339](https://arxiv.org/abs/2612.23339)), learned safety game on AgentDojo (attack success 24.2 % → 0.0 %, about 230 µs per decision). Done: source page. `todo`
-- **F1.1.9** Read Rahman et al. ([arXiv 2607.24343](https://arxiv.org/abs/2607.24343)), per-role conformal risk control on tool-call arguments. Done: source page with the per-role table and the 30.6 % over-intervention figure. `todo`
+- **F1.1.8** Read Xu et al. ([arXiv 2612.23339](https://arxiv.org/abs/2612.23339)), learned safety game on AgentDojo (attack success 24.2 % → 0.0 %, about 230 µs per decision). Done: source page. `done` ([Xu et al.](../sources/xu-2026-learned-safety-games-tool-agents.md), 2026-12-23): allow / block only, no tiers, confirm or undo; spec-free slack shield cut clean utility 66.7 → 16.7 %.
+- **F1.1.9** Read Rahman et al. ([arXiv 2607.24343](https://arxiv.org/abs/2607.24343)), per-role conformal risk control on tool-call arguments. Done: source page with the per-role table and the 30.6 % over-intervention figure. `done` ([Rahman et al.](../sources/rahman-2026-beyond-aggregate-risk-role-stratified.md), 2026-12-23): per-class (Mondrian) CRC is prior art; rare credential role cannot get a 1 % certificate (about 91 vs 300 fields) and is pooled; 0 % ASR under shift at 30.6 % over-intervention.
 - **F1.1.10** Read Open Agent Passport ([arXiv 2603.20953](https://arxiv.org/abs/2603.20953)), signed pre-action audit records. Done: source page. `todo`
 - **F1.1.11** Try the KAIST paper on uncertainty in ErrP decoding "for multi-agent systems" again (403 on the last attempt). Done: source page, or a note that the text is not reachable. `todo`
 - **F1.1.12** Read the Zander group paper on implicit agreement during dialogue with an AI ([arXiv 2601.05825](https://arxiv.org/abs/2601.05825)). Done: source page. `todo`
@@ -171,13 +171,13 @@ Known facts: in about one million public API tool calls, "only 0.8% of actions a
 
 ### F3.2 Bound approval
 - **F3.2.1** Explicit, out-of-band approval of the exact request. Done: terminal approval path. `done` ([independent approval](../../docs/ghost-firewall.md#try-independent-approval))
-- **F3.2.2** Design approval bound to a hash of server + tool + canonical arguments, single use. Done: design note with the canonical form. `todo`
+- **F3.2.2** Design approval bound to a hash of server + tool + canonical arguments, single use. Done: design note with the canonical form. `done` ([approval and undo](firewall-approval-and-undo.md#1-bound-single-use-approval-f322)): HMAC-SHA256 over JCS envelope (server, schema digest, tool, NFC-checked args with defaults, tier, 128-bit nonce, 30 s expiry), atomic consume; 15 change + 10 replay check cases.
 - **F3.2.3** Test: a changed argument after approval must fail closed. Done: generated checks. `todo`
 - **F3.2.4** Test: a replayed approval must fail closed. Done: generated checks. `todo`
 
 ### F3.3 Undo
-- **F3.3.1** Define what "undo" means per T1 tool (inverse action, time window, what cannot be undone). Done: table. `todo`
-- **F3.3.2** Design the T1 undo window and its interaction with the error signal. Done: design note. `todo`
+- **F3.3.1** Define what "undo" means per T1 tool (inverse action, time window, what cannot be undone). Done: table. `done` ([approval and undo](firewall-approval-and-undo.md#2-undo-per-t1-tool-class-f331)): 10 T1 classes with inverse, window, non-undoable effects and re-tier triggers; T1 is a property of the call, not the tool name.
+- **F3.3.2** Design the T1 undo window and its interaction with the error signal. Done: design note. `done` ([approval and undo](firewall-approval-and-undo.md#3-t1-undo-window-and-the-errp-veto-f332)): commit at max(W, 1.05 s); explicit cancel always; one uncommitted action; signal loss before commit → undo, then confirm.
 - **F3.3.3** Measure in replay how often an undo window catches wrong T1 actions at window lengths 1, 3 and 10 s. Done: prereg, then results page. `todo`
 
 ### F3.4 Audit record
@@ -199,9 +199,9 @@ Known facts:
 - Evidence fusion: if channels are independent, "no ErrP" multiplies the odds of "correct" by c/(1 − s): about 8.1× at s = c = 0.89, 1.5× at s = c = 0.6. No source measured the correlation between decoder errors and ErrP misses.
 
 ### F4.1 Calibration-set size per tier
-- **F4.1.1** Compute the smallest feasible n per tier for α in {1, 2, 5, 10 %} and B in {1, 5, 10}. Done: table. `todo`
-- **F4.1.2** Estimate how many actions per tier a user makes per day from the 0.8 % irreversible base rate. Done: table "days to reach n per tier". `todo`
-- **F4.1.3** Write the rule "T3 always confirms" and why no statistical promise is claimed. Done: rule on the design page. `todo`
+- **F4.1.1** Compute the smallest feasible n per tier for α in {1, 2, 5, 10 %} and B in {1, 5, 10}. Done: table. `done` ([calibration budget](firewall-calibration-budget.md)): n ≥ B/α − 1 feasible, 2B/α − 1 useful; 99 / 199 at α = 1 %, B = 1; 999 / 1,999 at B = 10.
+- **F4.1.2** Estimate how many actions per tier a user makes per day from the 0.8 % irreversible base rate. Done: table "days to reach n per tier". `done` ([calibration budget](firewall-calibration-budget.md)): at 100 actions/day, T2 (2 %, B = 5) 27 days feasible; T3 (1 %, B = 10) about 1,249 days; lower bounds, labelled outcomes needed.
+- **F4.1.3** Write the rule "T3 always confirms" and why no statistical promise is claimed. Done: rule on the design page. `done` ([calibration budget](firewall-calibration-budget.md#3-rule-t3-always-confirms-f413)): explicit out-of-band confirm, no statistical promise; explicit cancel always; ErrP never the only veto.
 - **F4.1.4** Prereg and run: pooled calibration across people for T2, then a per-person check. Done: results page. `todo`
 
 ### F4.2 CRC gate per tier
@@ -209,7 +209,7 @@ Known facts:
 - **F4.2.2** Prereg: CRC threshold per tier on the replay, with a cost-weighted loss. Done: prereg. `todo`
 - **F4.2.3** Run F4.2.2 and report compliance within session. Done: results page. `todo`
 - **F4.2.4** Report the cross-session gap next to the within-session result. Done: table on the F4.2.3 page. `todo`
-- **F4.2.5** Read the Learn-then-Test theorem text ([LTT](../sources/learn-then-test.md)) for multi-parameter thresholds (do and block cut-offs together). Done: short note. `todo`
+- **F4.2.5** Read the Learn-then-Test theorem text ([LTT](../sources/learn-then-test.md)) for multi-parameter thresholds (do and block cut-offs together). Done: short note. `done` ([calibration budget](firewall-calibration-budget.md#4-choosing-the-do-and-block-cut-offs-together-learn-then-test-f425)): zero-error n 230 at α = 1 %, δ = 0.1; 688 with a 100-point Bonferroni grid; use fixed-sequence.
 
 ### F4.3 Drift
 - **F4.3.1** Apply the conformal guard to ghost events. Done: page. `done` ([conformal application](ghost-conformal-application.md))
