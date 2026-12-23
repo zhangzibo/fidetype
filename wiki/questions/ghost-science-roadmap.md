@@ -49,29 +49,29 @@ Question: how much new-session data fixes calibration drift, and how do we avoid
 - **G1.1.2** Prereg: top-up size curve (5, 10, 20, 40 % of session 2) for the ErrP Platt map. Done: prereg committed. `done` ([prereg](../../experiments/2026-12-21-ghost-topup-curve/prereg.md))
 - **G1.1.3** Run G1.1.2 and report calibration error by top-up size. Done: results page. `done` ([results](ghost-topup-curve-results.md)): PASS; 20 % top-up fixes most high-p overconfidence; every fitted top-up overshoots into underconfidence, so G1.1.4 is next.
 - **G1.1.4** Prereg and run: shrinkage between the old map and the top-up map (fixed weights) to stop overshoot. Done: results page. `done` ([results](ghost-topup-shrink-results.md)): FAIL; the half-way blend stays slightly overconfident; w = 0.75 and a 100-trial pooling prior are clean (not primary); a weight picked from the top-up alone is never clean.
-- **G1.1.5** Repeat the best G1.1 rule on P300 (bigP3BCI multi-session). Done: results page. `todo`
-- **G1.1.6** Top-up without labels: does a label-free shift fix (score mean and spread matching) help? Done: results page. `todo`
+- **G1.1.5** Repeat the best G1.1 rule on P300 (bigP3BCI multi-session). Done: results page. `done` [Evidence](../../experiments/2026-12-22-ghost-p300-adaptation/README.md) `4e495fd3`. The labelled P300 blend reduced Brier loss. The high-confidence verdict is withheld for privacy.
+- **G1.1.6** Top-up without labels: does a label-free shift fix (score mean and spread matching) help? Done: results page. `done` [Evidence](../../experiments/2026-12-22-ghost-p300-adaptation/README.md) `4e495fd3`. Mean and spread matching reduced P300 Brier loss. No clear change in calibration error. The cached ErrP comparison was inconclusive.
 - **G1.1.7** Find a licence-clean (CC0 / CC BY) public ErrP dataset with 2 or more sessions per person (found by G1.1.1 as the main data gap). Done: candidate table. `done` ([candidates](ghost-errp-multisession-candidates.md)): pick Iwane et al. 2023 (Zenodo 6415455, CC BY, 8 GB, 16 people, 3 sessions weeks apart).
 - **G1.1.9** Download Iwane 2023, check the file format and event coding, write an entity page. Done: provenance entry. `done` 2026-12-21: [entity page](../entities/iwane-2023-errp-multisession.md); raw GDF, 16 EEG (all 8 C2 channels present) + 3 EOG at 512 Hz, marker = `trigger:1` bit 2; for G1.1.10 the P9/P10 reference and Fp/AF eye proxies are missing (use earlobe/common-average reference and EOG ch 17–19), and S2/S3 feedback starts about 0.76 s after the marker.
 - **G1.1.10** Prereg amendment or new prereg: refit the C2 ErrP recipe on the Iwane 16-channel layout. Done: prereg committed. `done` 2026-12-21: [prereg](../../experiments/2026-12-21-ghost-iwane-fresh/prereg.md) (8 C2 channels, earlobe reference, 0–0.70 s window, EOG null); detector gate PASS, S1→S2 AUC 0.898 [0.888, 0.907].
 - **G1.1.11** Fresh test of the G1.1.3 top-up and the G1.1.4 candidates (w = 0.75, pooling n0 = 100, inner-CV) on Iwane sessions 2 and 3. Done: results page. `done` 2026-12-21: [results](ghost-iwane-fresh-results.md): not replicated. S2 M0 already calibrated (Q1 N/A); S3 top-up removes overconfidence (G_0.3 +0.088 → −0.011) but fails P1; no overshoot; W 0.75 and P 100 not clean.
-- **G1.1.8** Download one bigP3BCI study with 2 or more sessions per person (B, F, K, N, O, P, Q or R) for G1.1.5. Done: provenance entry. `todo`
+- **G1.1.8** Download one bigP3BCI study with 2 or more sessions per person (B, F, K, N, O, P, Q or R) for G1.1.5. Done: provenance entry. `done` [Evidence](ghost-p300-adaptation.md) `f20169ed`. Reused the verified multi-visit Study N inventory.
 
 ### G1.2 Update gate
 Question: how does the layer know an update made things worse?
-- **G1.2.1** Read the existing update gate work (P19-08, open gaps) and write how it maps to ghost detectors. Done: short page section. `todo`
-- **G1.2.2** Define a held-out check for each update (a small reserved slice of new data). Done: written rule. `todo`
-- **G1.2.3** Simulate harmful updates (wrong labels, shuffled labels) on public data. Measure how often the gate catches them. Done: results page. `todo`
-- **G1.2.4** Measure how often the gate wrongly rejects good updates. Done: table. `todo`
+- **G1.2.1** Read the existing update gate work (P19-08, open gaps) and write how it maps to ghost detectors. Done: short page section. `done` [Evidence](ghost-update-check.md) `f6161a75`. Mapped the earlier update gate to detector probabilities.
+- **G1.2.2** Define a held-out check for each update (a small reserved slice of new data). Done: written rule. `done` [Evidence](../../experiments/2026-12-22-ghost-update-check/prereg.md) `f6161a75`. Reserved new observations separate from the update and final test.
+- **G1.2.3** Simulate harmful updates (wrong labels, shuffled labels) on public data. Measure how often the gate catches them. Done: results page. `done` [Evidence](../../experiments/2026-12-22-ghost-update-check/README.md) `5b75ee28`. Caught 85 of 94 harmful updates. The repair control is withheld, leaving insufficient evidence to adopt the gate.
+- **G1.2.4** Measure how often the gate wrongly rejects good updates. Done: table. `done` [Evidence](../../experiments/2026-12-22-ghost-update-check/README.md) `5b75ee28`. Rejected 5 of 28 useful updates.
 
 ### G1.3 Learning the detector itself, not only calibration
-- **G1.3.1** Prereg: fine-tune the ErrP spatial filter with session-2 data vs calibration-only top-up. Done: prereg. `todo`
-- **G1.3.2** Run and compare at equal data budgets. Done: results page. `todo`
-- **G1.3.3** Cross-person start: generic model plus a small personal top-up vs personal model only. Done: results page. `todo`
+- **G1.3.1** Prereg: fine-tune the ErrP spatial filter with session-2 data vs calibration-only top-up. Done: prereg. `done` [Evidence](../../experiments/2026-12-22-ghost-spatial-adaptation/prereg.md) `ca93adc1`. Locked the budget and comparison before scoring.
+- **G1.3.2** Run and compare at equal data budgets. Done: results page. `failed` [Evidence](../../experiments/2026-12-22-ghost-spatial-adaptation/README.md) `0acac874`. Spatial update versus calibration only gained 0.0030 AUROC with an interval spanning zero.
+- **G1.3.3** Cross-person start: generic model plus a small personal top-up vs personal model only. Done: results page. `done` [Evidence](../../experiments/2026-12-22-ghost-spatial-adaptation/README.md) `0acac874`. Shared start plus a personal update gained 0.0536 AUROC [0.0267, 0.0808]. No proof of a person-matching effect.
 
 ### G1.4 Long-term drift
-- **G1.4.1** Find public data with 3 or more sessions over weeks. Done: list with licences. `todo`
-- **G1.4.2** Measure how calibration error grows with days between sessions. Done: curve. `todo`
+- **G1.4.1** Find public data with 3 or more sessions over weeks. Done: list with licences. `done` [Evidence](ghost-drift-data.md) `2b2722af`. Compared multi-visit sources and reuse conditions.
+- **G1.4.2** Measure how calibration error grows with days between sessions. Done: curve. `failed` [Evidence](../../experiments/2026-12-22-ghost-visit-drift/README.md) `d1f5b84f`. No clear day effect across three visits. The estimated slope per 30 days was −0.0251 [−0.0974, 0.0525].
 - **G1.4.3** [kit] Own-data drift over 4 sessions. `blocked` (kit)
 
 ---
@@ -115,8 +115,8 @@ Question: how does the layer know an update made things worse?
 - **G3.2.3** [Conditional EEG gain over eyes](../../experiments/2026-12-21-ghost-attention-conditional/README.md) (C5c method). `failed` (completed with a negative result, 2026-12-21). Results at `a7806860`. On the same recordings as G3.2.2, the observed gain was −0.00628 versus a conditional mean of −0.00126. One-sided tail fraction 0.953. All validity checks passed. Independent review confirmed the result.
 
 ### G3.3 Where attention goes
-- **G3.3.1** Covert attention direction (left or right) from EEG alpha, with an eye-movement control. Done: results page. `todo`
-- **G3.3.2** Decide whether this belongs in the state set or stays a research note. Done: short decision note. `todo`
+- **G3.3.1** Covert attention direction (left or right) from EEG alpha, with an eye-movement control. Done: results page. `failed` [Evidence](../../experiments/2026-12-22-ghost-covert-alpha/README.md) `8883eab9`. All 13 listeners retained under amendment 2. Adding alpha to eye signals changed AUC by +0.0014 [−0.0125, +0.0123].
+- **G3.3.2** Decide whether this belongs in the state set or stays a research note. Done: short decision note. `done` [Evidence](../../experiments/2026-12-22-ghost-covert-alpha/README.md) `8883eab9`. Keep listening direction as a research note. No new state.
 
 ---
 

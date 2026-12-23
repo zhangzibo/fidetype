@@ -1758,3 +1758,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - [Personal settings](questions/ghost-person-model.md) and protocol `9bca9ef7`, code `74cb178f`, [outcome](../experiments/2026-12-22-ghost-personal-transfer/README.md) `0dbab134`. Early eye-electrode data helped estimate a scalp baseline. Both forecast screens failed across 56 people. No live update.
 - [Search task](questions/ghost-task-benefit.md) and protocol `4cb02e6d`, code `b1d17797`, [simulation](../experiments/2026-12-22-ghost-task-benefit/README.md) `95417a4e`. The combined verdict stays private. [Synthetic rehearsal](../tools/ghost/search_rehearsal.py) `e8ff52c6` exercised explicit decisions, grid returns, timeouts and signal loss. The kit and later owner sessions remain necessary.
 - All 79 generated tests passed together. Independent reviews passed after corrections. No raw measurements, personal scores or fitted models entered Git. All runs ended. Hosted tests were queued at integration.
+
+## [2026-12-22] ingest | Personalization, updates, memory selection and listening direction
+
+- Reviewed plans, code and group outcomes independently. Replays ran on masked CPU. No live changes. The science page records 61/69 completed outcomes. These rows are separate from the product tracker.
+- Three-visit drift `2b2722af`, `61a7d889`, `d1f5b84f`. The interval test did not support a fixed decay schedule. Held-out update check `f6161a75`, `dcf2d4cc`, `5b75ee28`. The repair check lacks publishable counts.
+- P300 `f20169ed`, `9c3142ba`, `4e495fd3`. Review caught a sparse fallback disclosure. The revised release suppresses dependent contrasts. Spatial adaptation `ca93adc1`, `562dc001`, `0acac874`. Review caught possible session substitution. The archive now fixes visit order. A shared start beat personal-only.
+- Word ranking `a4933315`, `76e05f30`, `177e6b2b`. Review caught possible recovery of an excluded count. Suppressed chance precision on partial cohorts. Conditional gain missed the threshold. Measured dwell and encoding RT are absent.
+- Direction test `4cead1c7`, `3270c5ba`. Two input stops before scoring. Amendment `73deec26` miscounted the labels. Amendment `22738498` used all 13 listeners and the 63 shared EEG channels. No clear gain beyond eye signals (`8883eab9`). No new state or owner decision.
