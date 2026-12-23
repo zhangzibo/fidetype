@@ -1932,3 +1932,19 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Rule F3-RAISE: a learned or LLM score only raises a tier; 11 check cases. MCP annotations are untrusted hints (MCP spec 2025-06-18, verified).
 - Prototype map: `safe` → T0, `irreversible` → T3, `undoable` → T2 by behaviour (no inverse yet). The provisional note in [approval and undo](questions/firewall-approval-and-undo.md) now points here.
 - ToolEmu (arXiv 2309.15817) and MCP-SafetyBench (arXiv 2512.15163) wrong-target cases mapped; facts checked on the arXiv pages. F3.1.5 and F3.1.6 stay `todo`.
+
+## [2026-12-23] query | Firewall replay harness design
+
+- New [replay harness page](questions/firewall-replay-harness.md) for firewall roadmap tasks F2.1.3, F2.1.4, F2.1.5, F2.1.6 and F2.2.1. Design only; no code or data.
+- Event clock on a virtual clock: marker t0 = preview shown (T2, T3) or result shown (T1); ErrP window 200-800 ms; latest score t0 + 1.05 s; T1 commit at max(W, 1.05 s); single flight. Inputs per call, outputs, stated confirm / cancel / agent models, five arms A-E on one frozen trace. Only aggregate counts are published; CIs cluster by ErrP person.
+- Virtual subject: one EMG person + one ErrP person by a seeded permutation; each person in at most one pair per replicate; epochs without replacement; no per-arm re-draw. Seed table: 5 master seeds, 13 derived purposes.
+- 16 logging stub tools across T0-T3, consistent with the tier page examples. Decoder errors map to wrong target, argument or tool through step types; spurious calls and lost actions added. Cross-tier down errors get less scrutiny and get their own row.
+- Pairing-assumption box to copy verbatim onto every results page, with six items the replay cannot show. Roadmap lines marked `done`.
+
+## [2026-12-23] ingest | AgentDojo and MCP benchmarks
+
+- F2.3.2: shallow clone of AgentDojo (MIT, commit `089ed468`) in `references/repos/agentdojo/` (git-ignored, read only, not run). New [AgentDojo source page](sources/agentdojo.md): plug-in points with file paths (`BasePipelineElement.query`, `ToolsExecutor.query`, `AbortAgentError`, `TaskSuite.run_task_with_pipeline`), suites, metrics. No user simulator; the user task can be replaced.
+- F2.3.3: new [adapter design](questions/firewall-agentdojo-adapter.md). `NoisyUserTask` (decoded prompt, intended utility), `GatedToolsExecutor` per call, oracle against the intended ground truth draws the ErrP epoch; slot rules for wrong target / argument / tool; frozen and replanning arms; trap: blocked calls still appear in AgentDojo traces (slack only).
+- F2.3.5: new [MCP-SafetyBench source page](sources/mcp-safetybench.md). Repo `xjzzzzzzzz/MCPSafety` has no licence. 245 cases; 29 with a parameter-change check, 21 of them change the target (case table). Not stored in `references/`.
+- F2.3.6: MCPTox (code MIT, data CC BY 4.0; static) and MCP Security Bench (MIT; second host) rated on the adapter page, section 6.
+- `references/README.md`: 4 new rows. Roadmap: F2.3.2, F2.3.3, F2.3.5, F2.3.6 marked `done`.

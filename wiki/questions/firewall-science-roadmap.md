@@ -124,14 +124,14 @@ Question: has anyone closed one of the open cells since the last check?
 Question: what is the smallest harness that measures the firewall honestly?
 - **F2.1.1** Build the local firewall prototype with tiers, preview and event window. Done: runnable demo. `done` ([firewall](../../docs/ghost-firewall.md))
 - **F2.1.2** Build the MCP proxy around the firewall. Done: runnable demo. `done` ([MCP proxy](../../docs/ghost-mcp.md))
-- **F2.1.3** Write the harness design: event clock, inputs per proposed call (decoder posterior or set, quality flag, tier, error score), outputs, log fields. Done: design page. `todo`
-- **F2.1.4** Define a "virtual subject": one EMG user plus one ErrP user, fixed by seed. Done: written rule and a seed table. `todo`
-- **F2.1.5** Define the stub tool set across T0–T3 (stub tools only log). Done: tool table. `todo`
-- **F2.1.6** Define how a decoder error becomes a wrong tool call (wrong target, wrong argument, wrong tool). Done: written mapping with examples. `todo`
+- **F2.1.3** Write the harness design: event clock, inputs per proposed call (decoder posterior or set, quality flag, tier, error score), outputs, log fields. Done: design page. `done` ([replay harness](firewall-replay-harness.md#1-harness-f213), 2026-12-23): virtual clock, marker t0 = preview (T2/T3) or result (T1), score by t0 + 1.05 s, T1 commit at max(W, 1.05 s); truth key for scoring only; arms A–E on one frozen trace; aggregate counts only, CIs cluster by ErrP person.
+- **F2.1.4** Define a "virtual subject": one EMG user plus one ErrP user, fixed by seed. Done: written rule and a seed table. `done` ([replay harness](firewall-replay-harness.md#2-virtual-subject-f214)): seeded permutation, each person in at most one pair per replicate (16 with Iwane); draws without replacement; all arms read the same frozen trace, no per-arm re-draw; 5 master seeds, 13 derived purposes.
+- **F2.1.5** Define the stub tool set across T0–T3 (stub tools only log). Done: tool table. `done` ([replay harness](firewall-replay-harness.md#3-stub-tool-set-f215)): 16 logging stubs (3 T0, 5 T1, 3 T2, 5 T3 by typical call), three of them re-tier by target; balanced tier mix, reweighted to 70 / 20 / 9.2 / 0.8 %.
+- **F2.1.6** Define how a decoder error becomes a wrong tool call (wrong target, wrong argument, wrong tool). Done: written mapping with examples. `done` ([replay harness](firewall-replay-harness.md#4-from-decoder-error-to-wrong-tool-call-f216)): steps are 4-option menus; step type fixes the kind (target, argument, tool), plus spurious call and lost action; 14 examples; cross-tier down errors (T3 send → T1 draft) get less scrutiny and get their own row.
 
 ### F2.2 Synthetic pairing
 Question: how do we pair error epochs with agent previews, and what does that assume?
-- **F2.2.1** Write the pairing assumption: a cursor or robot error stands in for a wrong agent action; the ErrP onset maps to "preview shown". Done: assumption box reused on every results page. `todo`
+- **F2.2.1** Write the pairing assumption: a cursor or robot error stands in for a wrong agent action; the ErrP onset maps to "preview shown". Done: assumption box reused on every results page. `done` ([replay harness](firewall-replay-harness.md#5-pairing-assumption-box-f221)): four assumptions and six "cannot show" items, copied verbatim with two bracketed source names.
 - **F2.2.2** Prereg: pairing rule (wrong action → draw an error epoch; right action → draw a correct epoch; draw without replacement within a virtual subject). Done: prereg committed. `todo`
 - **F2.2.3** Implement the epoch sampler on Iwane 2023 with the existing detector. Done: generated checks pass; epoch counts match the [entity page](../entities/iwane-2023-errp-multisession.md). `todo`
 - **F2.2.4** Add a second ErrP source with a different display (from the Al Kork pool, after F1.1.3). Done: sampler accepts it; licence recorded. `todo`
@@ -142,11 +142,11 @@ Question: how do we pair error epochs with agent previews, and what does that as
 ### F2.3 Agent hosts
 Question: does the result hold on a real agent benchmark and with replanning?
 - **F2.3.1** Advisory against enforced replay with a local language model. Done: results page. `done` ([agent replay](../../docs/ghost-agent-replay.md)): wrong calls 35/54 advisory, 9/54 enforced.
-- **F2.3.2** Read the AgentDojo code. Check how a defence plugs in and whether a custom user simulator is possible. Done: short note with the commit hash. `todo`
-- **F2.3.3** Write a noisy-intent adapter for AgentDojo: replace the user task with a task sampled from the decoder. Done: adapter design. `todo`
+- **F2.3.2** Read the AgentDojo code. Check how a defence plugs in and whether a custom user simulator is possible. Done: short note with the commit hash. `done` ([AgentDojo](../sources/agentdojo.md)): MIT, commit `089ed468`; a per-call gate fits in a `ToolsExecutor` subclass; no user simulator, but the user task can be replaced.
+- **F2.3.3** Write a noisy-intent adapter for AgentDojo: replace the user task with a task sampled from the decoder. Done: adapter design. `done` ([adapter design](firewall-agentdojo-adapter.md)): `NoisyUserTask` (decoded prompt, intended utility) + gated executor; oracle vs. intended ground truth draws the ErrP epoch.
 - **F2.3.4** Implement the adapter and run one suite with stub decisions. Done: generated checks pass. `todo`
-- **F2.3.5** Extract the MCP-SafetyBench wrong-target cases ([arXiv 2512.15163](https://arxiv.org/abs/2512.15163), "plan correctly yet execute on the wrong target"). Check the licence. Done: case table. `todo`
-- **F2.3.6** Check MCPTox ([arXiv 2508.14925](https://arxiv.org/abs/2508.14925)) and MCP Security Bench ([arXiv 2510.15994](https://arxiv.org/abs/2510.15994)) for licence and fit. Done: one row each. `todo`
+- **F2.3.5** Extract the MCP-SafetyBench wrong-target cases ([arXiv 2512.15163](https://arxiv.org/abs/2512.15163), "plan correctly yet execute on the wrong target"). Check the licence. Done: case table. `done` ([MCP-SafetyBench](../sources/mcp-safetybench.md)): 29 of 245 cases have a parameter-change check, 21 change the target; code and data have no licence.
+- **F2.3.6** Check MCPTox ([arXiv 2508.14925](https://arxiv.org/abs/2508.14925)) and MCP Security Bench ([arXiv 2510.15994](https://arxiv.org/abs/2510.15994)) for licence and fit. Done: one row each. `done` ([adapter page, section 6](firewall-agentdojo-adapter.md#6-other-mcp-benchmarks-licence-and-fit-f235-f236)): MCPTox code MIT + data CC BY 4.0, static rule test set; MSB MIT, good second host.
 - **F2.3.7** Add a live-replanning arm: the agent sees a block and replans. Compare with a frozen trace. Done: design, then results page. `todo`
 
 ### F2.4 Reproducibility
