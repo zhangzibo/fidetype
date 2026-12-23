@@ -57,6 +57,19 @@ def test_no_partial_join(problem):
         r.join(e, t, z)
 
 
+def test_five_search_scenes():
+    e, t, z = fixtures()
+    for row in e + t:
+        row["scene"] = str(int(row["obj"]) // 10)
+    z["scene"] = [r["scene"] for r in e]
+    with pytest.raises(ValueError):
+        r.join(e, t, z)
+    assert len(r.join(e, t, z, search_scenes=True)[1]) == 50
+    z["subj"][:10] = [101] * 10
+    with pytest.raises(ValueError):
+        r.join(e, t, z, search_scenes=True)
+
+
 def test_decoder_and_pin(tmp_path):
     stream = io.BytesIO(struct.pack(">iiii", 13, 2, 45, -1))
     assert f.Reader(stream).item(True).tolist() == [45, -1]

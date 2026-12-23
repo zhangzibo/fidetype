@@ -24,7 +24,7 @@ def read_search(path):
         return [r for r in csv.DictReader(f, delimiter="\t") if r["task"] == "Search"]
 
 
-def join(enc, test, fix):
+def join(enc, test, fix, *, search_scenes=False):
     require(len(enc) == 50 and [int(r["trial_num"]) for r in enc] == list(range(1, 51)))
     who = int(enc[0]["subj"])
     task = int(enc[0]["task_num"])
@@ -32,7 +32,7 @@ def join(enc, test, fix):
                 for r in enc + test))
     objects = [r["obj"] for r in enc]
     scenes = {r["obj"]: r["scene"] for r in enc}
-    require(len(scenes) == 50 and len(set(scenes.values())) == 10)
+    require(len(scenes) == 50 and len(set(scenes.values())) == (5 if search_scenes else 10))
     labels = {}
     for r in test:
         if r["obj_type"] == "Target":
@@ -81,8 +81,10 @@ def features(channels, epochs):
     return tuple(np.concatenate(v) for v in zip(*rows, strict=True))
 
 
-def verify():
+def verify(search_scenes=False):
     pins = json.loads((HERE / "freeze.json").read_bytes())
+    if search_scenes:
+        pins.update(json.loads((HERE / "amendment-1.json").read_bytes()))
     for name, digest in pins.items():
         data = (HERE.parents[1] / name).read_bytes().replace(b"\r\n", b"\n")
         require(hashlib.sha256(data).hexdigest() == digest)
@@ -92,7 +94,9 @@ def verify():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
-    name = parser.parse_args().output
+    parser.add_argument("--search-scenes", action="store_true")
+    args = parser.parse_args()
+    name = args.output
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", name))
     require(all(os.environ.get(k) == "-1" for k in ["HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"]))
     require(os.environ.get("OMP_NUM_THREADS") == "1")
@@ -100,7 +104,7 @@ def main():
     out = base / "derived" / HERE.name / name
     require(not out.resolve().is_relative_to(HERE.parents[1]) and out.resolve().is_relative_to(base))
     out.mkdir(parents=True, exist_ok=False)
-    pins = verify()
+    pins = verify(args.search_scenes)
     sys.path.insert(0, str(HERE))
     import analysis
     import fetch
@@ -109,14 +113,14 @@ def main():
     fix = fixations.fixation_table(base / "raw" / "ghost-memory-search-sources" / "data_SearchSupRecFam.RData")
     items, seen = [], set()
     for enc, test, channels, epochs in fetch.records(base):
-        who, dwell, rt, y = join(read_search(enc), read_search(test), fix)
+        who, dwell, rt, y = join(read_search(enc), read_search(test), fix, search_scenes=args.search_scenes)
         require(who not in seen)
         seen.add(who)
         items.append((*features(channels, epochs), dwell, rt, y))
         print("processed", len(items), flush=True)
     require(len(items) == 29)
     result = analysis.evaluate(*(np.asarray(a) for a in zip(*items, strict=True)))
-    require(verify() == pins)
+    require(verify(args.search_scenes) == pins)
     (out / "aggregate.json").write_bytes((json.dumps(result, allow_nan=False, indent=2, sort_keys=True)
                                           + "\n").encode())
     print("complete")
