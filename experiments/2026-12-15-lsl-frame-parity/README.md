@@ -1,6 +1,6 @@
 # NTS frame decision parity
 
-Synthetic harness only. The [real replay criterion](../../wiki/questions/roadmap-standard.md#p4-24-frames-route-trust-decisions-over-lsl-on-real-streams) remains open. The [earlier LSL replay](../2026-11-22-p4-21-lsl-replay/run.py) used hypotheses for decisions and checked frame transport separately.
+The [real replay criterion](../../wiki/questions/roadmap-standard.md#p4-24-frames-route-trust-decisions-over-lsl-on-real-streams) remains open. The [earlier LSL replay](../2026-11-22-p4-21-lsl-replay/run.py) used hypotheses for decisions and checked frame transport separately. The [registration](plan.md) covers the separate [real replay entry point](replay.py).
 
 ## Offline check
 
@@ -8,9 +8,13 @@ From the repository root in PowerShell, run only the generated cases.
 
 ```powershell
 $env:OMP_NUM_THREADS='1'
+$env:OPENBLAS_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
 $env:HIP_VISIBLE_DEVICES='-1'
 $env:CUDA_VISIBLE_DEVICES='-1'
-.venv\Scripts\python.exe -I -B -m pytest -q -p no:cacheprovider experiments/2026-12-15-lsl-frame-parity
+$exp='experiments/2026-12-15-lsl-frame-parity'
+$scratch=Join-Path $env:TEMP ('lsl-frame-check-'+[guid]::NewGuid().ToString('N'))
+.venv\Scripts\python.exe -I -B -m pytest -q -p no:cacheprovider --basetemp $scratch $exp
 ```
 
 The [harness tests](test_parity.py) use scripted inlets. The [caller tests](test_caller.py) replace pylsl with an in-memory substitute below the repository adapter. Both use a toy decoder with two generated symbols. Neither needs a network, hardware or recordings.
@@ -47,6 +51,32 @@ The two streaming paths each need one explicit end and exactly one final frames 
 
 The independent batch path uses `TrustPipeline.decode`, `analyze` and the final-attempt policy with the same frozen components. All three paths decode afresh. All three pairwise comparisons require exact equality of the decision, policy inputs and guard risk, including shown candidates, top probability and prediction set. Receiver timestamps and route provenance are outside decision equality. Counts of completed comparisons include mismatches. Fault counts can overlap. Only a nonempty full match with zero faults passes.
 
-## Remaining real check
+## Admission checks
 
-Before any real replay, obtain owner admission, preregister the inputs, transport completion rule, timing tolerance and fault criteria, and complete independent review. Real inputs and measurement remain outside this preflight. A later authorized integration must bind the [original replay decoder](../2026-11-13-m4-06-real-replay/run.py) with caches disabled, the matching frozen configuration, original keyed batch reference and independently verified 816-trial Brain-to-Text '25 manifest to actual paired LSL streams. Require 816 matches for each comparison and zero faults. Keep text, trial identifiers and logs private. Report aggregate counts only.
+The [integration tests](test_replay.py) use generated inputs, a toy language model and in-memory transport. They also simulate Windows policy checks. The following two commands use the CPU settings and `$exp` above. Neither measures real decisions.
+
+```powershell
+.venv\Scripts\python.exe -I -B "$exp/replay.py" --inventory
+.venv\Scripts\python.exe -I -B "$exp/replay.py" --check-loopback
+```
+
+The inventory reads private headers and validates the original batch reference. It checks the recording file size and decoder resource hashes. It does not load trials, parse frame bodies, decode, score or open sockets. The loopback check opens native LSL outlets for a two-frame generated example. It does not look up the data root. Run it in a fresh local Windows process with read access to effective firewall policy. A failed check blocks admission. Do not change firewall settings to run this experiment.
+
+## Real run after review and commit
+
+Only the owner-authorized orchestrator starts this run. Read the [registration](plan.md) first. Use the same CPU settings and `$exp`. From the repository root, start one detached process after both checks pass and resources are available.
+
+```powershell
+$data=if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+$out=Join-Path $data 'derived/2026-12-15-lsl-frame-parity'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+$mode='--run'
+$job=Start-Process -FilePath '.venv\Scripts\python.exe' -ArgumentList '-I','-B',"$exp/replay.py",$mode -WindowStyle Hidden -PassThru -RedirectStandardOutput "$out/run.log" -RedirectStandardError "$out/native.log"
+$job.Id | Set-Content -LiteralPath "$out/run.pid"
+```
+
+Check with `Get-Content -LiteralPath "$out/run.log" -Tail 2` and `Get-Process -Id $job.Id`. If a stop is necessary, verify the process identity, then use `Stop-Process -InputObject $job`. After an interruption, first check that the old process has exited. Repeat the launch with `$mode='--resume'` and fresh log names. Never run two copies.
+
+Recovery checks the production sources and the experiment files. It refuses a changed binding, a failed isolation check or a checkpoint left pending during an isolation check. Preserve these checkpoints for review. The runner saves accumulated faults before checking isolation, including the final check when the LSL context closes.
+
+Keep the checkpoint, logs and summary outside the repository. Only a complete private `summary.json` can provide evidence. Exit 0 means all checks passed, 1 means a comparison failed and 2 means a gate or execution error.

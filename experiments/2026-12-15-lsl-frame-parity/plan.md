@@ -1,0 +1,30 @@
+# Frame decisions over local LSL, 2026-12-22
+
+Registration for P4-24, gap 187, base `4d2f2658`. The owner authorized a CPU-only local replay. Commit the plan and code after independent review and before any real decode, scoring or transmission. The [commands](README.md#real-run-after-review-and-commit) keep logs and outputs private. No model fit, selection, retuning, real-time claim or cross-host transfer.
+
+## Inputs and order
+
+Use the [M4-06 run](../2026-11-13-m4-06-real-replay/run.py) at `d63e6fdd`, condition `ours`, split A. The expected 816 test keys span 14 session days. Keep every trial. The admission constants are in [replay.py](replay.py).
+
+1. Read only the headers of the historical `streams/hyp-ours` files under `<bci-data>/derived/m4-06-real-replay`. In zero-padded filename order, require the compact JSON digest of the ordered session and index pairs to equal the registered `MANIFEST`. Require distinct global indices and the same filenames, identities and full headers for `streams/frames`.
+2. Pin the full private `batch-ours.json` bytes with `BATCH`. The original writer saved parallel index and decision arrays. Require the exact ordered index list and 816 complete rows. Assign each row its independently checked session and index. Use no hypothesis content as a reference or decode.
+3. At run time only, verify the Dryad file digest with the B2T adapter. Use the [historical split](../2026-11-10-b2t25-trust/run.py) on vocabulary 125000 in file order within day. Take the latter half including the middle trial on odd days. Require 812 fit and 816 test items and the same ordered manifest. Build the batch streams independently from logits through the adapter and its symbol mapping. Restore the historical adapter version 0.0.1 and omit only the three implant keys and two licence keys added later. Require full header equality, including stream IDs. No ground truth enters decoding.
+4. Require `tcfg-f5ca0020b3b8fce2` from the [original frozen configuration](../2026-11-13-m4-06-real-replay/configs/trust-config-b2t25-ours-splitA.json). [historical.py](historical.py) pins the decoder source and settings, CMUdict, word counts and character model. Use the original tuned `Decoders.words_fn` below the disk wrapper. Use fresh owners on all three routes. Share static model tables and the lexicon. Disable the batch decode cache, trial cache, word candidate and sentence score memos and character context memo. Verify cache bindings before and after each decode. No published-sentence lookup.
+
+## Local transport
+
+Use Windows pylsl 1.18.6 and the pinned liblsl DLL. [loopback.py](loopback.py) creates a process-specific session and configuration before import. Use IPv4 discovery only on 127.0.0.1 port 17631. Limit service and data ports to 17632–17647 with random fallback off. Verify the session and ports on a generated probe, on both outlets and on resolution. Require one established local TCP connection per outlet with both endpoints 127.0.0.1 before sending.
+
+Liblsl listens on wildcard data sockets. Require either a loopback-only IPv4 table or the read-only [firewall check](firewall.ps1). On a connected host, require an unpackaged process, running BFE and firewall services, all three effective profiles enabled, default inbound Block and no excluded interfaces. Inspect all enabled inbound permits across profiles. Check the process image, venv and base executable. Reject possible matches on the reserved ports, including ambiguous filters. Package exclusions require a specific package SID or a specific local package family record. Check effective policy on admission, before each group of eight and on exit. Compare local and group policy registry metadata before opening each pair and again before sending. Missing access or changed policy stops admission. Keep the host and policy stable throughout. Snapshot checks cannot protect against an administrator changing policy during a send. Never add rules or open external ports.
+
+## Comparison and verdict
+
+Use the existing [comparison contract](README.md#comparison-contract). Require dense full-precision files, one header, one or more frames and exactly one terminal end with no trailing events. On each key, compare the fresh batch action, shown texts, top probability, guard risk, prediction set and top text exactly to the original row before transport. Use the production in-process frames layer and the LSL trust runner. Each needs one explicit final decision on the frames route.
+
+Send synchronously at unit timestamp scale through a new bound double64 frame and string marker pair per item. Use sender time with one constant offset, no heartbeats and at most 10 ns frame-time error. Require exact values and order. Use the [caller timeouts](README.md#injected-caller), 32 polls plus one per full chunk at 10 ms, exact sender and receiver counts, empty tail reads and drain without forcing a final. Treat every reference, binding, timing, transport, runner, decoder or cleanup fault as a failure. Do not retry failed trials or change tolerances.
+
+Pass only with 816 completed trials, 816 original reference matches, 816 exact matches for each of LSL versus local, LSL versus batch and local versus batch, and zero faults. Compare the entire decision, policy inputs and guard risk. Report aggregate counts only. Incomplete execution cannot pass.
+
+## Operations
+
+Use one process and one CPU thread. Budget roughly 45–90 minutes and allow 3 GiB of free memory. This is a scheduling estimate. The [prior fresh route](../2026-11-13-m4-06-real-replay/results/uncached.json) took about four minutes for one pass. This run needs three passes with additional memos disabled, 816 outlet pairs, bounded polling and repeated policy checks. There is no hard deadline on native calls. Use a private atomic checkpoint after each group of eight. Preserve all fault counts. Resume only the uncheckpointed suffix under unchanged inputs and code. A stopped process can repeat the last unfinished group. A completed checkpoint cannot be used to retry failures. Keep the original files untouched.

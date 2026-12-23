@@ -142,11 +142,24 @@ def receive(layer, sid, reception):
         src.close()
 
 
+class NoCache:
+    """Always miss and discard writes, even within one decode."""
+
+    __slots__ = ()
+
+    def get(self, key):
+        return None
+
+    def __setitem__(self, key, value):
+        pass
+
+
 def batch_key(config, decode, stream):
     # Independent batch decode and analysis, with the same frozen components as streaming.
     c = config.build()
     pipe = TrustPipeline(decode, HarnessConfig(offer_words=config.policy.get("offer_words", False),
-                                               word_max_alternatives=config.word_max_alternatives))
+                                               word_max_alternatives=config.word_max_alternatives),
+                         decode_cache=NoCache())
     pipe.frame_scaler, pipe.calibrator, pipe.conformal = c.frame_scaler, c.calibrator, c.conformal
     pipe.guard, pipe.policy = c.guard, c.policy
     analysis = pipe.analyze(pipe.decode(Item(stream, text=""), 0))
