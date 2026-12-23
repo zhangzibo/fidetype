@@ -1,0 +1,11 @@
+{
+  "experiments/2026-12-22-ghost-search-memory/analysis-plan.md": "3173d4b58b0299725e92c8700509881833236f5c8321810fca10c9c79d49891f",
+  "experiments/2026-12-22-ghost-search-memory/analysis.py": "70d8914c37c41878ee6f4adfa1baa0cd4ee5aafac9be5f8c5905283437294f4b",
+  "experiments/2026-12-22-ghost-search-memory/fetch.py": "6f4811732460ad2cb9968fa2599ac09235095cd7e806c52665a492061fb4d532",
+  "experiments/2026-12-22-ghost-search-memory/fixations.py": "1144aaca57a34b8652b55d9ed95a7ba953fd7663d53435298cb21c6ad60dd516",
+  "experiments/2026-12-22-ghost-search-memory/inventory.sha256": "ae2c79b3ebd008750747c19cc302e3cdb05114ed05bb467c531676b520ec0546",
+  "experiments/2026-12-22-ghost-search-memory/prereg.md": "f933cda4ef9f05fd81055c2663881447b8dded58ae229e9f6e97012059309fd3",
+  "experiments/2026-12-22-ghost-search-memory/run.py": "df055025182ecd77f0e1466296108ce808b2552ba663e4dabb3df3484b56de68",
+  "experiments/2026-12-22-ghost-search-memory/sources.md": "2758de98a9e29ceba9cd38ad8800d16f033e6c82b896f31d9ac0d33f3cdd1780",
+  "src/fidetype/ghost/detectors/mattered.py": "b0b6ba9db1cf1e6a88a9fa7e375d5c296bc55c70c385864798178140f8a5769d"
+}
