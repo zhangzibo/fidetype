@@ -38,14 +38,29 @@ def checked_units(split, root, **options):
     return units
 
 
-def kt_features(run, ordinal):
-    recording = K.read_emg_csv(run.ref["csv"])
-    keys = K.read_keys(run.ref["keys"])
-    start = K.read_start_time(run.ref["ts"])
+def kt_alignment(run, samples):
+    # Parse and fingerprint the same immutable bytes, with the adapter's input limits.
+    def read(field, limit):
+        with Path(run.ref[field]).open("rb") as src:
+            data = src.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("oversized KT alignment input")
+        return data
+
+    log = read("keys", 50_000_000)
+    timestamp = read("ts", 1000)
+    keys = K.parse_keys(log)
+    start = K.parse_start_time(timestamp.decode("ascii", errors="replace"))
     clock = np.array([k.unix_s for k in keys])
-    offset = K.infer_utc_offset_hours(start, clock, recording.duration_s)
+    offset = K.infer_utc_offset_hours(start, clock, samples / K.SAMPLE_RATE_HZ)
     times = clock - K.start_unix(start, offset)
     labels = np.array([K.key_class(k.char) if K.key_class(k.char) is not None else -1 for k in keys])
+    return times, labels, offset, (hashlib.sha256(log).hexdigest(), hashlib.sha256(timestamp).hexdigest())
+
+
+def kt_features(run, ordinal):
+    recording = K.read_emg_csv(run.ref["csv"])
+    times, labels, _, _ = kt_alignment(run, recording.n_samples)
     features = K.standardize_run(K.window_features(recording.emg, times))
     samples, channels = recording.emg.shape
     del recording
@@ -53,7 +68,9 @@ def kt_features(run, ordinal):
     return labels, (features, K.standardize_run(K.window_features(timing, times)))
 
 
-def kt_counts(root, split, references):
+def kt_counts(root, split, references, *, feature_reader=kt_features, expected_train_keys=None,
+              scored_sizes=None):
+    """Return historical in-vocabulary counts. Optionally also bind the full benchmark code stream."""
     units = checked_units(split, root)
     bursts = defaultdict(list)
     for segment in tracks.select_units(split, units, "test", "segment"):
@@ -63,22 +80,38 @@ def kt_counts(root, split, references):
     for ordinal, run in enumerate(u for u in units if u.set == "run"):
         if run.split not in {"train", "test"}:
             continue
-        labels, arms = kt_features(run, ordinal)
+        labels, arms = feature_reader(run, ordinal)
         indices = np.arange(len(labels))
         if run.split == "test" and not bursts[run.id]:
             continue
         if run.split == "test":
             selected = []
+            if scored_sizes is not None:
+                codes = [K.key_code(k.char) or "?" for k in K.read_keys(run.ref["keys"])]
+                if len(codes) != len(labels) or any(
+                    (K.KEY_VOCAB[y] != code if y >= 0 else code in K.KEY_VOCAB)
+                    for y, code in zip(labels, codes)
+                ):
+                    raise ValueError("KT key labels changed during extraction")
             for segment in bursts[run.id]:
                 rows = indices[slice(*segment.ref["key_range"])]
-                text = " ".join(K.KEY_VOCAB[y] if y >= 0 else "?" for y in labels[rows])
+                if scored_sizes is None:
+                    text = " ".join(K.KEY_VOCAB[y] if y >= 0 else "?" for y in labels[rows])
+                else:
+                    text = " ".join(codes[i] for i in rows)
+                    if text != segment.payload:
+                        raise ValueError("KT burst differs from split")
                 references.add(tracks.id_hash("kt-semg", segment.id), tracks.group_hash("kt-semg", segment.group), text)
                 selected.append(rows)
             indices = np.concatenate(selected)
+            if scored_sizes is not None:
+                scored_sizes.append(sum(codes[i] != "?" for i in indices))
         indices = indices[labels[indices] >= 0]
         target = train if run.split == "train" else test
         target.append((labels[indices], *(x[indices] for x in arms)))
     y, real, timing = (np.concatenate(values) for values in zip(*train))
+    if expected_train_keys is not None and len(y) != expected_train_keys:
+        raise ValueError("training key count differs from the historical fit")
     models = [K.LdaKeyDecoder.fit(x, y, shrinkage=0.1) for x in (real, timing)]
     return [(len(y), *(int(np.sum(m.predict_log_proba(x).argmax(1) == y))
                        for m, x in zip(models, arms))) for y, *arms in test]
