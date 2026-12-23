@@ -9,12 +9,8 @@ Freeze its returned model. Call model.score("calibration", windows) and
 model.score("test", windows) without labels. Seal both ledgers before joining
 labels via frontier.frontier_report(fit_subjects=model.fit_subjects, ...).
 
-Remaining P12-09 gate: verify EEGMMI licence, use and annotation mapping before
-access. Independently review and commit the final run list, windows, exclusions,
-producer, quality gates, versions and subject inventory before scoring. Check
-the source roster and history independently. The CPU false-accept vs utility
-frontier or quantitative explanation of failure is still pending. No reader,
-run selection, data-dependent exclusion, threshold tuning or command execution.
+See plan.md and run_eegmmi.py for the fixed EEGMMI inventory and CPU entry
+point. Independent review and commit must precede scoring.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -65,7 +61,7 @@ def labeled_trial(cue, annotation):
 
 
 def split(inventory, samples):
-    """Validate the frozen unlabeled roster and partition by the draft hash."""
+    """Validate the frozen unlabeled roster and partition by the registered hash."""
     _require(type(samples) is int and samples >= 2, "invalid window size")
     cues = tuple(inventory)
     keys = {_cue(c) for c in cues}

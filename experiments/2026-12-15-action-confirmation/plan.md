@@ -1,7 +1,8 @@
 # One offline confirmation channel on EEGMMI
 
-Draft dated 2026-12-15 for [P12-09](../../wiki/questions/roadmap-standard.md#p12-09-guard-for-actions).
-Software design only. No registration, data use, fitted decoder or measurements.
+Pre-registration dated 2026-12-22 for [P12-09](../../wiki/questions/roadmap-standard.md#p12-09-guard-for-actions).
+This finalizes the 2026-12-15 draft before scoring. Run once after
+independent review and commit of this plan and its code.
 The question is how often a fixed confirmation filter passes an unintended
 response as its retention of intended responses increases.
 
@@ -11,12 +12,13 @@ The [PhysioNet EEGMMI v1.0.0 page](https://physionet.org/content/eegmmidb/1.0.0/
 checked 2026-12-15, lists the Open Data Commons Attribution License v1.0.
 Before any release, verify compliance with the attribution terms and include
 all three citations PhysioNet requests for the dataset, the original
-publication and PhysioNet itself. This metadata check grants no approval
-to access data, run the study or release material.
+publication and PhysioNet itself. [Access was cleared](../../wiki/questions/roadmap-standard.md#p12-10-owner-clearance-for-eegmmi-access).
+Use the [verified local extraction](../../wiki/entities/eegmmidb-dataset.md#local-copy-2026-12-19)
+only. Keep all outputs private.
 
 ## Freeze before use
 
-Use only unilateral fist imagery runs for the proposed binary proxy task.
+Use only unilateral fist imagery runs R04, R08 and R12 for the binary proxy task.
 Exclude baseline, motor execution and bilateral runs. In the selected runs,
 `T0` marks rest and contributes no trial. Map `T1` (imagined left fist)
 to no confirmation and `T2` (imagined right fist) to intended confirmation.
@@ -25,25 +27,44 @@ offer. A negative cue represents a benign alternative response. Neither
 cue establishes a person's consent. This tests the shape of a tradeoff.
 It cannot establish numeric replication of a different trial protocol.
 
-Before access, verify the licence, permitted use and annotation mapping.
-Before scoring, obtain independent review and commit a final plan fixing
-the run list, window, exclusion rules, score producer, quality gates,
-software versions and subject inventory. Stop if the labels or dependency
-structure do not support the design. No selection using observed scores.
-Keep all identifiers, trial flags and probabilities local.
+1. Enumerate all 109 participants S001 through S109 by decimal number.
+   Read each selected EDF+C once with [read_edf](../../src/fidetype/adapters/edf.py).
+   Use all 64 unique channels in S001R04 header order, in microvolts
+   (`uV`). Stop for missing or unreadable files, changed channels, units
+   or format, unknown annotations or negative or nonfinite onsets.
+2. Before splitting, exclude a whole participant if any selected run
+   differs from 160 Hz, has fewer or more than 15 movement cues, has
+   duplicate sample onsets or has a window crossing the next annotation
+   (including rest). Record the first reason in run order, then in the
+   order above.
+   Round onset seconds times 160 to nearest sample, ties to even.
+   Use samples [80, 400) from the rounded cue onset (0.5 to 2.5 seconds).
+   Number each trial as 100 times run number plus zero-based movement
+   index in time order. This gives 45 opportunities per included person.
+   A short tail or nonfinite window is unavailable. Stop on any unavailable
+   fit window. Retain unavailable held-out windows as missing scores.
+3. Stop if fewer than three people remain or a participant lacks either
+   class at label join. No substitutions or score-dependent exclusions.
+   Keep annotation values separate from windows. For inventory selection
+   distinguish movement from rest only.
 
-Assign each participant one stable nonnegative integer across all runs.
 Sort eligible participants by SHA-256 of the UTF-8 string
 `action-confirmation-v1/<decimal subject number>` (ascending hex digest,
 numeric ID as tie breaker). For N participants take the first floor(N/3)
 for fitting, the next floor(N/3) for calibration and the rest for test.
 Keep sessions, repeated cues and all derived windows with their person.
-Use the same fixed opportunities per person. Freeze the complete keyed
-trial inventory before extracting scores. Resolve repeated or overlapping
-windows before the freeze. Require both classes per person.
+Freeze the complete keyed trial inventory before extracting scores.
 
-Fit all transforms, decoder parameters, probability scaling and any
-eligibility settings on fit participants alone. Lock the producer before
+Use [producer.py](producer.py). For each window take
+log(1 + population variance) per channel in float64. Standardize with fit
+means and population standard deviations (replace zero scales with one).
+Fit one centroid per class. Use equal priors and softmax of negative half
+squared Euclidean distances. No other preprocessing, scaling or tuning.
+Every available cue has a final decision and its own pending offer.
+Use `Gates(0.5, None, None)` with no signal-quality or entropy cutoff.
+The confirmation probability must exceed 0.5 to win against null.
+
+Fit the decoder on fit participants alone. Lock the producer before
 calibration. No test-driven exclusions, threshold choice or refitting.
 Keep the test labels sealed until the score ledger and rule are fixed.
 Report all grid points once. The scorer checks declared split disjointness.
@@ -106,17 +127,34 @@ distribution shift. Noisy negative cues do not test deliberate prompt
 injection, replay, routing changes or tampering. This is no action safety
 certification.
 
-## Review and remaining work
+## Execution and review
 
 The [decoded action provenance proposal](../../spec/decoded-action-provenance.md)
 and the [guard guide's threat model](../../docs/trust-guarantee.md#threat-model-for-decoded-actions)
 document the design and its limits. A provenance link alone cannot
-authenticate input or consent. Independent review passed for the offline
-design and generated scorer only. The CPU evaluation on EEGMMI remains
-pending.
+authenticate input or consent. This is a descriptive frontier. There is
+no pass threshold or test for differences between people. With all 109
+people the split is 36/36/37. Even then the first three grid points lack
+support. Report all five, including any zero utility at finite thresholds.
 
-Generated check from the repository root with CPU masks set:
+Use CPython 3.12.16, NumPy 2.5.4 and the Fidetype 0.2.0 checkout at
+the registration commit. From the repository root, synthetic checks only:
 
 ```powershell
-.venv\Scripts\python.exe -I -B -m pytest -q --noconftest -p no:cacheprovider experiments/2026-12-15-action-confirmation/test_frontier.py
+$env:HIP_VISIBLE_DEVICES='-1'; $env:CUDA_VISIBLE_DEVICES='-1'
+$env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
+.venv\Scripts\python.exe -I -B -m pytest -q --noconftest -p no:cacheprovider experiments/2026-12-15-action-confirmation
 ```
+
+Only after review and commit, in the same CPU environment:
+
+```powershell
+.venv\Scripts\python.exe -I -B experiments/2026-12-15-action-confirmation/run_eegmmi.py --run
+```
+
+[The runner](run_eegmmi.py) uses `FIDETYPE_BCI_DATA` or `~/bci-data`.
+It reads `raw/eegmmidb/extracted/files` and requires a new directory
+`derived/2026-12-15-action-confirmation`. It freezes `inventory.json`
+before fitting and `scores.json` before joining held-out labels. Inspect
+`frontier.json` and `frontier.svg` together. If a check fails, preserve
+partial files and stop for review. Never commit recording-derived output.
