@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 44 in progress, 31 to do, 78 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (138 of 181). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T12:28:43-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 44 in progress, 30 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (136 of 179). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T14:04:26-08:00.
 
 ## In progress
 
@@ -81,7 +81,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | P13-03 | Submission by pull request: CI scores NeuralTextStream files and rebuilds the static site |
-| [P13-22](roadmap-standard.md#p13-22-benchmark-score-path-with-real-secrets) | Run the benchmark-score path once against a real PR with the truth-store secrets set |
 | [P13-24](roadmap-standard.md#p13-24-full-rank-test-for-e-s-and-e-sl) | Full rank test for E-S and E-SL (open gap 350) |
 | [P13-35](roadmap-standard.md#p13-35-repeatable-live-test-of-the-benchmark-scoring-path) | Repeatable live test of the benchmark scoring path (open gap 472) |
 
@@ -120,6 +119,7 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P17-03](roadmap-standard.md#p17-03-own-data-collection-protocol-consent-form-and-data-plan) | Own data-collection protocol, consent form and data management plan (ready for an ethics board) |
+| [P17-06](roadmap-standard.md#p17-06-on-device-learning) | On-device learning: the F1 self-improving loop on the user device, raw data never leaves it, update gate decides |
 
 ### P19: Depth: core ability (steady lane, active now)
 
@@ -209,7 +209,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| [P17-06](roadmap-standard.md#p17-06-on-device-learning) | On-device learning: the F1 self-improving loop on the user device, raw data never leaves it, update gate decides |
 | [P17-07](roadmap-standard.md#p17-07-federated-and-self-supervised-adaptation-from-daily-use) | Federated and self-supervised adaptation from daily use (simulated users on public data first) |
 
 ### P18: Reach: hardware, models, languages, outputs, standards (after the roadmap)
@@ -358,7 +357,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | P13-05 | Outside datasets or tracks contributed to the hub |
-| [P13-36](roadmap-standard.md#p13-36-hosted-scoring-evidence-for-pr-3) | Hosted scoring evidence for PR 3 |
 
 ### P14: Value first: useful toolkit
 

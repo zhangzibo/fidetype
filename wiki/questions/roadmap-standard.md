@@ -103,6 +103,8 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 ## P1. Spec to 1.0
 
+**P1-01 (2026-12-23).** The [RC5 review](../progress/rc5-scope.md) at 319c5a97 records 368 golden and 36 kit results per SDK. Local Rust binary provenance, deferred features and outside review still need evidence.
+
 **P1-05 (2026-12-20), in_progress.** 1b4e2ee7 added 12 generated transport comparisons. All 40 focused tests passed. Review corrected WebSocket sender and receiver roles. RC5 section 8.4 leaves in-process and gRPC outside the draft. Maintainers need to select the target and approve adoption via FEP before Stable status.
 
 **P1-05 (2026-12-15, a0fe7b60).** Four in-process and eight gRPC probes passed locally for a0fe7b60. The SDK guide clarifies the experimental bindings. Formal standardization remains open.
@@ -1929,6 +1931,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** each packaged guard has a policy (for example a no-signal gate before the offer list) under which `recheck_offer_control` passes, or numbers say why not; then a recorded decision whether `offer_control="refuse"` becomes the default, with a test.
 
 #### P5-34 Offer gate for kt-semg-lda
+- **2026-12-23.** [Posterior evidence](../../tools/kt_offer_evidence/README.md) at 7e6223d0 checks whether neighboring key windows agree about alternatives. Independent review and 13 generated tests passed. The proposed uniform frame control differs from the original equal-score list. Register any new evaluation separately. Real retention, null rejection and manifest work remain open.
 - **2026-12-22.** The registered calibration (87aad081, runner b08b29a1) finished with a negative result. The independent review confirmed that all three gates retained too many shuffled offers. No gate qualified for the reserved recheck. The release manifest stays unchanged. A new design or stronger upstream evidence needs separate registration before evaluation.
 - **Gap:** 155 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P5-33; split from gap 152). Follow-up of P5-33.
 - **Status:** `in_progress`.
@@ -3019,6 +3022,8 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 
 ## P13. Public benchmark hub (added 2026-11-11)
 
+**P13-03 (2026-12-23).** [Archived run and leak review](../progress/benchmark-pr3.md) at 319c5a97. The public leaderboard matched the committed JSON. The maintainer label still prevents scoring without a manual step. Keep this safety control.
+
 **P13-03 (R-112).** Verify automatic PR scoring, all four stages, leak checks, board rebuild and public delivery. Resolve failures before closure. Outside evidence: [P13-36](#p13-36-hosted-scoring-evidence-for-pr-3).
 **P13-03 (R-111).** PR #3 passed both validations. The leaderboard check was fresh and 39 local checks passed. Live scoring, leak review and public delivery still need evidence.
 
@@ -3171,9 +3176,10 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** the B2T '25 "ours" CRC / LTT cards have the same per-day table, and any day above the rule is a safety finding; no existing number changes without a new card version.
 
 #### P13-22 Benchmark-score path with real secrets
+- **2026-12-23.** Done. [Archived run and leak review](../progress/benchmark-pr3.md) at 319c5a97. Run 50243479278 used the private store and completed all four stages. Artifact and comment checks passed. No truth disclosure was observed. The test entry failed the signal controls as expected.
 - **2026-12-17 (R-110).** Owner authorized the live test. PR #3 is open with one fixture. Validation 50237077793 queued. Gate, fetch-truth, score, report and leak checks remain unverified.
 - **Gap:** 292 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of P13-03.
-- **Status:** `in_progress`.
+- **Prior status:** `in_progress`.
 - **Priority:** medium.
 - **Serves:** research labs (benchmark submitters).
 - **Depends on:** the private truth repo (user decision 2026-11-29; ask the user right before it is created); the secrets `FIDETYPE_TRUTH_TOKEN` and `FIDETYPE_TRUTH_REPO`.
@@ -3293,6 +3299,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** `pr.py` has no `FIDETYPE_TRUTH_REF` read (or the variable is documented in `docs/benchmark-truth-store.md` with a test); the benchmark tests pass.
 
 #### P13-35 Repeatable live test of the benchmark scoring path
+- **2026-12-23.** [Archived run and leak review](../progress/benchmark-pr3.md) at 319c5a97. The initial validation supplied the scored artifact. The live checker expects a later trigger. PR 3 is closed. A repeatable live dispatch and visible CI failure remain open.
 - **2026-12-17 (R-110).** a1610be8 added the [PR #3 fixture checker](../../tools/benchmark/check_fixture_pr.py). All 86 generated tests passed after fixes for branch and report matching, contradictory controls, timestamp order and the count of 172 units plus a header. No live success established. Owner authorized the live test. PR #3 is open with one fixture. Validation 50237077793 queued. Gate, fetch-truth, score, report and leak checks remain unverified.
 - **Gap:** 472 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-22.
 - **Status:** `in_progress`.
@@ -3304,8 +3311,9 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** a repeatable test (manual dispatch or schedule) sends a fixed test submission through all four steps with the real key; the leak check passes; no truth reaches the log, the card or the comment; a failure is visible in CI.
 
 #### P13-36 Hosted scoring evidence for PR 3
+- **2026-12-23.** Done. [Archived run and leak review](../progress/benchmark-pr3.md) at 319c5a97. The linked bot report matched the archived card for all 172 units. Run 50247612491 skipped scoring.
 - **Gap:** 552 of the [open-gap list](open-gaps.md). Parent: P13-03.
-- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Prior status:** `externally_blocked` (R-112, 2026-12-17).
 - **Done when:** The hosted scoring workflow supplies its result for PR #3. Both validation checks passed, but scoring is pending.
 
 ## P14. Value first: a useful toolkit (added 2026-11-15)
@@ -3586,6 +3594,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a T15 entry with our causal decoder reports a certified safe WPM above the no-BCI reference on all 701 `val_eval` trials (or a full-coverage track entry), with both controls passing; or a result states with numbers which commit rate and error among commits that needs and why the current decoder and guard do not reach it.
 
 #### P14-24 F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8
+- **2026-12-23.** M4-12 started at 13:46 PST with 8.957 GiB available. The owner approved both remaining CPU comparisons. A one-time waiter requires M4-12 to finish successfully, then checks memory and source stability for M4-13. The registered reference checks and limits still apply. No new verdict yet.
 - **2026-12-23.** Two of four families are complete. Precision passed review at 0d8952ef. The historical sign-test comparison passed review at 858729d6 under amendment 4c182294. Both M4-12 and M4-13 language model comparisons await memory. The required 8 GiB was unavailable in 25 samples over 12 minutes (6.864 to 7.603 GiB free). Neither language model run started. Use run.py run m4-12 and then run.py run m4-13 one at a time once the RAM check passes. Keep the original update reference failure separate.
 - **2026-12-23.** The default policy failed the updates reference. The corrected offline comparison at 4c182294 started at 01:19 PST with a fresh private root. Use updates_sign.py status or updates_sign.py stop for this run alone. Precision passed. The language model families still await RAM admission.
 - **2026-12-23.** Precision passed independent review at 0d8952ef. Three changes met the effect rule. The updates family started at 00:28 PST. Both language model families remain pending.
@@ -5799,6 +5808,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** at least 10 consented volunteers are recorded under the approved protocol. If the consent allows a release, a de-identified dataset with a data card and licence is ready, and the user publishes it. **`externally_blocked`** (ethics approval, volunteers, hardware).
 
 #### P17-06 On-device learning
+- **2026-12-23.** [Local feedback replay](../../tools/on_device_learning/README.md) at 83215139 adapts the guard with a fixed decoder. Generated checks cover acceptance, refusal, blocked network calls and the 600-second CPU budget. Review caught mutable evaluation counts and decoder identity drift. All 26 tests and re-review passed after fixes. Public-session decoder adaptation, applicable wrong-commit bounds and measured costs remain open.
 - **Goal:** the F1 self-improving loop runs on the user's device. Raw signals and text never leave the device. Only the update gate decides if a new decoder goes live.
 - **Depends on:** P15-02, P15-03 (F1 loop and runs), P15-13, P15-23, P15-24 (update gate), P5-05 (on-device trust core).
 - **Done when:** the app adapts on a laptop CPU from replayed public sessions (T12, T15 or EMG) with network access blocked in the test; the update gate and the wrong-commit bound hold as in P15-03; the adaptation cost per session is reported against a stated budget (our target: 10 CPU minutes).

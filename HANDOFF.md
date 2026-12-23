@@ -6,7 +6,11 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 12:28 PST, head `74f657d2`)
+## Where we are (2026-12-23 14:04 PST, head `877ac93e`)
+
+**Benchmark evidence.** P13-22 and P13-36 closed with the [PR 3 archive review](wiki/progress/benchmark-pr3.md) at `319c5a97`. All four steps passed. The test submission failed both signal controls and stays off the board. A repeatable dispatch and the manual label requirement remain open. The [RC5 review](wiki/progress/rc5-scope.md) at the same commit records the remaining data-model gaps.
+
+**CPU engineering.** [KT signal evidence](tools/kt_offer_evidence/README.md) at `7e6223d0` and [local personalization](tools/on_device_learning/README.md) at `83215139` passed generated checks and independent review. No real-session effectiveness claim. The SDK snapshot fix `877ac93e` passed local checks. Hosted verification is pending. Preserve capacity for the active comparison. Wait for CPU release before the separate M2-12 simulator.
 
 **Streaming typing SDK.** P11-32 and P11-33 closed at `74f657d2`. [Usage and demo](docs/streaming-typing.md). Run `python -m fidetype.demo.typing --no-wait` from an installation of this checkout. The demo uses generated frames and a simulated correction. The installed Windows wheel passed 69 focused tests. P11-34 closed. The [wheel matrix](https://github.com/zhangzibo/fidetype/actions/runs/51428362114) passed all 69 checks and both demo modes on each of Windows, Ubuntu and macOS. No new training or real-device timing. No local job from this batch is active.
 
@@ -14,7 +18,9 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Streaming.** P4-24 closed. [New results](experiments/2026-12-22-lsl-receiver/results.md) at `e7092446`. All three routes agreed on every trial and all 816 completed without faults. Earlier failures remain unexplained. The change is limited to the experiment caller.
 
-**Decoder comparison.** P14-24 remains at two of four families. See [precision and updates](experiments/2026-12-22-edit8-followup/results.md). Preserve the original updates reference failure. Standalone M4-12 and M4-13 need at least 8 GiB free each. The PC stayed below that admission floor. Neither started. With the [operator environment](experiments/2026-12-22-edit8-followup/plan.md), run `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py run m4-12` then `run m4-13` one at a time after admission. Replace `run <family>` with `status` or `stop` for supervision. Keep dependencies unchanged during each run. Never bypass the historical reference.
+**Decoder comparison.** P14-24 has two reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. The owner approved both outstanding CPU comparisons. M4-12 started at 13:46 PST on 2026-12-23 with 8.957 GiB free. Keep the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`. Preserve the runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages.
+
+**Single successor.** Local operator folder `$env:TEMP\ft-edit8-d0b6ae53-0513-4938-82da-8a6ea5c1fb17`. Read `state.txt` for the handoff. The reviewed one-time waiter requires this M4-12 worker to finish the comparison and exit 0, then checks source stability, 8 GiB free RAM and 2 GiB disk before launching M4-13 once. The waiter expires 36 hours from arming. To cancel, create an empty `STOP` file there, then use the runner's `stop` in place of `status` for an active family. Check both states again. No automatic retries. After interruption, inspect the last stage and checkpoints before any approved manual resume with `run m4-12` or `run m4-13` in place of `status`. Never launch a duplicate.
 
 **Input holds.** The [T15 verifier](experiments/2026-12-23-t15-verification/README.md) at `e114f5d6` checks independently supplied records and both guards. Neither P5-25 nor P5-26 has authenticated historical inputs. No real replay is authorized by the verifier. The T12 result stands. P11-24 needs unused paired sessions. The [inventory](experiments/2026-12-22-emg-margin-holdout/README.md) at `9626bddc` accounted for every session.
 
@@ -62,7 +68,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Agent control.** P21-24 met its offline criterion. [Local Qwen comparison](docs/ghost-agent-replay.md) (`ec0f9b56`, `3ca57f0d`) used identical decisions with advice and enforcement. False invocations fell from 35 to 9 of 54. Both completed nine permitted requests. With false alarms included the firewall completed 9/18 legitimate requests versus 12/18 with advice. [Host approval](docs/ghost-firewall.md#try-independent-approval) (`7a8c457b`, `1106640d`) is opt-in. The dedicated Windows console has mock tests only. No human, EMG or live safety evidence. P12-09 and P20-04 remain separate. All 203 focused tests and independent reviews passed. The local CPU replay ended. No GPU request.
 
-**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 802/877. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 804/878. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
 **Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 
@@ -138,15 +144,15 @@ Key entry files:
 
 ## Status counts
 
-From `wiki/progress/tracker.json` (`tasks`, 979 items, 2026-12-20, working tree):
+From `wiki/progress/tracker.json` (`tasks`, 983 items, 2026-12-23):
 
 | Status | Count |
 |---|---|
-| done | 787 |
-| in_progress | 52 |
-| todo | 36 |
+| done | 804 |
+| in_progress | 44 |
+| todo | 30 |
 | parked | 28 |
-| externally_blocked | 76 |
+| externally_blocked | 77 |
 
 Recount with:
 
