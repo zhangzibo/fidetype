@@ -1,0 +1,90 @@
+name: Typing SDK
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/fidetype/**', 'tests/test_fast_ctc.py', 'tests/test_typing_decoder.py', 'tests/test_demo_typing.py', 'pyproject.toml', '.github/workflows/typing-sdk.yml']
+  pull_request:
+    paths: ['src/fidetype/**', 'tests/test_fast_ctc.py', 'tests/test_typing_decoder.py', 'tests/test_demo_typing.py', 'pyproject.toml', '.github/workflows/typing-sdk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: typing-sdk-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  wheel:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      HIP_VISIBLE_DEVICES: '-1'
+      CUDA_VISIBLE_DEVICES: '-1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+
+      - name: Build and install the wheel
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          python -I -B -m pip wheel --no-deps --wheel-dir wheels "$GITHUB_WORKSPACE"
+          python -I -B -m pip install pytest wheels/fidetype-*.whl
+
+      - name: Check the installed package and select the native compiler
+        working-directory: ${{ runner.temp }}
+        shell: python -I -B {0}
+        run: |
+          import os, shutil, sys, sysconfig
+          from pathlib import Path
+          import fidetype
+
+          package = Path(fidetype.__file__).resolve()
+          assert package.is_relative_to(Path(sysconfig.get_path("purelib")).resolve()), package
+          assert not package.is_relative_to(Path(os.environ["GITHUB_WORKSPACE"]).resolve()), package
+          name = "gcc" if sys.platform == "linux" else "clang"
+          path = shutil.which(name)
+          if sys.platform == "win32":
+              llvm = Path(os.environ["ProgramFiles"]) / "LLVM/bin/clang.exe"
+              if llvm.is_file() and llvm.with_name("lld-link.exe").is_file():
+                  path = str(llvm)
+          assert path, f"Missing {name}"
+          compiler = Path(path)
+          assert compiler.is_absolute() and compiler.is_file()
+          if sys.platform == "win32":
+              assert compiler.name.lower() == "clang.exe" and compiler.with_name("lld-link.exe").is_file()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print(f"FIDETYPE_TEST_COMPILER={compiler}", file=env)
+
+      - name: Test the installed SDK
+        working-directory: ${{ runner.temp }}
+        run: >-
+          python -I -B -m pytest -q --import-mode=importlib -p no:cacheprovider
+          "${{ github.workspace }}/tests/test_fast_ctc.py"
+          "${{ github.workspace }}/tests/test_typing_decoder.py"
+          "${{ github.workspace }}/tests/test_demo_typing.py"
+
+      - name: Run both typing demos outside the checkout
+        working-directory: ${{ runner.temp }}
+        shell: python -I -B {0}
+        run: |
+          import os, subprocess, sys
+
+          demo = [sys.executable, "-I", "-B", "-m", "fidetype.demo.typing", "--no-wait"]
+          native = ["--native", "--compiler", os.environ["FIDETYPE_TEST_COMPILER"]]
+          for backend, args in [("numpy", []), ("native", native)]:
+              output = subprocess.check_output(demo + args, text=True)
+              assert "Final text" in output and "Backend" in output and backend in output, output

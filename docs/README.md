@@ -46,6 +46,7 @@ Start with the [seven stream, trust and conformance tasks](how-to.md) for runnab
 | Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
 | Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md); evidence on public high-density EMG: [validation](hd-emg-validation.md), [after warm-up](hd-emg-post-warmup.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
+| Stream simulated typing, hold an uncertain guess and correct it | [Streaming typing in Python](streaming-typing.md) |
 | Try the trust layer on a P300 speller (EEG, public dataset, one command) | [P300 speller](p300-speller.md) |
 | Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
 | Capture an explicit text correction in app memory with the user's consent | [Private local corrections](local-corrections.md) |

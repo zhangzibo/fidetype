@@ -32,6 +32,8 @@ Versions and releases: [RELEASING.md](RELEASING.md). Parity tests (Python = Type
 
 The Python package is the reference implementation. In a Python 3.12 or later virtual environment, run `python -m pip install fidetype`. For development, [install from a clone](getting-started.md#1-install).
 
+For chunked decoder input, try [streaming typing in Python](streaming-typing.md). The example shows previews, candidate scores and a correction. You can enable local CPU acceleration.
+
 ### Check your installation
 
 Save this example as `check_stream.py` and run `python check_stream.py` in the same environment. It needs only the base package. It writes one frame of generated decoder scores to a temporary file.
