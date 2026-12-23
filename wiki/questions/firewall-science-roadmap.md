@@ -247,7 +247,7 @@ Known facts: robot-observation ErrPs decode at about 73.8–74.3 % online (Iturr
 - **F5.1.4** Measure the time cost of holds per completed task in replay. Done: table. `todo`
 
 ### F5.2 False alarms
-- **F5.2.1** Prereg: false alarms per hour of the Iwane detector on non-error stretches and rest. Done: prereg. `todo`
+- **F5.2.1** Prereg: false alarms per hour of the Iwane detector on non-error stretches and rest. Done: prereg. `done` ([prereg](../../experiments/2026-12-23-firewall-errp-false-alarms/prereg.md), frozen 2026-12-23)
 - **F5.2.2** Run F5.2.1. Done: results page with false alarms per hour. `todo`
 - **F5.2.3** Compare with the smart-speaker misactivation base rate (0.95 per hour, PoPETs 2020). Done: one line on the results page. `todo`
 

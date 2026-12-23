@@ -1,0 +1,23 @@
+{
+ "frozen": "2026-12-23",
+ "card": "F5.2.1 (prereg, phase 1); run = F5.2.2 (phase 2), comparison line = F5.2.3",
+ "sha256": {
+  "prereg.md": "1b710898bb65125ad5d3cea71eb27c9b187ddbdb4d6eead4891ed9ceed84842b",
+  "stretch_counts.py": "d80a88c5f7103fc869f5c879abfa525ba4a0a268237801df1890e00e297531db",
+  "../2026-12-21-ghost-iwane-fresh/prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+  "../2026-12-21-ghost-iwane-fresh/label_counts.py": "716f22f3a79813d0b17b02d4f178b75d4ad276831b460d924aaa1a1fbe58f992",
+  "../2026-12-21-ghost-iwane-fresh/run.py": "e8b475572851e21f6b6e5283ada35cd63af7cbb49a79040662e39e8a74bc45ac",
+  "../../src/fidetype/ghost/detectors/errp.py": "c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "stretch_counts_output": {
+  "path": "<bci-data>/derived/2026-12-23-firewall-errp-false-alarms/stretch_counts.txt",
+  "sha256": "e9bef63ec15fe8df80badd0bb166ab4eae3b2a10e67a2495f71a55fb89e20309"
+ },
+ "parent_results_seen": {
+  "path": "../2026-12-21-ghost-iwane-fresh/results/summary.json",
+  "sha256": "9b5ae5bb409e09afeec1b51c33815960fbc0528dcfa31af21a1f325b719e9752"
+ },
+ "note": "prereg frozen before any EEG or EOG sample was read for this card, before any detector was fitted for this card and before any score was computed on a window that is not marker-locked. stretch_counts.py read only the .txt labels (through the frozen parent label_counts.py), GDF headers and the GDF trigger:1 channel. The G1.1.10/G1.1.11 marker-locked results (parent summary.json, hash above) were seen before this prereg (prereg section 0). run.py is written after the freeze and hashed into results/summary.json.",
+ "amendments": []
+}

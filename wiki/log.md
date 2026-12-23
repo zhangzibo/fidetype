@@ -1948,3 +1948,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - F2.3.5: new [MCP-SafetyBench source page](sources/mcp-safetybench.md). Repo `xjzzzzzzzz/MCPSafety` has no licence. 245 cases; 29 with a parameter-change check, 21 of them change the target (case table). Not stored in `references/`.
 - F2.3.6: MCPTox (code MIT, data CC BY 4.0; static) and MCP Security Bench (MIT; second host) rated on the adapter page, section 6.
 - `references/README.md`: 4 new rows. Roadmap: F2.3.2, F2.3.3, F2.3.5, F2.3.6 marked `done`.
+
+## [2026-12-23] query | ErrP false alarms prereg
+
+- New [pre-registration](../experiments/2026-12-23-firewall-errp-false-alarms/prereg.md) for firewall roadmap task F5.2.1, frozen in `freeze.json` (SHA-256 of the prereg, `stretch_counts.py` and its output, the G1.1.10 prereg, `label_counts.py` and `run.py`, and `errp.py`). No EEG sample read, no detector fitted, no score computed.
+- Question: false "that was wrong" vetoes per hour of the G1.1.10 Iwane detector run always on over no-error time. Window 0–0.70 s, step 32 samples; error trials excluded from marker − 1 s to trial end + 1 s; online feedback excluded to 1 s after its end; one event per 1.05 s dead time.
+- Operating points from S1 cal only: 5 % (primary) and 1 % of marker-locked correct epochs, τ, τ with the abstain band, sliding-calibrated 5 % and 1 %, the prototype cut-offs 0.25 / 0.50 / 0.75.
+- Primary: S2 (7.069 eligible h, 16 people). PASS if the larger of the person-bootstrap and exact Poisson upper 95 % bounds is below 0.95 per hour (Dubois et al., PoPETs 2020(4), worst published smart-speaker case; citation checked). FAIL expected and stated.
+- Stretch counts came from labels and the GDF trigger channel only. Derived outputs in `<bci-data>/derived/2026-12-23-firewall-errp-false-alarms/`. Roadmap F5.2.1 marked `done`.
