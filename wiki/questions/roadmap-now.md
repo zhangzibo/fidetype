@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 32 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (140 of 183). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-22T21:47:56-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 45 in progress, 32 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (139 of 182). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-22T22:59:28-08:00.
 
 ## In progress
 
@@ -81,7 +81,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| [P11-15](roadmap-standard.md#p11-15-latency-cost-of-the-p11-14-confidence) | Latency cost of the P11-14 confidence (gap 125) |
 | [P11-24](roadmap-standard.md#p11-24-tell-the-two-emg-shift-margins-apart-on-held-out-users-or-new-sessions) | Tell the two EMG shift margins apart on held-out users or new sessions (open gap 173) |
 
 ### P13: Public benchmark hub

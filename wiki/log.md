@@ -1819,3 +1819,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - Independent review identified loss of isolation failures on recovery and incomplete source binding. Re-review found a completion checkpoint written before final source verification. Both recovery paths now fail closed. The ten focused checks, independent source-change probe and generated local transport passed before `1ed7b729`.
 - P4-24 began at 21:46 PST. The inventory covered all 816 references across 14 sessions. At least one fault prevents closure. P11-15 waits for separate CPU access. Dashboard 796/874.
+
+## [2026-12-22] ingest | Deadline measured and four incomplete frame streams
+
+- [P4-24](../experiments/2026-12-15-lsl-frame-parity/results.md) at `1ed7b729` ended at 22:22 PST. All 816 batch references matched. Four incomplete transports left 812 completed comparisons, all equal. Independent review verified all 102 progress records against the checkpoint and summary. The four faults remain unresolved. Do not infer packet loss.
+- [P11-15](../experiments/2026-12-16-confidence-cost/results.md) at `ad62bd5e` ran after P4-24 exited. Independent review reconciled 1,221 windows and 212,805 earlier chunks per arm. Decision p95 fell from 197.42 to 176.56 ms with the same 6.80 certified safe WPM. Both arms missed the 50 ms limit and met the 40 ms chunk limit. Both initial attempts were clean. The measurement criterion is complete.
+- Reports committed at `5c448821`. Only aggregates enter Git. Dashboard 797/874. P5-59 and P11-15 closed. P5-34 and P4-24 stay open. Hosted CI pending. No CPU experiment from this batch remains active.
