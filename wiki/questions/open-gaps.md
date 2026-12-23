@@ -173,11 +173,11 @@ updated: 2026-12-22
 | 557 | [P15-104](roadmap-standard.md#p15-104-owner-discussion-of-the-december-literature-shortlist) | Owner discussion of the December literature shortlist | `externally_blocked` | P15-57 | The owner discusses the four candidates in the 2026-12-17 shortlist before ingest. This wait covers this cycle only. | R-111 review, split in R-112. |
 | 558 | [P9-05](roadmap-standard.md#p9-05-licence-and-patent-decision) | Licence and patent decision | `externally_blocked` | P9-01 | Record the owner decision on spec text licensing and patents. | R-111 review, split in R-112. |
 | 559 | [P9-06](roadmap-standard.md#p9-06-hosted-dco-evidence) | Hosted DCO evidence | `externally_blocked` | P9-01 | Verify and record the DCO sign-off check on a hosted pull request. Workflow registration alone is insufficient. | R-111 review, split in R-112. |
-| 560 | [P11-31](roadmap-standard.md#p11-31-faster-exact-ctc-rescoring-for-the-emg-typing-guard) | Exact CTC rescoring exceeds the decision budget | `in_progress` | P11-15 | Independent review and isolated CPU replay | 5c448821 |
 
 ## Closed gaps
 | Gap | Item | How it closed |
 |---|---|---|
+| 560 | [P11-31](roadmap-standard.md#p11-31-faster-exact-ctc-rescoring-for-the-emg-typing-guard) | Closed 2026-12-23. The [second comparison](../../experiments/2026-12-23-ctc-range/results.md) passed both registered budgets and agreement checks. Reports dbdb0bcc. No live deployment claim. |
 | 187 | [P4-24](roadmap-standard.md#p4-24-frames-route-trust-decisions-over-lsl-on-real-streams) | Closed 2026-12-23. [New registered comparison](../../experiments/2026-12-22-lsl-receiver/results.md) at b376d9ec and report e7092446. All 816 comparisons matched. Zero faults. The original failure remains documented. |
 | 125 | [P11-15](roadmap-standard.md#p11-15-latency-cost-of-the-p11-14-confidence) | Closed 2026-12-22. The [measured result](../../experiments/2026-12-16-confidence-cost/results.md) at 5c448821 explains the deadline miss. Both clean arms reproduced the archived value. |
 | 455 | [P5-59](roadmap-standard.md#p5-59-non-target-track-amendment-real-labelled-rest-windows) | Closed 2026-12-22. Amendment ab4bcf45 preceded the CPU replay of instructed idle windows with both released handwriting guards. Independent review verified the unintended-output rates, offer rates and nominal intervals. Evidence was insufficient for both guards. They can only offer text. No synthetic results changed. |

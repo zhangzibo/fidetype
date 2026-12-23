@@ -2923,9 +2923,10 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **Done when:** a timing-only null run on the M1 async decoder is reported.
 
 #### P11-31 Faster exact CTC rescoring for the EMG typing guard
+- **2026-12-23.** Done. The [prefix scorer](../../experiments/2026-12-23-fast-ctc/results.md) at c9d84df6 reduced decision p95 but missed the deadline. In the [separate comparison](../../experiments/2026-12-23-ctc-range/results.md) at bb4d2628, the range scorer and secondary beam change together passed the registered checks. Both reviewed reports are in dbdb0bcc. All 1,221 real decisions matched the reference. The result is for offline replay. No SDK default changed.
 - **2026-12-23.** The [paired replay](../../experiments/2026-12-23-fast-ctc/plan.md) at c9d84df6 uses a shared-prefix scorer with a full log-domain fallback. Generated agreement and supervisor tests passed. The timing supervisor waits for CPU admission.
 - **Gap:** 560, follows [P11-15](#p11-15-latency-cost-of-the-p11-14-confidence).
-- **Status:** `in_progress` (2026-12-23). The [earlier measurement](../../experiments/2026-12-16-confidence-cost/results.md) missed the deadline. Exact rescoring alone took 135.208 ms at p95.
+- **Prior status:** `in_progress` (2026-12-23). The [earlier measurement](../../experiments/2026-12-16-confidence-cost/results.md) missed the deadline. Exact rescoring alone took 135.208 ms at p95.
 - **Done when:** Implement a faster exact scorer for the streaming replay, verify agreement with the frozen scorer and guard, and report the measured rescoring and total decision costs on the same 1,221 windows under timing isolation. Report both the 50 ms decision and 40 ms chunk verdicts. A missed deadline remains a performance gap. Keep implementation and deployment claims separate.
 
 ## Publications (no deadline)

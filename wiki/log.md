@@ -1867,3 +1867,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P11-31. Review reproduced a rounding issue on long inputs, two missing source pins and acceptance of incomplete timing spans. The revised [scorer and timing plan](../experiments/2026-12-23-fast-ctc/plan.md) passed re-review before c9d84df6. A file access error stopped preflight before any attempt. The benchmark account rebuilt the kernel from the registered source and matched the reviewed DLL byte for byte.
 - P5-25 and P5-26. The [verification path](../experiments/2026-12-23-t15-verification/README.md) at e114f5d6 passed 57 generated tests and independent checks. Review caught invalid actions accepted at maximum risk and after finalization. The revised method verifies both gates. No real release or study access follows from generated checks.
 - P14-24. The two language model runs need 8 GiB of free RAM. No eligible slot yet. Dashboard 798/874.
+
+## [2026-12-23] ingest | Faster offline typing and verified numerical agreement
+
+- P11-31 at `c9d84df6` verified a speedup with its original CPU harness. The separate `bb4d2628` registration combined a new scorer and secondary beam finalization. Review caught gapped attempts, incomplete stop receipts and missing interval validation. Fixes passed re-review and 72 generated tests. Independent checks on both private comparisons verified agreement, isolation and timing summaries. The second candidate met both deadlines. Neither experiment changes the SDK.
+- Automatic approval review initially declined the aggregate report push. The owner subsequently approved publication of both aggregate reports. Only reviewed summaries went to `dbdb0bcc`. Raw inputs, individual outputs, hashes of trial sequences and weights stay private.
+- P5-25 and P5-26 retain their evidence holds. P14-24 still needs 8 GiB free for each remaining standalone family. No language model run started. Dashboard 799/874.
+- Main CI flagged an earlier test setting an empty HIP mask. Commit `6255f2b0` uses an isolated reader for the invalid input. All eight focused tests and independent review passed. Hosted confirmation pending.
