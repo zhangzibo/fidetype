@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-22",
+  "source_revision": "a575b0b76d9334e6e6c277e5908aba3154b9ebf6",
+  "hash_rule": "Repository-relative SHA-256 after CRLF to LF. Archive uses original bytes. Dataset record uses json.dumps(record, sort_keys=True).encode().",
+  "sha256_lf": {
+    "experiments/2026-12-22-ghost-spatial-adaptation/prereg.md": "6d4f5bbe9a680745fe1ea20baea07bafa0b777856b0923b24a4b2621ba25b7cb",
+    "experiments/2026-12-21-ghost-iwane-fresh/prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+    "experiments/2026-12-21-ghost-iwane-fresh/run.py": "c618e3da4509b26985b7a689e163418d2f248e861052ebc4c43e894978edba73",
+    "experiments/2026-12-21-ghost-iwane-fresh/label_counts.py": "716f22f3a79813d0b17b02d4f178b75d4ad276831b460d924aaa1a1fbe58f992",
+    "experiments/2026-12-21-ghost-iwane-fresh/freeze.json": "f703995c29ddd2f8b871e9ef2eb3263540f13ca700ea72290c8b4fbe17e5efd5",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b"
+  },
+  "data": {
+    "source": "https://zenodo.org/records/6415455",
+    "license": "CC BY 4.0",
+    "provenance": "experiments/2026-12-19-ghost-datasets/provenance.json",
+    "record_sha256": "62361639c312205d39214fedfa2589e0da412b10e0e7332035bd9698214446c9",
+    "archive": "data.zip",
+    "bytes": 8041051905,
+    "sha256": "6cb26343780c88a8af623fa86a961d85145b7eac14a5fe7ff98172a0850b15fd",
+    "entries": 2649
+  },
+  "people": 16,
+  "hz": 512,
+  "window_samples": 358,
+  "source_fit": 320,
+  "source_cal": 80,
+  "s2_update": 40,
+  "s2_cal": 40,
+  "s2_buffer": 80,
+  "s2_evaluation": 240,
+  "expected_errors": [
+    1571,
+    409,
+    376,
+    1160
+  ],
+  "update_weight": 0.25,
+  "bootstrap": [
+    1311,
+    10000
+  ],
+  "alignment": [
+    1312,
+    999
+  ],
+  "matching": [
+    1313,
+    9999
+  ],
+  "criteria": {
+    "gain": 0.01,
+    "max_brier_increase": 0.002,
+    "max_ece": 0.1,
+    "max_tail": 0.05
+  }
+}
