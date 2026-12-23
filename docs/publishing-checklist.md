@@ -205,34 +205,46 @@ Optional: attach the Python files (`gh release upload py-v0.1.0 dist/*`). Mark t
 - [ ] Ask Claude to record the release: the release items in the tracker `done`, `## [Unreleased]` headings back in the changelogs, RELEASING.md section 3.1 (names: taken by us), HANDOFF.md.
 
 ## J. Pretrained weights (optional, 45 min)
-The package has a registry of pretrained decoders (`fidetype decoders list`, [pretrained-decoders.md](pretrained-decoders.md)). Each model has a manifest with a SHA-256, a size and an empty `url` slot. The weights are **not** in the wheel or the repository, and no file is hosted yet. This section is the hosting step. You can skip it this weekend: the package works without it (users then pass `weights=<folder>`).
 
-**Decided 2026-11-22 (user: "all recommended"): D10-D12 as recommended below.** D10: GitHub release assets for the clean models. D11: CC0-1.0 for `t15-m4-13`, `t12-v2` and `willett-hw`; CC-BY-4.0 for `kt-semg-lda`. D12: the research-only `emg2qwerty-p11-01` weights are never hosted. Only the decision is recorded: no file is uploaded and no release exists yet. Steps J-2 to J-5 (the upload) wait for a final user yes.
+The owner chose Hugging Face on 2026-12-18, replacing the GitHub release asset plan. Only these two model repositories were approved for Fidetype 0.2.0, published on 2026-12-19. The [packaged manifests](../src/fidetype/pretrained/manifests/) pin each download to a specific commit, size and SHA-256. Keep trained weights out of the source repository and wheel. See the [decoder guide](pretrained-decoders.md) for local loading with `weights=`.
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| D10 | Host of the weights | GitHub release assets (tag `weights-v1`, 2 GB limit per file); Hugging Face Hub model repositories; both | GitHub release assets for the clean models: no new account, and the files stay next to the code. A model hub later if users ask. |
-| D11 | Licence of our clean weights | CC0-1.0 (like the T15 / T12 data); Apache-2.0 (like the code); CC-BY-4.0 where the data needs attribution | CC0-1.0 for `t15-m4-13`, `t12-v2` and `willett-hw`; CC-BY-4.0 for `kt-semg-lda` (keeps the Nokia attribution). Then change rule 1 of [`LICENSES/DATA.md`](../LICENSES/DATA.md) ("no trained weights") to "weights only as separate release assets, never in the repository or the wheel". |
-| D12 | Research-only weights (`emg2qwerty-p11-01`, CC BY-NC-SA 4.0) | do not host; host separately behind a licence page | Do not host this weekend. Later, if at all: a separate release (never with the clean weights), the licence text next to the file, and the package keeps the `accept_research_only=True` gate. The weights keep the share-alike terms. |
+| Official repository | Release files and terms |
+|---|---|
+| [fidetype/willett-hw-v2](https://huggingface.co/fidetype/willett-hw-v2) | Weights and both guards are CC0-1.0. Both guards can offer choices but cannot commit text. The rebuilt language model `eng_tatoeba_6gram_mkn_noWillett.npz` is CC-BY-2.0-FR and requires [Tatoeba attribution](../LICENSE-WEIGHTS.md#tatoeba). |
+| [fidetype/toronto-semg-cnn](https://huggingface.co/fidetype/toronto-semg-cnn) | Weights are CC-BY-4.0. Include the [Toronto sEMG attribution](../LICENSE-WEIGHTS.md#toronto-semg-data) when sharing the weights or a model derived from them. |
 
-Licence check per model (do this before any upload). The full audit (training data, code and language-model licences per model, with the blocks it found): [weights-licence-audit.md](weights-licence-audit.md) (2026-11-29). Its findings: the planned weights licences are confirmed for `t15-m4-13`, `t12-v2`, `willett-hw` and `kt-semg-lda`; the `willett-hw` LM file is not released (option C chosen: `willett-hw-v2` ships the rebuilt LM); `toronto-semg-cnn` joins the release under CC-BY-4.0 (owner, 2026-11-29). The first release (`willett-hw-v2` and `toronto-semg-cnn`, approved on 2026-12-03) has [`LICENSE-WEIGHTS.md`](../LICENSE-WEIGHTS.md), its model cards and `SHA256SUMS` in [`release/weights/`](../release/weights/). When other models join a release, add their lines (CMUdict, Nokia) to `LICENSE-WEIGHTS.md` first.
+Keep [LICENSE-WEIGHTS.md](../LICENSE-WEIGHTS.md) with copies of the release. See the [model cards and checksums](../release/weights/) and [data rules](../LICENSES/DATA.md#rules).
 
-| Model | Files (local folder `<bci-data>\pretrained\<model>\`) | Training data licence | Weights licence (proposal) | Host now? | Check |
-|---|---|---|---|---|---|
-| `t15-m4-13` | `t15-m4-13.weights.npz` (182 MB) + 3 text files of the guard (8 MB, in `pretrained\text\`) | CC0 1.0 (Card et al. 2024) | CC0-1.0 | yes (clean) | The text files are not weights: `cmudict.dict` (BSD-2-Clause style: put its licence file next to it), `eng_tatoeba_6gram_mkn.npz` and `eng_tatoeba_word_counts.json` (CC BY 2.0 FR: keep the Tatoeba attribution). |
-| `t12-v2` | `t12-v2.weights.npz` (340 MB) + the 3 text files of `t15-m4-13` + `eng_tatoeba_word3_kn.npz` (word trigram LM of the guard; made by `tools/pretrained/export_word3.py`; exported and checked 2026-12-02) | CC0 1.0 (Willett et al. 2023) | CC0-1.0 | yes (clean) | The word trigram file is CC BY 2.0 FR (Tatoeba attribution). |
-| `kt-semg-lda` | `kt-semg-lda.model.json`, `.weights.json`, `.guard.json` (0.1 MB) | CC BY 4.0 (Nokia) | CC-BY-4.0 | yes (attribution in the release notes and the card) | The card already holds the attribution line. |
-| `emg2qwerty-p11-01` | `emg2qwerty-p11-01.weights.npz` (35 MB) | CC BY-NC-SA 4.0 | CC-BY-NC-SA-4.0 (required) | **no** (D12) | Never in the same release as the clean weights. |
-| `willett-hw` | `willett-hw.weights.npz` (34 MB) | CC0 1.0 (Willett et al. 2021) | CC0-1.0 (provisional until D11) | yes (clean), if D11 = CC0 | Trained on Willett CC0 data only (random init). A weak decoder (greedy CER 0.305): the card says so. |
-| `toronto-semg-cnn` | `toronto-semg-cnn.weights.npz` (0.6 MB; `export_weights.py toronto-semg-cnn`; exported and checked 2026-12-02) | CC BY 4.0 (Achituve et al. 2025) | CC-BY-4.0 (proposal, not in D11) | not decided | Needs a release and licence decision. Keep the dataset citation. |
+**Outside this release.** `t15-m4-13`, `t12-v2`, `kt-semg-lda` and `willett-hw` are unhosted. Any future proposal needs separate owner approval and a [licence review](weights-licence-audit.md). Account for the full CMU Pronouncing Dictionary notice and Tatoeba credits for the speech models, and Nokia attribution for KT-sEMG. Keep the older handwriting language model out of the release. Never upload research-only or private weights. This includes `emg2qwerty-p11-01` (CC-BY-NC-SA-4.0) and models trained on users' own recordings.
 
-| Step | Do this | Check |
-|---|---|---|
-| J-1 (5 min) | Decide D10-D12. Tell Claude the decisions. Claude records them on the roadmap and changes DATA.md rule 1. **Done 2026-11-22.** | The decisions are in the wiki. |
-| J-2 (10 min) | `.venv\Scripts\python.exe -I tools/pretrained/export_weights.py --list` prints the SHA-256 and the size of each local file. Compare them with `fidetype decoders info <model> --json`. | Every file matches its manifest. |
-| J-3 (15 min) | **Only after a final user yes.** GitHub → Releases → Draft a new release: tag `weights-v1`, title "Pretrained decoders v1 (weights only)". Attach the files of the clean models only (table above), plus a `LICENSE-WEIGHTS.md` with the licence and the attribution of each file. Publish. | The release page lists the files with their sizes. No `emg2qwerty` file. |
-| J-4 (10 min) | Ask Claude to put the asset URLs into the `url` fields of the manifests (`src/fidetype/pretrained/manifests/*.json`) and to run the download test. | `fidetype decoders verify <model>` passes after a `download=True` load into an empty cache. |
-| J-5 (5 min) | Test from a clean folder: `pip install fidetype`, then in Python: `import fidetype.pretrained as p; m = p.load("t15-m4-13", download=True)`. | The SHA-256 check passes; `print(m.card())` prints the card. |
+### Verify the public downloads
+
+In a clean Python 3.12+ environment, run `python -m pip install "fidetype==0.2.0"`. This check needs network access but no recordings or publisher login. Each model uses an empty cache. The loader verifies the required files. The additional `download` call checks every manifest file, including the optional language model.
+
+```python
+from tempfile import TemporaryDirectory
+from fidetype.pretrained import download, load
+
+for name, expected in [("willett-hw-v2", 4), ("toronto-semg-cnn", 1)]:
+    with TemporaryDirectory() as cache:
+        load(name, cache_dir=cache, download=True, verify=True)
+        files = download(name, cache_dir=cache)
+        if len(files) != expected:
+            raise SystemExit(f"{name}: unexpected file count")
+        print(name, len(files), "files verified")
+```
+
+Stop on any missing file, size or SHA-256 mismatch, or load error. For the separate file decoding and NTS provenance check, follow the [README example](../README.md#check-pretrained-decoders-on-a-clean-machine).
+
+### Future Fidetype uploads by the project owner
+
+These steps apply to official Fidetype uploads. The 0.2.0 approval covers no new upload. Use [hf_upload.py](../tools/pretrained/hf_upload.py) from the repository root with an editable install of the reviewed checkout. Process one approved model at a time. The tool accepts only the two names above.
+
+1. Review the exact manifest files, licences, attribution, [Hub card](../tools/pretrained/hf_cards/) and [SHA256SUMS](../release/weights/SHA256SUMS). Keep recordings, private files and credentials out of the upload.
+2. Rehearse offline with `python -I -B tools/pretrained/hf_upload.py --model toronto-semg-cnn --dry-run`. Substitute the approved model name. Use `--source` to add a local release folder if needed. Check the file list, sizes, hashes, payloads, card and generated reference output. This mode simulates retrieval locally.
+3. **Only the project owner performs the official upload.** After approving the exact files, the owner signs in locally with `hf auth login` from `huggingface_hub` and repeats the command without `--dry-run`. This can create the repository and publishes the manifest files and Hub card in one commit. Keep the default `fidetype` organization.
+4. Require a successful fetch at the returned commit, matching files, card, hashes and generated output, and a successful download through the pinned URLs. If verification fails, stop and inspect the published commit before any retry.
+5. Run the tool with the same `--model` and `--write-urls` followed by the verified 40-character commit ID. This updates the local manifest without uploading. Review the diff and repeat the empty-cache check against the updated package before release.
 
 ## Files that support this checklist
 | File | Purpose |

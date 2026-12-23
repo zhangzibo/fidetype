@@ -4,7 +4,7 @@ The Fidetype code is Apache-2.0 ([`LICENSE`](../LICENSE)). This note says what t
 
 ## Rules
 
-1. The repository ships **no dataset files, no raw recordings, no participant data and no trained weights**. Trained weights of our clean models may be published only as separate GitHub release assets, never in the repository or the wheel (user decisions D10 and D11, 2026-11-22; licences: CC0-1.0 for `t15-m4-13`, `t12-v2`, `willett-hw`; CC-BY-4.0 for `kt-semg-lda`). Research-only weights (`emg2qwerty-p11-01`) are never hosted (D12). No weights are released yet: the upload waits for a final user yes (roadmap P14-02).
+1. The repository ships **no dataset files, no raw recordings, no participant data and no trained weights**. Keep weights out of the source repository and the wheel. For Fidetype 0.2.0 the project replaced its GitHub release asset plan with two official Hugging Face repositories. [fidetype/willett-hw-v2](https://huggingface.co/fidetype/willett-hw-v2) has CC0-1.0 weights and guards and a CC-BY-2.0-FR language model. [fidetype/toronto-semg-cnn](https://huggingface.co/fidetype/toronto-semg-cnn) has CC-BY-4.0 weights. Keep [LICENSE-WEIGHTS.md](../LICENSE-WEIGHTS.md) with release copies and retain the required Tatoeba and Toronto credits. Only the project owner approves and performs official Fidetype uploads. Each new upload needs separate approval. The project never uploads research-only or private weights, including `emg2qwerty-p11-01` and models trained on users' own recordings.
 2. Every dataset is **download-only**: the user fetches it from the original source. No loader mirrors, vendors or redistributes data.
 3. No third-party code under a non-commercial or copyleft licence is copied into `src/`. Third-party repositories live only in the git-ignored `references/repos/`.
 4. Anything derived from non-commercial data (caches, streams, weights, results) is for **non-commercial research only**.
@@ -35,7 +35,7 @@ Attribution: "Sentences from Tatoeba (https://tatoeba.org), by the Tatoeba contr
 
 ## Weights
 
-No weights are in the repository or in any release. The benchmark asks every entry to state the licence of its weights. Our own baselines:
+The benchmark asks every entry to state the licence of its weights. The table shows the historical release status of the baseline models. With Fidetype 0.2.0, the project released the Toronto sEMG and Willett handwriting v2 weights separately on Hugging Face.
 
 | Decoder | Trained on | Weights status |
 |---|---|---|

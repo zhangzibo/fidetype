@@ -148,6 +148,46 @@ print(guard(my_decoder("", signal=False)).action)       # withhold
 
 **Next steps:** [getting started](docs/getting-started.md) (15 minutes) · [add the guard to your decoder](docs/trust-quickstart.md) · [audit your pipeline](docs/no-brain-audit.md#3-how-to-run-it) · [score it on the benchmark](docs/benchmark-submission.md) · [tutorials](docs/tutorials.md)
 
+### Check pretrained decoders on a clean machine
+
+Create a fresh Python 3.12+ environment with `python -m venv decoder-env`. Activate it with `. decoder-env/bin/activate` on macOS or Linux, or `.\decoder-env\Scripts\Activate.ps1` in Windows PowerShell. Run `python -m pip install "fidetype[data]==0.2.0"` to include SciPy for both CPU decoders.
+
+Obtain the recordings separately. Keep the original folders and adjust the two paths below. For [Toronto sEMG](https://doi.org/10.5683/SP3/KV65VI), use a day-two folder with `Data/*.rhd`, `Keylogs.txt` and `LAG_TIMINGS.csv`. For [Willett handwriting](https://doi.org/10.5061/dryad.wh70rxwmv), keep `sentences.mat` inside its dated session folder. The model supports only the ten original sessions.
+
+Save this as `check_decoders.py` and run `python -I check_decoders.py`. Each download starts with an empty temporary cache. The loader checks file sizes and SHA-256 hashes against the packaged manifest.
+
+```python
+from tempfile import TemporaryDirectory
+from fidetype.conformance import check
+from fidetype.pretrained import load
+
+for name, path in [
+    ("toronto-semg-cnn", "CleanData/P1/T2"),
+    ("willett-hw-v2", "Datasets/t5.2020.01.15/sentences.mat"),
+]:
+    try:
+        with TemporaryDirectory() as cache:
+            model = load(name, download=True, verify=True, cache_dir=cache)
+            streams = model.decode_file(path)
+            if not streams:
+                raise SystemExit(f"{name}: no streams")
+            for stream in streams:
+                check(stream, level="provenance")
+                if stream.meta["decoder.weights_sha256"] != model.weights_sha256:
+                    raise SystemExit(f"{name}: weight hash mismatch")
+    except Exception as error:
+        raise SystemExit(f"{name}: {type(error).__name__}") from None
+    print(name, len(streams), "streams passed NTS provenance")
+```
+
+This checks stream provenance only. It prints no predictions or labels. The following [decoders](docs/pretrained-decoders.md) lack hosted weights in this release. Once a release provides download URLs, use the same loop with these inputs.
+
+| Model | Local input for `decode_file` |
+|---|---|
+| `t12-v2` | `competitionData/test/t12.YYYY.MM.DD.mat` with the matching file in `competitionData/train/` |
+| `t15-m4-13` | `t15.YYYY.MM.DD/data_test.hdf5` (install `fidetype[data,hdf5]` for HDF5 support) |
+| `kt-semg-lda` | `runN.csv` beside `runN_keys.txt` and `runN_ts.txt` |
+
 ## Where this is going
 
 <img src="assets/readme/roadmap.svg" alt="Roadmap: 1 faithful decoding (now), 2 teaches itself (next), 3 any body signal (later), 4 real use (goal)." width="100%">
