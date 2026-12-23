@@ -405,6 +405,32 @@
       "cards": [
         "Ghost science roadmap G1.1.9 / G1.1.10 / G1.1.11: fresh multi-session test of the ErrP top-up (C2 recipe on 16 channels)"
       ]
+    },
+    {
+      "name": "Kueper et al. 2024 orthosis ErrP (IntEr-HRI, IJCAI'23 CC6)",
+      "entity_page": "wiki/entities/kueper-2024-orthosis-errp.md",
+      "source": "https://zenodo.org/records/8345429",
+      "doi": "10.5281/zenodo.8345429 (paper: Front. Hum. Neurosci. 18:1304311, 2024, doi 10.3389/fnhum.2024.1304311)",
+      "licence": "CC BY 4.0",
+      "licence_checked": "Zenodo records API (license cc-by-4.0, access open, no login), 2026-12-23; record is the latest version",
+      "commercial_use": true,
+      "use_restriction": "attribution (authors + DOI; the record asks to cite the paper)",
+      "status": "local (downloaded 2026-12-23 15:30, md5 verified; unpacked 2026-12-23 15:31 to raw/kueper2024-orthosis-errp/extracted/)",
+      "subset": "EEG.zip + Metadata.zip; EMG.zip (358,937,840 bytes) not downloaded (not needed)",
+      "path": "raw/kueper2024-orthosis-errp/ (EEG.zip, Metadata.zip; unpacked to extracted/EEG/EEG/<person>/ and extracted/Metadata/Metadata/)",
+      "files": 2,
+      "bytes": 2306608935,
+      "note": "EEG.zip holds 590 entries (3,479,158,949 bytes unpacked; 181 .eeg). 8 people x 10 main sets in <person>/data/ (BrainVision, 67 ch = 64 EEG + 3 accelerometer, 500 Hz, ref FCz, gnd AFz), plus baseline_without_error/, 'additional sets/' (AQ59D, AY63D, BS34D) and imp/. Per main set 6 'S 96' errors + 24 'S 48' no-error markers.",
+      "checksums": {
+        "kind": "md5 per zip (Zenodo API); sha256 computed locally by the download script",
+        "EEG.zip": {"bytes": 2306600676, "md5": "d482a403159f0dd74d729676ddcf02f9", "sha256": "e44e7fb926aacd503d09348e83957a733ff909beb78fab91d059e9bcba8a8803"},
+        "Metadata.zip": {"bytes": 8259, "md5": "082685188c372a6d733e2742c66596f7", "sha256": "7890fb0b06b3b80fedd7b029a00f28c7bd30b640e555b3093d4a1faa2ce88e68"},
+        "verified": "2026-12-23 15:30: sizes match; md5 OK for both (raw/kueper2024-orthosis-errp.download.log); extraction exit 0 with path check and CRC check per member; listings raw/kueper2024-orthosis-errp.EEG.listing.tsv, raw/kueper2024-orthosis-errp.Metadata.listing.tsv"
+      },
+      "download_script": "<bci-data>/scripts/kueper2024-download.sh (resumable, curl -C -; md5 check, then unpacks with iwane2023_extract.py only if md5 OK); log <bci-data>/raw/kueper2024-orthosis-errp.download.log ends with DONE and EXTRACT DONE; pid file <bci-data>/raw/kueper2024-orthosis-errp.download.pid",
+      "cards": [
+        "Firewall science roadmap F5.4.1 (download) / F5.4.2 (pooled cross-person ErrP prereg) / F2.2.4 (second ErrP display)"
+      ]
     }
   ],
   "new_download_total_bytes": 9029490740,

@@ -248,8 +248,8 @@ Known facts: robot-observation ErrPs decode at about 73.8–74.3 % online (Iturr
 
 ### F5.2 False alarms
 - **F5.2.1** Prereg: false alarms per hour of the Iwane detector on non-error stretches and rest. Done: prereg. `done` ([prereg](../../experiments/2026-12-23-firewall-errp-false-alarms/prereg.md), frozen 2026-12-23)
-- **F5.2.2** Run F5.2.1. Done: results page with false alarms per hour. `todo`
-- **F5.2.3** Compare with the smart-speaker misactivation base rate (0.95 per hour, PoPETs 2020). Done: one line on the results page. `todo`
+- **F5.2.2** Run F5.2.1. Done: results page with false alarms per hour. `done` ([results](firewall-errp-false-alarms-results.md)): always on FAIL, 1,437 per hour at the 5 % point; marker-locked FPR 5.3 %.
+- **F5.2.3** Compare with the smart-speaker misactivation base rate (0.95 per hour, PoPETs 2020). Done: one line on the results page. `done` ([comparison line](firewall-errp-false-alarms-results.md#comparison-line-f523)): about 1,500 times the worst case.
 
 ### F5.3 Quality sweep
 - **F5.3.1** Iwane within-person detector. Done: results page. `done` ([Iwane fresh](ghost-iwane-fresh-results.md)): AUC 0.898.
@@ -258,8 +258,8 @@ Known facts: robot-observation ErrPs decode at about 73.8–74.3 % online (Iturr
 - **F5.3.4** Repeat F5.3.3 with the measured cross-person detector of F5.4. Done: results page. `todo`
 
 ### F5.4 Pooled cross-person detector
-- **F5.4.1** Download the Al Kork pool parts with clean licences (after F1.1.3). Done: provenance entries. `todo`
-- **F5.4.2** Prereg: pooled cross-person detector built on the Iwane recipe, leave-one-person-out. Done: prereg. `todo`
+- **F5.4.1** Download the Al Kork pool parts with clean licences (after F1.1.3). Done: provenance entries. `done` ([Kueper orthosis](../entities/kueper-2024-orthosis-errp.md), 2026-12-23): Zenodo 8345429, CC BY 4.0, EEG + metadata MD5-verified; 8 people × 300 trials (60 errors), felt error, 64 ch at 500 Hz, ref FCz; Iwane was already local.
+- **F5.4.2** Prereg: pooled cross-person detector built on the Iwane recipe, leave-one-person-out. Done: prereg. `done` ([prereg](../../experiments/2026-12-23-firewall-pooled-errp/prereg.md), frozen 2026-12-23): primary = Iwane S2 of the held-out person, pass if the person-level CI lower bound > 0.70 and above all nulls; Kueper as a second display (window 0–0.50 s, before the squeeze); cross-display arms reported only.
 - **F5.4.3** Run F5.4.2. Compare with the Al Kork tables per display. Done: results page. `todo`
 - **F5.4.4** Prereg and run: pooled start plus a small personal top-up (as in [G1.3.3](ghost-science-roadmap.md#g13-learning-the-detector-itself-not-only-calibration)). Done: results page. `todo`
 - **F5.4.5** Calibrate the pooled detector and run the conformal check per person. Done: results page. `todo`

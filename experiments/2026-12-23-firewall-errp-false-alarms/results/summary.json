@@ -1,0 +1,6208 @@
+{
+ "label": "Iwane 2023 (Zenodo 6415455, CC BY 4.0)",
+ "card": "F5.2.2 (+ F5.2.3 comparison line)",
+ "prereg_sha256": "1b710898bb65125ad5d3cea71eb27c9b187ddbdb4d6eead4891ed9ceed84842b",
+ "frozen_hashes": {
+  "prereg.md": "1b710898bb65125ad5d3cea71eb27c9b187ddbdb4d6eead4891ed9ceed84842b",
+  "stretch_counts.py": "d80a88c5f7103fc869f5c879abfa525ba4a0a268237801df1890e00e297531db",
+  "../2026-12-21-ghost-iwane-fresh/prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+  "../2026-12-21-ghost-iwane-fresh/label_counts.py": "716f22f3a79813d0b17b02d4f178b75d4ad276831b460d924aaa1a1fbe58f992",
+  "../2026-12-21-ghost-iwane-fresh/run.py": "e8b475572851e21f6b6e5283ada35cd63af7cbb49a79040662e39e8a74bc45ac",
+  "../../src/fidetype/ghost/detectors/errp.py": "c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c"
+ },
+ "stretch_counts_output_sha256": "e9bef63ec15fe8df80badd0bb166ab4eae3b2a10e67a2495f71a55fb89e20309",
+ "run_py_sha256": "bece2b041dac7083c1b6f6842b791f8061ce83fdec6c8a7c4c83276dfc8e15e8",
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "integrity": {
+  "I0": {
+   "prereg.md": true,
+   "stretch_counts.py": true,
+   "../2026-12-21-ghost-iwane-fresh/prereg.md": true,
+   "../2026-12-21-ghost-iwane-fresh/label_counts.py": true,
+   "../2026-12-21-ghost-iwane-fresh/run.py": true,
+   "../../src/fidetype/ghost/detectors/errp.py": true,
+   "stretch_counts_output": true
+  },
+  "I1": true,
+  "I2": true,
+  "I3": true,
+  "I4": {
+   "S2_R_index_equal": true,
+   "S2_M0_max_abs_dp": 0.0,
+   "S3_R_index_equal": true,
+   "S3_M0_max_abs_dp": 0.0,
+   "S2_auc_mean": 0.8977883528807216,
+   "S2_auc_parent": 0.8977883528807216
+  },
+  "I4_pass": true,
+  "I5a_max_abs_dp": 1.1102230246251565e-16,
+  "I5b": "asserted"
+ },
+ "constants": {
+  "window_samples": 358,
+  "step_samples": 32,
+  "pad_samples": 512,
+  "dead_time_samples": 538,
+  "limit_per_h": 0.95,
+  "n_boot": 2000
+ },
+ "lines": {
+  "PRIMARY_S2_OP5": "FAIL",
+  "S-T5_transfers": true,
+  "S-T1_transfers": false,
+  "S-S3_holds_on_S3": "FAIL",
+  "S-CAL": "FAIL"
+ },
+ "threshold_summary": {
+  "M0": {
+   "OP-5": {
+    "median": 0.48146228507106564,
+    "min": 0.2918952139095463,
+    "max": 0.7323137223453028
+   },
+   "OP-1": {
+    "median": 0.7576100583617993,
+    "min": 0.5065198733094026,
+    "max": 0.8692302612009322
+   },
+   "OP-tau": {
+    "median": 0.30874999999999997,
+    "min": 0.25,
+    "max": 0.3675
+   },
+   "OP-5s": {
+    "median": 0.8074908885498429,
+    "min": 0.5093179319869642,
+    "max": 0.9998808133832556
+   },
+   "OP-1s": {
+    "median": 0.9687058456228026,
+    "min": 0.5596623285524412,
+    "max": 0.9999770254335314
+   },
+   "OP-par": {
+    "median": 0.9989212033685012,
+    "min": 0.6511971584073197,
+    "max": 0.9999999070356881
+   }
+  },
+  "N1": {
+   "OP-5": {
+    "median": 0.3760220144035423,
+    "min": 0.2889980169620377,
+    "max": 0.4721140563259171
+   },
+   "OP-1": {
+    "median": 0.4049554812461238,
+    "min": 0.2969194826026805,
+    "max": 0.4918323681538996
+   },
+   "OP-tau": {
+    "median": 0.30874999999999997,
+    "min": 0.25,
+    "max": 0.3675
+   },
+   "OP-5s": {
+    "median": 0.3771859007485061,
+    "min": 0.2922544618029777,
+    "max": 0.5337169364770356
+   },
+   "OP-1s": {
+    "median": 0.40910473742452447,
+    "min": 0.30336154762296014,
+    "max": 0.6023284735822102
+   },
+   "OP-par": {
+    "median": 0.4601325264827243,
+    "min": 0.32240216648215947,
+    "max": 0.6919158123891664
+   }
+  }
+ },
+ "sliding": {
+  "M0": {
+   "S1cal": {
+    "strict": {
+     "OP-5": {
+      "events": 2583,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 1862.530514139783,
+      "boot_ci95": [
+       1709.7974280566737,
+       2002.8151048063996
+      ],
+      "garwood_ci95": [
+       1791.3886432428337,
+       1935.7732546411778
+      ],
+      "U": 2002.8151048063996,
+      "Lo": 1709.7974280566737,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1880.153729661406,
+      "person_rate_min": 1340.8341416100873,
+      "person_rate_max": 2299.9806163985268,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.17795220390330616
+     },
+     "OP-1": {
+      "events": 1572,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 1133.5261201036542,
+      "boot_ci95": [
+       967.1907439503891,
+       1288.7332288143189
+      ],
+      "garwood_ci95": [
+       1078.177959140223,
+       1190.9790440022052
+      ],
+      "U": 1288.7332288143189,
+      "Lo": 967.1907439503891,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1206.250237866407,
+      "person_rate_min": 541.9646217538577,
+      "person_rate_max": 1578.8031064412974,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.08799339016787472
+     },
+     "OP-tau": {
+      "events": 3644,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 2627.588537950201,
+      "boot_ci95": [
+       2385.065154481105,
+       2858.2631719676224
+      ],
+      "garwood_ci95": [
+       2542.9603379211653,
+       2714.3154211447363
+      ],
+      "U": 2858.2631719676224,
+      "Lo": 2385.065154481105,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2621.852598169575,
+      "person_rate_min": 1514.8327372185986,
+      "person_rate_max": 3539.150296939242,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.37728621324219774
+     },
+     "OP-taudelta": {
+      "events": 3084,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 2223.7878844781612,
+      "boot_ci95": [
+       1872.4774793081492,
+       2548.7315254159766
+      ],
+      "garwood_ci95": [
+       2145.9885003452396,
+       2303.686965227428
+      ],
+      "U": 2548.7315254159766,
+      "Lo": 1872.4774793081492,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2163.3522148429793,
+      "person_rate_min": 836.1876709446665,
+      "person_rate_max": 3486.5235267245316,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.27698701818955695
+     },
+     "OP-5s": {
+      "events": 1165,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 840.0495737409396,
+      "boot_ci95": [
+       748.8698276516876,
+       957.261542564535
+      ],
+      "garwood_ci95": [
+       792.4980464293908,
+       889.7087215727953
+      ],
+      "U": 957.261542564535,
+      "Lo": 748.8698276516876,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 836.4019736009784,
+      "person_rate_min": 530.9299467431381,
+      "person_rate_max": 1526.1763362265874,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.05009952304052278
+     },
+     "OP-1s": {
+      "events": 259,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 186.75780223081836,
+      "boot_ci95": [
+       139.90449590887386,
+       245.52046339411348
+      ],
+      "garwood_ci95": [
+       164.70374741044674,
+       210.9423635785926
+      ],
+      "U": 245.52046339411348,
+      "Lo": 139.90449590887386,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 151.3435062508546,
+      "person_rate_min": 35.39532978287587,
+      "person_rate_max": 447.32754682503423,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.010077490266771823
+     },
+     "OP-fix-0.25": {
+      "events": 3885,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 2801.3670334622752,
+      "boot_ci95": [
+       2538.4194868357395,
+       3041.375626032687
+      ],
+      "garwood_ci95": [
+       2713.9627908964253,
+       2890.869592019241
+      ],
+      "U": 3041.375626032687,
+      "Lo": 2538.4194868357395,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2734.337757118051,
+      "person_rate_min": 1732.9686513780769,
+      "person_rate_max": 3578.620374600274,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.45103341220064846
+     },
+     "OP-fix-0.50": {
+      "events": 2718,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 1959.875314530364,
+      "boot_ci95": [
+       1756.5475051430653,
+       2155.123700774462
+      ],
+      "garwood_ci95": [
+       1886.880269102473,
+       2034.970881823605
+      ],
+      "U": 2155.123700774462,
+      "Lo": 1756.5475051430653,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2008.2752323419925,
+      "person_rate_min": 1066.4422470018935,
+      "person_rate_max": 2572.01740325166,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.19515278977479
+     },
+     "OP-fix-0.75": {
+      "events": 1511,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 1089.5406917790215,
+      "boot_ci95": [
+       880.9388445808136,
+       1289.9841140087237
+      ],
+      "garwood_ci95": [
+       1035.2905264815315,
+       1145.895973572536
+      ],
+      "U": 1289.9841140087237,
+      "Lo": 880.9388445808136,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1093.332792458321,
+      "person_rate_min": 0.0,
+      "person_rate_max": 1840.5318464507827,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.0877680549817854
+     },
+     "OP-par": {
+      "events": 0,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       2.6599498824121217
+      ],
+      "U": 2.6599498824121217,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "INCONCLUSIVE",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     }
+    }
+   },
+   "S2": {
+    "strict": {
+     "OP-5": {
+      "events": 10161,
+      "hours": 7.069357638888889,
+      "rate_per_h": 1437.3300261545453,
+      "boot_ci95": [
+       1127.7518735905871,
+       1756.6332238837313
+      ],
+      "garwood_ci95": [
+       1409.5171713741072,
+       1465.553669912
+      ],
+      "U": 1756.6332238837313,
+      "Lo": 1127.7518735905871,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1310.218601822951,
+      "person_rate_min": 584.5291214215202,
+      "person_rate_max": 2939.9613650998067,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.13661513525460775,
+      "event_positions": {
+       "near_marker_in_trial": 2663,
+       "elsewhere_in_trial": 2555,
+       "between_trials": 4943
+      },
+      "without_a4": {
+       "events": 9773,
+       "hours": 6.633107638888889,
+       "rate_per_h": 1473.3667131681093,
+       "boot_ci95": [
+        1155.2738517681867,
+        1833.0400543732446
+       ],
+       "garwood_ci95": [
+        1444.2988622162302,
+        1502.872398829751
+       ],
+       "U": 1833.0400543732446,
+       "Lo": 1155.2738517681867,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1368.4159140834759,
+       "person_rate_min": 584.5291214215202,
+       "person_rate_max": 2939.9613650998067,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.14109043701759116
+      }
+     },
+     "OP-1": {
+      "events": 5847,
+      "hours": 7.069357638888889,
+      "rate_per_h": 827.0907059271357,
+      "boot_ci95": [
+       579.5155947074142,
+       1087.5225605682049
+      ],
+      "garwood_ci95": [
+       806.0250598562578,
+       848.5675772255353
+      ],
+      "U": 1087.5225605682049,
+      "Lo": 579.5155947074142,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 560.3852079735591,
+      "person_rate_min": 304.6131315596778,
+      "person_rate_max": 2252.569220862846,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.0690332641609057,
+      "event_positions": {
+       "near_marker_in_trial": 1270,
+       "elsewhere_in_trial": 1551,
+       "between_trials": 3026
+      },
+      "without_a4": {
+       "events": 5685,
+       "hours": 6.633107638888889,
+       "rate_per_h": 857.0643368833215,
+       "boot_ci95": [
+        605.6846377678385,
+        1156.7202705840045
+       ],
+       "garwood_ci95": [
+        834.9284405128494,
+        879.6385314093925
+       ],
+       "U": 1156.7202705840045,
+       "Lo": 605.6846377678385,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 596.559633027523,
+       "person_rate_min": 304.6131315596778,
+       "person_rate_max": 2252.569220862846,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.0717047010079384
+      }
+     },
+     "OP-tau": {
+      "events": 15804,
+      "hours": 7.069357638888889,
+      "rate_per_h": 2235.5637962155724,
+      "boot_ci95": [
+       1858.0820328018815,
+       2598.4552826447643
+      ],
+      "garwood_ci95": [
+       2200.844047685176,
+       2270.694061890831
+      ],
+      "U": 2598.4552826447643,
+      "Lo": 1858.0820328018815,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2198.196058313627,
+      "person_rate_min": 966.6337611056268,
+      "person_rate_max": 3520.673510588033,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.3029064698731566,
+      "event_positions": {
+       "near_marker_in_trial": 4623,
+       "elsewhere_in_trial": 3882,
+       "between_trials": 7299
+      },
+      "without_a4": {
+       "events": 14716,
+       "hours": 6.633107638888889,
+       "rate_per_h": 2218.567947506589,
+       "boot_ci95": [
+        1831.0908974781369,
+        2605.5954564076856
+       ],
+       "garwood_ci95": [
+        2182.866170885193,
+        2254.707282969839
+       ],
+       "U": 2605.5954564076856,
+       "Lo": 1831.0908974781369,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1952.355419379548,
+       "person_rate_min": 966.6337611056268,
+       "person_rate_max": 3520.673510588033,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.30678127134769556
+      }
+     },
+     "OP-taudelta": {
+      "events": 12841,
+      "hours": 7.069357638888889,
+      "rate_per_h": 1816.4309483171455,
+      "boot_ci95": [
+       1393.4199527458072,
+       2241.65897324493
+      ],
+      "garwood_ci95": [
+       1785.147936198186,
+       1848.1245979186845
+      ],
+      "U": 2241.65897324493,
+      "Lo": 1393.4199527458072,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1703.6006802553768,
+      "person_rate_min": 589.0779861796643,
+      "person_rate_max": 3483.561702676002,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.2244084529525166,
+      "event_positions": {
+       "near_marker_in_trial": 3583,
+       "elsewhere_in_trial": 3225,
+       "between_trials": 6033
+      },
+      "without_a4": {
+       "events": 11940,
+       "hours": 6.633107638888889,
+       "rate_per_h": 1800.0612458024377,
+       "boot_ci95": [
+        1364.022269787726,
+        2259.483303609739
+       ],
+       "garwood_ci95": [
+        1767.916863856457,
+        1832.6433204453688
+       ],
+       "U": 2259.483303609739,
+       "Lo": 1364.022269787726,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1367.7518192263499,
+       "person_rate_min": 589.0779861796643,
+       "person_rate_max": 3483.561702676002,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.22777418620294346
+      }
+     },
+     "OP-5s": {
+      "events": 3998,
+      "hours": 7.069357638888889,
+      "rate_per_h": 565.5393607485357,
+      "boot_ci95": [
+       390.557383125155,
+       768.4079869013908
+      ],
+      "garwood_ci95": [
+       548.1434156412569,
+       583.3469090148927
+      ],
+      "U": 768.4079869013908,
+      "Lo": 390.557383125155,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 492.1767639006033,
+      "person_rate_min": 137.2690024249519,
+      "person_rate_max": 1697.2466818435635,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.03581085229435529,
+      "event_positions": {
+       "near_marker_in_trial": 746,
+       "elsewhere_in_trial": 1061,
+       "between_trials": 2191
+      },
+      "without_a4": {
+       "events": 3905,
+       "hours": 6.633107638888889,
+       "rate_per_h": 588.7134978943484,
+       "boot_ci95": [
+        400.10976090255724,
+        812.1309874416816
+       ],
+       "garwood_ci95": [
+        570.3920312073482,
+        607.4736658254145
+       ],
+       "U": 812.1309874416816,
+       "Lo": 400.10976090255724,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 509.86238532110093,
+       "person_rate_min": 137.2690024249519,
+       "person_rate_max": 1697.2466818435635,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.03718719491607493
+      }
+     },
+     "OP-1s": {
+      "events": 938,
+      "hours": 7.069357638888889,
+      "rate_per_h": 132.6853227569101,
+      "boot_ci95": [
+       60.49717896917507,
+       221.07769547151153
+      ],
+      "garwood_ci95": [
+       124.32887709214357,
+       141.45568901554284
+      ],
+      "U": 221.07769547151153,
+      "Lo": 60.49717896917507,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 83.83144246064822,
+      "person_rate_min": 0.0,
+      "person_rate_max": 583.5415325177077,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.007072778398555975,
+      "event_positions": {
+       "near_marker_in_trial": 150,
+       "elsewhere_in_trial": 228,
+       "between_trials": 560
+      },
+      "without_a4": {
+       "events": 938,
+       "hours": 6.633107638888889,
+       "rate_per_h": 141.41184661329032,
+       "boot_ci95": [
+        65.60603888923714,
+        235.13806457712647
+       ],
+       "garwood_ci95": [
+        132.50580947199157,
+        150.7590273137538
+       ],
+       "U": 235.13806457712647,
+       "Lo": 65.60603888923714,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 96.2588780432223,
+       "person_rate_min": 4.81645622543691,
+       "person_rate_max": 583.5415325177077,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.007537944915420594
+      }
+     },
+     "OP-fix-0.25": {
+      "events": 17164,
+      "hours": 7.069357638888889,
+      "rate_per_h": 2427.943368656295,
+      "boot_ci95": [
+       2053.295822982759,
+       2788.2350198336526
+      ],
+      "garwood_ci95": [
+       2391.7548951245685,
+       2464.5423148430573
+      ],
+      "U": 2788.2350198336526,
+      "Lo": 2053.295822982759,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2463.3116888105096,
+      "person_rate_min": 1200.9002961500494,
+      "person_rate_max": 3572.630041664877,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.3645869914905635,
+      "event_positions": {
+       "near_marker_in_trial": 5135,
+       "elsewhere_in_trial": 4171,
+       "between_trials": 7858
+      },
+      "without_a4": {
+       "events": 15981,
+       "hours": 6.633107638888889,
+       "rate_per_h": 2409.27795386673,
+       "boot_ci95": [
+        2025.0991829930495,
+        2783.808058391367
+       ],
+       "garwood_ci95": [
+        2372.0673020327954,
+        2446.9261154591827
+       ],
+       "U": 2783.808058391367,
+       "Lo": 2025.0991829930495,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 2214.875526618154,
+       "person_rate_min": 1200.9002961500494,
+       "person_rate_max": 3572.630041664877,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.3687599295411538
+      }
+     },
+     "OP-fix-0.50": {
+      "events": 11002,
+      "hours": 7.069357638888889,
+      "rate_per_h": 1556.2941588182566,
+      "boot_ci95": [
+       1223.4736826072162,
+       1900.0064391833648
+      ],
+      "garwood_ci95": [
+       1527.3477300376644,
+       1585.6513231174106
+      ],
+      "U": 1900.0064391833648,
+      "Lo": 1223.4736826072162,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1329.0277382860277,
+      "person_rate_min": 539.040473840079,
+      "person_rate_max": 2779.240180296201,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.15550043590908533,
+      "event_positions": {
+       "near_marker_in_trial": 2905,
+       "elsewhere_in_trial": 2786,
+       "between_trials": 5311
+      },
+      "without_a4": {
+       "events": 10586,
+       "hours": 6.633107638888889,
+       "rate_per_h": 1595.933697492848,
+       "boot_ci95": [
+        1239.7351924274922,
+        1976.9454415705068
+       ],
+       "garwood_ci95": [
+        1565.6751016958542,
+        1626.630069630178
+       ],
+       "U": 1976.9454415705068,
+       "Lo": 1239.7351924274922,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1343.248889057693,
+       "person_rate_min": 539.040473840079,
+       "person_rate_max": 2779.240180296201,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.16089586381446186
+      }
+     },
+     "OP-fix-0.75": {
+      "events": 5569,
+      "hours": 7.069357638888889,
+      "rate_per_h": 787.7660580311644,
+      "boot_ci95": [
+       514.2636289990847,
+       1087.2059311548246
+      ],
+      "garwood_ci95": [
+       767.2105406656627,
+       808.7328451538875
+      ],
+      "U": 1087.2059311548246,
+      "Lo": 514.2636289990847,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 544.3954371522977,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2252.569220862846,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.0724468620685421,
+      "event_positions": {
+       "near_marker_in_trial": 1192,
+       "elsewhere_in_trial": 1410,
+       "between_trials": 2967
+      },
+      "without_a4": {
+       "events": 5448,
+       "hours": 6.633107638888889,
+       "rate_per_h": 821.3344779842279,
+       "boot_ci95": [
+        525.5596275572481,
+        1159.0148280327778
+       ],
+       "garwood_ci95": [
+        799.6679238832296,
+        843.4393722466737
+       ],
+       "U": 1159.0148280327778,
+       "Lo": 525.5596275572481,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 548.1985044187628,
+       "person_rate_min": 0.0,
+       "person_rate_max": 2252.569220862846,
+       "n_people_above_0.95": 14,
+       "n_people": 15,
+       "fired_window_fraction": 0.07587412678928042
+      }
+     },
+     "OP-par": {
+      "events": 39,
+      "hours": 7.069357638888889,
+      "rate_per_h": 5.51676715087366,
+      "boot_ci95": [
+       2.4347621998316455,
+       8.991969884599873
+      ],
+      "garwood_ci95": [
+       3.922960742129793,
+       7.541602305214877
+      ],
+      "U": 8.991969884599873,
+      "Lo": 2.4347621998316455,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2.1837876220346377,
+      "person_rate_min": 0.0,
+      "person_rate_max": 18.72181367569983,
+      "n_people_above_0.95": 10,
+      "n_people": 16,
+      "fired_window_fraction": 0.0004125787399157652,
+      "event_positions": {
+       "near_marker_in_trial": 2,
+       "elsewhere_in_trial": 8,
+       "between_trials": 29
+      },
+      "without_a4": {
+       "events": 39,
+       "hours": 6.633107638888889,
+       "rate_per_h": 5.8795970340280626,
+       "boot_ci95": [
+        2.750062335447682,
+        9.466087728984887
+       ],
+       "garwood_ci95": [
+        4.180968257901208,
+        8.037602699714897
+       ],
+       "U": 9.466087728984887,
+       "Lo": 2.750062335447682,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 2.303355060583037,
+       "person_rate_min": 0.0,
+       "person_rate_max": 18.72181367569983,
+       "n_people_above_0.95": 10,
+       "n_people": 15,
+       "fired_window_fraction": 0.00043971345339953466
+      }
+     }
+    },
+    "loose": {
+     "OP-5": {
+      "events": 10889,
+      "hours": 7.509513888888889,
+      "rate_per_h": 1450.027280209364,
+      "boot_ci95": [
+       1136.732332498034,
+       1765.4206219560488
+      ],
+      "garwood_ci95": [
+       1422.918444931899,
+       1477.5227829250564
+      ],
+      "U": 1765.4206219560488,
+      "Lo": 1136.732332498034,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1315.414771565263,
+      "person_rate_min": 597.062423500612,
+      "person_rate_max": 2935.676625659051,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.13843550311179337
+     },
+     "OP-1": {
+      "events": 6325,
+      "hours": 7.509513888888889,
+      "rate_per_h": 842.2649047042178,
+      "boot_ci95": [
+       590.0953141974202,
+       1107.2798024586086
+      ],
+      "garwood_ci95": [
+       821.6342252601247,
+       863.2826406558802
+      ],
+      "U": 1107.2798024586086,
+      "Lo": 590.0953141974202,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 573.7066664241245,
+      "person_rate_min": 309.6192158779085,
+      "person_rate_max": 2267.086279478481,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.07031820745905656
+     },
+     "OP-tau": {
+      "events": 16889,
+      "hours": 7.509513888888889,
+      "rate_per_h": 2249.013751075025,
+      "boot_ci95": [
+       1867.0884095484541,
+       2606.923340018009
+      ],
+      "garwood_ci95": [
+       2215.2214291501095,
+       2283.1924946197914
+      ],
+      "U": 2606.923340018009,
+      "Lo": 1867.0884095484541,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2209.210083538972,
+      "person_rate_min": 982.6193390452876,
+      "person_rate_max": 3496.3881850156954,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.3098153268538983
+     },
+     "OP-taudelta": {
+      "events": 13781,
+      "hours": 7.509513888888889,
+      "rate_per_h": 1835.1387591666128,
+      "boot_ci95": [
+       1410.1466537582232,
+       2255.569885631065
+      ],
+      "garwood_ci95": [
+       1804.6259362993546,
+       1866.0381108893405
+      ],
+      "U": 2255.569885631065,
+      "Lo": 1410.1466537582232,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1705.1931027554842,
+      "person_rate_min": 601.468788249694,
+      "person_rate_max": 3454.9979198971296,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.23083449698068192
+     },
+     "OP-5s": {
+      "events": 4339,
+      "hours": 7.509513888888889,
+      "rate_per_h": 577.800382847684,
+      "boot_ci95": [
+       399.2048140119467,
+       790.0268457752607
+      ],
+      "garwood_ci95": [
+       560.7346698325169,
+       595.2534912721334
+      ],
+      "U": 790.0268457752607,
+      "Lo": 399.2048140119467,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 505.61677889448856,
+      "person_rate_min": 159.95130858186243,
+      "person_rate_max": 1723.1420899360842,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.036278054689884126
+     },
+     "OP-1s": {
+      "events": 1015,
+      "hours": 7.509513888888889,
+      "rate_per_h": 135.16187798810768,
+      "boot_ci95": [
+       59.90880760398837,
+       225.53474247587013
+      ],
+      "garwood_ci95": [
+       126.97358006958568,
+       143.73967205110907
+      ],
+      "U": 225.53474247587013,
+      "Lo": 59.90880760398837,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 83.22223339734273,
+      "person_rate_min": 0.0,
+      "person_rate_max": 588.5478399476847,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.007016562323718986
+     },
+     "OP-fix-0.25": {
+      "events": 18332,
+      "hours": 7.509513888888889,
+      "rate_per_h": 2441.1699973182167,
+      "boot_ci95": [
+       2067.652136245131,
+       2795.99518068222
+      ],
+      "garwood_ci95": [
+       2405.9583561525824,
+       2476.7680198581556
+      ],
+      "U": 2795.99518068222,
+      "Lo": 2067.652136245131,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2455.2459395314486,
+      "person_rate_min": 1213.953488372093,
+      "person_rate_max": 3546.4921901592224,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.3721482933685972
+     },
+     "OP-fix-0.50": {
+      "events": 11793,
+      "hours": 7.509513888888889,
+      "rate_per_h": 1570.407908486457,
+      "boot_ci95": [
+       1237.065506115842,
+       1908.7886909687654
+      ],
+      "garwood_ci95": [
+       1542.1910760509431,
+       1599.0113596023248
+      ],
+      "U": 1908.7886909687654,
+      "Lo": 1237.065506115842,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1326.2215732157736,
+      "person_rate_min": 550.795593635251,
+      "person_rate_max": 2777.9458045530714,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.15842865994063088
+     },
+     "OP-fix-0.75": {
+      "events": 5983,
+      "hours": 7.509513888888889,
+      "rate_per_h": 796.7226758648751,
+      "boot_ci95": [
+       519.2552941507203,
+       1095.566479775567
+      ],
+      "garwood_ci95": [
+       776.6609825625376,
+       817.1714717533902
+      ],
+      "U": 1095.566479775567,
+      "Lo": 519.2552941507203,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 563.1699727676856,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2267.086279478481,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.07349704541461294
+     },
+     "OP-par": {
+      "events": 41,
+      "hours": 7.509513888888889,
+      "rate_per_h": 5.459740884248685,
+      "boot_ci95": [
+       2.5446973239530073,
+       8.685609328602409
+      ],
+      "garwood_ci95": [
+       3.918004321423343,
+       7.406755002881371
+      ],
+      "U": 8.685609328602409,
+      "Lo": 2.5446973239530073,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3.0439895430310537,
+      "person_rate_min": 0.0,
+      "person_rate_max": 17.750385208012325,
+      "n_people_above_0.95": 10,
+      "n_people": 16,
+      "fired_window_fraction": 0.00041151502261020743
+     }
+    },
+    "nofb": {
+     "OP-5": {
+      "events": 10441,
+      "hours": 7.236614583333333,
+      "rate_per_h": 1442.801724448155,
+      "boot_ci95": [
+       1133.8972419756317,
+       1760.7273915856558
+      ],
+      "garwood_ci95": [
+       1415.2580901973017,
+       1470.7466351911507
+      ],
+      "U": 1760.7273915856558,
+      "Lo": 1133.8972419756317,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1310.5110668022699,
+      "person_rate_min": 585.035294117647,
+      "person_rate_max": 2910.8078199926226,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.1391769766498972
+     },
+     "OP-1": {
+      "events": 6038,
+      "hours": 7.236614583333333,
+      "rate_per_h": 834.3680502076392,
+      "boot_ci95": [
+       585.2300732286872,
+       1093.825187620168
+      ],
+      "garwood_ci95": [
+       813.4537401011428,
+       855.6840529275679
+      ],
+      "U": 1093.825187620168,
+      "Lo": 585.2300732286872,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 569.4219806906999,
+      "person_rate_min": 314.43270627969997,
+      "person_rate_max": 2230.911102914054,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.0705900980977811
+     },
+     "OP-tau": {
+      "events": 16168,
+      "hours": 7.236614583333333,
+      "rate_per_h": 2234.1938780651058,
+      "boot_ci95": [
+       1860.4169308445405,
+       2591.8894546435185
+      ],
+      "garwood_ci95": [
+       2199.88671969384,
+       2268.9020532968343
+      ],
+      "U": 2591.8894546435185,
+      "Lo": 1860.4169308445405,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2192.707761155965,
+      "person_rate_min": 966.7764705882354,
+      "person_rate_max": 3486.608352839719,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.307207511953343
+     },
+     "OP-taudelta": {
+      "events": 13170,
+      "hours": 7.236614583333333,
+      "rate_per_h": 1819.9117623773777,
+      "boot_ci95": [
+       1399.3899321698486,
+       2242.2929924510854
+      ],
+      "garwood_ci95": [
+       1788.9610969649375,
+       1851.263559390522
+      ],
+      "U": 2242.2929924510854,
+      "Lo": 1399.3899321698486,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1705.4999419358446,
+      "person_rate_min": 589.5529411764707,
+      "person_rate_max": 3444.0310459529383,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.22817510297987903
+     },
+     "OP-5s": {
+      "events": 4132,
+      "hours": 7.236614583333333,
+      "rate_per_h": 570.9852241566686,
+      "boot_ci95": [
+       392.2891644610554,
+       776.2342092883637
+      ],
+      "garwood_ci95": [
+       553.7067141554992,
+       588.6657892426199
+      ],
+      "U": 776.2342092883637,
+      "Lo": 392.2891644610554,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 490.9180018974457,
+      "person_rate_min": 136.12027869453613,
+      "person_rate_max": 1710.1884932856965,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.036508976102910304
+     },
+     "OP-1s": {
+      "events": 989,
+      "hours": 7.236614583333333,
+      "rate_per_h": 136.66611488164213,
+      "boot_ci95": [
+       63.097800682321584,
+       226.05481223342406
+      ],
+      "garwood_ci95": [
+       128.28027069818407,
+       145.45619845833818
+      ],
+      "U": 226.05481223342406,
+      "Lo": 63.097800682321584,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 85.51716005286261,
+      "person_rate_min": 0.0,
+      "person_rate_max": 571.3021025451862,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.007266768866849476
+     },
+     "OP-fix-0.25": {
+      "events": 17542,
+      "hours": 7.236614583333333,
+      "rate_per_h": 2424.061665575092,
+      "boot_ci95": [
+       2052.379252532208,
+       2778.470943059787
+      ],
+      "garwood_ci95": [
+       2388.3210078555744,
+       2460.2032976878777
+      ],
+      "U": 2778.470943059787,
+      "Lo": 2052.379252532208,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2454.2418499106016,
+      "person_rate_min": 1201.6941176470589,
+      "person_rate_max": 3533.9164716028085,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.36923534590923374
+     },
+     "OP-fix-0.50": {
+      "events": 11296,
+      "hours": 7.236614583333333,
+      "rate_per_h": 1560.95089353188,
+      "boot_ci95": [
+       1227.8419835529226,
+       1898.7709992963498
+      ],
+      "garwood_ci95": [
+       1532.2964193504401,
+       1590.0065932013779
+      ],
+      "U": 1898.7709992963498,
+      "Lo": 1227.8419835529226,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1330.3756271983116,
+      "person_rate_min": 537.6,
+      "person_rate_max": 2752.637403172261,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.15812479458003162
+     },
+     "OP-fix-0.75": {
+      "events": 5726,
+      "hours": 7.236614583333333,
+      "rate_per_h": 791.2539674542799,
+      "boot_ci95": [
+       516.7179423801025,
+       1089.980756504823
+      ],
+      "garwood_ci95": [
+       770.890616426835,
+       812.0190577715626
+      ],
+      "U": 1089.980756504823,
+      "Lo": 516.7179423801025,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 548.9135369707185,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2230.911102914054,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.07398957366210125
+     },
+     "OP-par": {
+      "events": 42,
+      "hours": 7.236614583333333,
+      "rate_per_h": 5.803818832182982,
+      "boot_ci95": [
+       2.7581535561089443,
+       9.145125364573937
+      ],
+      "garwood_ci95": [
+       4.182882117584707,
+       7.8450770211311145
+      ],
+      "U": 9.145125364573937,
+      "Lo": 2.7581535561089443,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2.195717043919191,
+      "person_rate_min": 0.0,
+      "person_rate_max": 18.46671742876608,
+      "n_people_above_0.95": 11,
+      "n_people": 16,
+      "fired_window_fraction": 0.0004558224115884451
+     }
+    }
+   },
+   "S3": {
+    "strict": {
+     "OP-5": {
+      "events": 10458,
+      "hours": 6.944548611111111,
+      "rate_per_h": 1505.9294110588341,
+      "boot_ci95": [
+       1188.734593390383,
+       1844.2887777231788
+      ],
+      "garwood_ci95": [
+       1477.2039096344176,
+       1535.0730642884976
+      ],
+      "U": 1844.2887777231788,
+      "Lo": 1188.734593390383,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1209.8949437877102,
+      "person_rate_min": 623.4542906089395,
+      "person_rate_max": 2883.6656767076793,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.1418528722069169,
+      "event_positions": {
+       "near_marker_in_trial": 2815,
+       "elsewhere_in_trial": 2736,
+       "between_trials": 4907
+      },
+      "without_a4": {
+       "events": 10053,
+       "hours": 6.505590277777777,
+       "rate_per_h": 1545.2863722973298,
+       "boot_ci95": [
+        1215.8706974687022,
+        1899.020023154138
+       ],
+       "garwood_ci95": [
+        1515.2251122158484,
+        1575.79402786392
+       ],
+       "U": 1899.020023154138,
+       "Lo": 1215.8706974687022,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1310.4329311568488,
+       "person_rate_min": 623.4542906089395,
+       "person_rate_max": 2883.6656767076793,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.14769082146231072
+      }
+     },
+     "OP-1": {
+      "events": 6195,
+      "hours": 6.944548611111111,
+      "rate_per_h": 892.0666190007149,
+      "boot_ci95": [
+       638.3563260204058,
+       1154.1450164139399
+      ],
+      "garwood_ci95": [
+       869.9894245117913,
+       914.5623769611536
+      ],
+      "U": 1154.1450164139399,
+      "Lo": 638.3563260204058,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 697.5634579462296,
+      "person_rate_min": 284.76506881822496,
+      "person_rate_max": 2174.9681798896904,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.06993395099073514,
+      "event_positions": {
+       "near_marker_in_trial": 1406,
+       "elsewhere_in_trial": 1716,
+       "between_trials": 3073
+      },
+      "without_a4": {
+       "events": 6070,
+       "hours": 6.505590277777777,
+       "rate_per_h": 933.0436963935932,
+       "boot_ci95": [
+        672.4320262778053,
+        1224.4968330099505
+       ],
+       "garwood_ci95": [
+        909.7173201574569,
+        956.8168977961973
+       ],
+       "U": 1224.4968330099505,
+       "Lo": 672.4320262778053,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 715.8924205378974,
+       "person_rate_min": 348.52487542513643,
+       "person_rate_max": 2174.9681798896904,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.07341709320509604
+      }
+     },
+     "OP-tau": {
+      "events": 15932,
+      "hours": 6.944548611111111,
+      "rate_per_h": 2294.173587396189,
+      "boot_ci95": [
+       1959.6151118270657,
+       2644.17725533922
+      ],
+      "garwood_ci95": [
+       2258.6864551180142,
+       2330.0786102197503
+      ],
+      "U": 2644.17725533922,
+      "Lo": 1959.6151118270657,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2486.0850546913794,
+      "person_rate_min": 1256.776947705443,
+      "person_rate_max": 3499.7870830376155,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.3114828277575836,
+      "event_positions": {
+       "near_marker_in_trial": 4743,
+       "elsewhere_in_trial": 4081,
+       "between_trials": 7108
+      },
+      "without_a4": {
+       "events": 14781,
+       "hours": 6.505590277777777,
+       "rate_per_h": 2272.0459433927017,
+       "boot_ci95": [
+        1911.0542116737504,
+        2655.5610555496573
+       ],
+       "garwood_ci95": [
+        2235.5637434621335,
+        2308.9742761154853
+       ],
+       "U": 2655.5610555496573,
+       "Lo": 1911.0542116737504,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 2461.7388472810158,
+       "person_rate_min": 1256.776947705443,
+       "person_rate_max": 3499.7870830376155,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.3149027812618421
+      }
+     },
+     "OP-taudelta": {
+      "events": 12960,
+      "hours": 6.944548611111111,
+      "rate_per_h": 1866.2120068198976,
+      "boot_ci95": [
+       1465.6637307760711,
+       2272.9768321891574
+      ],
+      "garwood_ci95": [
+       1834.2189190213544,
+       1898.623106456288
+      ],
+      "U": 2272.9768321891574,
+      "Lo": 1465.6637307760711,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1905.2775701453916,
+      "person_rate_min": 855.5207901383496,
+      "person_rate_max": 3465.720369056068,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.23035654465183023,
+      "event_positions": {
+       "near_marker_in_trial": 3668,
+       "elsewhere_in_trial": 3386,
+       "between_trials": 5906
+      },
+      "without_a4": {
+       "events": 11991,
+       "hours": 6.505590277777777,
+       "rate_per_h": 1843.1840137488593,
+       "boot_ci95": [
+        1406.6398057025247,
+        2292.1759403705796
+       ],
+       "garwood_ci95": [
+        1810.3393306885005,
+        1876.4749658800376
+       ],
+       "U": 2292.1759403705796,
+       "Lo": 1406.6398057025247,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1834.1305229023103,
+       "person_rate_min": 855.5207901383496,
+       "person_rate_max": 3465.720369056068,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.23373594291234567
+      }
+     },
+     "OP-5s": {
+      "events": 4686,
+      "hours": 6.944548611111111,
+      "rate_per_h": 674.7738783918242,
+      "boot_ci95": [
+       476.77170927494507,
+       916.5004857493461
+      ],
+      "garwood_ci95": [
+       655.5907110145897,
+       694.3758767582663
+      ],
+      "U": 916.5004857493461,
+      "Lo": 476.77170927494507,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 574.7548284726828,
+      "person_rate_min": 138.9653535832938,
+      "person_rate_max": 1835.0603264726756,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.04363684544731829,
+      "event_positions": {
+       "near_marker_in_trial": 1021,
+       "elsewhere_in_trial": 1331,
+       "between_trials": 2334
+      },
+      "without_a4": {
+       "events": 4625,
+       "hours": 6.505590277777777,
+       "rate_per_h": 710.9270339078037,
+       "boot_ci95": [
+        508.8645794551038,
+        951.4280216819278
+       ],
+       "garwood_ci95": [
+        690.5841765595998,
+        731.7169968597989
+       ],
+       "U": 951.4280216819278,
+       "Lo": 508.8645794551038,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 612.6161369193154,
+       "person_rate_min": 218.5699039487727,
+       "person_rate_max": 1835.0603264726756,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.04590336302645694
+      }
+     },
+     "OP-1s": {
+      "events": 1269,
+      "hours": 6.944548611111111,
+      "rate_per_h": 182.733259001115,
+      "boot_ci95": [
+       102.6498968129712,
+       276.03057346901363
+      ],
+      "garwood_ci95": [
+       172.81642688103844,
+       193.07081030702744
+      ],
+      "U": 276.03057346901363,
+      "Lo": 102.6498968129712,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 94.24679672641835,
+      "person_rate_min": 0.0,
+      "person_rate_max": 617.7430801987225,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.010379844302335465,
+      "event_positions": {
+       "near_marker_in_trial": 237,
+       "elsewhere_in_trial": 330,
+       "between_trials": 702
+      },
+      "without_a4": {
+       "events": 1269,
+       "hours": 6.505590277777777,
+       "rate_per_h": 195.0630067089736,
+       "boot_ci95": [
+        110.4707995530788,
+        291.8886849482819
+       ],
+       "garwood_ci95": [
+        184.4770460527449,
+        206.09807416610934
+       ],
+       "U": 291.8886849482819,
+       "Lo": 110.4707995530788,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 95.54039280732839,
+       "person_rate_min": 4.05562400985742,
+       "person_rate_max": 617.7430801987225,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.01108021413207658
+      }
+     },
+     "OP-fix-0.25": {
+      "events": 17274,
+      "hours": 6.944548611111111,
+      "rate_per_h": 2487.4186887196693,
+      "boot_ci95": [
+       2155.9550871971146,
+       2823.4079938139776
+      ],
+      "garwood_ci95": [
+       2450.4615328320215,
+       2524.7936909438545
+      ],
+      "U": 2823.4079938139776,
+      "Lo": 2155.9550871971146,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2733.3729224460367,
+      "person_rate_min": 1427.5346851654215,
+      "person_rate_max": 3542.9382540809083,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.37382689259661106,
+      "event_positions": {
+       "near_marker_in_trial": 5255,
+       "elsewhere_in_trial": 4421,
+       "between_trials": 7598
+      },
+      "without_a4": {
+       "events": 16023,
+       "hours": 6.505590277777777,
+       "rate_per_h": 2462.958673363187,
+       "boot_ci95": [
+        2110.7828946070645,
+        2821.2430398128417
+       ],
+       "garwood_ci95": [
+        2424.9686336781538,
+        2501.3947969627347
+       ],
+       "U": 2821.2430398128417,
+       "Lo": 2110.7828946070645,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 2672.7450341908175,
+       "person_rate_min": 1427.5346851654215,
+       "person_rate_max": 3542.9382540809083,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.37687672461184557
+      }
+     },
+     "OP-fix-0.50": {
+      "events": 11178,
+      "hours": 6.944548611111111,
+      "rate_per_h": 1609.6078558821619,
+      "boot_ci95": [
+       1314.4852849483484,
+       1943.9735814670573
+      ],
+      "garwood_ci95": [
+       1579.9053496041815,
+       1639.72846890711
+      ],
+      "U": 1943.9735814670573,
+      "Lo": 1314.4852849483484,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1567.4265173138451,
+      "person_rate_min": 681.7629652702071,
+      "person_rate_max": 2900.6165432200933,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.15640515392269116,
+      "event_positions": {
+       "near_marker_in_trial": 2990,
+       "elsewhere_in_trial": 2971,
+       "between_trials": 5217
+      },
+      "without_a4": {
+       "events": 10722,
+       "hours": 6.505590277777777,
+       "rate_per_h": 1648.1210070398856,
+       "boot_ci95": [
+        1318.0642544083216,
+        1988.5972961917762
+       ],
+       "garwood_ci95": [
+        1617.0708251727228,
+        1679.6175368984966
+       ],
+       "U": 1988.5972961917762,
+       "Lo": 1318.0642544083216,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1910.1989086428446,
+       "person_rate_min": 681.7629652702071,
+       "person_rate_max": 2900.6165432200933,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.1628033582228959
+      }
+     },
+     "OP-fix-0.75": {
+      "events": 5714,
+      "hours": 6.944548611111111,
+      "rate_per_h": 822.8036579451308,
+      "boot_ci95": [
+       557.9625647364028,
+       1128.8929242331294
+      ],
+      "garwood_ci95": [
+       801.6062786365645,
+       844.4196743901032
+      ],
+      "U": 1128.8929242331294,
+      "Lo": 557.9625647364028,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 679.7772817031259,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2177.4119643614763,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.07094143587846183,
+      "event_positions": {
+       "near_marker_in_trial": 1299,
+       "elsewhere_in_trial": 1510,
+       "between_trials": 2905
+      },
+      "without_a4": {
+       "events": 5624,
+       "hours": 6.505590277777777,
+       "rate_per_h": 864.4872732318893,
+       "boot_ci95": [
+        579.71263473169,
+        1190.9844719935202
+       ],
+       "garwood_ci95": [
+        842.0396871067212,
+        887.3817594461523
+       ],
+       "U": 1190.9844719935202,
+       "Lo": 579.71263473169,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 759.9803973310212,
+       "person_rate_min": 0.0,
+       "person_rate_max": 2177.4119643614763,
+       "n_people_above_0.95": 14,
+       "n_people": 15,
+       "fired_window_fraction": 0.07479678268156126
+      }
+     },
+     "OP-par": {
+      "events": 84,
+      "hours": 6.944548611111111,
+      "rate_per_h": 12.09581856272156,
+      "boot_ci95": [
+       4.330603230750722,
+       24.440717708062092
+      ],
+      "garwood_ci95": [
+       9.648098601050169,
+       14.975446439167241
+      ],
+      "U": 24.440717708062092,
+      "Lo": 4.330603230750722,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 8.002052448081386,
+      "person_rate_min": 0.0,
+      "person_rate_max": 98.58127280097284,
+      "n_people_above_0.95": 11,
+      "n_people": 16,
+      "fired_window_fraction": 0.0012424813627795583,
+      "event_positions": {
+       "near_marker_in_trial": 1,
+       "elsewhere_in_trial": 14,
+       "between_trials": 69
+      },
+      "without_a4": {
+       "events": 84,
+       "hours": 6.505590277777777,
+       "rate_per_h": 12.911972075298488,
+       "boot_ci95": [
+        4.998526583327773,
+        26.276346612773093
+       ],
+       "garwood_ci95": [
+        10.299094606165834,
+        15.985900022804993
+       ],
+       "U": 26.276346612773093,
+       "Lo": 4.998526583327773,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 8.970565332502726,
+       "person_rate_min": 0.0,
+       "person_rate_max": 98.58127280097284,
+       "n_people_above_0.95": 11,
+       "n_people": 15,
+       "fired_window_fraction": 0.0013263165760216908
+      }
+     }
+    },
+    "loose": {
+     "OP-5": {
+      "events": 11156,
+      "hours": 7.356979166666667,
+      "rate_per_h": 1516.3832528636356,
+      "boot_ci95": [
+       1196.8777420877336,
+       1854.3003597386373
+      ],
+      "garwood_ci95": [
+       1488.3735939341825,
+       1544.7875808105894
+      ],
+      "U": 1854.3003597386373,
+      "Lo": 1196.8777420877336,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1197.0012410696954,
+      "person_rate_min": 641.2359422924003,
+      "person_rate_max": 2892.3298523586604,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.14370802478749864
+     },
+     "OP-1": {
+      "events": 6615,
+      "hours": 7.356979166666667,
+      "rate_per_h": 899.1462188681382,
+      "boot_ci95": [
+       641.0748557462462,
+       1160.1426995074435
+      ],
+      "garwood_ci95": [
+       877.6075132631,
+       921.0799689595327
+      ],
+      "U": 1160.1426995074435,
+      "Lo": 641.0748557462462,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 695.1086397548502,
+      "person_rate_min": 281.18826868495745,
+      "person_rate_max": 2182.4990997479294,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.07078029648717912
+     },
+     "OP-tau": {
+      "events": 16916,
+      "hours": 7.356979166666667,
+      "rate_per_h": 2299.313293782831,
+      "boot_ci95": [
+       1972.4791259574813,
+       2642.388995041536
+      ],
+      "garwood_ci95": [
+       2264.792680659631,
+       2334.228339518674
+      ],
+      "U": 2642.388995041536,
+      "Lo": 1972.4791259574813,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2479.9323454916494,
+      "person_rate_min": 1349.2307132724693,
+      "person_rate_max": 3480.784198546149,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.3152146723868587
+     },
+     "OP-taudelta": {
+      "events": 13787,
+      "hours": 7.356979166666667,
+      "rate_per_h": 1874.0028600959972,
+      "boot_ci95": [
+       1473.8295352626537,
+       2275.470922564752
+      ],
+      "garwood_ci95": [
+       1842.8505971574361,
+       1905.5496656763873
+      ],
+      "U": 2275.470922564752,
+      "Lo": 1473.8295352626537,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1916.8032659757455,
+      "person_rate_min": 853.5935986221249,
+      "person_rate_max": 3442.7197297892653,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.23371845517059103
+     },
+     "OP-5s": {
+      "events": 4994,
+      "hours": 7.356979166666667,
+      "rate_per_h": 678.8112195052884,
+      "boot_ci95": [
+       476.79805651364865,
+       922.5807551610999
+      ],
+      "garwood_ci95": [
+       660.1136498161247,
+       697.9040799045927
+      ],
+      "U": 922.5807551610999,
+      "Lo": 476.79805651364865,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 581.4042414894182,
+      "person_rate_min": 137.32450331125827,
+      "person_rate_max": 1846.1267347088626,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.044291371099815464
+     },
+     "OP-1s": {
+      "events": 1372,
+      "hours": 7.356979166666667,
+      "rate_per_h": 186.48958613561385,
+      "boot_ci95": [
+       104.18019586752617,
+       283.8128578374711
+      ],
+      "garwood_ci95": [
+       176.75103242038895,
+       196.62513166665252
+      ],
+      "U": 283.8128578374711,
+      "Lo": 104.18019586752617,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 92.80582001310059,
+      "person_rate_min": 0.0,
+      "person_rate_max": 632.2931199060137,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.010548373851359961
+     },
+     "OP-fix-0.25": {
+      "events": 18323,
+      "hours": 7.356979166666667,
+      "rate_per_h": 2490.560267319863,
+      "boot_ci95": [
+       2162.0307403628144,
+       2824.2263560523975
+      ],
+      "garwood_ci95": [
+       2454.627426829354,
+       2526.887500400685
+      ],
+      "U": 2824.2263560523975,
+      "Lo": 2162.0307403628144,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2735.51878481498,
+      "person_rate_min": 1497.4040381628577,
+      "person_rate_max": 3527.3074381378956,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.37791732151537893
+     },
+     "OP-fix-0.50": {
+      "events": 11905,
+      "hours": 7.356979166666667,
+      "rate_per_h": 1618.1913432539964,
+      "boot_ci95": [
+       1327.6522367591967,
+       1946.880154646257
+      ],
+      "garwood_ci95": [
+       1589.2524250851936,
+       1647.5248902297342
+      ],
+      "U": 1946.880154646257,
+      "Lo": 1327.6522367591967,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1555.4957134259557,
+      "person_rate_min": 697.9438827672384,
+      "person_rate_max": 2871.7857539726638,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.1588367999018317
+     },
+     "OP-fix-0.75": {
+      "events": 6121,
+      "hours": 7.356979166666667,
+      "rate_per_h": 831.9990938309711,
+      "boot_ci95": [
+       561.0977268105494,
+       1139.8945691592148
+      ],
+      "garwood_ci95": [
+       811.2851559145852,
+       853.1081408095523
+      ],
+      "U": 1139.8945691592148,
+      "Lo": 561.0977268105494,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 684.9613342868968,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2184.8037450486136,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.07197200315271308
+     },
+     "OP-par": {
+      "events": 89,
+      "hours": 7.356979166666667,
+      "rate_per_h": 12.097356535036175,
+      "boot_ci95": [
+       4.293164658924184,
+       24.703428500222074
+      ],
+      "garwood_ci95": [
+       9.715170659472541,
+       14.886838186246926
+      ],
+      "U": 24.703428500222074,
+      "Lo": 4.293164658924184,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 7.641033986039625,
+      "person_rate_min": 0.0,
+      "person_rate_max": 99.5321785307877,
+      "n_people_above_0.95": 11,
+      "n_people": 16,
+      "fired_window_fraction": 0.0011987861110717808
+     }
+    },
+    "nofb": {
+     "OP-5": {
+      "events": 10854,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 1516.263705881069,
+      "boot_ci95": [
+       1197.263481027092,
+       1852.4103984733074
+      ],
+      "garwood_ci95": [
+       1487.8711003233525,
+       1545.0619475448568
+      ],
+      "U": 1852.4103984733074,
+      "Lo": 1197.263481027092,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1215.4028821567376,
+      "person_rate_min": 636.7905174378847,
+      "person_rate_max": 2877.8993435448574,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.14535206621992952
+     },
+     "OP-1": {
+      "events": 6455,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 901.7396555612954,
+      "boot_ci95": [
+       645.9098651983738,
+       1162.167336667213
+      ],
+      "garwood_ci95": [
+       879.8743712400174,
+       924.010964674667
+      ],
+      "U": 1162.167336667213,
+      "Lo": 645.9098651983738,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 704.849050222051,
+      "person_rate_min": 285.6760480220429,
+      "person_rate_max": 2173.012399708242,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.07187083912369671
+     },
+     "OP-tau": {
+      "events": 16418,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 2293.533952750635,
+      "boot_ci95": [
+       1962.4386754147329,
+       2636.438146986807
+      ],
+      "garwood_ci95": [
+       2258.5837429712365,
+       2328.889553622858
+      ],
+      "U": 2636.438146986807,
+      "Lo": 1962.4386754147329,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2479.144870300121,
+      "person_rate_min": 1261.330397861299,
+      "person_rate_max": 3467.1927930610877,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.31747198191708925
+     },
+     "OP-taudelta": {
+      "events": 13405,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 1872.6289826179961,
+      "boot_ci95": [
+       1471.4490314513791,
+       2274.364680737126
+      ],
+      "garwood_ci95": [
+       1841.0609805067988,
+       1904.6024895497433
+      ],
+      "U": 2274.364680737126,
+      "Lo": 1471.4490314513791,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1904.9881090310384,
+      "person_rate_min": 850.0741619697419,
+      "person_rate_max": 3426.4527416893125,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.2355580455128625
+     },
+     "OP-5s": {
+      "events": 4911,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 686.0485590180514,
+      "boot_ci95": [
+       482.2712239473491,
+       930.3916697566449
+      ],
+      "garwood_ci95": [
+       666.993731846731,
+       705.5096596116073
+      ],
+      "U": 930.3916697566449,
+      "Lo": 482.2712239473491,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 580.2856934727956,
+      "person_rate_min": 138.30348356622713,
+      "person_rate_max": 1835.446524959982,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.04509813908028414
+     },
+     "OP-1s": {
+      "events": 1352,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 188.86940578138984,
+      "boot_ci95": [
+       106.38739254959306,
+       286.09848574678347
+      ],
+      "garwood_ci95": [
+       178.93487220763123,
+       199.2119718624897
+      ],
+      "U": 286.09848574678347,
+      "Lo": 106.38739254959306,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 91.42116137568338,
+      "person_rate_min": 0.0,
+      "person_rate_max": 634.6871161076574,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.010763406358607208
+     },
+     "OP-fix-0.25": {
+      "events": 17784,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 2484.3591068167434,
+      "boot_ci95": [
+       2157.5747139795662,
+       2813.0135189753464
+      ],
+      "garwood_ci95": [
+       2447.9785815975974,
+       2521.144981366096
+      ],
+      "U": 2813.0135189753464,
+      "Lo": 2157.5747139795662,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2711.6600097566925,
+      "person_rate_min": 1431.168422707973,
+      "person_rate_max": 3512.2212708930497,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.3801243200112533
+     },
+     "OP-fix-0.50": {
+      "events": 11599,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 1620.3374538893054,
+      "boot_ci95": [
+       1323.7230043733089,
+       1949.9770195651988
+      ],
+      "garwood_ci95": [
+       1590.9821277384865,
+       1650.0983733602086
+      ],
+      "U": 1949.9770195651988,
+      "Lo": 1323.7230043733089,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1564.34924709534,
+      "person_rate_min": 691.4976065648507,
+      "person_rate_max": 2882.392499703311,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.16021905156879437
+     },
+     "OP-fix-0.75": {
+      "events": 5954,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 831.7518062295821,
+      "boot_ci95": [
+       562.163121820752,
+       1140.208495982696
+      ],
+      "garwood_ci95": [
+       810.7574493554904,
+       853.15225788367
+      ],
+      "U": 1140.208495982696,
+      "Lo": 562.163121820752,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 681.7720829383529,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2175.3464624361777,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.0728676304741671
+     },
+     "OP-par": {
+      "events": 89,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 12.432971238567822,
+      "boot_ci95": [
+       4.242515251496826,
+       25.6687055345219
+      ],
+      "garwood_ci95": [
+       9.984696825060459,
+       15.299840958375764
+      ],
+      "U": 25.6687055345219,
+      "Lo": 4.242515251496826,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 7.691072963022412,
+      "person_rate_min": 0.0,
+      "person_rate_max": 104.03225806451613,
+      "n_people_above_0.95": 11,
+      "n_people": 16,
+      "fired_window_fraction": 0.0012732736228636288
+     }
+    }
+   },
+   "CAL": {
+    "strict": {
+     "OP-5": {
+      "events": 3919,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 2917.3697270471466,
+      "boot_ci95": [
+       2758.0229342495913,
+       3050.5067218200625
+      ],
+      "garwood_ci95": [
+       2826.7387442961185,
+       3010.1669068193464
+      ],
+      "U": 3050.5067218200625,
+      "Lo": 2758.0229342495913,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2996.6355140186915,
+      "person_rate_min": 2021.6822429906542,
+      "person_rate_max": 3289.7196261682243,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.619507340777502
+     },
+     "OP-1": {
+      "events": 3453,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 2570.4714640198513,
+      "boot_ci95": [
+       2295.481803879943,
+       2803.378153753545
+      ],
+      "garwood_ci95": [
+       2485.4428284634214,
+       2657.6670544597564
+      ],
+      "U": 2803.378153753545,
+      "Lo": 2295.481803879943,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2679.6261682242994,
+      "person_rate_min": 1172.336448598131,
+      "person_rate_max": 3253.831775700935,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.4920647229114971
+     },
+     "OP-tau": {
+      "events": 4260,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 3171.2158808933004,
+      "boot_ci95": [
+       3062.3713653136538,
+       3257.7272786981175
+      ],
+      "garwood_ci95": [
+       3076.6939341663797,
+       3267.903550638879
+      ],
+      "U": 3267.903550638879,
+      "Lo": 3062.3713653136538,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3229.906542056075,
+      "person_rate_min": 2500.186915887851,
+      "person_rate_max": 3373.457943925234,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.7867814309346567
+     },
+     "OP-taudelta": {
+      "events": 4128,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 3072.952853598015,
+      "boot_ci95": [
+       2915.6836417255427,
+       3198.508840380351
+      ],
+      "garwood_ci95": [
+       2979.917925609061,
+       3168.153681121631
+      ],
+      "U": 3198.508840380351,
+      "Lo": 2915.6836417255427,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3164.1121495327106,
+      "person_rate_min": 2153.2710280373835,
+      "person_rate_max": 3349.532710280374,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.7206368899917287
+     },
+     "OP-5s": {
+      "events": 3169,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 2359.057071960298,
+      "boot_ci95": [
+       2042.757778288658,
+       2637.4178716733372
+      ],
+      "garwood_ci95": [
+       2277.629943970156,
+       2442.651696479264
+      ],
+      "U": 2637.4178716733372,
+      "Lo": 2042.757778288658,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2542.0560747663553,
+      "person_rate_min": 908.5881207400195,
+      "person_rate_max": 3253.831775700935,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.41338399503722084
+     },
+     "OP-1s": {
+      "events": 1997,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 1486.6004962779157,
+      "boot_ci95": [
+       1059.459912760376,
+       1923.045429058688
+      ],
+      "garwood_ci95": [
+       1422.1075506118923,
+       1553.2642846872186
+      ],
+      "U": 1923.045429058688,
+      "Lo": 1059.459912760376,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1423.551401869159,
+      "person_rate_min": 23.925233644859816,
+      "person_rate_max": 3014.5794392523367,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.21210711331679075
+     },
+     "OP-fix-0.25": {
+      "events": 4333,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 3225.558312655087,
+      "boot_ci95": [
+       3137.5949782577904,
+       3297.2733886322003
+      ],
+      "garwood_ci95": [
+       3130.2238863862312,
+       3323.0583678014295
+      ],
+      "U": 3323.0583678014295,
+      "Lo": 3130.2238863862312,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3247.8504672897197,
+      "person_rate_min": 2715.514018691589,
+      "person_rate_max": 3409.3457943925237,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.8184837675765095
+     },
+     "OP-fix-0.50": {
+      "events": 3988,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 2968.7344913151364,
+      "boot_ci95": [
+       2801.8014477766287,
+       3109.026364957442
+      ],
+      "garwood_ci95": [
+       2877.3029259166888,
+       3062.332152943314
+      ],
+      "U": 3109.026364957442,
+      "Lo": 2801.8014477766287,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3074.392523364486,
+      "person_rate_min": 2093.457943925234,
+      "person_rate_max": 3277.757009345795,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.6476039081885856
+     },
+     "OP-fix-0.75": {
+      "events": 3310,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 2464.0198511166254,
+      "boot_ci95": [
+       2023.4632645111828,
+       2803.9223421926913
+      ],
+      "garwood_ci95": [
+       2380.7853336936337,
+       2549.4215874533475
+      ],
+      "U": 2803.9223421926913,
+      "Lo": 2023.4632645111828,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 2697.5700934579445,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3253.831775700935,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.4929306244830438
+     },
+     "OP-par": {
+      "events": 425,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 316.37717121588094,
+      "boot_ci95": [
+       92.29811085738011,
+       616.5200769307751
+      ],
+      "garwood_ci95": [
+       287.0096556014923,
+       347.93439165429925
+      ],
+      "U": 616.5200769307751,
+      "Lo": 92.29811085738011,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 57.94938528879142,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2129.3457943925237,
+      "n_people_above_0.95": 10,
+      "n_people": 16,
+      "fired_window_fraction": 0.029789598842018195
+     }
+    }
+   }
+  },
+  "N1": {
+   "S1cal": {
+    "strict": {
+     "OP-5": {
+      "events": 2234,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 1610.876178315244,
+      "boot_ci95": [
+       1377.5945650535118,
+       1841.869350815101
+      ],
+      "garwood_ci95": [
+       1544.7629447670115,
+       1679.0913219650552
+      ],
+      "U": 1841.869350815101,
+      "Lo": 1377.5945650535118,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1577.5465644690125,
+      "person_rate_min": 631.4635483281564,
+      "person_rate_max": 2384.0446064765174,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.07544973147556991
+     },
+     "OP-1": {
+      "events": 1243,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 896.293236188831,
+      "boot_ci95": [
+       654.1796328520933,
+       1144.602366320113
+      ],
+      "garwood_ci95": [
+       847.1529194123942,
+       947.5405189456687
+      ],
+      "U": 1144.602366320113,
+      "Lo": 654.1796328520933,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 911.3957597048404,
+      "person_rate_min": 250.79825834542817,
+      "person_rate_max": 1988.9039767216295,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.031622037781199534
+     },
+     "OP-tau": {
+      "events": 3935,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 2837.4206632365645,
+      "boot_ci95": [
+       2293.5384138769364,
+       3296.220151734715
+      ],
+      "garwood_ci95": [
+       2749.4513658933192,
+       2927.4882046435864
+      ],
+      "U": 3296.220151734715,
+      "Lo": 2293.5384138769364,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3266.6615854894553,
+      "person_rate_min": 115.76831719349534,
+      "person_rate_max": 3587.6345317151363,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.5702232070204429
+     },
+     "OP-taudelta": {
+      "events": 3705,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 2671.573966274834,
+      "boot_ci95": [
+       2072.4448123173083,
+       3189.6675492348377
+      ],
+      "garwood_ci95": [
+       2586.2346480881047,
+       2759.0118713185866
+      ],
+      "U": 3189.6675492348377,
+      "Lo": 2072.4448123173083,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3219.487849770131,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3539.150296939242,
+      "n_people_above_0.95": 14,
+      "n_people": 16,
+      "fired_window_fraction": 0.4681588863434359
+     },
+     "OP-5s": {
+      "events": 1890,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 1362.827205468134,
+      "boot_ci95": [
+       1281.986286073412,
+       1434.1800157738166
+      ],
+      "garwood_ci95": [
+       1302.07203872477,
+       1425.6855777325136
+      ],
+      "U": 1434.1800157738166,
+      "Lo": 1281.986286073412,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1383.062422769842,
+      "person_rate_min": 1002.4272956262881,
+      "person_rate_max": 1585.4235316921884,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.05009952304052278
+     },
+     "OP-1s": {
+      "events": 586,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 422.5485409546701,
+      "boot_ci95": [
+       374.63837940035074,
+       461.70487859674176
+      ],
+      "garwood_ci95": [
+       389.0247464136172,
+       458.18835546753957
+      ],
+      "U": 461.70487859674176,
+      "Lo": 374.63837940035074,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 457.8797171938472,
+      "person_rate_min": 212.29873908826383,
+      "person_rate_max": 502.4229501841442,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.010077490266771823
+     },
+     "OP-fix-0.25": {
+      "events": 4809,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 3467.6381116911407,
+      "boot_ci95": [
+       3411.9231378287823,
+       3519.551832549196
+      ],
+      "garwood_ci95": [
+       3370.316448025521,
+       3567.0569491396177
+      ],
+      "U": 3567.0569491396177,
+      "Lo": 3370.316448025521,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3493.9428129224907,
+      "person_rate_min": 3232.773453502663,
+      "person_rate_max": 3600.8243645523244,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.8929908238504776
+     },
+     "OP-fix-0.50": {
+      "events": 183,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 131.95628497389868,
+      "boot_ci95": [
+       4.302998029663545,
+       380.131248051384
+      ],
+      "garwood_ci95": [
+       113.52969055580543,
+       152.5215376835935
+      ],
+      "U": 380.131248051384,
+      "Lo": 4.302998029663545,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 1821.2997090203685,
+      "n_people_above_0.95": 6,
+      "n_people": 16,
+      "fired_window_fraction": 0.006872723175723889
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       2.6599498824121217
+      ],
+      "U": 2.6599498824121217,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "INCONCLUSIVE",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     },
+     "OP-par": {
+      "events": 0,
+      "hours": 1.3868229166666666,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       2.6599498824121217
+      ],
+      "U": 2.6599498824121217,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "INCONCLUSIVE",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     }
+    }
+   },
+   "S2": {
+    "strict": {
+     "OP-5": {
+      "events": 12217,
+      "hours": 7.069357638888889,
+      "rate_per_h": 1728.162673903167,
+      "boot_ci95": [
+       1381.789535020955,
+       2081.8913545240657
+      ],
+      "garwood_ci95": [
+       1697.6525224770776,
+       1759.0834935862306
+      ],
+      "U": 2081.8913545240657,
+      "Lo": 1381.789535020955,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1741.9990514865165,
+      "person_rate_min": 408.0925765567189,
+      "person_rate_max": 2710.882490480326,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.09763626763589926,
+      "event_positions": {
+       "near_marker_in_trial": 4223,
+       "elsewhere_in_trial": 3360,
+       "between_trials": 4634
+      },
+      "without_a4": {
+       "events": 11236,
+       "hours": 6.633107638888889,
+       "rate_per_h": 1693.9269813933158,
+       "boot_ci95": [
+        1308.6538575793668,
+        2068.1858652941755
+       ],
+       "garwood_ci95": [
+        1662.7489236128595,
+        1725.5427734751947
+       ],
+       "U": 2068.1858652941755,
+       "Lo": 1308.6538575793668,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1731.7502872462658,
+       "person_rate_min": 408.0925765567189,
+       "person_rate_max": 2710.882490480326,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.09548325293731204
+      }
+     },
+     "OP-1": {
+      "events": 7292,
+      "hours": 7.069357638888889,
+      "rate_per_h": 1031.4940016454034,
+      "boot_ci95": [
+       685.3371566055883,
+       1392.8826043215754
+      ],
+      "garwood_ci95": [
+       1007.9531845429403,
+       1055.4458551118014
+      ],
+      "U": 1392.8826043215754,
+      "Lo": 685.3371566055883,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 986.9407429829014,
+      "person_rate_min": 231.25246004880736,
+      "person_rate_max": 2512.7129400761573,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.04590184064146171,
+      "event_positions": {
+       "near_marker_in_trial": 2529,
+       "elsewhere_in_trial": 2031,
+       "between_trials": 2732
+      },
+      "without_a4": {
+       "events": 6863,
+       "hours": 6.633107638888889,
+       "rate_per_h": 1034.6583190906306,
+       "boot_ci95": [
+        649.6215088897474,
+        1447.1237633771343
+       ],
+       "garwood_ci95": [
+        1010.3227394059446,
+        1059.4320214879008
+       ],
+       "U": 1447.1237633771343,
+       "Lo": 649.6215088897474,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 990.5003971405878,
+       "person_rate_min": 231.25246004880736,
+       "person_rate_max": 2512.7129400761573,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.04699961001604431
+      }
+     },
+     "OP-tau": {
+      "events": 19991,
+      "hours": 7.069357638888889,
+      "rate_per_h": 2827.83825931065,
+      "boot_ci95": [
+       2259.4352193694594,
+       3314.4269100004267
+      ],
+      "garwood_ci95": [
+       2788.772471365254,
+       2867.3144424062443
+      ],
+      "U": 3314.4269100004267,
+      "Lo": 2259.4352193694594,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3410.2711984902517,
+      "person_rate_min": 43.07643863654255,
+      "person_rate_max": 3570.1559211374083,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.6118125222559216,
+      "event_positions": {
+       "near_marker_in_trial": 6702,
+       "elsewhere_in_trial": 5097,
+       "between_trials": 8192
+      },
+      "without_a4": {
+       "events": 18502,
+       "hours": 6.633107638888889,
+       "rate_per_h": 2789.341136502236,
+       "boot_ci95": [
+        2195.433320084204,
+        3313.7984738816576
+       ],
+       "garwood_ci95": [
+        2749.2920473139757,
+        2829.8276530918683
+       ],
+       "U": 3313.7984738816576,
+       "Lo": 2195.433320084204,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 3407.3618812211907,
+       "person_rate_min": 43.07643863654255,
+       "person_rate_max": 3570.1559211374083,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.5964503608005925
+      }
+     },
+     "OP-taudelta": {
+      "events": 18835,
+      "hours": 7.069357638888889,
+      "rate_per_h": 2664.3156227360355,
+      "boot_ci95": [
+       2049.0658276511335,
+       3194.7335453392993
+      ],
+      "garwood_ci95": [
+       2626.4001046544627,
+       2702.6415655472
+      ],
+      "U": 3194.7335453392993,
+      "Lo": 2049.0658276511335,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3328.7717339779892,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3533.044113225377,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.5016859244342391,
+      "event_positions": {
+       "near_marker_in_trial": 6320,
+       "elsewhere_in_trial": 4819,
+       "between_trials": 7696
+      },
+      "without_a4": {
+       "events": 17372,
+       "hours": 6.633107638888889,
+       "rate_per_h": 2618.983581413731,
+       "boot_ci95": [
+        1988.3252836748916,
+        3201.069048821163
+       ],
+       "garwood_ci95": [
+        2580.1811882821326,
+        2658.2234366427315
+       ],
+       "U": 3201.069048821163,
+       "Lo": 1988.3252836748916,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 3315.5967781303393,
+       "person_rate_min": 0.0,
+       "person_rate_max": 3533.044113225377,
+       "n_people_above_0.95": 14,
+       "n_people": 15,
+       "fired_window_fraction": 0.48532063747981374
+      }
+     },
+     "OP-5s": {
+      "events": 10587,
+      "hours": 7.069357638888889,
+      "rate_per_h": 1497.590098110242,
+      "boot_ci95": [
+       1194.5731406451855,
+       1803.7268864204354
+      ],
+      "garwood_ci95": [
+       1469.19741269978,
+       1526.3935446233297
+      ],
+      "U": 1803.7268864204354,
+      "Lo": 1194.5731406451855,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1551.5657117718663,
+      "person_rate_min": 250.17256757280802,
+      "person_rate_max": 2812.810435655155,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.06993209641572219,
+      "event_positions": {
+       "near_marker_in_trial": 3709,
+       "elsewhere_in_trial": 2954,
+       "between_trials": 3924
+      },
+      "without_a4": {
+       "events": 9644,
+       "hours": 6.633107638888889,
+       "rate_per_h": 1453.9188152863242,
+       "boot_ci95": [
+        1120.1535086299928,
+        1788.5494122195053
+       ],
+       "garwood_ci95": [
+        1425.0443930654085,
+        1483.2310821503545
+       ],
+       "U": 1788.5494122195053,
+       "Lo": 1120.1535086299928,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1537.9543469178473,
+       "person_rate_min": 250.17256757280802,
+       "person_rate_max": 2812.810435655155,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.06686261833657448
+      }
+     },
+     "OP-1s": {
+      "events": 3986,
+      "hours": 7.069357638888889,
+      "rate_per_h": 563.8418939328823,
+      "boot_ci95": [
+       385.03973674424833,
+       791.5031163583881
+      ],
+      "garwood_ci95": [
+       546.4722777834014,
+       581.62311652418
+      ],
+      "U": 791.5031163583881,
+      "Lo": 385.03973674424833,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 528.2983484228871,
+      "person_rate_min": 20.103152751386357,
+      "person_rate_max": 1965.114139978259,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.016584191849114062,
+      "event_positions": {
+       "near_marker_in_trial": 1441,
+       "elsewhere_in_trial": 1121,
+       "between_trials": 1424
+      },
+      "without_a4": {
+       "events": 3566,
+       "hours": 6.633107638888889,
+       "rate_per_h": 537.6062313677967,
+       "boot_ci95": [
+        349.19925125646347,
+        791.9045704615619
+       ],
+       "garwood_ci95": [
+        520.1044521846236,
+        555.5468211073478
+       ],
+       "U": 791.9045704615619,
+       "Lo": 349.19925125646347,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 518.4220605132133,
+       "person_rate_min": 20.103152751386357,
+       "person_rate_max": 1965.114139978259,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.01584538837429037
+      }
+     },
+     "OP-fix-0.25": {
+      "events": 24701,
+      "hours": 7.069357638888889,
+      "rate_per_h": 3494.093984454623,
+      "boot_ci95": [
+       3456.2891213309895,
+       3527.6150422364144
+      ],
+      "garwood_ci95": [
+       3450.6543219056043,
+       3537.943943925039
+      ],
+      "U": 3537.943943925039,
+      "Lo": 3450.6543219056043,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3525.244681833149,
+      "person_rate_min": 3279.364958790687,
+      "person_rate_max": 3572.630041664877,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.9168334581711465,
+      "event_positions": {
+       "near_marker_in_trial": 8332,
+       "elsewhere_in_trial": 6244,
+       "between_trials": 10125
+      },
+      "without_a4": {
+       "events": 23200,
+       "hours": 6.633107638888889,
+       "rate_per_h": 3497.6064407551553,
+       "boot_ci95": [
+        3456.235892991491,
+        3532.5464412116307
+       ],
+       "garwood_ci95": [
+        3452.7429231915758,
+        3542.907269760031
+       ],
+       "U": 3542.907269760031,
+       "Lo": 3452.7429231915758,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 3526.986466048784,
+       "person_rate_min": 3279.364958790687,
+       "person_rate_max": 3572.630041664877,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.9177238547165811
+      }
+     },
+     "OP-fix-0.50": {
+      "events": 1504,
+      "hours": 7.069357638888889,
+      "rate_per_h": 212.74917422856373,
+      "boot_ci95": [
+       10.92523398756976,
+       576.5997035573617
+      ],
+      "garwood_ci95": [
+       202.13170570040484,
+       223.77961973571288
+      ],
+      "U": 576.5997035573617,
+      "Lo": 10.92523398756976,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2404.9702718952503,
+      "n_people_above_0.95": 7,
+      "n_people": 16,
+      "fired_window_fraction": 0.014916686108621176,
+      "event_positions": {
+       "near_marker_in_trial": 462,
+       "elsewhere_in_trial": 389,
+       "between_trials": 653
+      },
+      "without_a4": {
+       "events": 1454,
+       "hours": 6.633107638888889,
+       "rate_per_h": 219.20343814043085,
+       "boot_ci95": [
+        4.687933060866408,
+        594.6564616460706
+       ],
+       "garwood_ci95": [
+        208.07977404717275,
+        230.76730457509575
+       ],
+       "U": 594.6564616460706,
+       "Lo": 4.687933060866408,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 0.0,
+       "person_rate_min": 0.0,
+       "person_rate_max": 2404.9702718952503,
+       "n_people_above_0.95": 6,
+       "n_people": 15,
+       "fired_window_fraction": 0.015735460010940488
+      }
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 7.069357638888889,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       0.5218125383586799
+      ],
+      "U": 0.5218125383586799,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "PASS",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0,
+      "event_positions": {
+       "near_marker_in_trial": 0,
+       "elsewhere_in_trial": 0,
+       "between_trials": 0
+      },
+      "without_a4": {
+       "events": 0,
+       "hours": 6.633107638888889,
+       "rate_per_h": 0.0,
+       "boot_ci95": [
+        0.0,
+        0.0
+       ],
+       "garwood_ci95": [
+        0.0,
+        0.5561314024947527
+       ],
+       "U": 0.5561314024947527,
+       "Lo": 0.0,
+       "verdict_vs_0.95": "PASS",
+       "person_rate_median": 0.0,
+       "person_rate_min": 0.0,
+       "person_rate_max": 0.0,
+       "n_people_above_0.95": 0,
+       "n_people": 15,
+       "fired_window_fraction": 0.0
+      }
+     },
+     "OP-par": {
+      "events": 212,
+      "hours": 7.069357638888889,
+      "rate_per_h": 29.988580409877333,
+      "boot_ci95": [
+       6.662974167653516,
+       66.98693201764611
+      ],
+      "garwood_ci95": [
+       26.08739484243998,
+       34.30860428547513
+      ],
+      "U": 66.98693201764611,
+      "Lo": 6.662974167653516,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 8.212587046626039,
+      "person_rate_min": 0.0,
+      "person_rate_max": 267.3133205117485,
+      "n_people_above_0.95": 12,
+      "n_people": 16,
+      "fired_window_fraction": 0.0006385147165363032,
+      "event_positions": {
+       "near_marker_in_trial": 89,
+       "elsewhere_in_trial": 60,
+       "between_trials": 63
+      },
+      "without_a4": {
+       "events": 211,
+       "hours": 6.633107638888889,
+       "rate_per_h": 31.810127543074906,
+       "boot_ci95": [
+        6.949739625207372,
+        71.04371269227495
+       ],
+       "garwood_ci95": [
+        27.662529441804747,
+        36.40413385151141
+       ],
+       "U": 71.04371269227495,
+       "Lo": 6.949739625207372,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 9.619881087581001,
+       "person_rate_min": 0.0,
+       "person_rate_max": 267.3133205117485,
+       "n_people_above_0.95": 11,
+       "n_people": 15,
+       "fired_window_fraction": 0.0006778915739909492
+      }
+     }
+    },
+    "loose": {
+     "OP-5": {
+      "events": 13076,
+      "hours": 7.509513888888889,
+      "rate_per_h": 1741.2578488398976,
+      "boot_ci95": [
+       1396.3936424642748,
+       2091.1414140624515
+      ],
+      "garwood_ci95": [
+       1711.5390284761618,
+       1771.363227561154
+      ],
+      "U": 2091.1414140624515,
+      "Lo": 1396.3936424642748,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1750.804614726107,
+      "person_rate_min": 401.9810895992796,
+      "person_rate_max": 2703.1399549229677,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.09888382329822355
+     },
+     "OP-1": {
+      "events": 7840,
+      "hours": 7.509513888888889,
+      "rate_per_h": 1044.0089885977973,
+      "boot_ci95": [
+       694.7300158198464,
+       1404.3265332563174
+      ],
+      "garwood_ci95": [
+       1021.0256736610802,
+       1067.3791935637225
+      ],
+      "U": 1404.3265332563174,
+      "Lo": 694.7300158198464,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 988.382945111422,
+      "person_rate_min": 222.6024313372355,
+      "person_rate_max": 2500.404458303745,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.04651275696570092
+     },
+     "OP-tau": {
+      "events": 21271,
+      "hours": 7.509513888888889,
+      "rate_per_h": 2832.5402036305795,
+      "boot_ci95": [
+       2266.8023071728635,
+       3307.3105327551175
+      ],
+      "garwood_ci95": [
+       2794.6011028660578,
+       2870.865616847656
+      ],
+      "U": 3307.3105327551175,
+      "Lo": 2266.8023071728635,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3390.88712563134,
+      "person_rate_min": 41.06258442143179,
+      "person_rate_max": 3544.313755152982,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.6162136918908422
+     },
+     "OP-taudelta": {
+      "events": 20084,
+      "hours": 7.509513888888889,
+      "rate_per_h": 2674.47404681099,
+      "boot_ci95": [
+       2058.387532844372,
+       3197.047673771987
+      ],
+      "garwood_ci95": [
+       2637.612290414686,
+       2711.7221416705966
+      ],
+      "U": 3197.047673771987,
+      "Lo": 2058.387532844372,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3324.4764397150784,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3524.7078400968194,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.5062097154535451
+     },
+     "OP-5s": {
+      "events": 11332,
+      "hours": 7.509513888888889,
+      "rate_per_h": 1509.019114641612,
+      "boot_ci95": [
+       1204.1063731465472,
+       1813.9816166577793
+      ],
+      "garwood_ci95": [
+       1481.3617900404333,
+       1537.0630820591218
+      ],
+      "U": 1813.9816166577793,
+      "Lo": 1204.1063731465472,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1554.9533284523386,
+      "person_rate_min": 252.7653779223727,
+      "person_rate_max": 2804.6256847230675,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.07074590565671324
+     },
+     "OP-1s": {
+      "events": 4255,
+      "hours": 7.509513888888889,
+      "rate_per_h": 566.6145722555647,
+      "boot_ci95": [
+       389.2917323006966,
+       795.6071780607904
+      ],
+      "garwood_ci95": [
+       549.7160902554051,
+       583.9004690398689
+      ],
+      "U": 795.6071780607904,
+      "Lo": 389.2917323006966,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 525.8224938881825,
+      "person_rate_min": 19.611106907770296,
+      "person_rate_max": 1941.3268411442482,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.01665017524066693
+     },
+     "OP-fix-0.25": {
+      "events": 26182,
+      "hours": 7.509513888888889,
+      "rate_per_h": 3486.5106300341236,
+      "boot_ci95": [
+       3449.7645937005236,
+       3519.0596171814605
+      ],
+      "garwood_ci95": [
+       3444.405284670418,
+       3529.002199741193
+      ],
+      "U": 3529.002199741193,
+      "Lo": 3444.405284670418,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3520.9722299523564,
+      "person_rate_min": 3277.9624783458034,
+      "person_rate_max": 3546.4921901592224,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.9176438221885201
+     },
+     "OP-fix-0.50": {
+      "events": 1613,
+      "hours": 7.509513888888889,
+      "rate_per_h": 214.79419625105191,
+      "boot_ci95": [
+       10.820166740516257,
+       581.1259067671546
+      ],
+      "garwood_ci95": [
+       204.43866345809138,
+       225.5383853087117
+      ],
+      "U": 581.1259067671546,
+      "Lo": 10.820166740516257,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2391.923183796968,
+      "n_people_above_0.95": 7,
+      "n_people": 16,
+      "fired_window_fraction": 0.014999491385927112
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 7.509513888888889,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       0.49122746274855666
+      ],
+      "U": 0.49122746274855666,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "PASS",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     },
+     "OP-par": {
+      "events": 221,
+      "hours": 7.509513888888889,
+      "rate_per_h": 29.42933501021852,
+      "boot_ci95": [
+       7.041507116353208,
+       64.60884466453064
+      ],
+      "garwood_ci95": [
+       25.67695389033551,
+       33.575824505514646
+      ],
+      "U": 64.60884466453064,
+      "Lo": 7.041507116353208,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 8.631848281135255,
+      "person_rate_min": 0.0,
+      "person_rate_max": 247.5958612294583,
+      "n_people_above_0.95": 12,
+      "n_people": 16,
+      "fired_window_fraction": 0.0006288319446627889
+     }
+    },
+    "nofb": {
+     "OP-5": {
+      "events": 12496,
+      "hours": 7.236614583333333,
+      "rate_per_h": 1726.774288737108,
+      "boot_ci95": [
+       1380.3777030902634,
+       2080.1459368145656
+      ],
+      "garwood_ci95": [
+       1696.629407710264,
+       1757.3203326920152
+      ],
+      "U": 2080.1459368145656,
+      "Lo": 1380.3777030902634,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1742.8784994992866,
+      "person_rate_min": 402.78197762322344,
+      "person_rate_max": 2701.501347363018,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.09823932595860653
+     },
+     "OP-1": {
+      "events": 7481,
+      "hours": 7.236614583333333,
+      "rate_per_h": 1033.7706829419258,
+      "boot_ci95": [
+       688.0995896635418,
+       1395.0892481628762
+      ],
+      "garwood_ci95": [
+       1010.4761453383987,
+       1057.4667366982962
+      ],
+      "U": 1395.0892481628762,
+      "Lo": 688.0995896635418,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 986.7612790755725,
+      "person_rate_min": 228.60598729966736,
+      "person_rate_max": 2501.9376363403053,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.04646029906748331
+     },
+     "OP-tau": {
+      "events": 20335,
+      "hours": 7.236614583333333,
+      "rate_per_h": 2810.0156179152605,
+      "boot_ci95": [
+       2237.704244265202,
+       3299.930636834737
+      ],
+      "garwood_ci95": [
+       2771.5246695794626,
+       2848.907467984586
+      ],
+      "U": 3299.930636834737,
+      "Lo": 2237.704244265202,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3393.919170832629,
+      "person_rate_min": 41.36679770184457,
+      "person_rate_max": 3531.5510656646543,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.6108140268551372
+     },
+     "OP-taudelta": {
+      "events": 19177,
+      "hours": 7.236614583333333,
+      "rate_per_h": 2649.996041542215,
+      "boot_ci95": [
+       2031.9849840369468,
+       3180.9135032980303
+      ],
+      "garwood_ci95": [
+       2612.62090324759,
+       2687.772109765572
+      ],
+      "U": 3180.9135032980303,
+      "Lo": 2031.9849840369468,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3308.712895106407,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3505.5316003449548,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.5016541555410012
+     },
+     "OP-5s": {
+      "events": 10825,
+      "hours": 7.236614583333333,
+      "rate_per_h": 1495.865210913828,
+      "boot_ci95": [
+       1195.4362917111216,
+       1796.723781454541
+      ],
+      "garwood_ci95": [
+       1467.8172554584285,
+       1524.314419207819
+      ],
+      "U": 1796.723781454541,
+      "Lo": 1195.4362917111216,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1542.929148954977,
+      "person_rate_min": 256.3044228777475,
+      "person_rate_max": 2799.8533186652,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.0701702616660549
+     },
+     "OP-1s": {
+      "events": 4091,
+      "hours": 7.236614583333333,
+      "rate_per_h": 565.3195914871566,
+      "boot_ci95": [
+       388.1490030313947,
+       792.1135059808597
+      ],
+      "garwood_ci95": [
+       548.1276733050528,
+       582.9135752374999
+      ],
+      "U": 792.1135059808597,
+      "Lo": 388.1490030313947,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 530.870887204916,
+      "person_rate_min": 24.30472975564847,
+      "person_rate_max": 1962.0095342867621,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.016656710545571444
+     },
+     "OP-fix-0.25": {
+      "events": 25167,
+      "hours": 7.236614583333333,
+      "rate_per_h": 3477.7311559416453,
+      "boot_ci95": [
+       3439.1417130372884,
+       3510.460022884682
+      ],
+      "garwood_ci95": [
+       3434.8958476222538,
+       3520.967270155528
+      ],
+      "U": 3520.967270155528,
+      "Lo": 3434.8958476222538,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3517.178981170632,
+      "person_rate_min": 3252.3125528084934,
+      "person_rate_max": 3533.9164716028085,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.9164693435437553
+     },
+     "OP-fix-0.50": {
+      "events": 1556,
+      "hours": 7.236614583333333,
+      "rate_per_h": 215.01766911611236,
+      "boot_ci95": [
+       10.640879066433007,
+       585.0856548244619
+      ],
+      "garwood_ci95": [
+       204.46555313716024,
+       225.97315869777526
+      ],
+      "U": 585.0856548244619,
+      "Lo": 10.640879066433007,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 2394.7645322725525,
+      "n_people_above_0.95": 7,
+      "n_people": 16,
+      "fired_window_fraction": 0.015217271351081618
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 7.236614583333333,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       0.5097520963199842
+      ],
+      "U": 0.5097520963199842,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "PASS",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     },
+     "OP-par": {
+      "events": 222,
+      "hours": 7.236614583333333,
+      "rate_per_h": 30.67732811296719,
+      "boot_ci95": [
+       7.192520720445269,
+       68.09935652977344
+      ],
+      "garwood_ci95": [
+       26.774338842322113,
+       34.989267832229494
+      ],
+      "U": 68.09935652977344,
+      "Lo": 7.192520720445269,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 8.893312347818666,
+      "person_rate_min": 0.0,
+      "person_rate_max": 269.8936560322699,
+      "n_people_above_0.95": 13,
+      "n_people": 16,
+      "fired_window_fraction": 0.0006669401601136197
+     }
+    }
+   },
+   "S3": {
+    "strict": {
+     "OP-5": {
+      "events": 11811,
+      "hours": 6.944548611111111,
+      "rate_per_h": 1700.7584886226707,
+      "boot_ci95": [
+       1420.7635143494958,
+       1974.7481220536542
+      ],
+      "garwood_ci95": [
+       1670.2227287369185,
+       1731.7123190917332
+      ],
+      "U": 1974.7481220536542,
+      "Lo": 1420.7635143494958,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1718.5766936376388,
+      "person_rate_min": 600.1953760989906,
+      "person_rate_max": 2764.761865353581,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.08896616550751739,
+      "event_positions": {
+       "near_marker_in_trial": 3989,
+       "elsewhere_in_trial": 3528,
+       "between_trials": 4294
+      },
+      "without_a4": {
+       "events": 10898,
+       "hours": 6.505590277777777,
+       "rate_per_h": 1675.1746628167016,
+       "boot_ci95": [
+        1356.5825467546213,
+        1999.2082409488833
+       ],
+       "garwood_ci95": [
+        1643.8694820514002,
+        1706.9261798106356
+       ],
+       "U": 1999.2082409488833,
+       "Lo": 1356.5825467546213,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1658.0782918149466,
+       "person_rate_min": 600.1953760989906,
+       "person_rate_max": 2764.761865353581,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.08705920655846201
+      }
+     },
+     "OP-1": {
+      "events": 6940,
+      "hours": 6.944548611111111,
+      "rate_per_h": 999.3450098248526,
+      "boot_ci95": [
+       705.1230948193327,
+       1297.6964465584729
+      ],
+      "garwood_ci95": [
+       975.9700059486706,
+       1023.1384785563013
+      ],
+      "U": 1297.6964465584729,
+      "Lo": 705.1230948193327,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 927.0853467597417,
+      "person_rate_min": 251.87921740113848,
+      "person_rate_max": 2118.9496096522357,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.03828692569611456,
+      "event_positions": {
+       "near_marker_in_trial": 2310,
+       "elsewhere_in_trial": 2102,
+       "between_trials": 2528
+      },
+      "without_a4": {
+       "events": 6532,
+       "hours": 6.505590277777777,
+       "rate_per_h": 1004.0595428077348,
+       "boot_ci95": [
+        684.4497799710753,
+        1353.4154383682685
+       ],
+       "garwood_ci95": [
+        979.8562715333528,
+        1028.7095698682588
+       ],
+       "U": 1353.4154383682685,
+       "Lo": 684.4497799710753,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 924.6975088967971,
+       "person_rate_min": 251.87921740113848,
+       "person_rate_max": 2118.9496096522357,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.039044945319463495
+      }
+     },
+     "OP-tau": {
+      "events": 19952,
+      "hours": 6.944548611111111,
+      "rate_per_h": 2873.0449043264352,
+      "boot_ci95": [
+       2322.183119951069,
+       3314.9533485591887
+      ],
+      "garwood_ci95": [
+       2833.315960566126,
+       2913.1916199261773
+      ],
+      "U": 3314.9533485591887,
+      "Lo": 2322.183119951069,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3398.011351244084,
+      "person_rate_min": 46.890263757733635,
+      "person_rate_max": 3577.5065171514875,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.6002909956350655,
+      "event_positions": {
+       "near_marker_in_trial": 6658,
+       "elsewhere_in_trial": 5383,
+       "between_trials": 7911
+      },
+      "without_a4": {
+       "events": 18442,
+       "hours": 6.505590277777777,
+       "rate_per_h": 2834.7927263411275,
+       "boot_ci95": [
+        2286.4220724666807,
+        3324.734195674439
+       ],
+       "garwood_ci95": [
+        2794.025127991879,
+        2876.006327989029
+       ],
+       "U": 3324.734195674439,
+       "Lo": 2286.4220724666807,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 3356.06067116401,
+       "person_rate_min": 46.890263757733635,
+       "person_rate_max": 3577.5065171514875,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.5823543853843649
+      }
+     },
+     "OP-taudelta": {
+      "events": 18836,
+      "hours": 6.944548611111111,
+      "rate_per_h": 2712.3433148502772,
+      "boot_ci95": [
+       2118.539327260535,
+       3209.982162186726
+      ],
+      "garwood_ci95": [
+       2673.7453421179216,
+       2751.3590885327944
+      ],
+      "U": 3209.982162186726,
+      "Lo": 2118.539327260535,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3293.965222194686,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3565.589440145653,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.4957875631865522,
+      "event_positions": {
+       "near_marker_in_trial": 6279,
+       "elsewhere_in_trial": 5138,
+       "between_trials": 7419
+      },
+      "without_a4": {
+       "events": 17353,
+       "hours": 6.505590277777777,
+       "rate_per_h": 2667.3982312220796,
+       "boot_ci95": [
+        2066.400208486952,
+        3205.486101178848
+       ],
+       "garwood_ci95": [
+        2627.8569857740126,
+        2707.3855141727763
+       ],
+       "U": 3205.486101178848,
+       "Lo": 2066.400208486952,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 3281.3691931540343,
+       "person_rate_min": 0.0,
+       "person_rate_max": 3565.589440145653,
+       "n_people_above_0.95": 14,
+       "n_people": 15,
+       "fired_window_fraction": 0.47831192190477206
+      }
+     },
+     "OP-5s": {
+      "events": 10294,
+      "hours": 6.944548611111111,
+      "rate_per_h": 1482.3137652935206,
+      "boot_ci95": [
+       1194.318969726629,
+       1754.4266781132121
+      ],
+      "garwood_ci95": [
+       1453.8154647305994,
+       1511.2302285799326
+      ],
+      "U": 1754.4266781132121,
+      "Lo": 1194.318969726629,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1439.9131497036688,
+      "person_rate_min": 432.82977729325654,
+      "person_rate_max": 2579.5802205620776,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.06633900491492628,
+      "event_positions": {
+       "near_marker_in_trial": 3472,
+       "elsewhere_in_trial": 3131,
+       "between_trials": 3691
+      },
+      "without_a4": {
+       "events": 9428,
+       "hours": 6.505590277777777,
+       "rate_per_h": 1449.215151498978,
+       "boot_ci95": [
+        1147.6792419810863,
+        1770.6628491462145
+       ],
+       "garwood_ci95": [
+        1420.107962120636,
+        1478.768785221134
+       ],
+       "U": 1770.6628491462145,
+       "Lo": 1147.6792419810863,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 1433.1058921099257,
+       "person_rate_min": 432.82977729325654,
+       "person_rate_max": 2579.5802205620776,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.06376193551486169
+      }
+     },
+     "OP-1s": {
+      "events": 3828,
+      "hours": 6.944548611111111,
+      "rate_per_h": 551.2237316440253,
+      "boot_ci95": [
+       389.2088521564228,
+       729.6163021028706
+      ],
+      "garwood_ci95": [
+       533.8986761051664,
+       568.967836562924
+      ],
+      "U": 729.6163021028706,
+      "Lo": 389.2088521564228,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 537.3894213881138,
+      "person_rate_min": 61.026894865525676,
+      "person_rate_max": 1466.2397723230167,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.015499767503487447,
+      "event_positions": {
+       "near_marker_in_trial": 1345,
+       "elsewhere_in_trial": 1148,
+       "between_trials": 1335
+      },
+      "without_a4": {
+       "events": 3439,
+       "hours": 6.505590277777777,
+       "rate_per_h": 528.6222853208512,
+       "boot_ci95": [
+        351.7815119826032,
+        724.259499478623
+       ],
+       "garwood_ci95": [
+        511.10072716129645,
+        546.5913011819289
+       ],
+       "U": 724.259499478623,
+       "Lo": 351.7815119826032,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 529.814905567912,
+       "person_rate_min": 61.026894865525676,
+       "person_rate_max": 1466.2397723230167,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.014853678193434066
+      }
+     },
+     "OP-fix-0.25": {
+      "events": 24373,
+      "hours": 6.944548611111111,
+      "rate_per_h": 3509.6593551096735,
+      "boot_ci95": [
+       3470.022365581846,
+       3540.8633914335796
+      ],
+      "garwood_ci95": [
+       3465.7344738254087,
+       3554.001913276748
+      ],
+      "U": 3554.001913276748,
+      "Lo": 3465.7344738254087,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3531.099673471859,
+      "person_rate_min": 3283.1153164700117,
+      "person_rate_max": 3591.8070095584885,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.9161787573186402,
+      "event_positions": {
+       "near_marker_in_trial": 8173,
+       "elsewhere_in_trial": 6522,
+       "between_trials": 9678
+      },
+      "without_a4": {
+       "events": 22850,
+       "hours": 6.505590277777777,
+       "rate_per_h": 3512.3638323877435,
+       "boot_ci95": [
+        3470.414429472976,
+        3545.5355280126355
+       ],
+       "garwood_ci95": [
+        3466.968395810849,
+        3558.205159765423
+       ],
+       "U": 3558.205159765423,
+       "Lo": 3466.968395810849,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 3538.3960255500356,
+       "person_rate_min": 3283.1153164700117,
+       "person_rate_max": 3591.8070095584885,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.9149849755285252
+      }
+     },
+     "OP-fix-0.50": {
+      "events": 875,
+      "hours": 6.944548611111111,
+      "rate_per_h": 125.99811002834957,
+      "boot_ci95": [
+       10.396924243270915,
+       332.9473928482891
+      ],
+      "garwood_ci95": [
+       117.78683056367824,
+       134.6309105605721
+      ],
+      "U": 332.9473928482891,
+      "Lo": 10.396924243270915,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3.891366031617349,
+      "person_rate_min": 0.0,
+      "person_rate_max": 1401.2180954057385,
+      "n_people_above_0.95": 8,
+      "n_people": 16,
+      "fired_window_fraction": 0.005087423688644671,
+      "event_positions": {
+       "near_marker_in_trial": 254,
+       "elsewhere_in_trial": 221,
+       "between_trials": 400
+      },
+      "without_a4": {
+       "events": 828,
+       "hours": 6.505590277777777,
+       "rate_per_h": 127.27515331365653,
+       "boot_ci95": [
+        6.361931033765938,
+        339.1897293871419
+       ],
+       "garwood_ci95": [
+        118.7524989960533,
+        136.24791151832204
+       ],
+       "U": 339.1897293871419,
+       "Lo": 6.361931033765938,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 0.0,
+       "person_rate_min": 0.0,
+       "person_rate_max": 1401.2180954057385,
+       "n_people_above_0.95": 7,
+       "n_people": 15,
+       "fired_window_fraction": 0.005249224758621058
+      }
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 6.944548611111111,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       0.5311906735323036
+      ],
+      "U": 0.5311906735323036,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "PASS",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0,
+      "event_positions": {
+       "near_marker_in_trial": 0,
+       "elsewhere_in_trial": 0,
+       "between_trials": 0
+      },
+      "without_a4": {
+       "events": 0,
+       "hours": 6.505590277777777,
+       "rate_per_h": 0.0,
+       "boot_ci95": [
+        0.0,
+        0.0
+       ],
+       "garwood_ci95": [
+        0.0,
+        0.5670322440554937
+       ],
+       "U": 0.5670322440554937,
+       "Lo": 0.0,
+       "verdict_vs_0.95": "PASS",
+       "person_rate_median": 0.0,
+       "person_rate_min": 0.0,
+       "person_rate_max": 0.0,
+       "n_people_above_0.95": 0,
+       "n_people": 15,
+       "fired_window_fraction": 0.0
+      }
+     },
+     "OP-par": {
+      "events": 185,
+      "hours": 6.944548611111111,
+      "rate_per_h": 26.63960040599391,
+      "boot_ci95": [
+       10.075182341799593,
+       50.11852507942345
+      ],
+      "garwood_ci95": [
+       22.939002932468828,
+       30.767231647095716
+      ],
+      "U": 50.11852507942345,
+      "Lo": 10.075182341799593,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 9.269073279686264,
+      "person_rate_min": 2.02781200492871,
+      "person_rate_max": 157.09711846318038,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.0009599856002159968,
+      "event_positions": {
+       "near_marker_in_trial": 73,
+       "elsewhere_in_trial": 36,
+       "between_trials": 76
+      },
+      "without_a4": {
+       "events": 184,
+       "hours": 6.505590277777777,
+       "rate_per_h": 28.283367403034784,
+       "boot_ci95": [
+        9.846912130235797,
+        53.06666813802964
+       ],
+       "garwood_ci95": [
+        24.344170739132963,
+        32.678440880891564
+       ],
+       "U": 53.06666813802964,
+       "Lo": 9.846912130235797,
+       "verdict_vs_0.95": "FAIL",
+       "person_rate_median": 11.387900355871885,
+       "person_rate_min": 2.02781200492871,
+       "person_rate_max": 157.09711846318038,
+       "n_people_above_0.95": 15,
+       "n_people": 15,
+       "fired_window_fraction": 0.0010220910434935765
+      }
+     }
+    },
+    "loose": {
+     "OP-5": {
+      "events": 12607,
+      "hours": 7.356979166666667,
+      "rate_per_h": 1713.610941991023,
+      "boot_ci95": [
+       1434.2922319688482,
+       1985.3767872174226
+      ],
+      "garwood_ci95": [
+       1683.8272723984933,
+       1743.7892060017803
+      ],
+      "U": 1985.3767872174226,
+      "Lo": 1434.2922319688482,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1728.995579157105,
+      "person_rate_min": 591.3524185587364,
+      "person_rate_max": 2748.0386709634404,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.08990423870002501
+     },
+     "OP-1": {
+      "events": 7426,
+      "hours": 7.356979166666667,
+      "rate_per_h": 1009.3816812267263,
+      "boot_ci95": [
+       716.1702962662339,
+       1307.535609216787
+      ],
+      "garwood_ci95": [
+       986.5531169668437,
+       1032.6051982687804
+      ],
+      "U": 1307.535609216787,
+      "Lo": 716.1702962662339,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 939.3815276100522,
+      "person_rate_min": 256.28476084538374,
+      "person_rate_max": 2125.266172259344,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.03871512783118826
+     },
+     "OP-tau": {
+      "events": 21132,
+      "hours": 7.356979166666667,
+      "rate_per_h": 2872.3745876222974,
+      "boot_ci95": [
+       2327.537722576599,
+       3305.205634632724
+      ],
+      "garwood_ci95": [
+       2833.7760432919818,
+       2911.3674569441782
+      ],
+      "U": 3305.205634632724,
+      "Lo": 2327.537722576599,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3375.936867136608,
+      "person_rate_min": 45.48864758144126,
+      "person_rate_max": 3550.261140126681,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.6041032466337236
+     },
+     "OP-taudelta": {
+      "events": 19981,
+      "hours": 7.356979166666667,
+      "rate_per_h": 2715.9245047927843,
+      "boot_ci95": [
+       2124.2861376059905,
+       3202.5329218461497
+      ],
+      "garwood_ci95": [
+       2678.395418408858,
+       2753.847942139932
+      ],
+      "U": 3202.5329218461497,
+      "Lo": 2124.2861376059905,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3281.4660139639022,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3541.726858539838,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.4998277334919129
+     },
+     "OP-5s": {
+      "events": 10967,
+      "hours": 7.356979166666667,
+      "rate_per_h": 1490.6933608959746,
+      "boot_ci95": [
+       1200.8780588029965,
+       1763.631820215265
+      ],
+      "garwood_ci95": [
+       1462.9230780419416,
+       1518.8583235589797
+      ],
+      "U": 1763.631820215265,
+      "Lo": 1200.8780588029965,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1461.0553942739034,
+      "person_rate_min": 438.39600136317165,
+      "person_rate_max": 2572.7567017058886,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.06678748920384556
+     },
+     "OP-1s": {
+      "events": 4091,
+      "hours": 7.356979166666667,
+      "rate_per_h": 556.0706245486854,
+      "boot_ci95": [
+       390.80763886164914,
+       737.3883806468544
+      ],
+      "garwood_ci95": [
+       539.1599764397748,
+       573.3767601924473
+      ],
+      "U": 737.3883806468544,
+      "Lo": 390.80763886164914,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 535.2289176690167,
+      "person_rate_min": 64.35754189944134,
+      "person_rate_max": 1470.7452806168842,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.01557478018321605
+     },
+     "OP-fix-0.25": {
+      "events": 25746,
+      "hours": 7.356979166666667,
+      "rate_per_h": 3499.5341724836107,
+      "boot_ci95": [
+       3460.9223187418506,
+       3529.914880493895
+      ],
+      "garwood_ci95": [
+       3456.916275839353,
+       3542.5463081195107
+      ],
+      "U": 3542.5463081195107,
+      "Lo": 3456.916275839353,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3525.2015966602607,
+      "person_rate_min": 3273.831138541031,
+      "person_rate_max": 3574.9325820084528,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.9166772858349734
+     },
+     "OP-fix-0.50": {
+      "events": 938,
+      "hours": 7.356979166666667,
+      "rate_per_h": 127.49798235802172,
+      "boot_ci95": [
+       10.686770132955866,
+       334.2279365770892
+      ],
+      "garwood_ci95": [
+       119.46823242182026,
+       135.92547063843375
+      ],
+      "U": 334.2279365770892,
+      "Lo": 10.686770132955866,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 4.855228221014035,
+      "person_rate_min": 0.0,
+      "person_rate_max": 1400.9071189114575,
+      "n_people_above_0.95": 8,
+      "n_people": 16,
+      "fired_window_fraction": 0.005149116721178397
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 7.356979166666667,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       0.5014122468672573
+      ],
+      "U": 0.5014122468672573,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "PASS",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     },
+     "OP-par": {
+      "events": 198,
+      "hours": 7.356979166666667,
+      "rate_per_h": 26.913220156597333,
+      "boot_ci95": [
+       10.194966315468216,
+       50.142547824805575
+      ],
+      "garwood_ci95": [
+       23.294870764312673,
+       30.934344336390595
+      ],
+      "U": 50.142547824805575,
+      "Lo": 10.194966315468216,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 8.52540551740914,
+      "person_rate_min": 1.8931177282587262,
+      "person_rate_max": 152.94074855417742,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.0009533653324271643
+     }
+    },
+    "nofb": {
+     "OP-5": {
+      "events": 12146,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 1696.7513332993794,
+      "boot_ci95": [
+       1419.1046658376788,
+       1968.649977053271
+      ],
+      "garwood_ci95": [
+       1666.7086993745538,
+       1727.1995316665107
+      ],
+      "U": 1968.649977053271,
+      "Lo": 1419.1046658376788,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1708.8971906186216,
+      "person_rate_min": 589.7920604914933,
+      "person_rate_max": 2743.3996597966693,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.08945899210085297
+     },
+     "OP-1": {
+      "events": 7167,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 1001.203425469838,
+      "boot_ci95": [
+       707.3915470167994,
+       1299.0043939885466
+      ],
+      "garwood_ci95": [
+       978.1566469816318,
+       1024.6561421972924
+      ],
+      "U": 1299.0043939885466,
+      "Lo": 707.3915470167994,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 924.6766561027679,
+      "person_rate_min": 254.1679026994957,
+      "person_rate_max": 2112.0500316420353,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.03857170228194886
+     },
+     "OP-tau": {
+      "events": 20424,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 2853.157354792238,
+      "boot_ci95": [
+       2303.864878153853,
+       3296.841402502564
+      ],
+      "garwood_ci95": [
+       2814.160415851212,
+       2892.559574561614
+      ],
+      "U": 3296.841402502564,
+      "Lo": 2303.864878153853,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3364.1850513750196,
+      "person_rate_min": 45.36862003780718,
+      "person_rate_max": 3547.7352743383835,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.5989091076655922
+     },
+     "OP-taudelta": {
+      "events": 19275,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 2692.6462991392673,
+      "boot_ci95": [
+       2097.9619748437563,
+       3187.0378654230526
+      ],
+      "garwood_ci95": [
+       2654.7659551492748,
+       2730.931952039577
+      ],
+      "U": 3187.0378654230526,
+      "Lo": 2097.9619748437563,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3250.8895081305864,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3534.0638474623206,
+      "n_people_above_0.95": 15,
+      "n_people": 16,
+      "fired_window_fraction": 0.494963899661188
+     },
+     "OP-5s": {
+      "events": 10581,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 1478.1266143290577,
+      "boot_ci95": [
+       1193.7929317548535,
+       1750.4258744202054
+      ],
+      "garwood_ci95": [
+       1450.095028764146,
+       1506.5638527978247
+      ],
+      "U": 1750.4258744202054,
+      "Lo": 1193.7929317548535,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1436.3286874227047,
+      "person_rate_min": 433.280145885571,
+      "person_rate_max": 2572.4799496776222,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.06630238914637311
+     },
+     "OP-1s": {
+      "events": 3931,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 549.146179087754,
+      "boot_ci95": [
+       387.9027125715129,
+       724.6758566559241
+      ],
+      "garwood_ci95": [
+       532.1122637775568,
+       566.5865967994117
+      ],
+      "U": 724.6758566559241,
+      "Lo": 387.9027125715129,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 537.6352685117688,
+      "person_rate_min": 67.46574005387889,
+      "person_rate_max": 1465.1360276773078,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.015444202724563025
+     },
+     "OP-fix-0.25": {
+      "events": 24978,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 3489.334332549967,
+      "boot_ci95": [
+       3453.003007872121,
+       3519.882362598772
+      ],
+      "garwood_ci95": [
+       3446.194312141363,
+       3532.879542243283
+      ],
+      "U": 3532.879542243283,
+      "Lo": 3446.194312141363,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3509.6077999077725,
+      "person_rate_min": 3272.144764164936,
+      "person_rate_max": 3556.849558922426,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.9162258714648467
+     },
+     "OP-fix-0.50": {
+      "events": 889,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 124.1900160796269,
+      "boot_ci95": [
+       10.535032249886834,
+       329.8812055904753
+      ],
+      "garwood_ci95": [
+       116.15948372730193,
+       132.62944150936778
+      ],
+      "U": 329.8812055904753,
+      "Lo": 10.535032249886834,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3.629032258064516,
+      "person_rate_min": 0.0,
+      "person_rate_max": 1397.0631931727878,
+      "n_people_above_0.95": 8,
+      "n_people": 16,
+      "fired_window_fraction": 0.0049985084508989315
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       0.5153228332083407
+      ],
+      "U": 0.5153228332083407,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "PASS",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     },
+     "OP-par": {
+      "events": 191,
+      "hours": 7.1583854166666665,
+      "rate_per_h": 26.681994455802855,
+      "boot_ci95": [
+       10.292685021935563,
+       49.2093554604205
+      ],
+      "garwood_ci95": [
+       23.03200716336469,
+       30.74610335947242
+      ],
+      "U": 49.2093554604205,
+      "Lo": 10.292685021935563,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 10.234704094646919,
+      "person_rate_min": 1.9901185087931452,
+      "person_rate_max": 156.2509828589401,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.0009458604055558385
+     }
+    }
+   },
+   "CAL": {
+    "strict": {
+     "OP-5": {
+      "events": 2137,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 1590.818858560794,
+      "boot_ci95": [
+       1152.716277145812,
+       2015.3996687954589
+      ],
+      "garwood_ci95": [
+       1524.0790710383699,
+       1659.728948487973
+      ],
+      "U": 2015.3996687954589,
+      "Lo": 1152.716277145812,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1608.9719626168226,
+      "person_rate_min": 263.177570093458,
+      "person_rate_max": 2930.841121495327,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.14952956989247312
+     },
+     "OP-1": {
+      "events": 1429,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 1063.771712158809,
+      "boot_ci95": [
+       649.6977497318105,
+       1502.4121804751014
+      ],
+      "garwood_ci95": [
+       1009.325707492232,
+       1120.3915120861757
+      ],
+      "U": 1502.4121804751014,
+      "Lo": 649.6977497318105,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 771.5887850467291,
+      "person_rate_min": 143.5514018691589,
+      "person_rate_max": 2488.224299065421,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.0928970223325062
+     },
+     "OP-tau": {
+      "events": 3362,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 2502.72952853598,
+      "boot_ci95": [
+       1893.6155685460585,
+       3043.0995213301403
+      ],
+      "garwood_ci95": [
+       2418.838201973023,
+       2588.78797605771
+      ],
+      "U": 3043.0995213301403,
+      "Lo": 1893.6155685460585,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3134.2056074766356,
+      "person_rate_min": 11.21713729308666,
+      "person_rate_max": 3409.3457943925237,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.5666227253928867
+     },
+     "OP-taudelta": {
+      "events": 3213,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 2391.8114143920598,
+      "boot_ci95": [
+       1784.361141439206,
+       2946.759240679677
+      ],
+      "garwood_ci95": [
+       2309.816038383165,
+       2475.974198342582
+      ],
+      "U": 2946.759240679677,
+      "Lo": 1784.361141439206,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3032.523364485982,
+      "person_rate_min": 0.0,
+      "person_rate_max": 3374.208238459946,
+      "n_people_above_0.95": 14,
+      "n_people": 16,
+      "fired_window_fraction": 0.4962649917287014
+     },
+     "OP-5s": {
+      "events": 1887,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 1404.7146401985112,
+      "boot_ci95": [
+       1065.247439703773,
+       1745.0472993816682
+      ],
+      "garwood_ci95": [
+       1342.0429262367188,
+       1469.5576629003208
+      ],
+      "U": 1745.0472993816682,
+      "Lo": 1065.247439703773,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 1262.0560747663553,
+      "person_rate_min": 239.25233644859816,
+      "person_rate_max": 2512.1495327102807,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.10967224979321753
+     },
+     "OP-1s": {
+      "events": 865,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 643.9205955334988,
+      "boot_ci95": [
+       399.15943010477895,
+       906.7136721641647
+      ],
+      "garwood_ci95": [
+       601.7185976907713,
+       688.3018459229936
+      ],
+      "U": 906.7136721641647,
+      "Lo": 399.15943010477895,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 406.72897196261687,
+      "person_rate_min": 83.73831775700936,
+      "person_rate_max": 1914.0186915887853,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.04418682795698925
+     },
+     "OP-fix-0.25": {
+      "events": 4231,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 3149.6277915632754,
+      "boot_ci95": [
+       2878.786840581108,
+       3352.1764813157115
+      ],
+      "garwood_ci95": [
+       3055.4305411643154,
+       3245.9908030528886
+      ],
+      "U": 3352.1764813157115,
+      "Lo": 2878.786840581108,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 3409.3457943925237,
+      "person_rate_min": 1435.514018691589,
+      "person_rate_max": 3409.9772303870836,
+      "n_people_above_0.95": 16,
+      "n_people": 16,
+      "fired_window_fraction": 0.803776364764268
+     },
+     "OP-fix-0.50": {
+      "events": 284,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 211.41439205955336,
+      "boot_ci95": [
+       9.582332885459735,
+       524.8958859952226
+      ],
+      "garwood_ci95": [
+       187.5388656586095,
+       237.48739579844548
+      ],
+      "U": 524.8958859952226,
+      "Lo": 9.582332885459735,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 1878.1308411214955,
+      "n_people_above_0.95": 6,
+      "n_people": 16,
+      "fired_window_fraction": 0.019088606286186933
+     },
+     "OP-fix-0.75": {
+      "events": 0,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 0.0,
+      "boot_ci95": [
+       0.0,
+       0.0
+      ],
+      "garwood_ci95": [
+       0.0,
+       2.746064109762235
+      ],
+      "U": 2.746064109762235,
+      "Lo": 0.0,
+      "verdict_vs_0.95": "INCONCLUSIVE",
+      "person_rate_median": 0.0,
+      "person_rate_min": 0.0,
+      "person_rate_max": 0.0,
+      "n_people_above_0.95": 0,
+      "n_people": 16,
+      "fired_window_fraction": 0.0
+     },
+     "OP-par": {
+      "events": 135,
+      "hours": 1.3433333333333333,
+      "rate_per_h": 100.49627791563276,
+      "boot_ci95": [
+       15.624763651767546,
+       239.0108829058752
+      ],
+      "garwood_ci95": [
+       84.25957938272634,
+       118.94950755676899
+      ],
+      "U": 239.0108829058752,
+      "Lo": 15.624763651767546,
+      "verdict_vs_0.95": "FAIL",
+      "person_rate_median": 17.943925233644862,
+      "person_rate_min": 0.0,
+      "person_rate_max": 1088.5981308411215,
+      "n_people_above_0.95": 11,
+      "n_people": 16,
+      "fired_window_fraction": 0.006940136476426799
+     }
+    }
+   }
+  }
+ },
+ "marker_locked": {
+  "M0": {
+   "S1cal": {
+    "OP-5": {
+     "fp": 49,
+     "correct_epochs": 871,
+     "fpr": 0.05625717566016074,
+     "fpr_boot_ci95": [
+      0.05393258426966292,
+      0.058823529411764705
+     ],
+     "tp": 225,
+     "error_epochs": 409,
+     "tpr": 0.5501222493887531,
+     "tpr_boot_ci95": [
+      0.4431488271975511,
+      0.659904682710089
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 3.3754305396096442,
+     "implied_per_h_at_pace": 37.73407066113838
+    },
+    "OP-1": {
+     "fp": 16,
+     "correct_epochs": 871,
+     "fpr": 0.018369690011481057,
+     "fpr_boot_ci95": [
+      0.017486338797814208,
+      0.01934762304897365
+     ],
+     "tp": 148,
+     "error_epochs": 409,
+     "tpr": 0.36185819070904646,
+     "tpr_boot_ci95": [
+      0.26993711718434227,
+      0.4624342162022258
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 1.1021814006888635,
+     "implied_per_h_at_pace": 12.321329195473757
+    },
+    "OP-tau": {
+     "fp": 190,
+     "correct_epochs": 871,
+     "fpr": 0.21814006888633755,
+     "fpr_boot_ci95": [
+      0.14899620749594175,
+      0.31163648378841985
+     ],
+     "tp": 317,
+     "error_epochs": 409,
+     "tpr": 0.7750611246943765,
+     "tpr_boot_ci95": [
+      0.7416869827237567,
+      0.8118844195124474
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 13.088404133180253,
+     "implied_per_h_at_pace": 146.31578419625086
+    },
+    "OP-taudelta": {
+     "fp": 121,
+     "correct_epochs": 871,
+     "fpr": 0.13892078071182548,
+     "fpr_boot_ci95": [
+      0.07555505449079293,
+      0.2254976676891501
+     ],
+     "tp": 277,
+     "error_epochs": 409,
+     "tpr": 0.6772616136919315,
+     "tpr_boot_ci95": [
+      0.6319990314769975,
+      0.7173465902797435
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 8.335246842709529,
+     "implied_per_h_at_pace": 93.18005204077028
+    },
+    "OP-5s": {
+     "fp": 10,
+     "correct_epochs": 871,
+     "fpr": 0.011481056257175661,
+     "fpr_boot_ci95": [
+      0.006644334519154441,
+      0.017342045157703663
+     ],
+     "tp": 119,
+     "error_epochs": 409,
+     "tpr": 0.29095354523227385,
+     "tpr_boot_ci95": [
+      0.20054068022342816,
+      0.3917819744467861
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 0.6888633754305397,
+     "implied_per_h_at_pace": 7.700830747171098
+    },
+    "OP-1s": {
+     "fp": 2,
+     "correct_epochs": 871,
+     "fpr": 0.002296211251435132,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0057670126874279125
+     ],
+     "tp": 45,
+     "error_epochs": 409,
+     "tpr": 0.1100244498777506,
+     "tpr_boot_ci95": [
+      0.06131714761376249,
+      0.1698717575051005
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 0.13777267508610794,
+     "implied_per_h_at_pace": 1.5401661494342196
+    },
+    "OP-fix-0.25": {
+     "fp": 251,
+     "correct_epochs": 871,
+     "fpr": 0.2881745120551091,
+     "fpr_boot_ci95": [
+      0.19332700892857144,
+      0.4026652259196112
+     ],
+     "tp": 349,
+     "error_epochs": 409,
+     "tpr": 0.8533007334963325,
+     "tpr_boot_ci95": [
+      0.8102956079135862,
+      0.892271662763466
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 17.290470723306544,
+     "implied_per_h_at_pace": 193.29085175399456
+    },
+    "OP-fix-0.50": {
+     "fp": 56,
+     "correct_epochs": 871,
+     "fpr": 0.0642939150401837,
+     "fpr_boot_ci95": [
+      0.0467180377589881,
+      0.0871840426802795
+     ],
+     "tp": 239,
+     "error_epochs": 409,
+     "tpr": 0.5843520782396088,
+     "tpr_boot_ci95": [
+      0.4835680751173709,
+      0.6729767358157188
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 3.857634902411022,
+     "implied_per_h_at_pace": 43.124652184158144
+    },
+    "OP-fix-0.75": {
+     "fp": 16,
+     "correct_epochs": 871,
+     "fpr": 0.018369690011481057,
+     "fpr_boot_ci95": [
+      0.012971040207851461,
+      0.024447031431897557
+     ],
+     "tp": 155,
+     "error_epochs": 409,
+     "tpr": 0.37897310513447435,
+     "tpr_boot_ci95": [
+      0.2849926470588235,
+      0.4721487016782166
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 1.1021814006888635,
+     "implied_per_h_at_pace": 12.321329195473757
+    },
+    "OP-par": {
+     "fp": 0,
+     "correct_epochs": 871,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 2,
+     "error_epochs": 409,
+     "tpr": 0.004889975550122249,
+     "tpr_boot_ci95": [
+      0.0,
+      0.01256360517955014
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0
+    }
+   },
+   "S2": {
+    "OP-5": {
+     "fp": 232,
+     "correct_epochs": 4370,
+     "fpr": 0.05308924485125858,
+     "fpr_boot_ci95": [
+      0.025956648487354288,
+      0.08439004941685262
+     ],
+     "tp": 1139,
+     "error_epochs": 1881,
+     "tpr": 0.6055289739500266,
+     "tpr_boot_ci95": [
+      0.4725297600738668,
+      0.7138510527024735
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 3.185354691075515,
+     "implied_per_h_at_pace": 34.94190142755521,
+     "sliding_over_marker_locked_ratio": {
+      "point": 41.1348543562963,
+      "boot_ci95": [
+       31.031528225896334,
+       68.50483411144117
+      ]
+     }
+    },
+    "OP-1": {
+     "fp": 76,
+     "correct_epochs": 4370,
+     "fpr": 0.017391304347826087,
+     "fpr_boot_ci95": [
+      0.005676560976499488,
+      0.031567665798895986
+     ],
+     "tp": 812,
+     "error_epochs": 1881,
+     "tpr": 0.43168527379053695,
+     "tpr_boot_ci95": [
+      0.3161746703578058,
+      0.52844466593289
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 1.0434782608695652,
+     "implied_per_h_at_pace": 11.446484950406017,
+     "sliding_over_marker_locked_ratio": {
+      "point": 72.25717847100285,
+      "boot_ci95": [
+       49.67872545333387,
+       164.27541813054918
+      ]
+     }
+    },
+    "OP-tau": {
+     "fp": 829,
+     "correct_epochs": 4370,
+     "fpr": 0.18970251716247138,
+     "fpr_boot_ci95": [
+      0.10062390045387956,
+      0.29517955765910947
+     ],
+     "tp": 1520,
+     "error_epochs": 1881,
+     "tpr": 0.8080808080808081,
+     "tpr_boot_ci95": [
+      0.7311984272051009,
+      0.8608887856579779
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 11.382151029748282,
+     "implied_per_h_at_pace": 124.85705294587615,
+     "sliding_over_marker_locked_ratio": {
+      "point": 17.90498608984996,
+      "boot_ci95": [
+       12.534056191324956,
+       28.651924335652918
+      ]
+     }
+    },
+    "OP-taudelta": {
+     "fp": 518,
+     "correct_epochs": 4370,
+     "fpr": 0.11853546910755149,
+     "fpr_boot_ci95": [
+      0.05204718735145045,
+      0.20582773194091844
+     ],
+     "tp": 1343,
+     "error_epochs": 1881,
+     "tpr": 0.7139819245082403,
+     "tpr_boot_ci95": [
+      0.632015911444385,
+      0.7797538324287143
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 7.112128146453089,
+     "implied_per_h_at_pace": 78.01683163566206,
+     "sliding_over_marker_locked_ratio": {
+      "point": 23.282552113880534,
+      "boot_ci95": [
+       15.375230663977046,
+       42.41996139508518
+      ]
+     }
+    },
+    "OP-5s": {
+     "fp": 26,
+     "correct_epochs": 4370,
+     "fpr": 0.005949656750572082,
+     "fpr_boot_ci95": [
+      0.0013773552203635757,
+      0.012492265219483151
+     ],
+     "tp": 606,
+     "error_epochs": 1881,
+     "tpr": 0.32216905901116427,
+     "tpr_boot_ci95": [
+      0.22520533000947265,
+      0.41564155421145327
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 0.3569794050343249,
+     "implied_per_h_at_pace": 3.915902746191532,
+     "sliding_over_marker_locked_ratio": {
+      "point": 144.4211966955919,
+      "boot_ci95": [
+       85.22324959569922,
+       485.4703717509682
+      ]
+     }
+    },
+    "OP-1s": {
+     "fp": 2,
+     "correct_epochs": 4370,
+     "fpr": 0.0004576659038901602,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0011544677903486493
+     ],
+     "tp": 177,
+     "error_epochs": 1881,
+     "tpr": 0.09409888357256778,
+     "tpr_boot_ci95": [
+      0.05212208348652394,
+      0.14856391324768897
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 0.027459954233409613,
+     "implied_per_h_at_pace": 0.3012232881685794,
+     "sliding_over_marker_locked_ratio": {
+      "point": 440.4882622576407,
+      "boot_ci95": [
+       224.76164654114757,
+       1005.5354441682732
+      ]
+     }
+    },
+    "OP-fix-0.25": {
+     "fp": 1061,
+     "correct_epochs": 4370,
+     "fpr": 0.24279176201372998,
+     "fpr_boot_ci95": [
+      0.12994024282023164,
+      0.3726439029317883
+     ],
+     "tp": 1597,
+     "error_epochs": 1881,
+     "tpr": 0.849016480595428,
+     "tpr_boot_ci95": [
+      0.7774811782098077,
+      0.8967817987726212
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 14.5675057208238,
+     "implied_per_h_at_pace": 159.79895437343137,
+     "sliding_over_marker_locked_ratio": {
+      "point": 15.193737519599015,
+      "boot_ci95": [
+       10.849879105532475,
+       24.211872787836345
+      ]
+     }
+    },
+    "OP-fix-0.50": {
+     "fp": 261,
+     "correct_epochs": 4370,
+     "fpr": 0.0597254004576659,
+     "fpr_boot_ci95": [
+      0.031375593610456956,
+      0.09247204734970617
+     ],
+     "tp": 1196,
+     "error_epochs": 1881,
+     "tpr": 0.6358320042530569,
+     "tpr_boot_ci95": [
+      0.5294789411963842,
+      0.7163353352975246
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 3.583524027459954,
+     "implied_per_h_at_pace": 39.30963910599961,
+     "sliding_over_marker_locked_ratio": {
+      "point": 39.59064988161462,
+      "boot_ci95": [
+       30.0031585243504,
+       63.87408863336197
+      ]
+     }
+    },
+    "OP-fix-0.75": {
+     "fp": 80,
+     "correct_epochs": 4370,
+     "fpr": 0.018306636155606407,
+     "fpr_boot_ci95": [
+      0.004599552135399669,
+      0.03582551349803471
+     ],
+     "tp": 804,
+     "error_epochs": 1881,
+     "tpr": 0.4274322169059011,
+     "tpr_boot_ci95": [
+      0.31284613362022246,
+      0.5285805026745317
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 1.0983981693363845,
+     "implied_per_h_at_pace": 12.048931526743177,
+     "sliding_over_marker_locked_ratio": {
+      "point": 65.38057389426442,
+      "boot_ci95": [
+       43.38595699297999,
+       183.1753297970861
+      ]
+     }
+    },
+    "OP-par": {
+     "fp": 0,
+     "correct_epochs": 4370,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 9,
+     "error_epochs": 1881,
+     "tpr": 0.004784688995215311,
+     "tpr_boot_ci95": [
+      0.0,
+      0.010882245790155433
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0,
+     "sliding_over_marker_locked_ratio": {
+      "point": null,
+      "boot_ci95": null
+     }
+    }
+   },
+   "S3": {
+    "OP-5": {
+     "fp": 280,
+     "correct_epochs": 4278,
+     "fpr": 0.06545114539504442,
+     "fpr_boot_ci95": [
+      0.03262515622186429,
+      0.1052280091405131
+     ],
+     "tp": 948,
+     "error_epochs": 1353,
+     "tpr": 0.7006651884700665,
+     "tpr_boot_ci95": [
+      0.5787397910344406,
+      0.7963700978824131
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 3.927068723702665,
+     "implied_per_h_at_pace": 43.33317212361561,
+     "sliding_over_marker_locked_ratio": {
+      "point": 34.752346464803026,
+      "boot_ci95": [
+       25.30545539198042,
+       57.4147855816907
+      ]
+     }
+    },
+    "OP-1": {
+     "fp": 77,
+     "correct_epochs": 4278,
+     "fpr": 0.017999064983637212,
+     "fpr_boot_ci95": [
+      0.00636295863912019,
+      0.03126055839177007
+     ],
+     "tp": 698,
+     "error_epochs": 1353,
+     "tpr": 0.515890613451589,
+     "tpr_boot_ci95": [
+      0.40083066179577026,
+      0.6225893306313901
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 1.0799438990182326,
+     "implied_per_h_at_pace": 11.916622333994292,
+     "sliding_over_marker_locked_ratio": {
+      "point": 74.85901575112737,
+      "boot_ci95": [
+       52.92019619722285,
+       161.2336746985235
+      ]
+     }
+    },
+    "OP-tau": {
+     "fp": 844,
+     "correct_epochs": 4278,
+     "fpr": 0.1972884525479196,
+     "fpr_boot_ci95": [
+      0.10147871046800616,
+      0.31574549994610707
+     ],
+     "tp": 1145,
+     "error_epochs": 1353,
+     "tpr": 0.8462675535846268,
+     "tpr_boot_ci95": [
+      0.7543278285499301,
+      0.9098744635193132
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 11.837307152875177,
+     "implied_per_h_at_pace": 130.6185616868985,
+     "sliding_over_marker_locked_ratio": {
+      "point": 17.563917086267402,
+      "boot_ci95": [
+       12.21409408401942,
+       29.745242486275824
+      ]
+     }
+    },
+    "OP-taudelta": {
+     "fp": 585,
+     "correct_epochs": 4278,
+     "fpr": 0.13674614305750352,
+     "fpr_boot_ci95": [
+      0.05528890295582074,
+      0.24255800996822813
+     ],
+     "tp": 1031,
+     "error_epochs": 1353,
+     "tpr": 0.762010347376201,
+     "tpr_boot_ci95": [
+      0.656443062570015,
+      0.844821193985176
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 8.20476858345021,
+     "implied_per_h_at_pace": 90.53537747255406,
+     "sliding_over_marker_locked_ratio": {
+      "point": 20.613069265499476,
+      "boot_ci95": [
+       13.549329987181148,
+       41.6433967537278
+      ]
+     }
+    },
+    "OP-5s": {
+     "fp": 43,
+     "correct_epochs": 4278,
+     "fpr": 0.010051425899953248,
+     "fpr_boot_ci95": [
+      0.0030120481927710845,
+      0.018852018682780296
+     ],
+     "tp": 517,
+     "error_epochs": 1353,
+     "tpr": 0.3821138211382114,
+     "tpr_boot_ci95": [
+      0.2748759514332858,
+      0.4876833483739968
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 0.6030855539971949,
+     "implied_per_h_at_pace": 6.654737147555254,
+     "sliding_over_marker_locked_ratio": {
+      "point": 101.39752531619004,
+      "boot_ci95": [
+       70.21559772783245,
+       244.98742095399803
+      ]
+     }
+    },
+    "OP-1s": {
+     "fp": 3,
+     "correct_epochs": 4278,
+     "fpr": 0.0007012622720897616,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0018528710486355633
+     ],
+     "tp": 173,
+     "error_epochs": 1353,
+     "tpr": 0.1278640059127864,
+     "tpr_boot_ci95": [
+      0.06776497111358941,
+      0.20586192569015982
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 0.04207573632538569,
+     "implied_per_h_at_pace": 0.4642839870387387,
+     "sliding_over_marker_locked_ratio": {
+      "point": 393.5807912881307,
+      "boot_ci95": [
+       136.21121452978142,
+       1457.5412197008766
+      ]
+     }
+    },
+    "OP-fix-0.25": {
+     "fp": 1117,
+     "correct_epochs": 4278,
+     "fpr": 0.2611033193080879,
+     "fpr_boot_ci95": [
+      0.1471041569360112,
+      0.39655257822788825
+     ],
+     "tp": 1188,
+     "error_epochs": 1353,
+     "tpr": 0.8780487804878049,
+     "tpr_boot_ci95": [
+      0.796896917124894,
+      0.9337760518114531
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 15.666199158485274,
+     "implied_per_h_at_pace": 172.86840450742372,
+     "sliding_over_marker_locked_ratio": {
+      "point": 14.389088022229352,
+      "boot_ci95": [
+       10.360652680585437,
+       22.61365291336648
+      ]
+     }
+    },
+    "OP-fix-0.50": {
+     "fp": 293,
+     "correct_epochs": 4278,
+     "fpr": 0.06848994857410004,
+     "fpr_boot_ci95": [
+      0.03588558913593396,
+      0.11012245122105709
+     ],
+     "tp": 964,
+     "error_epochs": 1353,
+     "tpr": 0.7124907612712491,
+     "tpr_boot_ci95": [
+      0.6016071981424148,
+      0.7978107805176279
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 4.109396914446003,
+     "implied_per_h_at_pace": 45.34506940078347,
+     "sliding_over_marker_locked_ratio": {
+      "point": 35.496866079432024,
+      "boot_ci95": [
+       25.625795891969663,
+       58.12567512155077
+      ]
+     }
+    },
+    "OP-fix-0.75": {
+     "fp": 85,
+     "correct_epochs": 4278,
+     "fpr": 0.019869097709209912,
+     "fpr_boot_ci95": [
+      0.005297710893835493,
+      0.03897899944288894
+     ],
+     "tp": 677,
+     "error_epochs": 1353,
+     "tpr": 0.500369549150037,
+     "tpr_boot_ci95": [
+      0.38571182642911794,
+      0.6022563652326601
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 1.1921458625525947,
+     "implied_per_h_at_pace": 13.154712966097597,
+     "sliding_over_marker_locked_ratio": {
+      "point": 62.548203071071576,
+      "boot_ci95": [
+       40.92370332924024,
+       175.60413693190802
+      ]
+     }
+    },
+    "OP-par": {
+     "fp": 0,
+     "correct_epochs": 4278,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 17,
+     "error_epochs": 1353,
+     "tpr": 0.012564671101256468,
+     "tpr_boot_ci95": [
+      0.0,
+      0.031771166630021115
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0,
+     "sliding_over_marker_locked_ratio": {
+      "point": null,
+      "boot_ci95": null
+     }
+    }
+   }
+  },
+  "N1": {
+   "S1cal": {
+    "OP-5": {
+     "fp": 49,
+     "correct_epochs": 871,
+     "fpr": 0.05625717566016074,
+     "fpr_boot_ci95": [
+      0.05393258426966292,
+      0.058823529411764705
+     ],
+     "tp": 33,
+     "error_epochs": 409,
+     "tpr": 0.08068459657701711,
+     "tpr_boot_ci95": [
+      0.030295454545454546,
+      0.15138915810557602
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 3.3754305396096442,
+     "implied_per_h_at_pace": 37.73407066113838
+    },
+    "OP-1": {
+     "fp": 16,
+     "correct_epochs": 871,
+     "fpr": 0.018369690011481057,
+     "fpr_boot_ci95": [
+      0.017486338797814208,
+      0.01934762304897365
+     ],
+     "tp": 16,
+     "error_epochs": 409,
+     "tpr": 0.039119804400977995,
+     "tpr_boot_ci95": [
+      0.010958155550565162,
+      0.07674322080796898
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 1.1021814006888635,
+     "implied_per_h_at_pace": 12.321329195473757
+    },
+    "OP-tau": {
+     "fp": 496,
+     "correct_epochs": 871,
+     "fpr": 0.5694603903559128,
+     "fpr_boot_ci95": [
+      0.402980296422428,
+      0.7399607453894285
+     ],
+     "tp": 254,
+     "error_epochs": 409,
+     "tpr": 0.6210268948655256,
+     "tpr_boot_ci95": [
+      0.45294233590025673,
+      0.7747557012810286
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 34.16762342135477,
+     "implied_per_h_at_pace": 381.96120505968645
+    },
+    "OP-taudelta": {
+     "fp": 393,
+     "correct_epochs": 871,
+     "fpr": 0.45120551090700345,
+     "fpr_boot_ci95": [
+      0.30572859379390627,
+      0.6014457954967068
+     ],
+     "tp": 206,
+     "error_epochs": 409,
+     "tpr": 0.5036674816625917,
+     "tpr_boot_ci95": [
+      0.3538443396226415,
+      0.6365549775214826
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 27.072330654420206,
+     "implied_per_h_at_pace": 302.64264836382415
+    },
+    "OP-5s": {
+     "fp": 41,
+     "correct_epochs": 871,
+     "fpr": 0.04707233065442021,
+     "fpr_boot_ci95": [
+      0.027552170497626285,
+      0.06928463631582557
+     ],
+     "tp": 19,
+     "error_epochs": 409,
+     "tpr": 0.04645476772616137,
+     "tpr_boot_ci95": [
+      0.012985335078358334,
+      0.09297726083440365
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 2.8243398392652126,
+     "implied_per_h_at_pace": 31.5734060634015
+    },
+    "OP-1s": {
+     "fp": 10,
+     "correct_epochs": 871,
+     "fpr": 0.011481056257175661,
+     "fpr_boot_ci95": [
+      0.005903013688712659,
+      0.017297297297297298
+     ],
+     "tp": 3,
+     "error_epochs": 409,
+     "tpr": 0.007334963325183374,
+     "tpr_boot_ci95": [
+      0.0,
+      0.01485240645652654
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 0.6888633754305397,
+     "implied_per_h_at_pace": 7.700830747171098
+    },
+    "OP-fix-0.25": {
+     "fp": 788,
+     "correct_epochs": 871,
+     "fpr": 0.904707233065442,
+     "fpr_boot_ci95": [
+      0.8374704007400443,
+      0.9670203471440221
+     ],
+     "tp": 383,
+     "error_epochs": 409,
+     "tpr": 0.9364303178484108,
+     "tpr_boot_ci95": [
+      0.8828125,
+      0.9803504152752804
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 54.282433983926516,
+     "implied_per_h_at_pace": 606.8254628770825
+    },
+    "OP-fix-0.50": {
+     "fp": 0,
+     "correct_epochs": 871,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 1,
+     "error_epochs": 409,
+     "tpr": 0.0024449877750611247,
+     "tpr_boot_ci95": [
+      0.0,
+      0.007752440053018433
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0
+    },
+    "OP-fix-0.75": {
+     "fp": 0,
+     "correct_epochs": 871,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 0,
+     "error_epochs": 409,
+     "tpr": 0.0,
+     "tpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0
+    },
+    "OP-par": {
+     "fp": 0,
+     "correct_epochs": 871,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 0,
+     "error_epochs": 409,
+     "tpr": 0.0,
+     "tpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "pace_previews_per_h": 670.7423580786026,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0
+    }
+   },
+   "S2": {
+    "OP-5": {
+     "fp": 409,
+     "correct_epochs": 4370,
+     "fpr": 0.09359267734553776,
+     "fpr_boot_ci95": [
+      0.05962392154561122,
+      0.13277420905482074
+     ],
+     "tp": 190,
+     "error_epochs": 1881,
+     "tpr": 0.10101010101010101,
+     "tpr_boot_ci95": [
+      0.05617558922364516,
+      0.15161393273169851
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 5.615560640732266,
+     "implied_per_h_at_pace": 61.60016243047449,
+     "sliding_over_marker_locked_ratio": {
+      "point": 28.054514886282504,
+      "boot_ci95": [
+       22.864191512609644,
+       36.746551961427
+      ]
+     }
+    },
+    "OP-1": {
+     "fp": 196,
+     "correct_epochs": 4370,
+     "fpr": 0.044851258581235696,
+     "fpr_boot_ci95": [
+      0.02160024057156109,
+      0.07557422964276743
+     ],
+     "tp": 89,
+     "error_epochs": 1881,
+     "tpr": 0.04731525784157363,
+     "tpr_boot_ci95": [
+      0.022383458213387362,
+      0.07591448439793731
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 2.6910755148741416,
+     "implied_per_h_at_pace": 29.51988224052078,
+     "sliding_over_marker_locked_ratio": {
+      "point": 34.94234811782251,
+      "boot_ci95": [
+       26.439710523441335,
+       52.922486122549614
+      ]
+     }
+    },
+    "OP-tau": {
+     "fp": 2659,
+     "correct_epochs": 4370,
+     "fpr": 0.608466819221968,
+     "fpr_boot_ci95": [
+      0.4250521637821184,
+      0.7897644416534813
+     ],
+     "tp": 1119,
+     "error_epochs": 1881,
+     "tpr": 0.594896331738437,
+     "tpr_boot_ci95": [
+      0.4130052941041365,
+      0.7697881332749752
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 36.50800915331808,
+     "implied_per_h_at_pace": 400.47636162012634,
+     "sliding_over_marker_locked_ratio": {
+      "point": 7.061186452730033,
+      "boot_ci95": [
+       6.148304268711662,
+       8.591056027302347
+      ]
+     }
+    },
+    "OP-taudelta": {
+     "fp": 2172,
+     "correct_epochs": 4370,
+     "fpr": 0.49702517162471394,
+     "fpr_boot_ci95": [
+      0.34145572574948996,
+      0.6614133790873771
+     ],
+     "tp": 893,
+     "error_epochs": 1881,
+     "tpr": 0.47474747474747475,
+     "tpr_boot_ci95": [
+      0.32254016381084616,
+      0.6261333010519072
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 29.821510297482835,
+     "implied_per_h_at_pace": 327.1284909510772,
+     "sliding_over_marker_locked_ratio": {
+      "point": 8.14455388764805,
+      "boot_ci95": [
+       6.967998392254737,
+       10.014030140365572
+      ]
+     }
+    },
+    "OP-5s": {
+     "fp": 309,
+     "correct_epochs": 4370,
+     "fpr": 0.07070938215102975,
+     "fpr_boot_ci95": [
+      0.04128921813660493,
+      0.1122193714224135
+     ],
+     "tp": 140,
+     "error_epochs": 1881,
+     "tpr": 0.07442849548112707,
+     "tpr_boot_ci95": [
+      0.03382548802490263,
+      0.13275794233882995
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 4.242562929061784,
+     "implied_per_h_at_pace": 46.53899802204552,
+     "sliding_over_marker_locked_ratio": {
+      "point": 32.17925098861892,
+      "boot_ci95": [
+       22.981484189342513,
+       46.024716911783365
+      ]
+     }
+    },
+    "OP-1s": {
+     "fp": 85,
+     "correct_epochs": 4370,
+     "fpr": 0.019450800915331808,
+     "fpr_boot_ci95": [
+      0.007167036550063704,
+      0.03978744424313624
+     ],
+     "tp": 38,
+     "error_epochs": 1881,
+     "tpr": 0.020202020202020204,
+     "tpr_boot_ci95": [
+      0.005143633604612294,
+      0.04470561275209471
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 1.1670480549199085,
+     "implied_per_h_at_pace": 12.801989747164624,
+     "sliding_over_marker_locked_ratio": {
+      "point": 44.04330147645694,
+      "boot_ci95": [
+       28.659717563270014,
+       94.94003771142722
+      ]
+     }
+    },
+    "OP-fix-0.25": {
+     "fp": 4063,
+     "correct_epochs": 4370,
+     "fpr": 0.9297482837528604,
+     "fpr_boot_ci95": [
+      0.8646657855648376,
+      0.9844058270245469
+     ],
+     "tp": 1688,
+     "error_epochs": 1881,
+     "tpr": 0.8973950026581605,
+     "tpr_boot_ci95": [
+      0.799784718209022,
+      0.9792002771855011
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 55.784897025171624,
+     "implied_per_h_at_pace": 611.9351099144691,
+     "sliding_over_marker_locked_ratio": {
+      "point": 5.709909315291611,
+      "boot_ci95": [
+       5.434683294256788,
+       6.099199014832648
+      ]
+     }
+    },
+    "OP-fix-0.50": {
+     "fp": 55,
+     "correct_epochs": 4370,
+     "fpr": 0.012585812356979404,
+     "fpr_boot_ci95": [
+      0.0,
+      0.03722006585096151
+     ],
+     "tp": 22,
+     "error_epochs": 1881,
+     "tpr": 0.011695906432748537,
+     "tpr_boot_ci95": [
+      0.0,
+      0.03322712418300652
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 0.7551487414187643,
+     "implied_per_h_at_pace": 8.283640424635934,
+     "sliding_over_marker_locked_ratio": {
+      "point": 25.683052779046005,
+      "boot_ci95": [
+       22.808665799342787,
+       124.31865595081796
+      ]
+     }
+    },
+    "OP-fix-0.75": {
+     "fp": 0,
+     "correct_epochs": 4370,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 0,
+     "error_epochs": 1881,
+     "tpr": 0.0,
+     "tpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0,
+     "sliding_over_marker_locked_ratio": {
+      "point": null,
+      "boot_ci95": null
+     }
+    },
+    "OP-par": {
+     "fp": 3,
+     "correct_epochs": 4370,
+     "fpr": 0.0006864988558352403,
+     "fpr_boot_ci95": [
+      0.0,
+      0.001830674090861714
+     ],
+     "tp": 5,
+     "error_epochs": 1881,
+     "tpr": 0.002658160552897395,
+     "tpr_boot_ci95": [
+      0.0,
+      0.00811260298652132
+     ],
+     "pace_previews_per_h": 658.172884648346,
+     "implied_per_h_at_60": 0.041189931350114416,
+     "implied_per_h_at_pace": 0.4518349322528691,
+     "sliding_over_marker_locked_ratio": {
+      "point": 66.37065500968005,
+      "boot_ci95": [
+       30.716198798358388,
+       167.0090886371672
+      ]
+     }
+    }
+   },
+   "S3": {
+    "OP-5": {
+     "fp": 362,
+     "correct_epochs": 4278,
+     "fpr": 0.08461898083216457,
+     "fpr_boot_ci95": [
+      0.05910803544932982,
+      0.11266042891971882
+     ],
+     "tp": 125,
+     "error_epochs": 1353,
+     "tpr": 0.09238728750923873,
+     "tpr_boot_ci95": [
+      0.050462151538644855,
+      0.1421000521913468
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 5.077138849929874,
+     "implied_per_h_at_pace": 56.023601102674476,
+     "sliding_over_marker_locked_ratio": {
+      "point": 30.357893015582665,
+      "boot_ci95": [
+       26.10901750908674,
+       37.51639533407707
+      ]
+     }
+    },
+    "OP-1": {
+     "fp": 146,
+     "correct_epochs": 4278,
+     "fpr": 0.03412809724170173,
+     "fpr_boot_ci95": [
+      0.021335455473058054,
+      0.048397530759798725
+     ],
+     "tp": 49,
+     "error_epochs": 1353,
+     "tpr": 0.03621581670362158,
+     "tpr_boot_ci95": [
+      0.016011353711790393,
+      0.058954951073983596
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 2.047685834502104,
+     "implied_per_h_at_pace": 22.595154035885283,
+     "sliding_over_marker_locked_ratio": {
+      "point": 44.22828931538629,
+      "boot_ci95": [
+       37.992384407170256,
+       54.5475892671518
+      ]
+     }
+    },
+    "OP-tau": {
+     "fp": 2521,
+     "correct_epochs": 4278,
+     "fpr": 0.5892940626460963,
+     "fpr_boot_ci95": [
+      0.4085401305761659,
+      0.7721265482421266
+     ],
+     "tp": 734,
+     "error_epochs": 1353,
+     "tpr": 0.5424981522542498,
+     "tpr_boot_ci95": [
+      0.3727046550725368,
+      0.7183879983536531
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 35.357643758765775,
+     "implied_per_h_at_pace": 390.1533104415534,
+     "sliding_over_marker_locked_ratio": {
+      "point": 7.363887034752789,
+      "boot_ci95": [
+       6.242391565855591,
+       9.259107621864445
+      ]
+     }
+    },
+    "OP-taudelta": {
+     "fp": 2047,
+     "correct_epochs": 4278,
+     "fpr": 0.478494623655914,
+     "fpr_boot_ci95": [
+      0.31762149667051104,
+      0.6409376196970128
+     ],
+     "tp": 594,
+     "error_epochs": 1353,
+     "tpr": 0.43902439024390244,
+     "tpr_boot_ci95": [
+      0.28667544888885105,
+      0.5978148610361574
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 28.70967741935484,
+     "implied_per_h_at_pace": 316.7964404894327,
+     "sliding_over_marker_locked_ratio": {
+      "point": 8.561785955233143,
+      "boot_ci95": [
+       7.20304957032822,
+       10.871480318897593
+      ]
+     }
+    },
+    "OP-5s": {
+     "fp": 299,
+     "correct_epochs": 4278,
+     "fpr": 0.06989247311827956,
+     "fpr_boot_ci95": [
+      0.04513893096970732,
+      0.10058765036935528
+     ],
+     "tp": 80,
+     "error_epochs": 1353,
+     "tpr": 0.059127864005912786,
+     "tpr_boot_ci95": [
+      0.024890190336749635,
+      0.10586038825202909
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 4.193548387096774,
+     "implied_per_h_at_pace": 46.273637374860954,
+     "sliding_over_marker_locked_ratio": {
+      "point": 32.03365564901142,
+      "boot_ci95": [
+       25.145530588108382,
+       42.38540247098591
+      ]
+     }
+    },
+    "OP-1s": {
+     "fp": 68,
+     "correct_epochs": 4278,
+     "fpr": 0.015895278167367927,
+     "fpr_boot_ci95": [
+      0.008436791452635898,
+      0.02594566895224885
+     ],
+     "tp": 26,
+     "error_epochs": 1353,
+     "tpr": 0.019216555801921657,
+     "tpr_boot_ci95": [
+      0.005075958346964055,
+      0.0395901842802814
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 0.9537166900420756,
+     "implied_per_h_at_pace": 10.523770372878076,
+     "sliding_over_marker_locked_ratio": {
+      "point": 52.3789204926632,
+      "boot_ci95": [
+       39.42260324884006,
+       82.84302757305535
+      ]
+     }
+    },
+    "OP-fix-0.25": {
+     "fp": 3947,
+     "correct_epochs": 4278,
+     "fpr": 0.9226273959794297,
+     "fpr_boot_ci95": [
+      0.8510868838091049,
+      0.9803497205592678
+     ],
+     "tp": 1218,
+     "error_epochs": 1353,
+     "tpr": 0.9002217294900222,
+     "tpr_boot_ci95": [
+      0.7989724715912351,
+      0.9740168144838844
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 55.35764375876578,
+     "implied_per_h_at_pace": 610.8429656139673,
+     "sliding_over_marker_locked_ratio": {
+      "point": 5.745600019445362,
+      "boot_ci95": [
+       5.451717778962295,
+       6.15750187999352
+      ]
+     }
+    },
+    "OP-fix-0.50": {
+     "fp": 13,
+     "correct_epochs": 4278,
+     "fpr": 0.0030388031790556337,
+     "fpr_boot_ci95": [
+      0.00023369946249123628,
+      0.00824432194895446
+     ],
+     "tp": 6,
+     "error_epochs": 1353,
+     "tpr": 0.004434589800443459,
+     "tpr_boot_ci95": [
+      0.0,
+      0.013334909377462562
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 0.18232819074333803,
+     "implied_per_h_at_pace": 2.011897277167868,
+     "sliding_over_marker_locked_ratio": {
+      "point": 62.62651252538903,
+      "boot_ci95": [
+       25.627308728067238,
+       112.68702533849128
+      ]
+     }
+    },
+    "OP-fix-0.75": {
+     "fp": 0,
+     "correct_epochs": 4278,
+     "fpr": 0.0,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "tp": 0,
+     "error_epochs": 1353,
+     "tpr": 0.0,
+     "tpr_boot_ci95": [
+      0.0,
+      0.0
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 0.0,
+     "implied_per_h_at_pace": 0.0,
+     "sliding_over_marker_locked_ratio": {
+      "point": null,
+      "boot_ci95": null
+     }
+    },
+    "OP-par": {
+     "fp": 2,
+     "correct_epochs": 4278,
+     "fpr": 0.0004675081813931744,
+     "fpr_boot_ci95": [
+      0.0,
+      0.0011723466926488425
+     ],
+     "tp": 1,
+     "error_epochs": 1353,
+     "tpr": 0.0007390983000739098,
+     "tpr_boot_ci95": [
+      0.0,
+      0.0023130746880264995
+     ],
+     "pace_previews_per_h": 662.0689655172414,
+     "implied_per_h_at_60": 0.028050490883590466,
+     "implied_per_h_at_pace": 0.3095226580258258,
+     "sliding_over_marker_locked_ratio": {
+      "point": 86.06672149917752,
+      "boot_ci95": [
+       33.53383941188044,
+       218.392393396049
+      ]
+     }
+    }
+   }
+  }
+ },
+ "comparison": {
+  "value_per_h": 0.95,
+  "source": "Dubois et al., PoPETs 2020(4):255-276, doi:10.2478/popets-2020-0072",
+  "note": "highest reported case (one device, one dialogue-dense TV show), not an average"
+ },
+ "runtime_s": 30.1
+}

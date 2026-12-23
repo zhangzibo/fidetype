@@ -1956,3 +1956,18 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Operating points from S1 cal only: 5 % (primary) and 1 % of marker-locked correct epochs, τ, τ with the abstain band, sliding-calibrated 5 % and 1 %, the prototype cut-offs 0.25 / 0.50 / 0.75.
 - Primary: S2 (7.069 eligible h, 16 people). PASS if the larger of the person-bootstrap and exact Poisson upper 95 % bounds is below 0.95 per hour (Dubois et al., PoPETs 2020(4), worst published smart-speaker case; citation checked). FAIL expected and stated.
 - Stretch counts came from labels and the GDF trigger channel only. Derived outputs in `<bci-data>/derived/2026-12-23-firewall-errp-false-alarms/`. Roadmap F5.2.1 marked `done`.
+
+## [2026-12-23] query | ErrP false alarms results
+
+- Ran F5.2.2 per the frozen [prereg](../experiments/2026-12-23-firewall-errp-false-alarms/prereg.md); no amendment. New [results page](questions/firewall-errp-false-alarms-results.md); README, `run.py`, `results/summary.json` and `results/run.log` in the experiment folder. Integrity I0-I5 pass (I4: parent R p reproduced exactly, S2 AUC 0.8978).
+- Primary (S2, OP-5, always on, 62.5 ms step): 1,437 false vetoes per hour [1,128, 1,757]: FAIL against 0.95 per hour. S3 1,506 per hour, eye-movement files 2,917 per hour: FAIL. All 16 people above the limit. Shuffled-label null 1,728 per hour.
+- 13.7 % of no-error windows fire at a point set to fire on 5 % of marker-locked correct epochs: off-marker windows are outside what the detector learned. The strictest S1 threshold still gives 5.5 per hour and catches 0.5 % of errors.
+- Marker-locked: FPR 5.3 % [2.6, 8.4] (S-T5 transfers), OP-1 1.7 % [0.6, 3.2] (S-T1 does not, narrowly); about 3 false vetoes per 60 previews. F5.2.3 line: about 1,500 times the worst published smart-speaker case (Dubois et al., PoPETs 2020; worst case, not average; per-device rates 0.40 and 0.38 per hour checked on the authors' study page).
+- Roadmap F5.2.2 and F5.2.3 marked `done`.
+
+## [2026-12-23] query | Pooled ErrP data and prereg
+
+- F5.4.1: downloaded the Kueper 2024 orthosis ErrP set (Zenodo 8345429, CC BY 4.0, no login): `EEG.zip` + `Metadata.zip`, 2.31 GB, MD5 OK, unpacked to `<bci-data>/raw/kueper2024-orthosis-errp/` (detached job, resumable script, log). EMG not downloaded. New [entity page](entities/kueper-2024-orthosis-errp.md): 8 people, felt error (orthosis reverses 250 ms), 10 sets × 30 trials (6 errors), markers `S 96` / `S 48`, 64 EEG + 3 accelerometer at 500 Hz, ref FCz, left-hand squeeze after errors (5th percentile 0.556 s). New provenance entry; Kueper row on the [pool page](entities/observation-errp-pool-datasets.md) set to local.
+- Contradiction recorded: Al Kork's 311 / 62 trials per person match the main sets plus 3 extra sets; we use the 300 / 60 main sets.
+- F5.4.2: [prereg](../experiments/2026-12-23-firewall-pooled-errp/prereg.md) frozen (SHA-256 `2fba8530…20dd74`), with `label_counts.py` (labels, headers and markers only; no EEG sample read). Primary: G1.1.10 recipe, leave-one-person-out over 16 Iwane people, scored on the held-out S2; PASS if the person-level CI lower bound > 0.70 and above N1–N3. Kueper as a second display (TP9 / TP10 reference with FCz restored, window 0–0.50 s, accelerometer null, squeeze control). Calibration lines on held-out people; cross-display arms reported only.
+- Roadmap: F5.4.1 and F5.4.2 marked `done`.

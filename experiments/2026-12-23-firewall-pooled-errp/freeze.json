@@ -1,0 +1,28 @@
+{
+ "frozen": "2026-12-23",
+ "card": "F5.4.2 (prereg, phase 1); run = F5.4.3 (phase 2)",
+ "sha256": {
+  "prereg.md": "2fba85307036e2b1eb8a081bd375fe7325274282fb3c6b6f58812e0ec820dd74",
+  "label_counts.py": "346e85d510ce201e1a56ca28374da03a34fb45eea79fe7a5c73bc624aa6569c0",
+  "../2026-12-21-ghost-iwane-fresh/prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+  "../2026-12-21-ghost-iwane-fresh/label_counts.py": "716f22f3a79813d0b17b02d4f178b75d4ad276831b460d924aaa1a1fbe58f992",
+  "../2026-12-21-ghost-iwane-fresh/run.py": "e8b475572851e21f6b6e5283ada35cd63af7cbb49a79040662e39e8a74bc45ac",
+  "../../src/fidetype/ghost/detectors/errp.py": "c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "label_counts_output": {
+  "path": "<bci-data>/derived/2026-12-23-firewall-pooled-errp/label_counts.txt",
+  "sha256": "0ff42cba1914f6927e96678951beaf16f0892450a58363831b2f3a3586049b70"
+ },
+ "parent_results_seen": {
+  "path": "../2026-12-21-ghost-iwane-fresh/results/summary.json",
+  "sha256": "9b5ae5bb409e09afeec1b51c33815960fbc0528dcfa31af21a1f325b719e9752"
+ },
+ "data": {
+  "iwane_zip_md5": "324c99737a6758c6ed996627f22416e0",
+  "kueper_EEG_zip_md5": "d482a403159f0dd74d729676ddcf02f9",
+  "kueper_Metadata_zip_md5": "082685188c372a6d733e2742c66596f7"
+ },
+ "note": "prereg frozen before any EEG, EOG-proxy or accelerometer sample of the Kueper set was read, before any cross-person detector was fitted and before any cross-person score was computed. label_counts.py read only Iwane .txt labels (through the frozen parent label_counts.py), Kueper .vhdr headers and .vmrk markers. The G1.1.10/G1.1.11 within-person results (parent summary.json, hash above) and the Al Kork tables were seen before this prereg (prereg section 0). run.py is written after the freeze and hashed into results/summary.json.",
+ "amendments": []
+}
