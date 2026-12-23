@@ -6,7 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 11:55 PST, head `6255f2b0`)
+## Where we are (2026-12-23 12:28 PST, head `74f657d2`)
+
+**Streaming typing SDK.** P11-32 and P11-33 closed at `74f657d2`. [Usage and demo](docs/streaming-typing.md). Run `python -m fidetype.demo.typing --no-wait` from an installation of this checkout. The demo uses generated frames and a simulated correction. The installed Windows wheel passed 69 focused tests. P11-34 closed. The [wheel matrix](https://github.com/zhangzibo/fidetype/actions/runs/51428362114) passed all 69 checks and both demo modes on each of Windows, Ubuntu and macOS. No new training or real-device timing. No local job from this batch is active.
 
 **CPU typing.** P11-31 closed. The [second comparison](experiments/2026-12-23-ctc-range/results.md) passed both budgets on the registered replay. The [earlier comparison](experiments/2026-12-23-fast-ctc/results.md) missed the decision budget. Both are offline studies. The SDK still uses its existing default. Reports `dbdb0bcc`. No job from this batch is active.
 
@@ -60,7 +62,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Agent control.** P21-24 met its offline criterion. [Local Qwen comparison](docs/ghost-agent-replay.md) (`ec0f9b56`, `3ca57f0d`) used identical decisions with advice and enforcement. False invocations fell from 35 to 9 of 54. Both completed nine permitted requests. With false alarms included the firewall completed 9/18 legitimate requests versus 12/18 with advice. [Host approval](docs/ghost-firewall.md#try-independent-approval) (`7a8c457b`, `1106640d`) is opt-in. The dedicated Windows console has mock tests only. No human, EMG or live safety evidence. P12-09 and P20-04 remain separate. All 203 focused tests and independent reviews passed. The local CPU replay ended. No GPU request.
 
-**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 799/874. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 802/877. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
 **Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 

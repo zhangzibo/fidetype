@@ -177,6 +177,9 @@ updated: 2026-12-22
 ## Closed gaps
 | Gap | Item | How it closed |
 |---|---|---|
+| 563 | [P11-34](roadmap-standard.md#p11-34-portable-native-typing-on-three-systems) | Closed 2026-12-23. The [wheel matrix](https://github.com/zhangzibo/fidetype/actions/runs/51428362114) passed all 69 checks and both demo modes on each of Windows, Ubuntu and macOS. |
+| 562 | [P11-33](roadmap-standard.md#p11-33-simulated-live-typing-and-corrections) | Closed 2026-12-23. The installed demo held a guess and corrected it. Both backends agreed at 74f657d2. |
+| 561 | [P11-32](roadmap-standard.md#p11-32-streaming-ctc-typing-in-the-python-sdk) | Closed 2026-12-23. Reference agreement and review passed at 74f657d2. |
 | 560 | [P11-31](roadmap-standard.md#p11-31-faster-exact-ctc-rescoring-for-the-emg-typing-guard) | Closed 2026-12-23. The [second comparison](../../experiments/2026-12-23-ctc-range/results.md) passed both registered budgets and agreement checks. Reports dbdb0bcc. No live deployment claim. |
 | 187 | [P4-24](roadmap-standard.md#p4-24-frames-route-trust-decisions-over-lsl-on-real-streams) | Closed 2026-12-23. [New registered comparison](../../experiments/2026-12-22-lsl-receiver/results.md) at b376d9ec and report e7092446. All 816 comparisons matched. Zero faults. The original failure remains documented. |
 | 125 | [P11-15](roadmap-standard.md#p11-15-latency-cost-of-the-p11-14-confidence) | Closed 2026-12-22. The [measured result](../../experiments/2026-12-16-confidence-cost/results.md) at 5c448821 explains the deadline miss. Both clean arms reproduced the archived value. |

@@ -2929,6 +2929,24 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **Prior status:** `in_progress` (2026-12-23). The [earlier measurement](../../experiments/2026-12-16-confidence-cost/results.md) missed the deadline. Exact rescoring alone took 135.208 ms at p95.
 - **Done when:** Implement a faster exact scorer for the streaming replay, verify agreement with the frozen scorer and guard, and report the measured rescoring and total decision costs on the same 1,221 windows under timing isolation. Report both the 50 ms decision and 40 ms chunk verdicts. A missed deadline remains a performance gap. Keep implementation and deployment claims separate.
 
+#### P11-32 Streaming CTC typing in the Python SDK
+- **2026-12-23.** Done at 74f657d2. The [streaming SDK](../../docs/streaming-typing.md) combines a frame-only beam with full alignment scoring on distinct raw candidates. The native build is explicit. The reference path uses NumPy. Generated checks include the ordinary beam, wide vocabularies and shape changes during input conversion. Existing guard defaults stay in place.
+- **Gap:** 561, follows P11-31. Share the measured rescoring and secondary beam optimizations with application developers. Keep the existing defaults.
+- **Prior status:** `in_progress` (2026-12-23).
+- **Done when:** The installed SDK accepts chunks, previews text and rescores the full union of supplied paths and beam candidates. Generated cases verify agreement with the reference. Native acceleration requires an explicit choice.
+
+#### P11-33 Simulated live typing and corrections
+- **2026-12-23.** Done at 74f657d2. The [simulated demo](../../docs/streaming-typing.md) streams generated frames into the SDK and applies a correction through a local typing session. Both backends held the ambiguous word. The relative candidate shares do not give a calibrated confidence guarantee.
+- **Gap:** 562, follows P11-32. Show how a local application handles ambiguous input without sending keystrokes.
+- **Prior status:** `in_progress` (2026-12-23).
+- **Done when:** One documented command streams generated frames through the SDK. It shows provisional text, checks candidate confidence, holds an ambiguous choice and applies a simulated correction. Tests verify the final text.
+
+#### P11-34 Portable native typing on three systems
+- **2026-12-23.** Done at 74f657d2. The installed Windows wheel includes the C source. Both scorers ran outside the checkout. The [wheel matrix](https://github.com/zhangzibo/fidetype/actions/runs/51428362114) passed all 69 checks and both demo modes on each of Windows, Ubuntu and macOS.
+- **Gap:** 563, follows P11-32. Make the CPU optimization available outside the original Windows benchmark.
+- **Prior status:** `in_progress` (2026-12-23).
+- **Done when:** On Windows, Linux and macOS, exercise an installed wheel with the default and native backends. Check reference parity and run the typing demo. Document compiler requirements and the compiler-free path.
+
 ## Publications (no deadline)
 Added 2026-11-13 (user decision). Review and publishing run on outside timelines. The user expects them to take 50 to 60 times longer than planned. So the papers are a separate track, **PUB**.
 - PUB has no due date. It never counts as late. It is not part of the M1–M7 target or of any phase window.

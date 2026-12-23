@@ -1874,3 +1874,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Automatic approval review initially declined the aggregate report push. The owner subsequently approved publication of both aggregate reports. Only reviewed summaries went to `dbdb0bcc`. Raw inputs, individual outputs, hashes of trial sequences and weights stay private.
 - P5-25 and P5-26 retain their evidence holds. P14-24 still needs 8 GiB free for each remaining standalone family. No language model run started. Dashboard 799/874.
 - Main CI flagged an earlier test setting an empty HIP mask. Commit `6255f2b0` uses an isolated reader for the invalid input. All eight focused tests and independent review passed. Hosted confirmation pending.
+
+## [2026-12-23] ingest | Streaming CTC typing and simulated correction
+
+- P11-32 to P11-34 at `74f657d2`. The owner asked for the faster typing path in the SDK, a simulated demo and support for three systems. The native scorer builds only on request. The [guide](../docs/streaming-typing.md) includes a generated example. The earlier replay time applies to its own setup.
+- Independent review found that a flat distribution could lose every candidate in a wide vocabulary. It also found that an iterator or array provider could change the symbol count before the native call. Regression tests and re-review covered both fixes. The workflow passed separate review.
+- Windows wheel, 69 tests passed with the native compiler enabled. Both demo runs produced the same held choice and correction. The [wheel matrix](https://github.com/zhangzibo/fidetype/actions/runs/51428362114) passed all 69 checks and both demo modes on each of Windows, Ubuntu and macOS. No private input, GPU job or package release. Dashboard 802/877.
