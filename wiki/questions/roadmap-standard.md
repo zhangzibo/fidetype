@@ -3559,6 +3559,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a T15 entry with our causal decoder reports a certified safe WPM above the no-BCI reference on all 701 `val_eval` trials (or a full-coverage track entry), with both controls passing; or a result states with numbers which commit rate and error among commits that needs and why the current decoder and guard do not reach it.
 
 #### P14-24 F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8
+- **2026-12-23.** The default policy failed the updates reference. The corrected offline comparison at 4c182294 started at 01:19 PST with a fresh private root. Use updates_sign.py status or updates_sign.py stop for this run alone. Precision passed. The language model families still await RAM admission.
 - **2026-12-23.** Precision passed independent review at 0d8952ef. Three changes met the effect rule. The updates family started at 00:28 PST. Both language model families remain pending.
 - **2026-12-23.** The [comparison protocol](../../experiments/2026-12-22-edit8-followup/plan.md) at f81a525d and scheduling amendment e98d3e49 passed independent review. The individual precision run began at 00:15 PST after the receiver comparison ended.
 - **2026-12-22.** **Status:** `in_progress`. Preparing separate edit-12 reference checks and conditional edit-8 comparisons. Use only validation references for the eligible keys. Keep every historical result intact.

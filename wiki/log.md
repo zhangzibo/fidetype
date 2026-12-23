@@ -1846,3 +1846,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - The edit-12 reference for precision matched. At the 0.80 target edit 8 committed 64 of 701 with five errors. Edit 12 made no commits. The change in precision is undefined. The two control sets stayed at zero. See [comparison](../experiments/2026-12-22-edit8-followup/results.md).
 - Dashboard 798/873. P14-24 remains open.
+
+## [2026-12-23] ingest | The historical update test needs an explicit policy
+
+- All 28 proposals used the current noninferiority test instead of the historical sign test. Eight acceptance decisions differed. The initial invocation stopped before edit 8. Review confirmed this mismatch and the separate [offline correction](../experiments/2026-12-22-edit8-followup/amendments-2-updates.md) at `4c182294`. The SDK default is unchanged. Both earlier results remain intact.
+- Dashboard 798/873. P14-24 remains open.
