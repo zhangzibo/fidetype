@@ -28,3 +28,37 @@ Independent review verified the aggregate checkpoints and recomputed the compari
 | `0.95/commit_rate` | 0.000000 | 0.000000 | 0.000000 | 0.002725 | No |
 | `0.95/wrong_commit_rate` | 0.000000 | 0.000000 | 0.000000 | 0.002725 | No |
 | `0.95/precision` | undefined | undefined | undefined | undefined | Undefined |
+
+## Updates
+
+The initial reference check stopped before edit 8. The current default uses noninferiority. The historical experiment used a sign test. Eight of 28 acceptance decisions differed. The [offline correction](amendments-2-updates.md) at `4c182294` specified the historical test before either corrected arm ran. The failed reference remains separate. No live default changed.
+
+The corrected edit-12 reference matched. Eight configuration IDs differed. Independent review verified 11 checksums, all eight seed and feedback checkpoints and the comparison. Each row below covers 365 phase-C items. Both settings accepted 20 of 28 proposals, including the broken challenger in both feedback runs. All 112 null controls passed.
+
+| Seed and simulation | Edit 12 commits | Wrong | Edit 8 commits | Wrong |
+|---|---:|---:|---:|---:|
+| 0 oracle | 28 | 3 | 31 | 4 |
+| 0 feedback | 11 | 3 | 12 | 3 |
+| 1 oracle | 29 | 3 | 28 | 3 |
+| 1 feedback | 10 | 2 | 16 | 6 |
+
+One of 16 changes met the effect rule. With seed 1 and simulated feedback, wrong commits per item rose from 0.548% to 1.644%. The difference of 1.096 percentage points exceeded the reference half-width of 0.913 points. This replay cannot establish safety for the current policy.
+
+| Metric | Edit 12 | Edit 8 | Change | Reference half-width | Effect |
+|---|---:|---:|---:|---:|---|
+| `s0-oracle/commit_rate` | 0.076712 | 0.084932 | 0.008219 | 0.027515 | No |
+| `s0-oracle/wrong_commit_rate` | 0.008219 | 0.010959 | 0.002740 | 0.010542 | No |
+| `s0-oracle/precision` | 0.892857 | 0.870968 | -0.021889 | 0.117420 | No |
+| `s0-oracle/acceptance_rate` | 0.428571 | 0.428571 | 0.000000 | 0.295661 | No |
+| `s0-feedback-r0.3/commit_rate` | 0.030137 | 0.032877 | 0.002740 | 0.018121 | No |
+| `s0-feedback-r0.3/wrong_commit_rate` | 0.008219 | 0.008219 | 0.000000 | 0.010542 | No |
+| `s0-feedback-r0.3/precision` | 0.727273 | 0.750000 | 0.022727 | 0.234092 | No |
+| `s0-feedback-r0.3/acceptance_rate` | 1.000000 | 1.000000 | 0.000000 | 0.177165 | No |
+| `s1-oracle/commit_rate` | 0.079452 | 0.076712 | -0.002740 | 0.027945 | No |
+| `s1-oracle/wrong_commit_rate` | 0.008219 | 0.008219 | 0.000000 | 0.010542 | No |
+| `s1-oracle/precision` | 0.896552 | 0.892857 | -0.003695 | 0.114018 | No |
+| `s1-oracle/acceptance_rate` | 0.428571 | 0.428571 | 0.000000 | 0.295661 | No |
+| `s1-feedback-r0.3/commit_rate` | 0.027397 | 0.043836 | 0.016438 | 0.017371 | No |
+| `s1-feedback-r0.3/wrong_commit_rate` | 0.005479 | 0.016438 | 0.010959 | 0.009126 | Yes |
+| `s1-feedback-r0.3/precision` | 0.800000 | 0.625000 | -0.175000 | 0.226578 | No |
+| `s1-feedback-r0.3/acceptance_rate` | 1.000000 | 1.000000 | 0.000000 | 0.177165 | No |

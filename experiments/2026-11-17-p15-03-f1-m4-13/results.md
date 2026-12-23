@@ -2,7 +2,7 @@
 title: P15-03a (F1) champion / challenger replay on T15 with the M4-13 decoder - results
 type: experiment
 task: P15-03, P15-13
-updated: 2026-11-18
+updated: 2026-12-23
 ---
 
 # P15-03a: does the update gate refuse a worse decoder on real data? (results)
@@ -77,3 +77,7 @@ The blocks without commits are B3 and B4 of the feedback runs, where the broken 
 
 ## Deviations
 - None in the method. `results.json` field `provenance.source` is `m4-12`: it names the start champion; the M4-13 provenance is under `provenance.m4-13`.
+
+## 2026-12-23 word-decoder sensitivity
+
+The [historical sign-test replay](../2026-12-22-edit8-followup/results.md#updates) reproduced the edit-12 reference. With simulated feedback and seed 1, wrong commits rose from 2 to 6 out of 365 phase-C items under edit 8. This was the only change that met the registered effect rule. Both settings accepted the broken challenger in both feedback runs. The current SDK uses a different default.
