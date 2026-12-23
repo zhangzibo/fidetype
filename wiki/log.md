@@ -1836,3 +1836,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - P4-24. Review caught missing malformed-read checks, incomplete failure totals and isolation failures that allowed resume. Re-review found peer verification exceptions could also escape. All fixes passed independent review before registration `b376d9ec`. All 83 synthetic tests passed. The revised bounded pull also passed 20 generated native pairs. No prior attempt was changed or retried.
 - P14-24. Fixed comparator checks for precision, split counts and incomplete score cards. Re-review passed. Runner recovery and logging fixes are in progress. Dashboard 797/873.
+
+## [2026-12-23] ingest | Bounded receiver passed and word decoder comparison began
+
+- The [bounded receiver](../experiments/2026-12-22-lsl-receiver/results.md) at `b376d9ec` finished at 00:11 PST. Independent review verified the 816 comparisons on each route, all 161,503 frames, 816 markers, all 26,112 polls and zero faults. The complete checkpoint matched the summary and all progress records. P4-24 closed with report `e7092446`. The original failure stands.
+- The reviewed P14-24 protocol landed in `f81a525d`. Review caught three comparator issues, reusable drifted checkpoints, an omitted language dependency and verbose retry logs. Re-review passed. The individual precision and updates profiles in `e98d3e49` use separate admission and tighter process memory limits based on prior peak memory. No metric changed. Precision began on CPU at 00:15 PST. Dashboard 798/873.

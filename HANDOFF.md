@@ -6,9 +6,11 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-22 23:42 PST, head `b376d9ec`)
+## Where we are (2026-12-23 00:16 PST, head `e98d3e49`)
 
-**Running.** P4-24 started at 23:34 PST on one CPU thread at `b376d9ec`. Check `Get-Process -Id 15348` and `Get-Content "$env:TEMP/bounded-receiver-a1e793b4b13d4463aa683d1bf3a6461f.out" -Tail 2`. Keep network policy and both replay folders, the trust, stream, LSL and decoder code frozen. For a planned stop create the empty `pause` flag under `<bci-data>/derived/2026-12-22-lsl-receiver-coalesced`. Wait for exit 3. Follow [the registered resume procedure](experiments/2026-12-22-lsl-receiver/plan.md) with fresh logs. P14-24 waits for review and the CPU slot.
+**Streaming.** P4-24 closed. [New results](experiments/2026-12-22-lsl-receiver/results.md) at `e7092446`. All three routes agreed on every trial and all 816 completed without faults. Earlier failures remain unexplained. The change is limited to the experiment caller.
+
+**Decoder comparison.** P14-24 plan `f81a525d` and scheduling amendment `e98d3e49`. One background CPU process at a time. Keep the follow-up and historical runner dependencies, SDK and decoder sources unchanged. Run `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status` with the [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Replace `status` with `stop` for a planned stop or `run <family>` for a verified resumption. Preserve the private checkpoints and do not bypass failed historical references. Precision started at 00:15 PST, PID 58888. Updates, M4-12 and M4-13 follow separately after resource admission.
 
 **Input holds.** P11-24 needs independent paired sessions. The [inventory](experiments/2026-12-22-emg-margin-holdout/README.md) at `9626bddc` accounted for every session. The [T15 audit](experiments/2026-12-22-t15-source-audit/README.md) at `2c901e91` found no independent ordered output digest. Keep P5-25 and P5-26 on hold. The T12 result stands. No new inference or scoring on either T15 projection.
 
@@ -16,7 +18,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Idle and shuffled controls.** P5-59 closed at `ab4bcf45`. Both handwriting guards only offer text. The instructed rest sample was too small to establish the target bound. P5-34 remains open at `b08b29a1`. All three KT gates failed on shuffled inputs. Leave the reserved recheck and manifest alone.
 
-**CPU results.** Both runs ended. No CPU experiment remains active from this batch. [Reports](experiments/2026-12-16-confidence-cost/results.md) at `5c448821`. P11-15 closed with a measured deadline miss. The next speed target is exact CTC rescoring. [P4-24](experiments/2026-12-15-lsl-frame-parity/results.md) remains open. All completed comparisons matched, but four transports did not finish. Use generated frames to check receiver accounting under the original polling budget. Preserve the failed run. No real retries.
+**CPU timing.** P11-15 closed with a measured deadline miss at `5c448821`. The next speed target is exact CTC rescoring.
 
 **Action confirmation and typing.** P12-09 closed at `6570008f`. The registered EEGMMI replay produced the required tradeoff, with poor retention. It tested benign alternatives. Live commands remain off. P14-13 closed at `09802306`. The KT signal-only benchmark produced a complete entry. Both error-gap controls failed. The zero-input commit check passed. The independent reviewer verified the existing research-only emg2qwerty entries and the four oracle labels. P4-12 was never retried.
 
@@ -60,7 +62,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Agent control.** P21-24 met its offline criterion. [Local Qwen comparison](docs/ghost-agent-replay.md) (`ec0f9b56`, `3ca57f0d`) used identical decisions with advice and enforcement. False invocations fell from 35 to 9 of 54. Both completed nine permitted requests. With false alarms included the firewall completed 9/18 legitimate requests versus 12/18 with advice. [Host approval](docs/ghost-firewall.md#try-independent-approval) (`7a8c457b`, `1106640d`) is opt-in. The dedicated Windows console has mock tests only. No human, EMG or live safety evidence. P12-09 and P20-04 remain separate. All 203 focused tests and independent reviews passed. The local CPU replay ended. No GPU request.
 
-**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 797/873. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 798/873. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
 **Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 
