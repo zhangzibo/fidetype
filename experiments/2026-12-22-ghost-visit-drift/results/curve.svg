@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 410" role="img" aria-labelledby="title desc">
+<title id="title">Calibration error by elapsed days</title>
+<desc id="desc">Mean calibration error in three equal-size or nearly equal-size groups at each visit. The visit two curve rises slightly. The visit three curve falls. Whiskers show 95 percent intervals.</desc>
+<rect width="850" height="410" rx="15" fill="#f7f9fc"/>
+<g font-family="system-ui, sans-serif" font-size="15" fill="#142b45">
+<text x="32" y="34" font-weight="bold" font-size="19">Mean calibration error</text>
+<text x="806" y="32" text-anchor="end">Whiskers show 95% intervals</text>
+<path stroke="#dce2ea" d="M90 332.00H805"/><text x="74" y="337" text-anchor="end">0.00</text>
+<path stroke="#dce2ea" d="M90 276.00H805"/><text x="74" y="281" text-anchor="end">0.05</text>
+<path stroke="#dce2ea" d="M90 220.00H805"/><text x="74" y="225" text-anchor="end">0.10</text>
+<path stroke="#dce2ea" d="M90 164.00H805"/><text x="74" y="169" text-anchor="end">0.15</text>
+<path stroke="#dce2ea" d="M90 108.00H805"/><text x="74" y="113" text-anchor="end">0.20</text>
+<text x="145.00" y="355" text-anchor="middle">30</text>
+<text x="255.00" y="355" text-anchor="middle">40</text>
+<text x="365.00" y="355" text-anchor="middle">50</text>
+<text x="475.00" y="355" text-anchor="middle">60</text>
+<text x="585.00" y="355" text-anchor="middle">70</text>
+<text x="695.00" y="355" text-anchor="middle">80</text>
+<text x="805.00" y="355" text-anchor="middle">90</text>
+<text x="450" y="389" text-anchor="middle">Days since fitting the detector</text>
+<g fill="#1356a6" stroke="#1356a6" stroke-width="2.3">
+<text stroke="none" font-weight="bold" x="250" y="68">Visit 2</text>
+<polyline points="195.60,241.76 314.40,224.32 432.83,221.35" fill="none"/>
+<g transform="translate(195.60 0)"><path d="M0 263.23V221.90 M-6 263.23h12 M-6 221.90h12"/><circle cy="241.76" r="5"/></g>
+<g transform="translate(314.40 0)"><path d="M0 267.25V170.20 M-6 267.25h12 M-6 170.20h12"/><circle cy="224.32" r="5"/></g>
+<g transform="translate(432.83 0)"><path d="M0 253.65V189.05 M-6 253.65h12 M-6 189.05h12"/><circle cy="221.35" r="5"/></g>
+</g>
+<g fill="#a84018" stroke="#a84018" stroke-width="2.3">
+<text stroke="none" font-weight="bold" x="510" y="68">Visit 3</text>
+<polyline points="472.80,169.34 655.40,214.02 737.17,221.37" fill="none"/>
+<g transform="translate(472.80 0)"><path d="M0 231.74V86.68 M-6 231.74h12 M-6 86.68h12"/><rect x="-5" y="164.34" width="10" height="10"/></g>
+<g transform="translate(655.40 0)"><path d="M0 253.06V175.36 M-6 253.06h12 M-6 175.36h12"/><rect x="-5" y="209.02" width="10" height="10"/></g>
+<g transform="translate(737.17 0)"><path d="M0 274.15V155.58 M-6 274.15h12 M-6 155.58h12"/><rect x="-5" y="216.37" width="10" height="10"/></g>
+</g>
+</g></svg>
