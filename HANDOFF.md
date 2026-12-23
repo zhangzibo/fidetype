@@ -6,15 +6,15 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-22 19:20 PST, head `1e6cdde8`)
+## Where we are (2026-12-22 19:42 PST, head `b8f0cb12`)
 
 **Action confirmation and typing.** P12-09 closed at `6570008f`. The registered EEGMMI replay produced the required tradeoff, with poor retention. It tested benign alternatives. Live commands remain off. P14-13 closed at `09802306`. The KT signal-only benchmark produced a complete entry. Both error-gap controls failed. The zero-input commit check passed. The independent reviewer verified the existing research-only emg2qwerty entries and the four oracle labels. P4-12 was never retried.
 
 **Intent.** P19-25 at `e8d56da2` checks paired rates, intended losses and noise differences using synthetic flags. [Dryad access](wiki/questions/decision-queue.md#p19-25-waiting-note-2026-12-18) is pending. When access opens, check the files against C1 through C4 before freezing the design.
 
-**Timing controls.** P6-15. KT ran at `989ccd15` with one fit per arm. Independent review confirmed the paired card result and the historical policy comparisons. [Synchronous MEG](experiments/2026-12-07-p6-15-timing-only/meg-shared.md) `aadaadf9` is running on one CPU thread. [Toronto](experiments/2026-12-07-p6-15-timing-only/toronto-shared.md) `1e6cdde8` passed review and metadata admission. It follows MEG. No GPU use.
+**Timing controls.** P6-15. The KT `989ccd15` and [MEG](experiments/2026-12-07-p6-15-timing-only/meg-shared.md) `aadaadf9` comparisons passed independent review. The MEG CPU fits differ from the historical scores. Keep the comparisons separate. [Toronto](experiments/2026-12-07-p6-15-timing-only/toronto-shared.md) `1e6cdde8` started at 19:31 PST. After completion, review the private results and run the [combined report](experiments/2026-12-07-p6-15-timing-only/card-report.md) `b8f0cb12` before assessing closure.
 
-The private parent is `<bci-data>/derived/2026-12-07-p6-15-timing-only/`. Check `meg-cpu-01/run.err` and `meg-registered-01/progress.json`. Read the launcher PID from `meg-cpu-01/run.pid`. To stop, check the matching process and its Python child, then stop only that worker. Resume only after exit with the MEG guide, the same work path and `--resume`. Do not rerun completed studies.
+The private parent is `<bci-data>/derived/2026-12-07-p6-15-timing-only/`. Check `toronto-cpu-01/run.out`, `run.err` and `run.exit`. Read the launcher PID from `toronto-cpu-01/run.pid`. To stop, verify the matching Python child and stop only that worker. Resume only after exit with the Toronto guide's `--run` command and the CPU-only PyTorch 2.9.1 package paths in the MEG guide. The work directory is `toronto-registered-01`. Never restart a complete result.
 
 **Adaptive assistant.** P21-25 met the offline criterion. [Review desk](apps/ghost-assistant/README.md) `853b697c` runs locally on fictional examples. The [selection policy](src/fidetype/ghost/io/assistant.py) `aa5091de` also ran in a separate [registered comparison](tools/ghost/assistant_plan.md) `afec7c10` with the [CPU runner](tools/ghost/assistant_study.py) `f5eccdd4`. The report remains in private storage. It measures recorded errors offered for review. Human correction, breaks, reminders and coaching were not tested on people. All 64 focused tests passed. Independent reviews and headless Chrome checks passed. No replay is running.
 

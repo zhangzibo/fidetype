@@ -1796,3 +1796,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - [Synchronous MEG](../experiments/2026-12-07-p6-15-timing-only/meg-shared.md) `aadaadf9`. The split and segment validation findings passed re-review after correction. All 35 generated checks passed.
 - [Toronto](../experiments/2026-12-07-p6-15-timing-only/toronto-shared.md) `1e6cdde8`. Review found that a failed source check could leave an invalid cache. Both caches now wait for source checks before promotion. Six generated tests and independent re-review passed.
 - Dashboard 794/874. Two completed items. Dryad access moved one item outside the countable set. One CPU job active. Hosted checks queued.
+
+## [2026-12-22] ingest | Synchronous MEG control and local report
+
+- Independent review reproduced the CPU selections, uncertainty intervals and historical mismatch checks at `aadaadf9`. Counts differ from the earlier fit. The cause is unresolved. The new comparison stands alone.
+- The [local report](../experiments/2026-12-07-p6-15-timing-only/card-report.md) at `b8f0cb12` rejects withheld diagnostics, inconsistent policy coverage or controls and impossible intervals. The three review findings passed re-review. All 41 generated checks passed.
+- Toronto began after the MEG run exited. One CPU thread, private checkpoints. The final report awaits the completed policy cards.
