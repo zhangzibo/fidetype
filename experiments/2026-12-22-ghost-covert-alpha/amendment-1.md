@@ -1,0 +1,5 @@
+# Amendment 1 — require complete sensor arrays
+
+2026-12-22, before any metric was available. The original run g13-covert-01 stopped at the input gate. No report was produced. In one source file both NoVisuals arrays have 67 columns although the header names 68. The source has no reliable map for the missing column. We cannot identify the four eye channels safely. Keep the original stop and source lock. Do not impute a sensor or infer it from performance.
+
+For the explicit `--complete-channels` analysis only, require exactly one file with two such 76800 × 67 arrays and 12 files with both full arrays. Verify both schedules and headers in all files. Exclude only the malformed pair. Stop on any other mismatch. Use the 12 complete listeners, 11 training listeners per fold, 24 trials and all 4096 paired schedule inversions. Keep every window, feature, metric, bootstrap rule and threshold from the original plan. Report this as an amended complete-case analysis. No result applies to the excluded recording.

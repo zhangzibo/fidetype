@@ -64,3 +64,25 @@ def test_source_mismatch(tmp_path):
         (tmp_path / f"{i}.mat").write_bytes(b"bad")
     with pytest.raises(ValueError):
         c.inventory(tmp_path, [(3, "md5:wrong")] * 13)
+
+
+def test_complete_pairs_only():
+    labels = list(c.LEFT + c.RIGHT) + list(map(str, range(54))) + [f"EXG{i}" for i in range(3, 7)]
+    channels = [dict(Label=name) for name in labels]
+    z = dict(fs=128, conditionID=["NoVisuals1", "NoVisuals2"], initAttention=["right", "left"],
+             metadata=[dict(FileHeader=dict(Channels=channels))] * 2,
+             randomization=[dict(switch_times=300)] * 2, data=[np.zeros((76800, 67))] * 2)
+    with pytest.raises(ValueError):
+        c.trials(z)
+    assert c.trials(z, True) is None
+    z["data"][1] = np.zeros((76800, 68))
+    with pytest.raises(ValueError):
+        c.trials(z, True)
+    d = np.zeros((12, 2, 56, 41))
+    with pytest.raises(ValueError):
+        c.evaluate(d)
+    with pytest.raises(ValueError):
+        c.evaluate(d[:-1], True)
+    d[:, 0, :28, 0] = d[:, 1, 28:, 0] = 1
+    result = c.evaluate(d, True)
+    assert result["p"] == 1 / 4096 and result["windows"] == 1344 and result["passed"]

@@ -57,7 +57,7 @@ def features(samples, labels):
                             log_power(signals, 1, 4), log_power(signals, 8, 12)])
 
 
-def trials(z):
+def trials(z, complete=False):
     require(z["fs"] == FS)
     names = list(z["conditionID"])
     result = []
@@ -68,14 +68,22 @@ def trials(z):
         require(z["initAttention"][i] == side)
         require(np.array_equal(z["randomization"][i]["switch_times"], 300))
         channels = z["metadata"][i]["FileHeader"]["Channels"]
-        result.append(features(z["data"][i], [c["Label"].strip() for c in channels]))
+        labels = [c["Label"].strip() for c in channels]
+        require(len(set(labels)) == len(labels) == 68 and labels[64:] == ["EXG3", "EXG4", "EXG5", "EXG6"])
+        require(set(LEFT + RIGHT).issubset(labels))
+        if complete and z["data"][i].shape == (600 * FS, 67):
+            continue
+        result.append(features(z["data"][i], labels))
+    if complete and not result:
+        return None
+    require(len(result) == 2)
     return np.stack(result)
 
 
-def load_one(path):
+def load_one(path, complete):
     return trials(loadmat(path, simplify_cells=True,
                           variable_names=["conditionID", "fs", "metadata", "initAttention",
-                                          "randomization", "data"]))
+                                          "randomization", "data"]), complete)
 
 
 def ridge(train, target, test):
@@ -110,11 +118,12 @@ def exact_tail(scores):
     return float(np.mean(null >= scores.mean() - 1e-12))
 
 
-def evaluate(data):
-    require(data.shape == (13, 2, 56, 41) and np.isfinite(data).all())
+def evaluate(data, complete=False):
+    n = 12 if complete else 13
+    require(data.shape == (n, 2, 56, 41) and np.isfinite(data).all())
     early = np.array(STARTS) < 300
-    y = np.tile(np.stack([early, ~early]), (13, 1, 1))
-    predictions = np.stack([fold(data, y, h) for h in range(13)])
+    y = np.tile(np.stack([early, ~early]), (n, 1, 1))
+    predictions = np.stack([fold(data, y, h) for h in range(n)])
     require(np.isfinite(predictions).all())
     scores = np.array([[auc(x, t) for x, t in zip(pair, labels, strict=True)]
                        for pair, labels in zip(predictions, y, strict=True)])
@@ -122,20 +131,24 @@ def evaluate(data):
     per = scores.mean(axis=1)
     p = exact_tail(per[:, 0])
     metrics = np.column_stack([per, per[:, 2] - per[:, 1]])
-    draws = np.random.default_rng(331).integers(13, size=(10000, 13))
+    draws = np.random.default_rng(331).integers(n, size=(10000, n))
     lo, hi = np.percentile(metrics[draws].mean(axis=1), [2.5, 97.5], axis=0)
     names = ("fixed", "eyes", "combined", "residual", "combined_minus_eyes")
     estimates = {name: dict(mean=float(m), low=float(a), high=float(b))
                  for name, m, a, b in zip(names, metrics.mean(axis=0), lo, hi, strict=True)}
     passed = lo[0] > .5 and lo[3] > .5 and schedules.min() > .5 and p <= .05 and lo[4] > 0
-    return dict(listeners=13, trials=26, windows=int(y.size), estimates=estimates,
+    return dict(listeners=n, trials=2 * n, windows=int(y.size), estimates=estimates,
                 fixed_by_schedule=schedules.tolist(), p=p, passed=bool(passed))
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
+    parser.add_argument("--complete-channels", action="store_true")
     args = parser.parse_args()
+    if args.complete_channels:
+        note = (HERE / "amendment-1.md").read_bytes().replace(b"\r\n", b"\n")
+        require(hashlib.sha256(note).hexdigest() == (HERE / "amendment-1.sha256").read_text().split()[0])
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", args.output))
     require(all(os.environ.get(k) == "-1" for k in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES")))
     require(os.environ.get("OMP_NUM_THREADS") == "1")
@@ -151,9 +164,11 @@ def main():
     paths = inventory(folder, lock["files"])
     rows = []
     for path in paths:
-        rows.append(load_one(path))
+        pair = load_one(path, args.complete_channels)
+        if pair is not None:
+            rows.append(pair)
         print("processed", len(rows), flush=True)
-    report = evaluate(np.stack(rows))
+    report = evaluate(np.stack(rows), args.complete_channels)
     require(paths == inventory(folder, lock["files"]))
     payload = json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n"
     (out / "aggregate.json").write_bytes(payload.encode())
