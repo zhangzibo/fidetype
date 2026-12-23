@@ -1,0 +1,9 @@
+{
+  "experiments/2026-12-22-ghost-spatial-adaptation/freeze.json": "1ade2c0ae8981eb698c2ad8150be3c4bd3f5b37dc25887fb38cac36e18430011",
+  "experiments/2026-12-22-ghost-spatial-adaptation/run.py": "5d339bd641f835074aadb192ef03e0b25cf038a736aaa22d0342e009bcc80018",
+  "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+  "src/fidetype/ghost/io/assistant.py": "d7e94d64dd00a0328fe95b6e1b9678723d2a5931f60f1fc68cdd04d5ceb4287a",
+  "src/fidetype/ghost/io/events.py": "a40c34b1014fde79d524e58128cc2df96e08563151aae2218c78b7784f7559ab",
+  "tools/ghost/assistant_plan.md": "4f00fa8f78d3eaacb80c5df9e13783fbe2f64153529004148e917e675a82ac11",
+  "tools/ghost/assistant_study.py": "07f39db9915d8c652de7ac2d0c599553fbc1f26dba96a148154066a3a29a4e2c"
+}
