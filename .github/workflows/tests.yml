@@ -308,6 +308,32 @@ jobs:
         run: uv run --no-project python tools/proto/gen_jsonschema.py --check
       - name: protoc compiles the proto files and agrees with the generator's parser
         run: uvx --from grpcio-tools==1.85.1 python tools/proto/check_protoc.py
+      - name: Require generated gRPC replay, collector and trust delivery checks
+        shell: bash
+        env:
+          HIP_VISIBLE_DEVICES: "-1"
+          CUDA_VISIBLE_DEVICES: "-1"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/grpc-checks.xml"
+          uv run --no-project --with pytest --with numpy \
+            --with grpcio==1.85.1 --with grpcio-tools==1.85.1 --with protobuf==7.35.1 \
+            python -I -B -m pytest -q -rs -p no:cacheprovider -o pythonpath=src --junitxml="$report" \
+            tests/test_collector_grpc.py tests/test_collector_grpc_cli.py tests/test_grpc_trust_delivery.py \
+            'tests/test_transport_binding_conformance.py::test_transport_fields_and_core_validation[valid-grpc]' \
+            'tests/test_transport_binding_conformance.py::test_transport_fields_and_core_validation[unnormalized-grpc]' \
+            tests/test_transport_binding_conformance.py::test_grpc_extension_cannot_impersonate_quality
+          uv run --no-project python -I -B - "$report" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          if not cases or any(c.find("skipped") is not None for c in cases):
+              sys.exit("The gRPC checks must run without skips")
+          PY
       - name: Schema parity with the SDK verdicts (built-in validator)
         run: uv run --no-project python tools/proto/parity.py
       - name: Schema parity with the SDK verdicts (jsonschema library)
