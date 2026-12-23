@@ -41,15 +41,15 @@ def log_power(windows, lo, hi):
     return np.log(np.maximum(power, 1e-20))
 
 
-def features(samples, labels):
-    require(samples.shape == (600 * FS, 68) and np.isfinite(samples).all())
-    require(len(set(labels)) == len(labels) == 68 and labels[64:] == ["EXG3", "EXG4", "EXG5", "EXG6"])
+def features(samples, labels, n_eeg=64):
+    require(samples.shape == (600 * FS, n_eeg + 4) and np.isfinite(samples).all())
+    require(len(set(labels)) == len(labels) == n_eeg + 4 and labels[n_eeg:] == ["EXG3", "EXG4", "EXG5", "EXG6"])
     cols = [labels.index(label) for label in LEFT + RIGHT]
     windows = np.stack([samples[t * FS:(t + 10) * FS] for t in STARTS]).astype(float)
-    windows -= windows[:, :, :64].mean(axis=2, keepdims=True)
+    windows -= windows[:, :, :n_eeg].mean(axis=2, keepdims=True)
     alpha = log_power(windows[:, :, cols], 8, 12)
     score = alpha[:, 5:].mean(axis=1) - alpha[:, :5].mean(axis=1)
-    eye = windows[:, :, 64:]
+    eye = windows[:, :, n_eeg:]
     diffs = np.stack([eye[:, :, a] - eye[:, :, b]
                       for a, b in itertools.combinations(range(4), 2)], axis=2)
     signals = np.concatenate((eye, diffs), axis=2)
@@ -57,7 +57,7 @@ def features(samples, labels):
                             log_power(signals, 1, 4), log_power(signals, 8, 12)])
 
 
-def trials(z, complete=False):
+def trials(z, complete=False, common=None):
     require(z["fs"] == FS)
     names = list(z["conditionID"])
     result = []
@@ -69,6 +69,16 @@ def trials(z, complete=False):
         require(np.array_equal(z["randomization"][i]["switch_times"], 300))
         channels = z["metadata"][i]["FileHeader"]["Channels"]
         labels = [c["Label"].strip() for c in channels]
+        if common is not None:
+            x = z["data"][i]
+            count = 68 if "P9" in labels else 67
+            require(len(labels) == count and x.shape == (600 * FS, count) and np.isfinite(x).all())
+            if count == 68:
+                x = np.delete(x, labels.index("P9"), axis=1)
+                labels.remove("P9")
+            common.append((labels, count))
+            result.append(features(x, labels, 63))
+            continue
         require(len(set(labels)) == len(labels) == 68 and labels[64:] == ["EXG3", "EXG4", "EXG5", "EXG6"])
         require(set(LEFT + RIGHT).issubset(labels))
         if complete and z["data"][i].shape == (600 * FS, 67):
@@ -80,10 +90,16 @@ def trials(z, complete=False):
     return np.stack(result)
 
 
-def load_one(path, complete):
+def verify_common(common):
+    require(len(common) == 26 and all(labels == common[0][0] for labels, _ in common))
+    pairs = np.array([n for _, n in common]).reshape(13, 2)
+    require((pairs[:, 0] == pairs[:, 1]).all() and sorted(pairs[:, 0]) == [67] + [68] * 12)
+
+
+def load_one(path, complete, common=None):
     return trials(loadmat(path, simplify_cells=True,
                           variable_names=["conditionID", "fs", "metadata", "initAttention",
-                                          "randomization", "data"]), complete)
+                                          "randomization", "data"]), complete, common)
 
 
 def ridge(train, target, test):
@@ -144,8 +160,14 @@ def evaluate(data, complete=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
-    parser.add_argument("--complete-channels", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--complete-channels", action="store_true")
+    mode.add_argument("--common-reference", action="store_true")
     args = parser.parse_args()
+    common = [] if args.common_reference else None
+    if args.common_reference:
+        note = (HERE / "amendment-2.md").read_bytes().replace(b"\r\n", b"\n")
+        require(hashlib.sha256(note).hexdigest() == (HERE / "amendment-2.sha256").read_text().split()[0])
     if args.complete_channels:
         note = (HERE / "amendment-1.md").read_bytes().replace(b"\r\n", b"\n")
         require(hashlib.sha256(note).hexdigest() == (HERE / "amendment-1.sha256").read_text().split()[0])
@@ -164,10 +186,12 @@ def main():
     paths = inventory(folder, lock["files"])
     rows = []
     for path in paths:
-        pair = load_one(path, args.complete_channels)
+        pair = load_one(path, args.complete_channels, common)
         if pair is not None:
             rows.append(pair)
         print("processed", len(rows), flush=True)
+    if common is not None:
+        verify_common(common)
     report = evaluate(np.stack(rows), args.complete_channels)
     require(paths == inventory(folder, lock["files"]))
     payload = json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n"

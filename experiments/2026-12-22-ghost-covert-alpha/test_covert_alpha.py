@@ -86,3 +86,25 @@ def test_complete_pairs_only():
     d[:, 0, :28, 0] = d[:, 1, 28:, 0] = 1
     result = c.evaluate(d, True)
     assert result["p"] == 1 / 4096 and result["windows"] == 1344 and result["passed"]
+
+
+def test_shared_reference_removes_only_p9():
+    labels = list(c.LEFT + c.RIGHT) + list(map(str, range(53))) + [f"EXG{i}" for i in range(3, 7)]
+    common = []
+    def extract(extra):
+        names = ["P9"] + labels if extra else labels
+        channels = [dict(Label=name) for name in names]
+        x = np.zeros((76800, len(names)))
+        if extra:
+            x[:, 0] = np.sin(np.arange(len(x)))
+        return c.trials(dict(fs=128, conditionID=["NoVisuals1", "NoVisuals2"],
+                             initAttention=["right", "left"], data=[x, x],
+                             metadata=[dict(FileHeader=dict(Channels=channels))] * 2,
+                             randomization=[dict(switch_times=300)] * 2), common=common)
+
+    np.testing.assert_array_equal(extract(True), extract(False))
+    c.verify_common(common + common[:2] * 11)
+    with pytest.raises(ValueError):
+        c.verify_common(common[:2] * 13)
+    with pytest.raises(ValueError):
+        c.verify_common(common[::-1][1:] + common[:2] * 11 + common[-1:])
