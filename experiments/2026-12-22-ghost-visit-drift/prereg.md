@@ -1,0 +1,21 @@
+# Does error calibration deteriorate with elapsed days?
+
+Prospective secondary analysis, 2026-12-22. [Sources and limitations](../../wiki/questions/ghost-drift-data.md). [Pins](freeze.json). The public [parent study](../../wiki/questions/ghost-iwane-fresh-results.md) already reports aggregate visit outcomes. Date ranges, source code, input sizes and checksums were available during planning. No private outcomes were used for planning. Review and commit both plan and implementation before evaluation. No refitting, model selection, online use or change to the parent.
+
+## Inputs
+
+Use the existing primary 358-sample M0 probabilities on retained tails only. M0 was trained and probability-mapped on visit one. Use all scored rows, including native abstentions. Keep the parent rotation restriction for visit three and the original split. Check both frozen archive digests, the private ordered roster and the public source pins before and after. Require the sorted 16-person roster to match all 48 dated directories, three per person. Decode YYYYDDMM as in the parent loader. Verify gap ranges 24–63 and 10–52 days, mean gaps 46.1 and 27.9 days rounded to one decimal. No individual dates or labels in reports.
+
+Require 3,840 and 3,483 events respectively, both classes in each person and visit, valid probabilities and binary labels, unique increasing original indices per person across the visits. Reproduce parent pooled Brier score and native abstention within 1e-8. Any discrepancy invalidates the whole result. No exclusions or substitutions. Use a fresh private output name.
+
+## Methods
+
+For every person at each later visit compute ten-bin expected calibration error (ECE), Brier loss and signed bias (mean probability minus event rate). Bin by searchsorted on j/10 for j=1 through 9, side right, so exact boundaries enter the higher bin and 1 belongs to the last. ECE sums absolute residual sums per bin divided by the number of examples. Always average people equally.
+
+Plot elapsed days since visit one versus mean ECE. Form three groups per visit of five, five and six people sorted by days then frozen roster position. Plot each point at the group's mean elapsed days. Connect points only within each visit. Also report group mean Brier and bias. Give descriptive 95% intervals for ECE using 10,000 whole-person resamples with replacement within each group. Use NumPy default_rng(1420 + 10 * visit + group), visit 2 or 3, group 1 through 3. Keep zero days off the plot because no comparable visit-one test set exists.
+
+The primary statistic is a regression of each person's ECE change (visit three minus visit two) on their additional elapsed days with a free intercept. Report the slope per 30 days. This removes fixed person offsets and allows a common visit shift. Also give mean change, the two mean ECEs and the slope for Brier. Use 10,000 paired whole-person draws from default_rng(142), sampling 16 people per draw. For zero-spread draws omit only the undefined slopes and report the count. Use linear percentile intervals at 2.5% and 97.5%. Degenerate observed spread invalidates the study.
+
+As a matched reference, permute intact two-visit day schedules among people 9,999 times with default_rng(143). Recompute the ECE slope. This preserves the date distribution, group sizes and repeated outcomes. Report null mean, central 95% range and (1 + count ≥ observed)/10,000 including ties within 1e-12. Evidence for increasing ECE requires a strictly positive slope lower bound and upper-tail fraction ≤0.05. Otherwise report no demonstrated increase. Report all directions unchanged. The curve is a measurement regardless of this screen. Task mix, feedback, the number of retained observations and the time between visits can covary. A small study with two follow-up visits cannot establish a decay law.
+
+Test the date convention, bin edges, unequal row sizes, direction and units, ties, paired sampling, invalid inputs and privacy on generated fixtures. One masked CPU thread. Store only group-level results, versions and code hashes in the public report. Keep all other material under the private data root. Preserve invalid runs. Any amendment must be prospective and reviewed.
