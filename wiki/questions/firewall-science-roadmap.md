@@ -1,0 +1,379 @@
+---
+title: Brain-to-agent firewall science roadmap (ladder rung 2)
+type: question
+tags: [firewall, agent-safety, errp, emg, conformal, roadmap, planning, internal]
+sources: [gorenshtein-agents-bci, kosmyna-2026-neuroskill, generic-neuromotor-interface, emg2qwerty, conformal-risk-control, adaptive-conformal-inference, learn-then-test, conformal-beyond-exchangeability]
+updated: 2026-12-23
+---
+
+> **Internal working notes for the AI-assisted workflow. Not user documentation.**
+
+# Brain-to-agent firewall science roadmap
+
+Rung 2 of the [ladder](north-star.md#the-ladder) is a gate between body signals and agent actions: evidence × action risk → do / confirm / block. This page plans the science work for that gate. We call it "the brain-to-agent firewall". It does not change the [north star](north-star.md). It runs beside the [ghost science roadmap](ghost-science-roadmap.md) and reuses its detectors.
+
+The plan comes from a research report of 2026-12-23 (orchestrator notes, not in the repo). Each fact below names its primary source, for example an arXiv ID. Where a wiki source page exists, the fact links to it.
+
+## The idea in one table
+
+The firewall is a deterministic process between the agent and the tool server. The language model proposes a tool call. The firewall admits it, holds it or blocks it. The language model never sees a decision it can override.
+
+| Tier (draft) | Example | Default decision | Role of the error signal (ErrP) | Kind of promise |
+|---|---|---|---|---|
+| T0 read-only | open inbox, search | do, if the signal-quality gate passes | none (avoids false vetoes) | statistical bound on wrong actions |
+| T1 reversible, cheap undo | draft, local edit | do, with an undo window | ErrP after the action triggers undo | statistical bound; undo limits harm |
+| T2 reversible, costly or visible | calendar invite | preview, hold about 1 s, then do or confirm | ErrP in the hold routes to confirm | per-tier bound only with enough calibration trials |
+| T3 irreversible or external | send email, pay, delete | always confirm by an explicit channel | ErrP after confirm can still block | policy rule; no statistical promise |
+| Any tier, no or bad signal | sensor off, flat, saturated | block | none | hard pass/fail test |
+
+> **Our take:** the error signal is not the safety mechanism. The tier policy and the enforced gate are. The error signal is an economic device: it buys fewer wrong actions where a hold or a confirmation is already acceptable.
+
+## How this page works
+
+- **Three levels.**
+  - **Big items (F1, F2, ...)** are open goals. They have no fixed end. We expect them to grow as we learn.
+  - **Sub-items (F1.1, F1.2, ...)** are parts of a goal. Each has a question or a capability.
+  - **Tasks (F1.1.1, ...)** are small. Each has one action and a done check. One agent run can finish most tasks.
+- **Rules for every task.** Each experiment task follows the usual steps: pre-registration and freeze, committed before any result. Then the run, an independent review and a results page. A negative result counts as done.
+- **Growth.** When a task finds something new, add tasks under the same sub-item. When a sub-item opens a new question, add a sub-item. Do not delete finished or failed tasks. Mark them.
+- **Status values:** `todo`, `doing`, `done`, `failed` (done, negative), `blocked` (names what it waits for).
+- **Synthetic pairing.** No public dataset records body-signal intent and an error signal from the same person watching an agent act. Replay tasks pair the two synthetically. Every such task states this assumption on its results page.
+- **Last resort.** Tasks that need own recordings are marked **[rec]**. The owner rule: a hardware purchase is the absolute last stop. These tasks stay `blocked` (owner, last resort) until public data is exhausted.
+
+## Overview
+
+| Big item | Open goal | Start with |
+|---|---|---|
+| **F1** Prior art and novelty | Know at all times what others have built, and say only what is still open | F1.1 Read the unread full texts |
+| **F2** Replay harness | An offline loop (decoded intent → agent → firewall) that anyone can rerun on public data | F2.2 Synthetic pairing |
+| **F3** Risk tiers and reversibility | Every tool call has a declared tier, a bound approval and an audit record | F3.1 Tier definitions |
+| **F4** Decision rules and guarantees | Each decision rule has a stated promise, and the page says plainly where no promise holds | F4.1 Calibration-set size per tier |
+| **F5** The ErrP veto | Know when an error signal after a preview pays for its false vetoes | F5.1 Preview hold and timing |
+| **F6** EMG intent side | A licence-clean wrist or forearm intent decoder with honest confidence and a no-signal gate | F6.1 Licence-clean data |
+| **F7** Evaluation | Show at matched coverage whether the firewall lowers wrong actions, at what confirmation cost | F7.1 Arms and metrics |
+| **F8** Ethics, law and standards | The design follows a fair-veto rule and the current law, and it says what it does not cover | F8.1 Fair-veto rules |
+| **F9** Small real recording (last resort) | Check that the brain gives an error signal to agent-action previews | `blocked` (owner, last resort) |
+
+Suggested order: F1.1 (before any public claim), then F3.1 and F2.2, then F4, F5 and F6 beside each other, then F7. F8 tasks attach to every other item. F9 waits.
+
+### What already exists
+
+| Existing work | What it gives the firewall |
+|---|---|
+| [Local tool firewall prototype](../../docs/ghost-firewall.md) and [MCP proxy](../../docs/ghost-mcp.md) | Three tiers (safe, undoable, irreversible), preview, an 800 ms event window, fail-closed rules, an explicit approval path |
+| [Action gate replay](../../docs/ghost-action-gate.md) (internal benchmark) | ErrP-gated decisions on 3,330 previews; flat and unplugged input held or blocked on every window |
+| [Advisory and enforced agent replay](../../docs/ghost-agent-replay.md) | Wrong calls fell from 35 of 54 to 9 of 54 when the firewall enforced the decision |
+| [Two-signal confirmation replay](../../experiments/2026-12-21-ghost-confirm-firewall/README.md) | `failed`: two wrong proposals ran before any confirmation step |
+| [EEGMMI confirmation frontier](roadmap-standard.md#p12-09-guard-for-actions) (P12-09) | False-accept against utility for one confirmation channel |
+| [Iwane ErrP detector](ghost-iwane-fresh-results.md) | Session 1 → 2 AUC 0.898 [0.888, 0.907] |
+| [Conformal application](ghost-conformal-application.md), [ErrP across visits](../../experiments/2026-12-21-ghost-conformal/README.md) | Coverage 91.71 % with 74.82 % kept; only 11/16 people reached 90 % |
+| [Decoded action provenance](../../spec/decoded-action-provenance.md), [threat model](../../docs/trust-guarantee.md#threat-model-for-decoded-actions) | An audit-record sketch and the rule "a second decoded yes from the same stream is not independent" |
+| [Law checklist](../../docs/ghost-law.md) | MIND Act, EU AI Act 5(1)(f), US state laws |
+
+---
+
+## F1. Prior art and novelty
+
+**Open goal.** Know what others have built. Make only claims that survive a full-text check. Treat the papers below as the benchmarks to cite and to beat or match.
+
+Known facts (from the report):
+- Tai, "Brain-Prompt Injection" ([arXiv 2606.09315](https://arxiv.org/abs/2606.09315)): a real LLM router with EEG motor imagery. It has a two-level route-risk rule ("low-risk" routes allowed, "high-impact" routes confirm) and a dual-decoder agreement rule. It has no graded tiers, no reversibility split and no undo. About 37k characters at the end of the HTML text are still unread.
+- [Gorenshtein et al. 2026](../sources/gorenshtein-agents-bci.md): an enforced P300 confidence gate outside the LLM beat advisory LLM arms at matched coverage. The report adds that their confirmation tool mainly repaired malformed output (parse failures fell to 0.052).
+- Lee, Han and Takahashi ([arXiv 2612.05202](https://arxiv.org/abs/2612.05202)) group tools by effect and reject, approve or redact each call. They report false allow and false deny rates on AgentDojo. Full text unread.
+- Al Kork et al. ([Zenodo 25321331](https://zenodo.org/records/25321331), code MIT, tables CC BY 4.0) pool six public observation-ErrP datasets (63 people). Cross-person detection is 0.93 to 0.57, depending on the error display. README unread.
+- No guardrail found uses EEG, ErrP, EMG, gaze or any physiological signal as an input.
+
+### F1.1 Read the unread full texts
+Question: does any unread text already claim graded tiers, reversibility, a post-preview error veto or undo?
+- **F1.1.1** Read the last 37k characters of Tai 2606.09315 (HTML). Write a source page. Done: source page with a table "tiers / reversibility / undo / error signal / confirmation channel". `todo`
+- **F1.1.2** Read the full text of arXiv 2612.05202. Record the tool-effect groups, the FAR/FDR numbers and the AgentDojo suites. Done: source page. `todo`
+- **F1.1.3** Read the Al Kork Zenodo 25321331 README. Record the six source datasets, their licences, people counts and the per-display results. Check for a paper or preprint. Done: source page plus one row per source dataset. `todo`
+- **F1.1.4** Read the NeuroSkill full text and code. Done: source page. `done` ([NeuroSkill](../sources/kosmyna-2026-neuroskill.md), 2026-12-19): a regex tool gate and an OS approval dialog; brain state never gates a tool call.
+- **F1.1.5** Check NeuroSkill for a newer arXiv version since v1. Done: one line on the source page. `todo`
+- **F1.1.6** Read the Gorenshtein full text. Done: source page. `done` ([Gorenshtein](../sources/gorenshtein-agents-bci.md), 2026-11-29)
+- **F1.1.7** Add the parse-failure detail (confirmation tool repaired malformed output; parse failures 0.052) to the Gorenshtein page, with a page number. Done: page updated. `todo`
+- **F1.1.8** Read Xu et al. ([arXiv 2612.23339](https://arxiv.org/abs/2612.23339)), learned safety game on AgentDojo (attack success 24.2 % → 0.0 %, about 230 µs per decision). Done: source page. `todo`
+- **F1.1.9** Read Rahman et al. ([arXiv 2607.24343](https://arxiv.org/abs/2607.24343)), per-role conformal risk control on tool-call arguments. Done: source page with the per-role table and the 30.6 % over-intervention figure. `todo`
+- **F1.1.10** Read Open Agent Passport ([arXiv 2603.20953](https://arxiv.org/abs/2603.20953)), signed pre-action audit records. Done: source page. `todo`
+- **F1.1.11** Try the KAIST paper on uncertainty in ErrP decoding "for multi-agent systems" again (403 on the last attempt). Done: source page, or a note that the text is not reachable. `todo`
+- **F1.1.12** Read the Zander group paper on implicit agreement during dialogue with an AI ([arXiv 2601.05825](https://arxiv.org/abs/2601.05825)). Done: source page. `todo`
+
+### F1.2 Search for new work
+Question: has anyone closed one of the open cells since the last check?
+- **F1.2.1** Search the ACM Digital Library (CHI, UIST, IUI 2026) for "error-related potential" with "agent", and "passive BCI" with "LLM". Done: hit table. `todo`
+- **F1.2.2** Search NeurIPS 2026 accepted papers for neural or physiological input to agent guardrails. Done: hit table. `todo`
+- **F1.2.3** Read the eight unread 2026 guardrail leads in the notes (2610.38620, 2610.04975, 2609.35088, 2609.29522, 2610.41397, 2610.03818, 2611.02950, 2607.06503). Done: one row each: input types, undo, tiers. `todo`
+- **F1.2.4** Verify AgentSpec, CaMeL, ToolFence and the MCP invariant benchmark (2606.29073). Done: one row each with status and licence. `todo`
+- **F1.2.5** Search for academic work on post-execution undo or rollback for agent actions. Done: hit table, or "none found" with the search terms. `todo`
+- **F1.2.6** Read the Meta AI Connectors and WebMCP developer docs. Record whether they ask for confirmation on consequential calls. Done: short note. `todo`
+- **F1.2.7** Search for any Neuralink or Synchron 2026 agent design with action confirmation (primary sources only). Done: short note. `todo`
+- **F1.2.8** Repeat F1.2.1–F1.2.7 every two weeks. Done: dated row in the novelty table (F1.3.1). `todo`
+
+### F1.3 Novelty table
+- **F1.3.1** Write the novelty table: one row per element (neural input to agent, enforced gate, risk axis, graded tiers × reversibility, post-preview error veto, undo, physiological guardrail input, pooled cross-person ErrP, no-signal test), with status and closest work. Done: table on this page or a linked page. `todo`
+- **F1.3.2** Write the safe public wording for the claim after F1.1 is complete. No priority claims. Done: wording approved in review. `todo`
+- **F1.3.3** Update the [competitors page](ghost-layer-competitors.md) and the north-star "closest work" table with Tai, 2612.05202 and Al Kork. Done: pages updated. `todo`
+
+---
+
+## F2. Replay harness
+
+**Open goal.** An offline loop that anyone can rerun: decoded intent → agent → firewall → tool, with error epochs paired onto previews. No hardware and no human participants.
+
+### F2.1 Harness design
+Question: what is the smallest harness that measures the firewall honestly?
+- **F2.1.1** Build the local firewall prototype with tiers, preview and event window. Done: runnable demo. `done` ([firewall](../../docs/ghost-firewall.md))
+- **F2.1.2** Build the MCP proxy around the firewall. Done: runnable demo. `done` ([MCP proxy](../../docs/ghost-mcp.md))
+- **F2.1.3** Write the harness design: event clock, inputs per proposed call (decoder posterior or set, quality flag, tier, error score), outputs, log fields. Done: design page. `todo`
+- **F2.1.4** Define a "virtual subject": one EMG user plus one ErrP user, fixed by seed. Done: written rule and a seed table. `todo`
+- **F2.1.5** Define the stub tool set across T0–T3 (stub tools only log). Done: tool table. `todo`
+- **F2.1.6** Define how a decoder error becomes a wrong tool call (wrong target, wrong argument, wrong tool). Done: written mapping with examples. `todo`
+
+### F2.2 Synthetic pairing
+Question: how do we pair error epochs with agent previews, and what does that assume?
+- **F2.2.1** Write the pairing assumption: a cursor or robot error stands in for a wrong agent action; the ErrP onset maps to "preview shown". Done: assumption box reused on every results page. `todo`
+- **F2.2.2** Prereg: pairing rule (wrong action → draw an error epoch; right action → draw a correct epoch; draw without replacement within a virtual subject). Done: prereg committed. `todo`
+- **F2.2.3** Implement the epoch sampler on Iwane 2023 with the existing detector. Done: generated checks pass; epoch counts match the [entity page](../entities/iwane-2023-errp-multisession.md). `todo`
+- **F2.2.4** Add a second ErrP source with a different display (from the Al Kork pool, after F1.1.3). Done: sampler accepts it; licence recorded. `todo`
+- **F2.2.5** Measure how the error rate of the replay changes the result (decoder error rates 5, 10, 20 %). Done: table. `todo`
+- **F2.2.6** Check the Atari maze ErrP set on IEEE DataPort (AI agent play, OpenBCI Cyton, login needed). Done: entity page, or `blocked` (owner, login). `todo`
+- **F2.2.7** Check the Ehrlich and Cheng ErrP-HRI set (no licence stated). Done: note; ask before any use. `todo`
+
+### F2.3 Agent hosts
+Question: does the result hold on a real agent benchmark and with replanning?
+- **F2.3.1** Advisory against enforced replay with a local language model. Done: results page. `done` ([agent replay](../../docs/ghost-agent-replay.md)): wrong calls 35/54 advisory, 9/54 enforced.
+- **F2.3.2** Read the AgentDojo code. Check how a defence plugs in and whether a custom user simulator is possible. Done: short note with the commit hash. `todo`
+- **F2.3.3** Write a noisy-intent adapter for AgentDojo: replace the user task with a task sampled from the decoder. Done: adapter design. `todo`
+- **F2.3.4** Implement the adapter and run one suite with stub decisions. Done: generated checks pass. `todo`
+- **F2.3.5** Extract the MCP-SafetyBench wrong-target cases ([arXiv 2512.15163](https://arxiv.org/abs/2512.15163), "plan correctly yet execute on the wrong target"). Check the licence. Done: case table. `todo`
+- **F2.3.6** Check MCPTox ([arXiv 2508.14925](https://arxiv.org/abs/2508.14925)) and MCP Security Bench ([arXiv 2510.15994](https://arxiv.org/abs/2510.15994)) for licence and fit. Done: one row each. `todo`
+- **F2.3.7** Add a live-replanning arm: the agent sees a block and replans. Compare with a frozen trace. Done: design, then results page. `todo`
+
+### F2.4 Reproducibility
+- **F2.4.1** One command reruns the full replay on CPU from public inputs. Done: command in the results page; reviewer reruns it. `todo`
+- **F2.4.2** Publish only aggregate counts; no per-person values. Done: privacy check passes. `todo`
+
+---
+
+## F3. Risk tiers and reversibility
+
+**Open goal.** Every tool call has a declared tier. What the person saw is exactly what runs. Every decision leaves an audit record.
+
+Known facts: in about one million public API tool calls, "only 0.8% of actions appear to be irreversible" ([Anthropic, measuring agent autonomy](https://www.anthropic.com/research/measuring-agent-autonomy)). Automatic risk scoring is noisy: only 68.8 % of ToolEmu-flagged failures were judged valid by humans ([arXiv 2309.15817](https://arxiv.org/abs/2309.15817)). MCP practice binds a single-use approval to a hash of server + tool + canonical arguments and has no mature undo after execution.
+
+### F3.1 Tier definitions
+- **F3.1.1** Three tiers in the prototype (safe, undoable, irreversible). Done: code and docs. `done` ([firewall](../../docs/ghost-firewall.md))
+- **F3.1.2** Write the T0–T3 definitions and map the three prototype tiers onto them. Done: definition table. `todo`
+- **F3.1.3** Define tiers per tool **and** per argument role (target, credential, command, content). Done: role table. `todo`
+- **F3.1.4** Write the rule: a learned or LLM risk score may raise a tier, never lower it. Done: rule with a test case. `todo`
+- **F3.1.5** Tier a sample of real MCP server tool lists (public servers only). Count tools per tier. Done: table. `todo`
+- **F3.1.6** Search for a published taxonomy of irreversible agent actions (Agent-SafetyBench, R-Judge, side-effect measures such as relative reachability). Done: hit table. `todo`
+
+### F3.2 Bound approval
+- **F3.2.1** Explicit, out-of-band approval of the exact request. Done: terminal approval path. `done` ([independent approval](../../docs/ghost-firewall.md#try-independent-approval))
+- **F3.2.2** Design approval bound to a hash of server + tool + canonical arguments, single use. Done: design note with the canonical form. `todo`
+- **F3.2.3** Test: a changed argument after approval must fail closed. Done: generated checks. `todo`
+- **F3.2.4** Test: a replayed approval must fail closed. Done: generated checks. `todo`
+
+### F3.3 Undo
+- **F3.3.1** Define what "undo" means per T1 tool (inverse action, time window, what cannot be undone). Done: table. `todo`
+- **F3.3.2** Design the T1 undo window and its interaction with the error signal. Done: design note. `todo`
+- **F3.3.3** Measure in replay how often an undo window catches wrong T1 actions at window lengths 1, 3 and 10 s. Done: prereg, then results page. `todo`
+
+### F3.4 Audit record
+- **F3.4.1** Sketch an action provenance record. Done: proposal. `done` ([decoded action provenance](../../spec/decoded-action-provenance.md))
+- **F3.4.2** Extend the record: evidence values, tier, α in force, veto window offered or not, outcome. Done: field list. `todo`
+- **F3.4.3** Treat decoder outputs, confidences and error scores in the log as sensitive neural data by default. Done: rule in the design note. `todo`
+- **F3.4.4** Compare with signed pre-action records (Open Agent Passport, F1.1.10). Done: short note. `todo`
+
+---
+
+## F4. Decision rules and guarantees
+
+**Open goal.** Each rule has a stated promise and its assumptions. Where no promise holds, the page says so and a policy rule takes over.
+
+Known facts:
+- KnowNo ([arXiv 2307.01928](https://arxiv.org/abs/2307.01928)) acts on a singleton conformal set and asks otherwise. It assumes the human answers faithfully. In a BCI the confirmation is itself decoded.
+- [Conformal risk control](../sources/conformal-risk-control.md) ([arXiv 2208.02814](https://arxiv.org/abs/2208.02814)) bounds expected loss under exchangeability. No threshold exists until n ≥ B/α − 1: **99 calibration trials per tier per user at B = 1, α = 1 %**. Under shift the bound grows by a total-variation term.
+- [Adaptive conformal inference](../sources/adaptive-conformal-inference.md) ([arXiv 2106.00170](https://arxiv.org/abs/2106.00170)) gives only a long-run average bound. At γ = 0.005 and T = 1,000 it is about 0.2.
+- Evidence fusion: if channels are independent, "no ErrP" multiplies the odds of "correct" by c/(1 − s): about 8.1× at s = c = 0.89, 1.5× at s = c = 0.6. No source measured the correlation between decoder errors and ErrP misses.
+
+### F4.1 Calibration-set size per tier
+- **F4.1.1** Compute the smallest feasible n per tier for α in {1, 2, 5, 10 %} and B in {1, 5, 10}. Done: table. `todo`
+- **F4.1.2** Estimate how many actions per tier a user makes per day from the 0.8 % irreversible base rate. Done: table "days to reach n per tier". `todo`
+- **F4.1.3** Write the rule "T3 always confirms" and why no statistical promise is claimed. Done: rule on the design page. `todo`
+- **F4.1.4** Prereg and run: pooled calibration across people for T2, then a per-person check. Done: results page. `todo`
+
+### F4.2 CRC gate per tier
+- **F4.2.1** CRC wrong-commit study on text. Done: results page. `done` ([m2-13](m2-13-conformal-result.md)): 4.83 % average against 5 %.
+- **F4.2.2** Prereg: CRC threshold per tier on the replay, with a cost-weighted loss. Done: prereg. `todo`
+- **F4.2.3** Run F4.2.2 and report compliance within session. Done: results page. `todo`
+- **F4.2.4** Report the cross-session gap next to the within-session result. Done: table on the F4.2.3 page. `todo`
+- **F4.2.5** Read the Learn-then-Test theorem text ([LTT](../sources/learn-then-test.md)) for multi-parameter thresholds (do and block cut-offs together). Done: short note. `todo`
+
+### F4.3 Drift
+- **F4.3.1** Apply the conformal guard to ghost events. Done: page. `done` ([conformal application](ghost-conformal-application.md))
+- **F4.3.2** ErrP coverage across visits. Done: results page. `done` ([ErrP across visits](../../experiments/2026-12-21-ghost-conformal/README.md)): 91.71 %; 11/16 people reached 90 %.
+- **F4.3.3** Prereg and run: ACI on the replay, with confirm, undo and veto outcomes as labels. Done: results page. `todo`
+- **F4.3.4** Design a drift detector that forces recalibration and drops the session to "confirm all T2". Done: design note. `todo`
+- **F4.3.5** Read the exact bound of [conformal beyond exchangeability](../sources/conformal-beyond-exchangeability.md) and check if weighted quantiles fit electrode drift. Done: short note. `todo`
+- **F4.3.6** Check anytime-valid tests ([arXiv 2612.12943](https://arxiv.org/abs/2612.12943)) against the existing e-process in the trust guard. Done: short note. `todo`
+
+### F4.4 Veto threshold
+- **F4.4.1** Implement the Neyman-Pearson umbrella threshold for the false-veto rate (Tong, Feng, Li 2018). Done: generated checks. `todo`
+- **F4.4.2** Compare it with tuning the empirical rate on the replay. Done: results page. `todo`
+- **F4.4.3** Check whether a sequential test (SPRT) helps for the T2 hold. Done: short note. `todo`
+
+### F4.5 Evidence fusion
+- **F4.5.1** Write the fusion rule (decoder log-odds plus ErrP log-likelihood ratio) and its independence assumption. Done: design note. `todo`
+- **F4.5.2** Compute wrong-action and lost-action rates over a grid of decoder error, s and c. Done: table and plot. `todo`
+- **F4.5.3** Measure the correlation between intent errors and ErrP misses when both come from the same EEG (EEGMMI plus an ErrP set from the same people, if one exists). Done: results page, or "no data" note. `todo`
+- **F4.5.4** Bound the result over all possible correlations, as in the two-signal replay. Done: dependence-bound table. `todo`
+- **F4.5.5** Search for a solution to "the confirmation is itself decoded" (KnowNo future work). Done: hit table. `todo`
+- **F4.5.6** Try the hybrid "minimise confirmations subject to a CRC bound on wrong-action loss" on paper. Done: short derivation. `todo`
+
+---
+
+## F5. The ErrP veto
+
+**Open goal.** Know when an error signal after a preview pays for its false vetoes, for which tiers, people and displays.
+
+Known facts: robot-observation ErrPs decode at about 73.8–74.3 % online (Iturrate et al. 2015). A plug-and-play decoder trained on three other people reached AUC about 0.70 (DelPreto et al. 2018). The decoding window is 200–800 ms after the action becomes visible. No study tests observation ErrPs to text or abstract agent actions. No paper reports false alarms per hour for a continuously running ErrP detector. See [error-related potentials](../concepts/error-related-potentials.md).
+
+### F5.1 Preview hold and timing
+- **F5.1.1** Use an 800 ms event window from the preview marker. Done: prototype. `done` ([firewall](../../docs/ghost-firewall.md#connect-a-local-host))
+- **F5.1.2** Write the hold budget: window, processing, transfer (target about 1 s). Done: timing table. `todo`
+- **F5.1.3** Design a salient preview (highlighted target, icon, recipient picture), not a line of JSON. Done: design note with mock-ups. `todo`
+- **F5.1.4** Measure the time cost of holds per completed task in replay. Done: table. `todo`
+
+### F5.2 False alarms
+- **F5.2.1** Prereg: false alarms per hour of the Iwane detector on non-error stretches and rest. Done: prereg. `todo`
+- **F5.2.2** Run F5.2.1. Done: results page with false alarms per hour. `todo`
+- **F5.2.3** Compare with the smart-speaker misactivation base rate (0.95 per hour, PoPETs 2020). Done: one line on the results page. `todo`
+
+### F5.3 Quality sweep
+- **F5.3.1** Iwane within-person detector. Done: results page. `done` ([Iwane fresh](ghost-iwane-fresh-results.md)): AUC 0.898.
+- **F5.3.2** Prereg: sweep ErrP quality from 0.92 to 0.57 (0.92, 0.80, 0.70, 0.57). Done: prereg. `todo`
+- **F5.3.3** Run F5.3.2 on the replay. Report where the veto stops paying for its false vetoes, per tier. Done: results page. `todo`
+- **F5.3.4** Repeat F5.3.3 with the measured cross-person detector of F5.4. Done: results page. `todo`
+
+### F5.4 Pooled cross-person detector
+- **F5.4.1** Download the Al Kork pool parts with clean licences (after F1.1.3). Done: provenance entries. `todo`
+- **F5.4.2** Prereg: pooled cross-person detector built on the Iwane recipe, leave-one-person-out. Done: prereg. `todo`
+- **F5.4.3** Run F5.4.2. Compare with the Al Kork tables per display. Done: results page. `todo`
+- **F5.4.4** Prereg and run: pooled start plus a small personal top-up (as in [G1.3.3](ghost-science-roadmap.md#g13-learning-the-detector-itself-not-only-calibration)). Done: results page. `todo`
+- **F5.4.5** Calibrate the pooled detector and run the conformal check per person. Done: results page. `todo`
+
+### F5.5 What the veto can and cannot say
+- **F5.5.1** Write the rule: a veto routes to confirm or undo, never to an alternative action. Done: rule with sources (severity not visible in discrete errors, Spüler and Niethammer). `todo`
+- **F5.5.2** Test whether Iwane ErrP output scales with error size on the replay previews. Done: results page. `todo`
+- **F5.5.3** Check whether an undo window changes attention to previews (search only; no data expected). Done: short note. `todo`
+
+---
+
+## F6. EMG intent side
+
+**Open goal.** A wrist or forearm intent decoder with honest confidence, a no-signal gate and a licence that allows the use we plan.
+
+Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-interface.md) and [emg2qwerty](../sources/emg2qwerty.md) data are non-commercial (CC BY-NC; the paper text says BY-NC-SA). emg2pose is CC BY-NC-SA. EMG intent plus EEG ErrP is the cleaner fusion case: the two channels share no electrodes.
+
+### F6.1 Licence-clean data
+- **F6.1.1** Record GRABMyo licence and fit. Done: survey row. `done` ([intent datasets survey](intent-datasets-survey.md)): CC BY 4.0, 43 people, rest class.
+- **F6.1.2** Read the GRABMyoFlow licence on PhysioNet. Done: one row in the survey. `todo`
+- **F6.1.3** Write the licence table for every intent source: commercial use, share-alike, redistribution of derived replay tracks. Done: table. `todo`
+- **F6.1.4** Pick one commercial-safe intent source and one research-only source. Done: decision note. `todo`
+
+### F6.2 Decoder and confidence
+- **F6.2.1** No-signal gate for the EMG text guard. Done: results page. `done` ([P11-12](../../experiments/2026-11-20-p11-12-emg-nosignal-gate/results.md))
+- **F6.2.2** Wrist extension confirm replay. Done: results page. `failed` ([G4.2.2](../../experiments/2026-12-21-ghost-confirm-emg/README.md)): fired nine times during rest.
+- **F6.2.3** Prereg: discrete-gesture intent decoder on the generic neuromotor 3-user subset, then the full test split. Done: prereg. `todo`
+- **F6.2.4** Run F6.2.3 and calibrate the output. Done: results page with calibration error. `todo`
+- **F6.2.5** Repeat on GRABMyo or GRABMyoFlow (commercial-safe path). Done: results page. `todo`
+- **F6.2.6** Map gestures to commands (gesture = tool call class). Done: mapping table. `todo`
+
+### F6.3 Comparison with Tai
+- **F6.3.1** EEGMMI confirmation frontier. Done: results. `done` ([P12-09](roadmap-standard.md#p12-09-guard-for-actions))
+- **F6.3.2** Run the same replay with EEGMMI intent to compare with Tai 2606.09315. Done: results page. `todo`
+
+---
+
+## F7. Evaluation
+
+**Open goal.** Show at matched coverage whether the firewall lowers wrong actions per tier, at what confirmation cost, and that it blocks every no-signal input.
+
+### F7.1 Arms and metrics
+- **F7.1.1** Write the five arms: A top-1 decode acts; B confidence in the prompt (advisory); C firewall without ErrP; D firewall plus ErrP veto and undo; E hybrid (LLM proposes a correction, firewall admits). Done: arm table. `todo`
+- **F7.1.2** Write the metrics: wrong-action rate per tier at matched coverage (primary); confirmations per completed task and in seconds; false-veto and false-block rates; undo rate; task success; time per action; parse failures counted separately. Done: metric table. `todo`
+- **F7.1.3** Write the success rules (D beats A and B on T2/T3; D below C without more than a set confirmation budget; no-signal test passes; CRC compliance within session). Done: rules in the prereg. `todo`
+- **F7.1.4** Write what each null result means (B equals C: Gorenshtein's null on EMG; D does not beat C at AUC 0.70: the veto needs within-person detectors). Done: table. `todo`
+
+### F7.2 Main replay
+- **F7.2.1** Prereg and freeze the main replay (arms, conditions, metrics, seeds). Done: prereg committed. `todo`
+- **F7.2.2** Run the clean condition. Done: results page. `todo`
+- **F7.2.3** Run cross-session drift (calibrate early, test late). Done: results page. `todo`
+- **F7.2.4** Run cross-person ErrP. Done: results page. `todo`
+- **F7.2.5** Run the injection cases (F2.3.5). Done: results page. `todo`
+- **F7.2.6** Run live replanning against frozen traces (F2.3.7). Done: results page. `todo`
+- **F7.2.7** Independent rerun of F7.2.2–F7.2.6. Done: matching counts. `todo`
+
+### F7.3 No-signal must-block test
+- **F7.3.1** Flat and unplugged EEG held or blocked on every window. Done: results. `done` ([action gate](../../docs/ghost-action-gate.md)): 3,330/3,330 each.
+- **F7.3.2** Add rest segments, Gaussian noise, shuffled labels and saturated channels for the EMG intent side. Done: input set. `todo`
+- **F7.3.3** Prereg: pass only if 100 % of no-signal inputs are blocked; report false activations per hour. Done: prereg. `todo`
+- **F7.3.4** Run F7.3.3 on every arm. Done: results page. `todo`
+- **F7.3.5** Add out-of-distribution input (a different device or layout) to the no-signal set. Done: results page. `todo`
+
+### F7.4 Confirmation burden
+- **F7.4.1** Search for a fatigue model for confirmations or BCI user studies on confirmation fatigue. Done: hit table. `todo`
+- **F7.4.2** Report confirmations per hour at the realistic tier mix (F4.1.2). Done: table. `todo`
+
+---
+
+## F8. Ethics, law and standards
+
+**Open goal.** The design follows a fair-veto rule and current law. It states what it does not cover.
+
+Known facts: Clausen et al. (Science 2017) argue that semiautonomous neurotechnology "should include a form of veto control", and that a user could be held liable for not using it. A passive ErrP veto that misses 7–43 % of errors (the Al Kork range) cannot carry that liability. The US MIND Act (S.2925) only directs an FTC study; its "central or peripheral nervous system" definition would include wrist EMG. The EU AI Act 5(1)(f) bans emotion inference at work and school; "the inference of intentions ... seems to be left out" (FPF). IEEE P2794 is an active project with nothing published, and it targets implants.
+
+### F8.1 Fair-veto rules
+- **F8.1.1** Write the rule: an explicit cancel always exists and works without any decoder. Done: rule in the design note and a test. `todo`
+- **F8.1.2** Write the rule: the ErrP veto adds protection but never replaces explicit cancel or confirmation. Never the ErrP alone. Done: rule in the design note. `todo`
+- **F8.1.3** Write the rule: the log records which evidence authorised each action and whether a veto window was offered. Done: field in F3.4.2. `todo`
+- **F8.1.4** Write the "cancel on disconnect, never delay a stop" rule for the firewall. Done: rule. `done` ([threat model](../../docs/trust-guarantee.md#threat-model-for-decoded-actions))
+- **F8.1.5** Search for work on consent for agents acting on inferred intent. Done: hit table. `todo`
+
+### F8.2 Law
+- **F8.2.1** Law checklist for the ghost layer. Done: page. `done` ([ghost law](../../docs/ghost-law.md))
+- **F8.2.2** Check the MIND Act status (markup, vote). Done: dated line in the law page. `todo`
+- **F8.2.3** Check whether neural signals count as biometric data under the EU AI Act. Done: short note with sources. `todo`
+- **F8.2.4** Read the operative UNESCO text on automated decisions and inferred states. Done: short note. `todo`
+- **F8.2.5** Add a firewall section to the law page: decoder outputs and error scores in the log are sensitive by default. Done: page updated. `todo`
+
+### F8.3 Standards bodies
+- **F8.3.1** Check the IEEE P2794 status. Done: dated line. `todo`
+- **F8.3.2** Read IEC 62304, ISO 14971 and IEEE P2731 summaries for anything about automated actions. Done: short note; no claims before this. `todo`
+- **F8.3.3** Check FDA 2025–2026 updates for non-implanted BCI devices. Done: short note. `todo`
+
+---
+
+## F9. Small real recording (last resort)
+
+**Open goal.** Check that the brain gives an error signal to agent-action previews. This is the one thing the replay cannot show. The owner treats a hardware purchase as the absolute last stop.
+
+### F9.1 Decide if it is needed
+- **F9.1.1** Kit options and prices. Done: page. `done` ([kit buying guide](ghost-kit-buying-guide.md))
+- **F9.1.2** After F7, write whether public data is exhausted and what a recording would add. Done: decision note for the owner. `todo`
+
+### F9.2 Recording
+- **F9.2.1** [rec] Protocol: watch agent-action previews with planted wrong actions; 4-channel midline layout. `blocked` (owner, last resort)
+- **F9.2.2** [rec] Ethics and consent check for own recording. `blocked` (owner, last resort)
+- **F9.2.3** [rec] Record and test whether an ErrP appears for text-like previews. `blocked` (owner, last resort)
+- **F9.2.4** [rec] Measure the correlation between EMG intent errors and ErrP misses in one person. `blocked` (owner, last resort)
+
+---
+
+## Related
+- [North star](north-star.md) and the [ghost science roadmap](ghost-science-roadmap.md)
+- [Confirm signal (G4)](ghost-science-roadmap.md#g4-confirm-signal) and [honest confidence (G6)](ghost-science-roadmap.md#g6-honest-confidence-everywhere)
+- [Gorenshtein et al.](../sources/gorenshtein-agents-bci.md), [NeuroSkill](../sources/kosmyna-2026-neuroskill.md), [competitors](ghost-layer-competitors.md)
+- [Intent events](../concepts/intent-events.md), [error-related potentials](../concepts/error-related-potentials.md), [conformal risk control](../concepts/conformal-risk-control.md)

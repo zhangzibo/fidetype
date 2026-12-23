@@ -1887,3 +1887,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P5-34 at `7e6223d0` passed 13 generated checks. The new gate can withhold offers. It cannot authorize a commit. P17-06 at `83215139` passed 26 generated checks after fixing decoder identity drift and mutable held counts. Independent reviews passed. Both need further evidence on real sessions.
 - P13-22 and P13-36 closed at `319c5a97`. The [archive review](progress/benchmark-pr3.md) matched the live report and found no observed disclosure. The workflow used validation 50237077793. Keep P13-03 and P13-35 open. The [RC5 evidence](progress/rc5-scope.md) keeps P1-01 open.
 - Hosted CI reported a stale Python API snapshot after `74f657d2`. At `877ac93e` four additive signatures and the package changelog passed local checks and review. Hosted confirmation pending. Dashboard 804/878. One previously external item now counts.
+
+## [2026-12-23] query | Brain-to-agent firewall roadmap
+
+- New [firewall roadmap](questions/firewall-science-roadmap.md) for ladder rung 2, in the same three-level form as the [ghost science roadmap](questions/ghost-science-roadmap.md). Source: a research report of 2026-12-23 (orchestrator notes, not in the repo); facts cite their primary sources (arXiv IDs, Zenodo 25321331, medRxiv) and existing wiki source pages.
+- Big items F1-F9: prior art and novelty, replay harness, risk tiers and reversibility, decision rules and guarantees, the ErrP veto, EMG intent, evaluation, ethics and law, and a last-resort small recording (`blocked`, owner). 154 tasks; 21 marked `done` or `failed` from existing work (firewall prototype, MCP proxy, agent replay, action gate, EEGMMI frontier, Iwane detector, conformal checks, provenance sketch, law checklist).
+- Key design facts: T3 always confirms (CRC needs about 99 calibration trials per tier per user at 1 %); the ErrP veto never acts alone; no-signal input must be blocked 100 %; synthetic pairing of intent and ErrP epochs is a stated assumption.
+- Linked from the [north star](questions/north-star.md) ladder and the ghost roadmap "Related" section. Index row added.

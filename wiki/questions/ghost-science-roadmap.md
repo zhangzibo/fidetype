@@ -201,3 +201,4 @@ Question: how does the layer know an update made things worse?
 - [Calibration report](ghost-calibration-report.md)
 - [Self-recording protocol](ghost-self-recording-protocol.md), [recall test protocol](ghost-recall-test-protocol.md)
 - [Kit buying guide](ghost-kit-buying-guide.md)
+- [Brain-to-agent firewall roadmap](firewall-science-roadmap.md) (ladder rung 2, big items F1-F9)

@@ -16,6 +16,7 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 - [December literature candidates](progress/literature-2026-12-17.md)
 - [RC4 data model and binding scope](progress/rc4-scope.md)
 - [RC5 data model readiness](progress/rc5-scope.md)
+- [Working proposal for in-process delivery and gRPC replay](questions/transport-binding-proposal.md)
 - [Hosted benchmark scoring evidence for PR 3](progress/benchmark-pr3.md)
 - [Private Git index review](progress/private-index-review.md)
 - [Prospective harmful-decoder precheck](progress/harm-precheck.md)
@@ -243,6 +244,7 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Ghost C6 dataset options](questions/ghost-c6-dataset-options.md) | 2026-12-19: public sets for the C6 / P21-11 deciding experiment (EEG vs AI + eye). Ranked table of 12 candidates. Top: bigP3BCI Study H (only bigP3BCI study with Tobii channels; gaze + online speller errors; CC BY, 1.54 GB), OpenNeuro ds006593 (dry EEG + Tobii Pro Nano, P300; CC0, 0.46 GB), Eye-BCI P300 on Zenodo (62 ch + Tobii, 1–3 sessions; CC0, 35.2 GB). No full EEGEyeNet mirror (OpenNeuro has one subject). Plan 40.3 GB |
 | [Ghost layer work split](questions/ghost-layer-work-split.md) | 2026-12-19: P21 Phase 0 split into Claude (science) and Codex (engineering) work cards with done checks, disjoint file paths and a frozen contract (`fidetype.ghost.contract` v1). |
 | [Ghost science roadmap](questions/ghost-science-roadmap.md) | 2026-12-20: Claude-lane plan after Phase 0. Big items G1-G7 (learns each person, mattered, attention, confirm, cheap hardware, honest confidence, signals together), each with sub-items and small tasks |
+| [Brain-to-agent firewall roadmap](questions/firewall-science-roadmap.md) | 2026-12-23: plan for ladder rung 2. Draft tiers T0-T3 and big items F1-F9 (prior art, replay harness, tiers and reversibility, decision rules and guarantees, ErrP veto, EMG intent, evaluation, ethics and law, last-resort recording), each with sub-items and small tasks |
 | [Local person model](questions/ghost-person-model.md) | 2026-12-22. Per-device calibration, drift checks, rollback, consent and deletion. [Replay across electrode groups](../experiments/2026-12-22-ghost-personal-transfer/README.md). |
 | [Two-slot symbol search](questions/ghost-task-benefit.md) | 2026-12-22. How to measure success at a fixed review budget. [Public-data simulation](../experiments/2026-12-22-ghost-task-benefit/README.md) and requirements for a later personal test. |
 | [Ghost multi-session inventory](questions/ghost-multisession-inventory.md) | 2026-12-20: G1.1.1. Datasets on disk with 2+ sessions per person: BNCI 013-2015 (ErrP, NC-ND), Eye-BCI (timing unusable), Toronto sEMG, KT-sEMG; bigP3BCI multi-session studies are off disk |

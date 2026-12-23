@@ -59,7 +59,7 @@ Each state signal is an event: signal name, probability, abstain flag, time wind
 | Rung | Content | Status |
 |---|---|---|
 | **1. Read text safely** | Decoders, trust guard, null controls, self-teaching in replay | **Done**: release 0.2.0, pretrained decoders on Hugging Face, trust guard |
-| **2. State signals + brain-to-agent control** | Calibrated "yes", error and surprise events; a gate between body signals and agent actions (evidence × action risk → do / confirm / block) | **Next** |
+| **2. State signals + brain-to-agent control** | Calibrated "yes", error and surprise events; a gate between body signals and agent actions (evidence × action risk → do / confirm / block). Plan: [firewall roadmap](firewall-science-roadmap.md) | **Next** |
 | **3. The person model across sensors ("the ghost")** | One model of each person that learns across sessions and sensors, with safe updates and rollback | Later |
 | **4. Richer reading** | Attention, "this matters", confusion, then inner voice and imagination, each with a "how much is real" measure | Later; depends on rung 2 results |
 | **5. Write side** | Stimulation: emotion and memory ([P16](roadmap-standard.md#p16-write-side-emotion-and-memory-exploration-added-2026-11-15-later)) | Needs partners and ethics approval (externally blocked) |
