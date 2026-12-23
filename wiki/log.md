@@ -1979,3 +1979,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - F5.1.3 salient preview: rules S1–S10 (one action, one focal field, one change, request shown, plain words, static one-frame onset with a timing patch, same frame for every type, cancel always visible) and text mock-ups for send email, pay, delete, calendar invite, file write. Evidence: Chavarriaga 2014 and Hou 2025 (verified against local copies; Hou is confounded and intracortical); Iturrate 2015 and DelPreto 2018 reported.
 - F5.5.1 rule V1–V6: a veto routes to confirm or undo, never to an alternative action; event-locked only; never the only veto; the agent receives only `held_for_confirmation`. Reasons: Spüler and Niethammer 2015 found no severity effect (45° vs 180° at 47.1–50.5 %, verified; continuous task, not discrete), plus the F5.2.2 false-alarm results. Contradiction recorded (Bernstein 1995, Falkenstein 1996 as cited by Spüler).
 - Roadmap: F5.1.2, F5.1.3 and F5.5.1 marked `done`. Index row added.
+
+## [2026-12-23] ingest | Hosted decoder evidence and roadmap review
+
+- P14-02 closed for the two models in D-60. Review matched the five release files to their checksums at `ada39b4c`. Commit `86e84fee` reconciles hosting instructions and adds the README provenance check. Review corrected an inaccurate baseline table date. Generated checks passed. P14-01 and P14-30 still require real clean-install evidence.
+- P1-15 has a [draft](proposals/0014-eeg-channel-labels.md) at `86e84fee`. D-63 is open. The [Rust build](progress/rc5-scope.md) passed 368 golden vectors and 36 kit checks. P1-01 stays open. M1-11 lacks separate per-person training. Windows denied the normal P2-55 prune.
+- P14-24 stopped twice for low available memory at the M4-12 rescore. Four checksums passed before manual resume. The second attempt lasted 2,777 seconds. Both waiters exited without starting M4-13. No new comparison result.
+- The local dashboard shows 805/878. Public wording passed. Three example addresses on two unrelated firewall pages failed hygiene. No firewall edits in this batch.

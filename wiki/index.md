@@ -16,6 +16,7 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 - [December literature candidates](progress/literature-2026-12-17.md)
 - [RC4 data model and binding scope](progress/rc4-scope.md)
 - [RC5 data model readiness](progress/rc5-scope.md)
+- [Draft EEG channel labels](proposals/0014-eeg-channel-labels.md). Proposed ordered labels and privacy checks. No accepted specification change.
 - [Working proposal for in-process delivery and gRPC replay](questions/transport-binding-proposal.md)
 - [Hosted benchmark scoring evidence for PR 3](progress/benchmark-pr3.md)
 - [Private Git index review](progress/private-index-review.md)

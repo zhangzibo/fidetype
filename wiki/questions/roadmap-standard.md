@@ -217,6 +217,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** The next spec draft applies option A2 of RC4 Appendix C.2: a frame may carry dense and sparse values together, and the sparse keys are type-checked (in line with GEN-11). The Python, TypeScript and Rust validators, the proto / JSON Schema and new conformance vectors agree (parity check passes), and G-13 is marked closed in the traceability table.
 
 #### P1-15 SC-9: `eeg.*` and `fnirs.*` semconv keys from a real producer
+- **2026-12-23.** The bigP3BCI adapter preserves EEG input order. Commit 86e84fee adds the [draft proposal](../proposals/0014-eeg-channel-labels.md) for optional ordered channel labels. The producer still needs a trusted layout. Proposal acceptance, registry, validators, vectors and CI remain open.
 - **Gap:** 7 of the [open-gap list](open-gaps.md). Follow-up of P1-04.
 - **Status:** `externally_blocked`.
 - **Depends on:** An EEG or fNIRS adapter (P4) or dataset that emits the keys.
@@ -840,6 +841,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** both jobs are queue jobs with `output_dir`, `pause_file` and `prune`, or the RUNBOOK names a manual guard for each.
 
 #### P2-55 Leftover .git/worktrees admin folders removed
+- **2026-12-23.** A normal Git prune failed with Windows permission denied for ten stale directories. Only main was live. All ten old references are ancestors of the published PR 2 head 3a293f70. No manual removal or override. A maintenance window is still needed.
 - **Gap:** 375 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-36.
 - **Status:** `externally_blocked` (2026-12-15). Windows denied `git worktree prune` on nine stale metadata-only directories. The old `ORIG_HEAD` values were already ancestors. Both current checkouts remain intact. No manual deletion occurred. At that time a maintenance window was pending.
 - **Partial evidence (2026-12-16):** The approved normal `git worktree prune` was attempted. Windows denied removal of all nine stale entries. Both live worktrees were preserved. No manual change was made. Cleanup and verification remain pending.
@@ -3384,6 +3386,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 | **P14-61** | Switch the scorer and the leaderboard to the adopted safe-WPM v0.2 (open gap 196, [details](#p14-61-switch-the-scorer-and-the-leaderboard-to-the-adopted-safe-wpm-v02)) | P14-26, P14-28, P15-29 | research labs, small teams |
 
 #### P14-01 Pretrained decoders, one-line load and decode
+- **2026-12-23.** Two hosted models passed release verification at ada39b4c. P14-30 still needs the full clean-machine decoding check across datasets.
 - **Serves:** small teams, research labs ([who uses Fidetype](who-uses-fidetype.md)).
 - **Goal:** `pip install fidetype` gives decoders for the public datasets that we use. One line loads a model. One line decodes a recording into NTS.
 - **Deliverable:** a `fidetype.pretrained` module (name to decide). Example shape: `m = fidetype.pretrained.load("t15-speech"); stream = m.decode(path)`. Models:
@@ -3402,13 +3405,15 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Status (2026-11-19): in progress** (done criterion not met: the weights are not hosted, so the clean-machine README test waits for P14-02; gap 98 = P14-30). Built ([docs](../../docs/pretrained-decoders.md), code [`src/fidetype/pretrained/`](../../src/fidetype/pretrained/__init__.py), commit `2442cbd`): `fidetype.pretrained.load(name)` (alias `fidetype.decoders.load`) -> `.decode(file or array)` -> NTS streams at level `provenance` (`decoder.weights_sha256`, `data.licence`, `data.research_only`), `.guard()` -> the committed trust config, CLI `fidetype decoders list|info|path|verify|decode`. One manifest per model (input spec, files with SHA-256 + size + empty `url` slot, FEP-0010 licence keys, proposed weights licence, metrics, limits). Weights load from `weights=`, `FIDETYPE_PRETRAINED_DIR` or `~/.cache/fidetype/pretrained`; none in git or the wheel (CI checks the wheel). Licence gate: `emg2qwerty-p11-01` (CC BY-NC-SA 4.0) refuses without `accept_research_only=True`. NumPy runtimes, no torch. Models: `t15-m4-13`, `t12-v2`, `kt-semg-lda`, `emg2qwerty-p11-01` available locally; `willett-hw` (gap 101 = P14-33) and `toronto-semg-cnn` (gap 100 = P14-32) planned; T12 guard not packaged (gap 99 = P14-31). Rerun of the card metrics ([results](../../experiments/2026-11-19-p14-01-pretrained/results.md)): T15 val_eval PER 0.1210 (card 0.1210), guard decisions equal to P14-05 on 701 / 701 (104 commits, 17 wrong); T12 test PER 0.2695 (0.269); emg2qwerty generic prompt CER 0.5831 (0.5832); KT run28 key accuracy 0.242 (0.248, other timing path). Hosting = user step, [publishing checklist section J](../../docs/publishing-checklist.md).
 
 #### P14-02 Weight release decision and hosting
+- **2026-12-23.** Done for the D-60 release. Commit 86e84fee aligns the data policy and publishing checklist with the verified release. The owner selected Hugging Face for Willett handwriting v2 and Toronto sEMG. Commit ada39b4c records a fresh fetch, SHA-256 and reference-output checks. Independent review matched all five manifest files to the release checksums. The Willett guards offer only. Other models have no release approval under this decision.
 - **Serves:** small teams, research labs ([who uses Fidetype](who-uses-fidetype.md)).
 - **Goal:** a recorded user decision on where the weights live (for example, GitHub release assets or a model hub) and on the change to DATA.md rule 1.
 - **Deliverable:** the decision in the wiki. Agents prepare the model cards and the upload script. The user creates the accounts and does the upload.
 - **Depends on:** P14-01, P2-07 (registry accounts), M7-09 (PyPI release).
-- **Done when:** clean weights download from the chosen host with matching SHA-256. **`externally_blocked`** (user decision and accounts).
+- **Done when:** clean weights download from the chosen host with matching SHA-256.
+- **Earlier hosting plan (superseded by D-60 for release 0.2).**
 - **Decision (user, 2026-11-22, "all recommended"; [publishing checklist](../../docs/publishing-checklist.md) section J):** D10 host = GitHub release assets for the clean models; D11 licence = CC0-1.0 for `t15-m4-13`, `t12-v2`, `willett-hw` and CC-BY-4.0 for `kt-semg-lda`; D12 = the research-only `emg2qwerty-p11-01` weights are never hosted. DATA.md rule 1 and the manifest `weights_status` fields say so. Only the decision is recorded: no weights are uploaded and no release exists.
-- **Next step (needs a final user yes before the upload):** checklist steps J-2 to J-5: check the SHA-256 of each local file, create the release `weights-v1` with the clean files and `LICENSE-WEIGHTS.md`, fill the manifest `url` fields, test the download. Status stays `externally_blocked` until the user says yes to the upload.
+- **Earlier proposal (superseded):** checklist steps J-2 to J-5: check the SHA-256 of each local file, create the release `weights-v1` with the clean files and `LICENSE-WEIGHTS.md`, fill the manifest `url` fields, test the download. Status stays `externally_blocked` until the user says yes to the upload.
 - **Decision (user, 2026-11-27):** the release comes later. Order: a licence audit ([P14-67](#p14-67-licence-audit-before-the-pretrained-weights-release)), then a better `willett-hw` decoder ([P14-65](#p14-65-repackage-the-willett-hw-decoder-with-the-tuned-r-recipe)), then the user's explicit yes.
 - **User decision (2026-11-29):** the weights wait for the licence audit [P14-67](#p14-67-licence-audit-before-the-pretrained-weights-release) (done) and [P14-65](#p14-65-repackage-the-willett-hw-decoder-with-the-tuned-r-recipe), then the final user yes. `toronto-semg-cnn` joins the planned release under CC-BY-4.0.
 
@@ -3597,6 +3602,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a T15 entry with our causal decoder reports a certified safe WPM above the no-BCI reference on all 701 `val_eval` trials (or a full-coverage track entry), with both controls passing; or a result states with numbers which commit rate and error among commits that needs and why the current decoder and guard do not reach it.
 
 #### P14-24 F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8
+- **2026-12-23.** M4-12 stopped after 3,559 seconds at m4-12-12-p5-B0_rescore with low available memory. Four part files remain (prep, ground, A0_ngram and A1_ngram_G). The waiter stopped without starting M4-13. No new verdict or automatic retry. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. A second low-memory stop after 2,777 seconds at the same step ended the resumed run at about 15:46 PST. The M4-13 waiter exited without launching. Preserve the checkpoint files. Review memory demand before another manual start.
 - **2026-12-23.** M4-12 started at 13:46 PST with 8.957 GiB available. The owner approved both remaining CPU comparisons. A one-time waiter requires M4-12 to finish successfully, then checks memory and source stability for M4-13. The registered reference checks and limits still apply. No new verdict yet.
 - **2026-12-23.** Two of four families are complete. Precision passed review at 0d8952ef. The historical sign-test comparison passed review at 858729d6 under amendment 4c182294. Both M4-12 and M4-13 language model comparisons await memory. The required 8 GiB was unavailable in 25 samples over 12 minutes (6.864 to 7.603 GiB free). Neither language model run started. Use run.py run m4-12 and then run.py run m4-13 one at a time once the RAM check passes. Keep the original update reference failure separate.
 - **2026-12-23.** The default policy failed the updates reference. The corrected offline comparison at 4c182294 started at 01:19 PST with a fresh private root. Use updates_sign.py status or updates_sign.py stop for this run alone. Precision passed. The language model families still await RAM admission.
@@ -3644,6 +3650,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the v0.2 reading cost default cites at least one measured checking time for AAC or BCI users (or states that none exists after a documented search), and the sensitivity table is re-read with it.
 
 #### P14-30 Clean-machine README test of the pretrained decoders (P14-01 done criterion)
+- **2026-12-23.** Commit 86e84fee adds the [README procedure](../../README.md#check-pretrained-decoders-on-a-clean-machine) with decode_file(path) per D-13. Generated checks and independent review passed. No fresh-machine recording test ran. T12, T15 and KT-sEMG still lack hosted files.
 - **Gap:** 98 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-01). Follow-up of P14-01.
 - **Status:** `externally_blocked`.
 - **Depends on:** P14-02 (hosted weights; externally blocked, user); M7-09 (PyPI release).

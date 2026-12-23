@@ -22,7 +22,7 @@ The items below still wait for the owner.
 
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
 - D-01 (release 0.2.0): [release PR #2](https://github.com/zhangzibo/fidetype/pull/2) has conflicts with `main` as of 2026-12-05. Resolve the conflicts and rerun CI on the release commit. The owner sets up trusted publishing on npm and crates.io and says "release ready" before the release. All three GitHub release environments exist and require reviewers. For npm, allow direct `npm publish` in the Trusted Publisher settings so the existing workflow can publish.
-- D-02 (weights upload): the files are ready (`410af7a`, `95994e0`). The upload waits for the owner's "upload".
+- D-02 carried out under D-60. Release 0.2 hosts only Willett handwriting v2 and Toronto sEMG. Commit `ada39b4c` records the download checks.
 - D-03 carried out: read-only SSH deploy key for the private truth store (`6836617`, `af823c5`). Rotation every 90 days, first due 2027-03-03 (gap 469 = [P13-33](roadmap-standard.md#p13-33-rotate-the-truth-store-deploy-key-every-90-days)).
 - D-05 carried out: tag `spec-v1.0-rc4` (`3fb1e43`).
 - D-15: the prerequisites come first, then the owner sends the application (gap 470 = [P14-137](roadmap-standard.md#p14-137-signpath-prerequisites-and-the-code-signing-application)). Expected answer: "too early" (0 stars).
@@ -31,6 +31,10 @@ The items below still wait for the owner.
 - D-21 (R-72): gap 498 = [P5-62](roadmap-standard.md#p5-62-provider-neutral-language-model-plug-in-for-offers); the design review comes first.
 - D-22 (R-72): gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd); in progress (another agent writes it).
 - D-20 carried out (R-71): C API crate `fidetype-c` in `sdk/c` (`3ac37b2`, `be48149`, `4f5093a`); P2-02 done with caveats. Open: CMake / pkg-config (gap 473), frame-row access (474), prebuilt libraries in the release workflow (475), header-only C++ wrapper (476).
+
+### D-63 EEG channel label proposal (open, 2026-12-23)
+
+[Draft for P1-15](../proposals/0014-eeg-channel-labels.md). Option A (recommended) is to submit the proposal alone for review under CONTRIBUTING section 8. Keep emission off pending acceptance and a trusted ordered layout. Option B is to continue with channel count alone and defer the proposal. No submission or specification change has taken place.
 
 ### D-25 follow-up (open, 2026-12-06)
 
