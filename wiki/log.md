@@ -1779,3 +1779,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - [Results](../docs/ghost-agent-replay.md) `3ca57f0d`. The CPU model made 72 choices. Both hosts completed 9/9 permitted calls. Under enforcement 9/54 wrong calls ran instead of 35/54, with 9/18 instead of 12/18 legitimate calls when false alarms count. No real tools, sensor data or human approvals. No running replay.
 - `1106640d` adds an opt-in MCP confirmation channel and [demo](../tools/ghost/confirm_demo.py). Review caught clipped prompts, queued focus loss and detached child stream handling. Rechecks passed. Combined local run passed 203 tests with the isolated MCP SDK. No visual desktop test. Live EMG and action safety remain unverified. No new owner decision.
 - Dashboard 791/875. Hosted jobs queued at the code check. The pre-existing local engineering queue matched its generator before refresh. Kept it out of the commit.
+
+## [2026-12-22] ingest | Adaptive assistant and equal-budget task replay
+
+- P21-25 closed for offline review. The shared policy at `aa5091de` rejects duplicate and malformed evidence before it can influence selection. Initial review found an ambiguous provenance conversion. The correction passed re-review.
+- The [plan](../tools/ghost/assistant_plan.md) at `afec7c10` preceded the [implementation](../tools/ghost/assistant_study.py) at `f5eccdd4` and the one-thread replay. Independent review checked the local report. No recording results entered Git. No action or human benefit claim.
+- [Review desk](../apps/ghost-assistant/README.md) at `853b697c` uses synthetic inputs. The mobile recap now stacks labels on narrow screens. Tested both modes and all three batches in offline Chrome at 320, 375 and 1280 pixels. All 64 focused tests and the independent code reviews passed.
+- Dashboard 792/875. The pre-existing generated engineering queue was refreshed locally and omitted from the commit. No GPU work or running replay.

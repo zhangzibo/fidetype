@@ -6375,7 +6375,7 @@ Current depth and showcase queue, in order:
 | **P21-22** | Open consumer dataset release | P21-21 | outside | **externally blocked** |
 | **P21-23** | Person model across sensors | P21-12, P21-19 | depth | todo |
 | **P21-24** | Agent control app with an action firewall | P21-09, P21-12, P12-09 | breadth | done (replay) |
-| **P21-25** | Augmented-mind app with an end-task benefit test | P21-11 or P21-18 result | depth | todo |
+| **P21-25** | Augmented-mind app with an end-task benefit test | P21-11 or P21-18 result | depth | done (offline) |
 
 #### P21-01 Competitors in full text and a differentiation note
 - **Status:** `done` (2026-12-19).
@@ -6498,7 +6498,7 @@ Current depth and showcase queue, in order:
 - **Done when:** a replay test runs the agent with planted errors and attacks, and reports the false-action rate at a fixed utility, against an advisory-prompt baseline.
 
 #### P21-25 Augmented-mind app with an end-task benefit test
-- **Status:** `todo`. Later. Starts only after a deciding-experiment result (P21-11 or P21-18).
+- **Status:** `done` for the offline test, 2026-12-22. P21-11 supplied the public-data result. [Review desk](../../apps/ghost-assistant/README.md) (`853b697c`) uses the [shared policy](../../src/fidetype/ghost/io/assistant.py) (`aa5091de`) with simulated cues. The [registered comparison](../../tools/ghost/assistant_plan.md) (`afec7c10`) and [CPU runner](../../tools/ghost/assistant_study.py) (`f5eccdd4`) measured recorded cursor errors flagged with four checks per batch against a fixed schedule. The report stays local. Human correction, completion time and recall remain unmeasured.
 - **Goal:** the assistant adapts (explains, reminds, pauses) on state events. Earlier systems raised engagement but not task results.
 - **Done when:** a pre-registered test measures an end-task outcome (errors caught, recall, time) against a non-adaptive baseline, not only engagement.
 

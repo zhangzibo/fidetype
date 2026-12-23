@@ -10,7 +10,7 @@ updated: 2026-12-19
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 49 in progress, 35 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (145 of 188). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 49 in progress, 34 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (144 of 187). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-19T12:00:00-08:00.
 
 ## In progress
 
@@ -263,7 +263,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P21-23](roadmap-standard.md#p21-23-person-model-across-sensors) | Person model across sensors (EEG, EMG, gaze, behaviour) |
-| [P21-25](roadmap-standard.md#p21-25-augmented-mind-app-with-an-end-task-benefit-test) | Augmented-mind app with an end-task benefit test |
 
 ## Externally blocked (waits for outside people)
 
