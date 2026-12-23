@@ -1814,3 +1814,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P5-59. Independent review passed the amendment, runner and aggregate results at `ab4bcf45`. The measurement met the roadmap criterion. Neither guard permits commits. Both results remain inconclusive for safety. Synthetic results unchanged.
 - P5-34. Calibration under `87aad081` with `b08b29a1` produced no eligible gate. Independent review confirmed the negative result. A future design needs a separate registration. No reserved evaluation or release change.
 - P11-15. Fixed a review finding that hid complete clean runs with failed quality checks. Re-review passed before `ad62bd5e`. All 26 generated checks passed. P4-24 still needs the checkpoint review fixes. Dashboard 796/874. Hosted tests pending.
+
+## [2026-12-22] ingest | Local LSL replay in progress
+
+- Independent review identified loss of isolation failures on recovery and incomplete source binding. Re-review found a completion checkpoint written before final source verification. Both recovery paths now fail closed. The ten focused checks, independent source-change probe and generated local transport passed before `1ed7b729`.
+- P4-24 began at 21:46 PST. The inventory covered all 816 references across 14 sessions. At least one fault prevents closure. P11-15 waits for separate CPU access. Dashboard 796/874.

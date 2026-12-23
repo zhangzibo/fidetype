@@ -6,11 +6,11 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-22 21:42 PST, head `ad62bd5e`)
+## Where we are (2026-12-22 21:47 PST, head `1ed7b729`)
 
 **Idle and shuffled controls.** P5-59 closed at `ab4bcf45`. Both handwriting guards only offer text. The instructed rest sample was too small to establish the target bound. P5-34 remains open at `b08b29a1`. All three KT gates failed on shuffled inputs. Leave the reserved recheck and manifest alone.
 
-**Remaining CPU work.** P4-24 needs review of the recovery fixes before the local replay. Run P11-15 separately with the [quiet CPU supervisor](experiments/2026-12-16-confidence-cost/operator.md) at `ad62bd5e`. Multiple load samples exceeded the 25% admission limit. No timing arm has started.
+**CPU replay.** P4-24 started at 21:46 PST from `1ed7b729` on one CPU thread. A fault was logged. No retries. Check `Get-Content "$env:TEMP/lslparity-972acd5a493b40b8ae7a06677c374727.out" -Tail 2` and `Get-Process -Id 13992`. Keep the replay folder, trust, streams, decoders, LSL and network policy frozen. See the [operator steps](experiments/2026-12-15-lsl-frame-parity/README.md#real-run-after-review-and-commit) for stop and resume. Verify the process identity before stopping. Only resume after confirmed interruption with an eligible checkpoint. P11-15 waits for this process to exit. Then use the [quiet CPU supervisor](experiments/2026-12-16-confidence-cost/operator.md) at `ad62bd5e`. Multiple 20-second load samples exceeded 25%.
 
 **Action confirmation and typing.** P12-09 closed at `6570008f`. The registered EEGMMI replay produced the required tradeoff, with poor retention. It tested benign alternatives. Live commands remain off. P14-13 closed at `09802306`. The KT signal-only benchmark produced a complete entry. Both error-gap controls failed. The zero-input commit check passed. The independent reviewer verified the existing research-only emg2qwerty entries and the four oracle labels. P4-12 was never retried.
 
