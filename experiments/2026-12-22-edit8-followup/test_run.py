@@ -171,6 +171,54 @@ def synthetic_cli(scratch, monkeypatch):
     monkeypatch.setattr(inputs, "project", lambda *args: (None, [], None, "fixture"))
 
 
+@pytest.mark.parametrize("family,eligible", [
+    ("precision", True), ("updates", True), ("all", False), ("m4-12", False), ("m4-13", False),
+])
+def test_scheduling_through_cli(scratch, monkeypatch, synthetic_cli, family, eligible):
+    # Exercise argument dispatch and actual ticks, then stop before any input work.
+    class Checked(Exception):
+        pass
+
+    monkeypatch.setattr(control.shutil, "disk_usage", lambda _: NS(free=3 * control.GIB))
+
+    def inspect(monitor):
+        floor, cap, poll = (6.5, 2048, 3) if eligible else (8, 6144, 15)
+        for total, minimum in ((32, floor), (40, 8 if eligible else 10)):
+            for free, expected in ((minimum - .001, "low-memory"), (minimum, "running")):
+                monkeypatch.setattr(control, "available", lambda: (free, total))
+                assert monitor.tick(start=True) == expected
+        monkeypatch.setattr(control, "available", lambda: (7.3, 32))
+        assert monitor.tick(start=True) == ("running" if eligible else "low-memory")
+        monkeypatch.setattr(control, "available", lambda: (10, 32))
+        for start in (True, False):
+            monitor.private_mb = lambda: cap - 1
+            assert monitor.tick(start=start) == "running"
+            monitor.private_mb = lambda: cap
+            assert monitor.tick(start=start) == "private-memory"
+        waits = []
+        monitor.done = NS(wait=lambda seconds: waits.append(seconds) or True)
+        monitor.watch()
+        assert waits == [poll]
+        raise Checked
+
+    monkeypatch.setattr(control.Monitor, "active", inspect)
+    with pytest.raises(Checked):
+        runner.main(["run", family])
+
+
+def test_single_family_retains_other_stops():
+    def watch(free=7, total=32, private=1024, disk=2, elapsed=0):
+        return control.health(free, total, private, disk, elapsed, single_non_llm=True)
+
+    assert watch(free=4) == "running"
+    assert watch(free=3.99) == "low-memory"
+    assert watch(free=5, total=40) == "running"
+    assert watch(free=4.99, total=40) == "low-memory"
+    assert watch(private=0) == "private-memory"
+    assert watch(disk=1.99) == "low-disk"
+    assert watch(elapsed=36 * 3600) == "time-limit"
+
+
 def test_normal_cli_rechecks_reference_before_resuming(scratch, monkeypatch, synthetic_cli):
     import compare
     monkeypatch.setattr(runner, "identity", lambda *args: "bound")

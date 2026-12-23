@@ -83,7 +83,7 @@ def pair(family, evaluate, comparator, checkpoint):
 def batch(root, families):
     import compare
     r = recipes.original()
-    monitor = control.Monitor(root, r.k.private_mb)
+    monitor = control.Monitor(root, r.k.private_mb, families)
     with monitor.active():
         require(all((inputs.ROOT / "derived" / name / "DONE").is_file()
                     for name in ("preprint1-audit", "p15-49")), "prior work incomplete")

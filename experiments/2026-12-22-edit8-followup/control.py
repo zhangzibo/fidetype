@@ -94,11 +94,13 @@ def available():
     return buf[2] / GIB, buf[1] / GIB
 
 
-def health(free, total, private_mb, disk, elapsed, start=False):
-    floor = max(8, total / 4) if start else max(4, total / 8)
+def health(free, total, private_mb, disk, elapsed, start=False, *, single_non_llm=False):
+    floor = max(4, total / 8)
+    if start:
+        floor = max(6.5, total / 5) if single_non_llm else max(8, total / 4)
     if free < floor:
         return "low-memory"
-    if not 0 < private_mb < 6144:
+    if not 0 < private_mb < (2048 if single_non_llm else 6144):
         return "private-memory"
     if disk < 2:
         return "low-disk"
@@ -121,8 +123,10 @@ def exclusive(root):
 
 
 class Monitor:
-    def __init__(self, root, private_mb):
+    def __init__(self, root, private_mb, families=()):
         self.root, self.private_mb = root, private_mb
+        # Amendment 1 applies to the whole invocation, never a stage of "all".
+        self.single_non_llm = families in (("precision",), ("updates",))
         self.token, self.start = uuid.uuid4().hex, time.monotonic()
         self.status, self.stop = root / "status.json", root / "stop.json"
         self.stage, self.done = "admission", threading.Event()
@@ -133,14 +137,14 @@ class Monitor:
 
     def tick(self, start=False):
         state = health(*available(), self.private_mb(), shutil.disk_usage(self.root).free / GIB,
-                       time.monotonic() - self.start, start)
+                       time.monotonic() - self.start, start, single_non_llm=self.single_non_llm)
         if self.stop.exists() and read(self.stop)["token"] == self.token:
             state = "stopped"
         self.publish(state)
         return state
 
     def watch(self):
-        while not self.done.wait(15):
+        while not self.done.wait(3 if self.single_non_llm else 15):
             try:
                 if self.tick() == "running":
                     continue
