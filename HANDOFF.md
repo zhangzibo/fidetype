@@ -6,7 +6,15 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-22 18:33 PST, head `853b697c`)
+## Where we are (2026-12-22 19:20 PST, head `1e6cdde8`)
+
+**Action confirmation and typing.** P12-09 closed at `6570008f`. The registered EEGMMI replay produced the required tradeoff, with poor retention. It tested benign alternatives. Live commands remain off. P14-13 closed at `09802306`. The KT signal-only benchmark produced a complete entry. Both error-gap controls failed. The zero-input commit check passed. The independent reviewer verified the existing research-only emg2qwerty entries and the four oracle labels. P4-12 was never retried.
+
+**Intent.** P19-25 at `e8d56da2` checks paired rates, intended losses and noise differences using synthetic flags. [Dryad access](wiki/questions/decision-queue.md#p19-25-waiting-note-2026-12-18) is pending. When access opens, check the files against C1 through C4 before freezing the design.
+
+**Timing controls.** P6-15. KT ran at `989ccd15` with one fit per arm. Independent review confirmed the paired card result and the historical policy comparisons. [Synchronous MEG](experiments/2026-12-07-p6-15-timing-only/meg-shared.md) `aadaadf9` is running on one CPU thread. [Toronto](experiments/2026-12-07-p6-15-timing-only/toronto-shared.md) `1e6cdde8` passed review and metadata admission. It follows MEG. No GPU use.
+
+The private parent is `<bci-data>/derived/2026-12-07-p6-15-timing-only/`. Check `meg-cpu-01/run.err` and `meg-registered-01/progress.json`. Read the launcher PID from `meg-cpu-01/run.pid`. To stop, check the matching process and its Python child, then stop only that worker. Resume only after exit with the MEG guide, the same work path and `--resume`. Do not rerun completed studies.
 
 **Adaptive assistant.** P21-25 met the offline criterion. [Review desk](apps/ghost-assistant/README.md) `853b697c` runs locally on fictional examples. The [selection policy](src/fidetype/ghost/io/assistant.py) `aa5091de` also ran in a separate [registered comparison](tools/ghost/assistant_plan.md) `afec7c10` with the [CPU runner](tools/ghost/assistant_study.py) `f5eccdd4`. The report remains in private storage. It measures recorded errors offered for review. Human correction, breaks, reminders and coaching were not tested on people. All 64 focused tests passed. Independent reviews and headless Chrome checks passed. No replay is running.
 
@@ -44,7 +52,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Agent control.** P21-24 met its offline criterion. [Local Qwen comparison](docs/ghost-agent-replay.md) (`ec0f9b56`, `3ca57f0d`) used identical decisions with advice and enforcement. False invocations fell from 35 to 9 of 54. Both completed nine permitted requests. With false alarms included the firewall completed 9/18 legitimate requests versus 12/18 with advice. [Host approval](docs/ghost-firewall.md#try-independent-approval) (`7a8c457b`, `1106640d`) is opt-in. The dedicated Windows console has mock tests only. No human, EMG or live safety evidence. P12-09 and P20-04 remain separate. All 203 focused tests and independent reviews passed. The local CPU replay ended. No GPU request.
 
-**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 792/875. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 794/874. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
 **Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 
@@ -72,7 +80,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 | P19-19 | Done (`3dca8a82`, [results](experiments/2026-12-18-p19-19-front-end/results.md)). H1 passes (H PER 0.3648 against 0.3861). Control C1 fails for 3 of 6 runs. The next step is parked. |
 | Main CI | [Tests passed](https://github.com/zhangzibo/fidetype/actions/runs/50767384504) at `2103b9a9`. The [later run](https://github.com/zhangzibo/fidetype/actions/runs/50783119931) at `02f5f82e` hit a browser handshake timeout. See P18-10 for the macOS profile launch timeout as well. |
 | GPU | Idle. |
-| Long-running jobs | P3-11 ended on Dec 21 at 16:02 PST. The timing slot is free. [Results and commands](wiki/progress/collector-soak-2026-12-21.md) at `cc6560a0`. |
+| Long-running jobs | P3-11 ended on Dec 21 at 16:02 PST. The timing controls use the CPU slot. [Results and commands](wiki/progress/collector-soak-2026-12-21.md) at `cc6560a0`. |
 
 **Collector endurance check.** Independent review passed. The registered Windows CPU run completed 8,640 pairs in one epoch. All 17,280 decisions matched across both outputs. Added p95 latency was 14.613 ms. Peak working set was 60.488 MiB. Keep the private evidence.
 

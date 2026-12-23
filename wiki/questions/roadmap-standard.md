@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, ghost-layer, passive-bci, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -2297,6 +2297,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** the writer is fixed and the local files are rebuilt (or the field is renamed with a note), a test checks the field, and no card number changes.
 
 #### P6-15 Structure-preserving timing-only null in every event-locked baseline
+- **2026-12-22.** KT timing controls at 989ccd15 passed independent review for both private cards. MEG started under aadaadf9. Toronto 1e6cdde8 passed preflight. Keep the item open until the remaining paired fits and card checks finish. [KT](../../experiments/2026-12-07-p6-15-timing-only/amendment-kt-2026-12-22.md), [MEG](../../experiments/2026-12-07-p6-15-timing-only/meg-shared.md), [Toronto](../../experiments/2026-12-07-p6-15-timing-only/toronto-shared.md).
 - **December 12 batch.** The original MEG index builder passed 15 generated checks, including rejection of a redirected index before reading it. The pinned roster identifies 20 blocks across 11 participants. Historical signal-byte identity, two original-cohort grouped-CV fits, KT clipped-window controls and Toronto fits remain open. The original MEG index guide passed wording review for historical roster membership and order. Signal-byte identity remains unverified.
 - **Gap:** 264 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-15, P6-02.
 - **Status:** `in_progress`. 2026-12-17. 5cdaa663 checked cohort metadata for KT (290 units, 172 test bursts), Toronto (3,089 units, 551 test sentences) and original MEG (20 of 80 blocks). Historical signal-byte identity and outstanding fits and scores remain open.
@@ -2959,11 +2960,12 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - **Done when:** the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.
 
 #### P12-09 Guard for actions
+- **2026-12-22.** Done. The registered CPU run at 6570008f produced the five-point EEGMMI frontier. Independent review verified the private inventory, scores, table and plot. The confirmation proxy has low utility. No live actions or safety claim. See the [registration](../../experiments/2026-12-15-action-confirmation/plan.md), [provenance proposal](../../spec/decoded-action-provenance.md) and [threat model](../../docs/trust-guarantee.md#threat-model-for-decoded-actions).
 - **R-112 parent scope.** Register the multi-person inventory and complete the single CPU frontier check, provenance proposal and threat model, or document the quantitative negative outcome. Outside evidence: [P12-10](#p12-10-owner-clearance-for-eegmmi-access).
 - **R-111 (6c7fbbbf).** Generated checks and independent review passed for the offline cue producer. Only one local unilateral imagery recording was found. A registered multi-person inventory and EEGMMI measurements remain outstanding.
 - **2026-12-17 (R-102).** af7478e4 adds an offline false-accept versus utility report, SVG and generated checks. EEGMMI evidence and the action provenance decision remain pending. No safety claim.
 - **Gap:** 530 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Safety phase (intent and control).
-- **Status:** `in_progress` (2026-12-15). Commit `a0ce18d0` adds a draft, an offline scorer, a nonnormative action provenance note and a guide. Independent synthetic checks passed. Only listing metadata was verified on PhysioNet. No registration, real-data run or empirical result.
+- **Earlier status** (2026-12-15). Commit `a0ce18d0` adds a draft, an offline scorer, a nonnormative action provenance note and a guide. Independent synthetic checks passed. Only listing metadata was verified on PhysioNet. No registration, real-data run or empirical result.
 - **Priority:** medium.
 - **Serves:** people who connect a BCI to an LLM agent; safety reviewers.
 - **Depends on:** CPU; the EEG Motor Movement/Imagery data set (EEGMMI, public on PhysioNet; check the licence before use); the conformal toolkit. [P18-06](#p18-06-commands-and-cursor-under-a-no-false-action-guarantee) (parked) is the general wrong-action bound. This item is one experiment on the threat model only.
@@ -3460,8 +3462,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** A willett-hw entry decodes with a word LM and reports exact-sentence accuracy and the guard result (certified or vacuous, with numbers). Full coverage of the 254 test trials needs our own decoder on the neural data (P15-08 or later); until then the entry stays marked `[partial: 81/254]` and the results say so.
 
 #### P14-13 Conformant EMG baselines without oracle key timing (kt-semg, emg2qwerty)
+- **2026-12-22.** Done. The signal-only KT entry ran under 09802306 with both controls. Both error-gap checks failed. The zero-input commit check passed. Independent review verified this negative result, the existing emg2qwerty entries and all four oracle labels. The private score is descriptive only. [KT benchmark](../../experiments/2026-12-17-kt-causal/plan.md)
 - **Gap:** 27 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P14-10.
-- **Status:** `in_progress` since approximately 2026-12-17 20:41 PST.
+- **Earlier status:** Started around 2026-12-17 20:41 PST.
 - **Update (2026-12-17, R-108):** 3c3d1238 labels all four oracle references. The [KT decoder and scorer](../../experiments/2026-12-17-kt-causal/README.md) passed generated checks and independent review. Inference uses EMG alone. Scoring uses logged burst boundaries after decoding. Real asset provenance, alignment policy review, KT evaluation and a scored entry remain open.
 - **Depends on:** P11-01 (continuous EMG decoder); P4-10 (live key-onset detector).
 - **Source:** Commit `5133e04` (P6-02: the kt-semg and emg2qwerty LDA baselines take key times from the key log; the track task gives no key times at test).
@@ -6214,8 +6217,9 @@ Current depth and showcase queue, in order:
 - **Done when:** the briefings are committed and the wiki pages, index and log are updated.
 
 #### P19-25 Did the user mean it? Intended vs unintended output
+- **2026-12-22.** Externally blocked. e8d56da2 adds paired commit rates, intended losses, noise comparisons and block intervals on generated flags. Independent review passed. Dryad access is expected around 2027-01-08. Check headers and decoder compatibility before freezing the study. [Generated checks](../../experiments/2026-12-17-p19-25-intended-output/synthetic-metrics.md)
 - **Gap:** 546 of the [open-gap list](open-gaps.md) (added 2026-12-16; owner: "yes lets add that").
-- **Status:** `todo`. Starts after the P19-21 experiments.
+- **Dependency:** P19-21 experiments complete. See the [access note](decision-queue.md#p19-25-waiting-note-2026-12-18).
 - **Priority:** high. Depth lane.
 - **Depends on:** [P19-21](#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets); a check of public data that has both intended and unintended activity (licence, size, owner OK above 50 GB); a pre-registration.
 - **Question:** faithful output has two sides. The language model must not invent words, and the decoder must not send words that the user did not mean to send. The audit covers the first side. This item covers the second.
