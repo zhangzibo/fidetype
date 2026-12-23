@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-22",
+  "base": "a575b0b76d9334e6e6c277e5908aba3154b9ebf6",
+  "sha256_lf": {
+    "experiments/2026-12-21-ghost-dry-wet/prereg.md": "7803f1f7e610284c184377a4260eabdfd295e48a55c2c5d4b56c8d81889b0fee",
+    "experiments/2026-12-21-ghost-dry-wet/freeze.json": "f7e2d801255caf880f3cfbe405362c5d99b9f8b0512ecab76ec4ffa874011b45",
+    "experiments/2026-12-21-ghost-dry-wet/run.py": "9af41c6ba02af2c15938587467a4a4fefcf461091f29f0a9bac560b7f2f0fd84",
+    "experiments/2026-12-21-ghost-dry-wet/test_dry_wet.py": "71718cc11e04cb2ac4b5233aa47252a6b4dc30ed3a7743f8ab9b902f3ba38796",
+    "experiments/2026-12-21-ghost-topup-curve/prereg.md": "9315020623660fd66d287627d1333a669740f60210636263dd12bfffa85c7f33",
+    "experiments/2026-12-21-ghost-topup-shrink/prereg.md": "ac9b04273be232abc5066ff2e94f7e699c427de7c4835b74dba650901caa03ed",
+    "experiments/2026-12-21-ghost-topup-shrink/run.py": "583c79eaadb983922b0fa66fbc4b1d003ea7b5ca6e3e68d11f7e6dcd865d8488",
+    "experiments/2026-12-21-ghost-iwane-fresh/prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+    "experiments/2026-12-21-ghost-iwane-fresh/run.py": "c618e3da4509b26985b7a689e163418d2f248e861052ebc4c43e894978edba73",
+    "experiments/2026-12-21-ghost-conformal/run.py": "238c4298ed01e140b2ac1080851cf122e4e819b57c62a6759bc3782695d00e55",
+    "experiments/2026-12-21-ghost-conformal/conformal_replay.py": "138323b2868107d2a5971175dcdb5e6776077d022e75b9586e4fdef6fffd615d",
+    "experiments/2026-12-21-ghost-conformal/freeze.json": "7e7205a7ec62d7c22a3eca37408819004b28b230a749391b94c595989be9f0e1",
+    "experiments/2026-12-21-ghost-visit-coverage/prereg.md": "16d4ae97635c0384e3f3d309331a827c571b757e9f3b41d51bfcd745ac620452",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+    "src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5",
+    "wiki/questions/ghost-dry-wet-data.md": "6cfb5371e1be749879b3e21b9cad9eec7742d4b8a9b055e7a1216abc91ad49af",
+    "experiments/2026-12-20-ghost-errp-recal/run.py": "bed1e7dd6eb4ca7cffc9e8e4dbaea8b682f97f636494c35e13c3605c111d38fd",
+    "experiments/2026-12-22-ghost-p300-adaptation/prereg.md": "c71d368125ec15ff325bd723b1e77fed201dd1a1977aad48a48db8abbac67738",
+    "wiki/questions/ghost-p300-adaptation.md": "f8c22f353c5248e023253a40d40c7e3547122eb70df6110315b377fb6b3748b7"
+  },
+  "study_n": {
+    "source": "https://physionet.org/content/bigp3bci/1.0.0/",
+    "license": "CC-BY-4.0",
+    "doi": "10.13026/0byy-ry86",
+    "manifest_sha256": "75ce052ae8626a73b43887c994c4c0d17e5b0d775ad3083f759af20028e32fbb",
+    "inventory_sha256": "4a0181d283f938f2ab50b8ab8f7bc29f9b5d34c9f3bf2c5d1b9d13453cede14d",
+    "edf_count": 80,
+    "edf_bytes": 554927840,
+    "pairs": 8,
+    "hz": 256,
+    "selected_sites": [
+      "Fz",
+      "Cz",
+      "P3",
+      "Pz",
+      "P4",
+      "PO7",
+      "PO8",
+      "Oz"
+    ]
+  },
+  "cache_receipt": "2026-12-21-ghost-conformal/g56-conf-01/receipt.json",
+  "archive_pattern": "2026-12-21-ghost-iwane-fresh/per_trial_primary_{visit}.npz",
+  "reps": 99,
+  "draws": 10000,
+  "control_seed": 1315,
+  "bootstrap_seed": 1316
+}
