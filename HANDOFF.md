@@ -6,11 +6,11 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 00:16 PST, head `e98d3e49`)
+## Where we are (2026-12-23 00:30 PST, head `0d8952ef`)
 
 **Streaming.** P4-24 closed. [New results](experiments/2026-12-22-lsl-receiver/results.md) at `e7092446`. All three routes agreed on every trial and all 816 completed without faults. Earlier failures remain unexplained. The change is limited to the experiment caller.
 
-**Decoder comparison.** P14-24 plan `f81a525d` and scheduling amendment `e98d3e49`. One background CPU process at a time. Keep the follow-up and historical runner dependencies, SDK and decoder sources unchanged. Run `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status` with the [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Replace `status` with `stop` for a planned stop or `run <family>` for a verified resumption. Preserve the private checkpoints and do not bypass failed historical references. Precision started at 00:15 PST, PID 58888. Updates, M4-12 and M4-13 follow separately after resource admission.
+**Decoder comparison.** P14-24 plan `f81a525d` and scheduling amendment `e98d3e49`. One background CPU process at a time. Keep the follow-up and historical runner dependencies, SDK and decoder sources unchanged. Run `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status` with the [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Replace `status` with `stop` for a planned stop or `run <family>` for a verified resumption. Preserve the private checkpoints and do not bypass failed historical references. Active CPU process 62304. Precision passed independent review at 0d8952ef. Three changes met the effect rule. The updates family started at 00:28 PST. Both language model families remain pending.
 
 **Input holds.** P11-24 needs independent paired sessions. The [inventory](experiments/2026-12-22-emg-margin-holdout/README.md) at `9626bddc` accounted for every session. The [T15 audit](experiments/2026-12-22-t15-source-audit/README.md) at `2c901e91` found no independent ordered output digest. Keep P5-25 and P5-26 on hold. The T12 result stands. No new inference or scoring on either T15 projection.
 

@@ -1841,3 +1841,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - The [bounded receiver](../experiments/2026-12-22-lsl-receiver/results.md) at `b376d9ec` finished at 00:11 PST. Independent review verified the 816 comparisons on each route, all 161,503 frames, 816 markers, all 26,112 polls and zero faults. The complete checkpoint matched the summary and all progress records. P4-24 closed with report `e7092446`. The original failure stands.
 - The reviewed P14-24 protocol landed in `f81a525d`. Review caught three comparator issues, reusable drifted checkpoints, an omitted language dependency and verbose retry logs. Re-review passed. The individual precision and updates profiles in `e98d3e49` use separate admission and tighter process memory limits based on prior peak memory. No metric changed. Precision began on CPU at 00:15 PST. Dashboard 798/873.
+
+## [2026-12-23] ingest | Precision comparison checked and updates started
+
+- The edit-12 reference for precision matched. At the 0.80 target edit 8 committed 64 of 701 with five errors. Edit 12 made no commits. The change in precision is undefined. The two control sets stayed at zero. See [comparison](../experiments/2026-12-22-edit8-followup/results.md).
+- Dashboard 798/873. P14-24 remains open.
