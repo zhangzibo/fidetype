@@ -1894,3 +1894,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Big items F1-F9: prior art and novelty, replay harness, risk tiers and reversibility, decision rules and guarantees, the ErrP veto, EMG intent, evaluation, ethics and law, and a last-resort small recording (`blocked`, owner). 154 tasks; 21 marked `done` or `failed` from existing work (firewall prototype, MCP proxy, agent replay, action gate, EEGMMI frontier, Iwane detector, conformal checks, provenance sketch, law checklist).
 - Key design facts: T3 always confirms (CRC needs about 99 calibration trials per tier per user at 1 %); the ErrP veto never acts alone; no-signal input must be blocked 100 %; synthetic pairing of intent and ErrP epochs is a stated assumption.
 - Linked from the [north star](questions/north-star.md) ladder and the ghost roadmap "Related" section. Index row added.
+
+## [2026-12-23] ingest | Transport failure handling and archived scoring verification
+
+- P1-05. All 36 selected gRPC checks ran on Windows with temporary pinned packages. Five new cases preserved the earlier commit. Only a clean close finalized the unfinished segment. Reviewed at `2438db3f`. Hosted CI pending. The working draft does not change RC5.
+- P13-35. Review found inconsistent job identities, ordering and digest warnings could pass. The corrected read-only check at `fadf8f07` passed 84 generated tests, 16 independent probes and the public archive for run 50243479278. No new scoring or label action.
+- The dashboard stays at 804/878. Formal adoption and a fresh repeatable dispatch remain open. The running comparison is unchanged.

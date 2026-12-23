@@ -21,6 +21,16 @@ The [scoring run](https://github.com/zhangzibo/fidetype/actions/runs/50243479278
 
 The archive review checked the closed PR, bot identity and exact run links separately. The live approval command requires an open PR. GitHub now returns empty PR associations for these validations. The live checker also expects the report after the second validation. The actual report used the initial artifact. No new approval, rerun or private fetch was needed to inspect this history.
 
+## Repeat the archive check
+
+From the repository root with authenticated GitHub CLI access, run the [read-only verifier](../../tools/benchmark/verify_scoring_receipt.py) under the CPU settings in [AGENTS.md](../../AGENTS.md).
+
+```powershell
+.venv\Scripts\python.exe -I -B tools/benchmark/verify_scoring_receipt.py
+```
+
+On 2026-12-23 this verified the actual submission download, the job sequence and both published artifacts. Exit 2 means that the evidence was unavailable or inconsistent. Expired artifacts can cause this. The command does not approve a label, fetch private truth or dispatch scoring.
+
 ## Scope
 
 - **P13-22 and P13-36** have the requested live scoring evidence. This verifies the submission path for one fixture.

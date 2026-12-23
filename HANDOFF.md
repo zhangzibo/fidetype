@@ -6,7 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 14:04 PST, head `877ac93e`)
+## Where we are (2026-12-23 14:17 PST, head `fadf8f07`)
+
+**Parallel engineering.** P1-05 at `2438db3f` adds [transport rules for discussion](wiki/questions/transport-binding-proposal.md) and exercises gRPC loss at the collector trust boundary. P13-35 at `fadf8f07` adds a [read-only verification command](wiki/progress/benchmark-pr3.md#repeat-the-archive-check). Both remain open. M4-12 was active at 14:17 PST. The M4-13 waiter remains armed. See the operator notes below.
 
 **Benchmark evidence.** P13-22 and P13-36 closed with the [PR 3 archive review](wiki/progress/benchmark-pr3.md) at `319c5a97`. All four steps passed. The test submission failed both signal controls and stays off the board. A repeatable dispatch and the manual label requirement remain open. The [RC5 review](wiki/progress/rc5-scope.md) at the same commit records the remaining data-model gaps.
 

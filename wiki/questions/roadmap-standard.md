@@ -105,6 +105,8 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 **P1-01 (2026-12-23).** The [RC5 review](../progress/rc5-scope.md) at 319c5a97 records 368 golden and 36 kit results per SDK. Local Rust binary provenance, deferred features and outside review still need evidence.
 
+**P1-05 (2026-12-23).** The [working transport proposal](transport-binding-proposal.md) and five collector trust cases at 2438db3f cover clean closure and interrupted gRPC delivery. All 36 CI-selected cases passed locally with pinned dependencies. The CI step rejects skipped checks. Formal adoption requires a separate proposal and maintainer review.
+
 **P1-05 (2026-12-20), in_progress.** 1b4e2ee7 added 12 generated transport comparisons. All 40 focused tests passed. Review corrected WebSocket sender and receiver roles. RC5 section 8.4 leaves in-process and gRPC outside the draft. Maintainers need to select the target and approve adoption via FEP before Stable status.
 
 **P1-05 (2026-12-15, a0fe7b60).** Four in-process and eight gRPC probes passed locally for a0fe7b60. The SDK guide clarifies the experimental bindings. Formal standardization remains open.
@@ -3299,6 +3301,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** `pr.py` has no `FIDETYPE_TRUTH_REF` read (or the variable is documented in `docs/benchmark-truth-store.md` with a test); the benchmark tests pass.
 
 #### P13-35 Repeatable live test of the benchmark scoring path
+- **2026-12-23.** The [historical receipt verifier](../../tools/benchmark/verify_scoring_receipt.py) at fadf8f07 verified the public archives for PR 3. It ties the initial validation to the exact download and posted result. All 84 generated checks passed. This reads one prior run. A fresh dispatch and visible failure on missing reports remain open.
 - **2026-12-23.** [Archived run and leak review](../progress/benchmark-pr3.md) at 319c5a97. The initial validation supplied the scored artifact. The live checker expects a later trigger. PR 3 is closed. A repeatable live dispatch and visible CI failure remain open.
 - **2026-12-17 (R-110).** a1610be8 added the [PR #3 fixture checker](../../tools/benchmark/check_fixture_pr.py). All 86 generated tests passed after fixes for branch and report matching, contradictory controls, timestamp order and the count of 172 units plus a header. No live success established. Owner authorized the live test. PR #3 is open with one fixture. Validation 50237077793 queued. Gate, fetch-truth, score, report and leak checks remain unverified.
 - **Gap:** 472 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-22.
