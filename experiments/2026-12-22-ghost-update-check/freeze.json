@@ -1,0 +1,75 @@
+{
+  "frozen": "2026-12-22",
+  "source_revision": "a575b0b76d9334e6e6c277e5908aba3154b9ebf6",
+  "scope": "Offline calibration gate simulation. Independent review and commit of protocol and code before participant input.",
+  "hash_rule": "SHA-256 on repository bytes normalized from CRLF to LF. Parent summary pin inherited from the conformal lock. Private cache bytes must match that replay's receipt.",
+  "sha256_lf": {
+    "experiments/2026-12-22-ghost-update-check/prereg.md": "1216272fc908f99c7e6871f1978a292509e54e50b81e9fdd72250f171e6b8574",
+    "wiki/questions/ghost-update-check.md": "09c7dca10f2e42ae5e6673ad945c79035c91611a55b285183779efd6533bc346",
+    "experiments/2026-12-21-ghost-iwane-fresh/prereg.md": "f3fc0fdc430a59be04b59e47e8f02c0cfc6355a48baa026aaa588999358a9e86",
+    "experiments/2026-12-21-ghost-iwane-fresh/freeze.json": "f703995c29ddd2f8b871e9ef2eb3263540f13ca700ea72290c8b4fbe17e5efd5",
+    "experiments/2026-12-21-ghost-iwane-fresh/label_counts.py": "716f22f3a79813d0b17b02d4f178b75d4ad276831b460d924aaa1a1fbe58f992",
+    "experiments/2026-12-21-ghost-iwane-fresh/run.py": "c618e3da4509b26985b7a689e163418d2f248e861052ebc4c43e894978edba73",
+    "experiments/2026-12-21-ghost-conformal/prereg.md": "db64379f23a586ec85fa52a9ad8dcdc9d7a30a83d734d71cead6451900438905",
+    "experiments/2026-12-21-ghost-conformal/freeze.json": "7e7205a7ec62d7c22a3eca37408819004b28b230a749391b94c595989be9f0e1",
+    "experiments/2026-12-21-ghost-conformal/run.py": "238c4298ed01e140b2ac1080851cf122e4e819b57c62a6759bc3782695d00e55",
+    "experiments/2026-12-21-ghost-conformal/conformal_replay.py": "138323b2868107d2a5971175dcdb5e6776077d022e75b9586e4fdef6fffd615d",
+    "src/fidetype/ghost/detectors/errp.py": "fc662d2359d03b86e872b74e98e4448970b5fa4648a351da8b1e883022e715f5",
+    "src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+    "experiments/2026-12-20-ghost-errp-recal/run.py": "bed1e7dd6eb4ca7cffc9e8e4dbaea8b682f97f636494c35e13c3605c111d38fd",
+    "experiments/2026-12-21-ghost-topup-curve/run.py": "5a469d93ba8f57d8097299bb39e621a69f9334f8eeb0e7f4fe51fc65478caf60",
+    "experiments/2026-12-21-ghost-topup-shrink/run.py": "583c79eaadb983922b0fa66fbc4b1d003ea7b5ca6e3e68d11f7e6dcd865d8488",
+    "experiments/2026-12-21-ghost-iwane-fresh/results/summary.json": "85a16cdaa32730d8b79c4870eb088dcdd0e4a8df394e20764820add0fef72878"
+  },
+  "source": {
+    "doi": "10.5281/zenodo.6415455",
+    "license": "CC BY 4.0",
+    "original_zip_md5": "324c99737a6758c6ed996627f22416e0",
+    "parent_summary_blob": "21930c01bcc37a73e66b806cc9632715c3652211",
+    "fields": "person index y M0__p M0__abstain",
+    "visits": {
+      "S2": 3840,
+      "S3": 3483
+    },
+    "people": 16
+  },
+  "design": {
+    "minimum_rows": 120,
+    "fit_check_denominator": 3,
+    "arms": [
+      "clean",
+      "invert",
+      "shuffle",
+      "noise",
+      "repair"
+    ],
+    "seed": 1221,
+    "noise_denominator": 5,
+    "drift_log_odds": 2,
+    "penalty": 0.01
+  },
+  "gate": {
+    "minimum_per_class": 3,
+    "min_brier_gain": 0.001,
+    "max_abs_bias_increase": 0.01
+  },
+  "audit": {
+    "material": 0.002,
+    "min_people": 5,
+    "min_proposals": 10,
+    "min_catch": 0.9,
+    "min_loss_refused": 0.9,
+    "max_false_rejection": 0.3,
+    "min_keep_lower": -0.002,
+    "max_tail": 0.05
+  },
+  "randomization": {
+    "seed": 1222,
+    "draws": 9999
+  },
+  "bootstrap": {
+    "seed": 1223,
+    "draws": 10000
+  },
+  "release_floor_people": 3
+}
