@@ -10,6 +10,8 @@ The demo uses scripted error events, a virtual clock and in-memory tools.
 It needs no device, account or network connection. Even the tool named
 `publish` only appends a string to a local list.
 
+For a comparison with a local language model, see the [advisory and enforced replay](ghost-agent-replay.md).
+
 ## Read the decision log
 
 The JSON output includes a summary and one row per preview. Each row
@@ -59,7 +61,7 @@ using the registered tier. Failed previews, missing or mismatched events,
 stale windows, missing or bad quality and abstentions require confirmation
 for safe and undoable tools. They block irreversible tools.
 
-Only `do` invokes the registered callable with the previewed string.
+By default, only `do` invokes the registered callable with the previewed string.
 `Result.value` then contains its return value. A tool exception propagates
 without a retry. There is no resume token. Every new attempt requires a new
 preview and event, even for identical arguments.
@@ -67,3 +69,25 @@ preview and event, even for identical arguments.
 The call ID correlates a response with a pending call. It cannot authenticate
 an event producer. Use trusted local callbacks and independent permission
 checks. This prototype cannot isolate untrusted code in the same process.
+
+## Try independent approval
+
+Run the example with generated evidence and an in-memory draft.
+
+```sh
+python -I -B tools/ghost/confirm_demo.py
+```
+
+The default holds the draft. To try an explicit approval on a trusted Windows desktop with classic Windows Console Host, run the following command.
+
+```sh
+python -I -B tools/ghost/confirm_demo.py --interactive
+```
+
+The example requests a dedicated foreground console. Review the tool, argument and risk. Type the displayed eight digits and press Enter within 30 seconds to approve. A mismatch, timeout, unsupported terminal or failure to display the full request prevents approval. The agent must have no access to that desktop or console. Do not use real credentials or sensitive text. A person who can see or control the desktop could approve the request.
+
+The host can opt in by passing `confirm=terminal_confirm` from `fidetype.ghost.io.operator_prompt` to `Firewall` or the [MCP proxy](ghost-mcp.md). Use the default monotonic clock. Keep standard streams separate from the private console. The prompt handles short actions only. It displays escaped JSON and rejects oversized requests. Treat a held call as unresolved unless you receive a successful receipt.
+
+A trusted custom callback receives a fresh `Challenge`. Only return `Approval(challenge, approved=True)` after independent approval of that exact request. Return `None` to decline. Bound the callback's wait. A valid approval keeps `decision="confirm"` and sets `confirmed=True`. The host invokes the tool once and returns its value. There is no approval endpoint for the agent.
+
+Only a fresh, good-quality signal in the confirmation range can open the prompt. A block, failed preview, invalid signal, bad quality or abstention cannot open it. This example tests the software path. It provides no evidence that a muscle gesture can safely approve a call.

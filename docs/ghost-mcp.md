@@ -48,11 +48,13 @@ example `{"argument":"blue"}`. The host fixes the tiers.
 | `draft` | Undoable | Confirm |
 | `publish` | Irreversible | Block |
 
-Only `do` forwards the previewed call. A confirmation request holds it.
+With the default settings only `do` forwards the previewed call. A confirmation request holds it.
 There is no approval or retry tool. Holds and blocks return an MCP error
 result with a structured decision and a null invocation. An `unknown`
 outcome means the backend may have acted before the receipt failed.
 The proxy does not retry it.
+
+A trusted host can opt into [independent approval](ghost-firewall.md#try-independent-approval) with `make_proxy(..., confirm=terminal_confirm)`. A confirmed invocation has `decision="confirm"`, a positive invocation receipt and `isError=false`. A hold keeps a null receipt and `isError=true`. The client cannot supply the callback, challenge, code or approval. Never use a console the agent can access. The scripted demo leaves approval disabled.
 
 ## Keep evidence on the host
 
