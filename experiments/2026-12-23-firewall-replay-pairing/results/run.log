@@ -1,0 +1,19 @@
+F2.2.3 replay epoch sampler; Iwane 2023 (Zenodo 6415455, CC BY 4.0); 2026-12-23 15:58:26
+G0 freeze hashes and data: {'prereg.md': True, 'label_counts.py': True, '../../wiki/questions/firewall-replay-harness.md': True, '../2026-12-21-ghost-iwane-fresh/prereg.md': True, '../2026-12-21-ghost-iwane-fresh/run.py': True, '../../src/fidetype/ghost/detectors/errp.py': True, 'label_counts_output': True, 'parent_summary': True, 'md5_verified_copy': True}
+epoch cache loaded: D:\bci-data\derived\2026-12-21-ghost-iwane-fresh\epochs_cache.npz
+G1 counts: {'S2': True, 'S3': True, 'S3_ge20': True, 'S3_3_17': True, 'per_person_S2': True, 'per_person_S3_ge20': True, 'runs_10': True, 'pools_eq_label_counts': True}
+preprocessed 19200 epochs
+G11 detector equals parent: {'S2_max_abs_dp': 0.0, 'S2_mean_auc': 0.8977883528807216, 'S3_max_abs_dp': 2.220446049250313e-16, 'S3_mean_auc': 0.9202092006753402} pass=True
+G9 dry builds: {'0.05': True, '0.1': True, '0.2': True}
+r0 clean: sha256 f60c0fddd4527e1125169426db9e1bf7d8a0630fb231c4e608b84e4d2dddaae6; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r0 drift: sha256 cd801166851befba783da5fd5f043869f5dc4686f861fb8eb0b500c66bba9801; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r1 clean: sha256 77bc690f18b0e861e908eec836c09fbfca61a18e468b3e09c4bea81525ef735b; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r1 drift: sha256 ea212c82f5f537de5e078602c3bf994b68e9336699e260909f1545d2b1e1cbe8; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r2 clean: sha256 475220ee673d0c316f64097005ccf9fd223658b307418f241d8bf0a534c6f371; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r2 drift: sha256 7cfe35d6f76e42b9b1fd23c9bd6eb2ba61cb6b17b7f36d31becbdbf0bcffab6a; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r3 clean: sha256 509620c1468be200a0d29e9547bb7a0d89295959a08ce76fdd8cf2dae5c2bc69; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r3 drift: sha256 bd3eb52d15fa624e79d33cd29efe19730d7ecf94f1da32e9ded9485e406ddccc; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r4 clean: sha256 b485269a994f8a41d649739e62989cd33e1c4a1f87b03df4b89a995f7be2b0df; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+r4 drift: sha256 af47a1f0473776aa834d1e485ae3ea0b6666f526ea40c0a3d89748b325390283; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+checks: {'G0': True, 'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G7': True, 'G8': True, 'G9': True, 'G10': True, 'G11': True, 'G12': True}
+all pass: True; runtime 19.8 s
