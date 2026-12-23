@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Fidetype / Review desk</title>
+<style>
+  :root {
+    --ink: #172f2e;
+    --muted: #526461;
+    --teal: #006a60;
+    --deep: #00554d;
+    --tint: #e0eee8;
+    --desk: #f6f5ee;
+    --paper: #fffefa;
+    --line: #d4d9ce;
+    --serif: Georgia, "Times New Roman", serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3, p, ol, dl, dd { margin: 0 }
+  h1, h2, h3 { font: 400 1.625rem/1.13 var(--serif); letter-spacing: -.035em }
+  h1 { font-size: clamp(2.5rem, 5vw, 3.8rem) }
+  h2 { font-size: clamp(2rem, 4vw, 2.8rem); overflow-wrap: anywhere }
+  button, summary {
+    font: inherit;
+    font-weight: 600;
+    color: var(--teal);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button {
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 14px;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+  button:hover { background: var(--tint); color: var(--deep) }
+  button:active { transform: translateY(1px) }
+  :focus-visible { outline: 3px solid #b45116; outline-offset: 4px }
+  [tabindex="-1"]:focus { outline: none }
+  .primary { background: var(--teal); color: white }
+  .primary:hover { background: var(--deep); color: white }
+  .secondary { border-color: var(--teal) }
+  .link { text-decoration: underline; text-underline-offset: 4px; padding: 4px 0 }
+  .link:hover { background: transparent; text-decoration-thickness: 2px }
+  svg { display: block; flex-shrink: 0 }
+  .icon {
+    width: 1.2em;
+    height: 1.2em;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    fill: none;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wrap { max-width: 1112px; width: 90%; margin-inline: auto }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+  .group { display: flex; align-items: center; gap: 10px }
+  .eyebrow {
+    font: 600 .79rem/1.4 var(--mono);
+    letter-spacing: .105em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  header { border-bottom: 1px solid var(--line) }
+  header .wrap { min-height: 76px }
+  .brand { font-size: 1.12rem; letter-spacing: -.03em }
+  .brand strong { font-size: 1.3rem; letter-spacing: -.045em }
+  .slash { color: #909f98; margin-inline: 3px }
+  .tools, footer, .intro button, aside { font-size: .92rem }
+  .tools button { color: var(--ink); margin-right: -12px }
+  .offline { color: var(--muted); border-right: 1px solid var(--line); padding-right: 23px }
+  .offline::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal) }
+  .intro { margin: clamp(32px, 6vh, 68px) 0 30px; align-items: end; flex-wrap: wrap }
+  .intro .eyebrow { margin-bottom: 8px }
+  .subtitle { color: var(--muted); margin-top: 9px }
+  .switch {
+    display: flex;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #eaece3;
+  }
+  .switch button { color: var(--muted); flex: 1; padding-inline: 20px }
+  .switch button[aria-pressed="true"] { background: var(--ink); color: white }
+  .switch-note { font-size: .8125rem; text-align: center; color: var(--muted); margin-top: 6px }
+  #review { display: grid; grid-template-columns: minmax(0, 1.98fr) minmax(290px, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start }
+  .paper {
+    background: var(--paper);
+    border: 1px solid #ced5c9;
+    border-radius: 14px;
+    box-shadow: 0 3px 5px #203e3410, 0 16px 32px -16px #243d3430;
+    padding: clamp(24px, 3.2vw, 44px);
+    min-width: 0;
+  }
+  #slip {
+    position: relative;
+    box-shadow: 0 1px 2px #203e3410, 0 8px 0 -4px #fbfaf4, 0 8px 0 -3px #ced5c9,
+                0 16px 0 -8px #f0efe7, 0 16px 0 -7px #ced5c9, 0 20px 36px -16px #243d3430;
+  }
+  .identity { min-height: 116px }
+  .identity h2 { margin-top: 12px }
+  .parcel { width: 32%; max-width: 186px }
+  .perforation { margin: 26px 0 0; border-top: 1px dashed #b9c3b8 }
+  .quantities {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+    padding: 32px 0 38px;
+  }
+  .quantities div + div { border-left: 1px solid var(--line) }
+  dt { font-weight: 500; color: var(--muted) }
+  dd { font-size: clamp(3.5rem, 6vw, 4.8rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.16; margin-top: 5px }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+  .actions button { min-height: 58px }
+  .offer {
+    border-top: 1px solid var(--line);
+    padding: 10px 0;
+    font-size: .9rem;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .offer button { padding-inline: 8px }
+  .offer .group { gap: 5px }
+  #memory { font-size: .9rem; border-top: 1px solid var(--line); padding-block: 10px }
+  summary { padding: 6px 0 }
+  #memory p { margin-block: 2px 8px; color: var(--muted) }
+  aside { padding-top: 4px }
+  #position { font-family: var(--mono); color: var(--muted) }
+  ol { list-style: none; padding: 0; margin: 18px 0 26px }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 53px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  li[aria-current] {
+    font-weight: 600;
+    color: var(--deep);
+    background: var(--tint);
+    box-shadow: inset 3px 0 var(--teal);
+    border-color: transparent;
+    border-radius: 0 6px 6px 0;
+  }
+  .number { font: .875rem var(--mono); color: var(--muted) }
+  .mark { font-size: .8rem; color: var(--muted) }
+  [aria-current] .mark { font-size: 1.3rem; line-height: 1; color: var(--teal) }
+  .note { padding-top: 4px; color: var(--muted) }
+  .note strong { color: var(--teal); font-size: .95rem }
+  .note p { margin-top: 7px }
+  #correction { color: var(--ink); font-weight: 500 }
+  .simple #review { display: block; max-width: 670px; margin: auto }
+  .simple aside, .simple .parcel, .simple #memory { display: none }
+  .simple .identity { min-height: 0 }
+  .simple dd { font-size: clamp(4rem, 9vw, 6rem) }
+  #recap { max-width: 870px; margin-inline: auto }
+  .score { color: var(--teal); font: 400 clamp(2.4rem, 5vw, 3.5rem)/1 var(--serif); white-space: nowrap }
+  .metrics { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 20px; color: var(--muted) }
+  .metrics b { color: var(--ink) }
+  #breakdown { width: 100%; border-collapse: collapse; font-size: .93rem; text-align: left }
+  .mobile-label { display: none }
+  th, td { padding: 10px 5px; border-bottom: 1px solid var(--line) }
+  th { color: var(--muted); font-weight: 500; font-size: .85rem }
+  td:last-child, th:last-child { text-align: right }
+  .mistake { color: #963e16; font-weight: 600 }
+  .comparison { margin-block: 26px; padding: 20px 22px; border-radius: 8px; background: var(--tint) }
+  .comparison p { margin-top: 9px; font-size: .92rem }
+  .comparison strong { color: var(--deep) }
+  .comparison small { display: block; margin-top: 6px; font-size: .825rem; color: var(--muted) }
+  footer { padding: 22px 0 34px; margin-top: 56px; color: var(--muted); border-top: 1px solid var(--line) }
+  footer button { flex-shrink: 0 }
+  dialog { margin: auto; text-align: center; width: min(90%, 440px); color: var(--ink) }
+  dialog::backdrop { background: #142c2ce8 }
+  dialog p { color: var(--muted); margin-block: 16px 24px }
+  dialog button { width: 100% }
+  @media (max-width: 850px) {
+    .wrap { max-width: 660px }
+    #review { grid-template-columns: minmax(0, 1fr); gap: 38px }
+    aside { display: flex; flex-direction: column }
+    .note { order: -1; padding: 0 0 18px }
+    .intro { margin-block: 26px 20px; gap: 18px }
+    .mode { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+    .switch-note { text-align: left; margin-top: 0 }
+    .switch button { padding-inline: 14px }
+    .offline { display: none }
+    .identity { min-height: 94px }
+    ol { margin-bottom: 0 }
+    footer { margin-top: 32px }
+  }
+  @media (max-width: 640px) {
+    /* Preserve the column headers for screen readers when each row stacks. */
+    #breakdown, #decisions { display: block }
+    #breakdown thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    #decisions tr {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas: "item result" "requested packed" "choice choice";
+      gap: 4px 8px;
+      border-top: 1px solid var(--line);
+      padding: 13px 0;
+    }
+    #decisions td { padding: 0; border: 0; font-size: .875rem }
+    #decisions td:nth-child(1) { grid-area: item; font-size: .975rem; font-weight: 600 }
+    #decisions td:nth-child(2) { grid-area: requested }
+    #decisions td:nth-child(3) { grid-area: packed; text-align: right }
+    #decisions td:nth-child(4) { grid-area: choice }
+    #decisions td:nth-child(5) { grid-area: result; align-self: baseline; font-weight: 600 }
+    .mobile-label { display: inline; color: var(--muted) }
+  }
+  @media (max-width: 560px) {
+    header .wrap { min-height: 62px; gap: 4px }
+    .brand { gap: 6px; font-size: .94rem }
+    .brand strong { font-size: 1.05rem }
+    .brand svg { width: 26px }
+    .slash { margin: 0 }
+    .tools button { font-size: .85rem; gap: 5px }
+    .wide { display: none }
+    .subtitle { font-size: .94rem; margin-top: 5px }
+    .mode, .switch { width: 100% }
+    .mode { gap: 6px }
+    .switch-note { width: 100%; text-align: center }
+    .paper { padding: 20px 16px }
+    .identity { min-height: 72px; gap: 6px }
+    .identity h2 { font-size: 1.85rem; margin-top: 6px }
+    .parcel { width: 29% }
+    .perforation { margin-top: 18px }
+    .quantities { padding: 20px 0 24px }
+    .actions { gap: 8px }
+    .actions button { padding: 8px 4px; gap: 5px; font-size: .9rem; min-height: 52px }
+    .offer .group { width: 100%; justify-content: space-between }
+    .comparison { padding: 16px }
+    .metrics { gap: 4px 14px; font-size: .89rem }
+    #recap .row, footer.row { flex-wrap: wrap; gap: 6px }
+    footer { font-size: .84rem }
+  }
+  @media (max-width: 370px) {
+    .tools .icon, .actions .icon, .parcel { display: none }
+    .brand { flex-wrap: wrap }
+    .switch button { padding-inline: 5px }
+  }
+  @media (forced-colors: active) {
+    [aria-pressed="true"], li[aria-current] { outline: 2px solid Highlight }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand group">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="#006a60">
+        <path d="M3 10 17 2l14 8-14 8zM3 14l14 8 14-8v5l-14 8-14-8zM3 23l14 8v3L3 26z"/>
+      </svg>
+      <strong>Fidetype</strong><span class="slash" aria-hidden="true">/</span> Review desk
+    </div>
+    <div class="group tools">
+      <span class="group offline">Offline</span>
+      <button data-testid="restart">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>
+        <span>Restart<span class="wide"> batch</span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="row intro">
+    <div>
+      <p class="eyebrow" id="batch"></p>
+      <h1>Packing slips</h1>
+      <p class="subtitle">Compare requested and packed quantities on 4 of 20 synthetic slips.</p>
+    </div>
+    <div class="mode">
+      <div class="switch" role="group" aria-label="Review mode" aria-describedby="switch-note">
+        <button data-testid="adaptive" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+          </svg>
+          Adaptive
+        </button>
+        <button data-testid="fixed" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+          Fixed
+        </button>
+      </div>
+      <p class="switch-note" id="switch-note">Switching modes restarts this batch.</p>
+    </div>
+  </div>
+  <div id="review">
+    <section id="slip" class="paper" aria-labelledby="current">
+      <div class="row identity">
+        <div>
+          <p class="eyebrow" id="slip-number"></p>
+          <h2 tabindex="-1" id="current"><span class="sr" id="context"></span><span id="item"></span></h2>
+        </div>
+        <svg class="parcel" viewBox="0 0 204 138" fill="none" aria-hidden="true">
+          <defs>
+            <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r=".8" fill="#c4d3c8"/>
+            </pattern>
+          </defs>
+          <path fill="url(#dots)" d="M5 24h182v80H5z"/>
+          <path fill="#e5ebe1" d="m8 102 71-25 111 27-71 32H75z"/>
+          <g stroke="#204744" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65">
+            <path fill="#d2b996" d="m45 55 54-22 57 22-52 25z"/>
+            <path fill="#eddfc5" d="M45 55 21 34l54-20 24 19zM99 33l18-21 58 22-19 21z"/>
+            <path fill="#fffefa" d="m76 9 55 8-9 63-55-8z"/>
+            <path d="m84 21 20 3m-21 5 36 5m-37 1 36 5m-37 2 23 3" stroke="#006a60" stroke-width="2.4"/>
+            <path fill="#ead4b1" d="M45 55v48l59 28V80z"/>
+            <path fill="#c5ab84" d="m104 80 52-25v49l-52 27z"/>
+            <path fill="#007c70" d="m68 65 13 5v31l-6-6-7 1z"/>
+            <path fill="#f5e6cd" d="M45 55 27 73l58 26 19-19z"/>
+            <path fill="#e8cfaa" d="m104 80 19 17 52-26-19-16z"/>
+            <path fill="#10877a" d="m68 65 13 5-19 19-13-6z"/>
+            <path fill="#fffefa" d="m119 104 23-11v11l-23 12z"/>
+            <path d="M124 105v5m4-7v5m3-7v5m6-8v5M39 109l22 10m97-7 11-6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="perforation"></div>
+      <dl class="quantities">
+        <div><dt>Requested</dt><dd id="requested"></dd></div>
+        <div><dt>Packed</dt><dd id="packed"></dd></div>
+      </dl>
+      <div class="offer row" id="offer" hidden>
+        <span id="attention">Low attention in the synthetic replay</span>
+        <div class="group">
+          <button data-testid="pause" class="secondary">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg>
+            Pause
+          </button>
+          <button data-testid="simplify" class="link">Simplify view</button>
+        </div>
+      </div>
+      <details hidden id="memory">
+        <summary data-testid="reminder"></summary>
+        <p id="earlier"></p>
+      </details>
+      <div class="actions">
+        <button class="primary" data-testid="matches">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="2.3"/></svg>
+          Matches
+        </button>
+        <button class="secondary" data-testid="flag">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-6 9 4 15-1v10c-6 5-9-5-15 1"/></svg>
+          Flag mismatch
+        </button>
+      </div>
+    </section>
+    <aside aria-label="Batch progress and guidance">
+      <div class="row"><h3>Review queue</h3><span id="position"></span></div>
+      <ol id="queue" role="list"></ol>
+      <div class="note" id="assistant">
+        <strong class="group">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l3-8 5 16 3-12 2 4h4"/></svg>
+          Adaptive assistant
+        </strong>
+        <p id="correction" hidden></p>
+        <p id="guidance"></p>
+        <p id="explanation" hidden></p>
+        <button class="link" data-testid="detail" aria-controls="explanation" aria-expanded="false">More detail</button>
+      </div>
+      <p class="note" id="schedule" hidden>Fixed mode checks four slips at regular intervals in every batch.</p>
+    </aside>
+  </div>
+  <section class="paper" id="recap" aria-labelledby="result" hidden>
+    <div class="row">
+      <div><p id="recap-mode" class="eyebrow"></p><h2 id="result" tabindex="-1">Batch recap</h2></div>
+      <div><span class="score" id="score"></span> correct</div>
+    </div>
+    <p class="metrics">
+      <span>Errors caught <b id="caught"></b></span>
+      <span>Correct matches <b id="matched"></b></span>
+      <span>False flags <b id="false-flags"></b></span>
+      <span>Missed in review <b id="missed"></b></span>
+    </p>
+    <table id="breakdown" role="table">
+      <caption class="sr">Your four decisions in order</caption>
+      <thead role="rowgroup"><tr role="row"><th scope="col">Item</th><th scope="col">Requested</th><th scope="col">Packed</th><th scope="col">You chose</th><th scope="col">Result</th></tr></thead>
+      <tbody id="decisions" role="rowgroup"></tbody>
+    </table>
+    <section class="comparison">
+      <h3>Offline comparison</h3>
+      <p id="totals"></p>
+      <p><strong>Adaptive</strong> flagged <b id="adaptive-count"></b> <span id="error-unit"></span> for review. <strong>Fixed</strong> flagged <b id="fixed-count"></b>.</p>
+      <small>Each queue selects four of the same 20 slips. These counts show actual errors in each selection, before your decisions.</small>
+    </section>
+    <div class="actions">
+      <button class="secondary" data-testid="retry">Retry batch</button>
+      <button class="primary" data-testid="next-batch">
+        <span id="next-label">Next batch</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+</main>
+<footer class="wrap row">
+  <p class="group">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>
+    Offline practice. No sensors or timer. Closing this page clears your session.
+  </p>
+  <button class="link" data-testid="reset">Reset session</button>
+</footer>
+<dialog class="paper" id="break" aria-labelledby="paused" aria-describedby="break-text">
+  <h2 id="paused">Review paused</h2>
+  <p id="break-text">Take as long as you need. Resume on the same slip in a simplified view.</p>
+  <button class="primary" data-testid="resume" autofocus>Resume</button>
+</dialog>
+<noscript>Enable JavaScript to review the synthetic slips offline.</noscript>
+<script type="application/json" id="desk-data">__DESK_DATA__</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const control = name => document.querySelector('[data-testid="' + name + '"]');
+const { batches } = JSON.parse(byId("desk-data").textContent);
+const slipNumber = index => String(index + 1).padStart(2, "0");
+const mismatch = order => order.requested !== order.packed;
+const choice = flagged => flagged ? "Flag" : "Matches";
+const errorUnit = count => count === 1 ? "packing error" : "packing errors";
+let batchIndex = 0;
+let mode = "adaptive";
+let decisions = [];
+let simple = false;
+let detailed = false;
+
+function drawQueue(batch, picks) {
+  byId("queue").replaceChildren();
+  picks.forEach(({ index }, pos) => {
+    const li = document.createElement("li");
+    const number = document.createElement("span");
+    const name = document.createElement("span");
+    const mark = document.createElement("span");
+    number.className = "number";
+    mark.className = "mark";
+    number.textContent = slipNumber(index);
+    name.textContent = batch.orders[index].item;
+    if (pos === decisions.length) {
+      li.setAttribute("aria-current", "step");
+      mark.textContent = "→";
+    } else if (pos < decisions.length) {
+      mark.textContent = choice(decisions[pos]);
+    }
+    li.append(number, name, mark);
+    byId("queue").append(li);
+  });
+}
+
+function showDetail() {
+  byId("explanation").hidden = !detailed;
+  control("detail").setAttribute("aria-expanded", String(detailed));
+  control("detail").textContent = detailed ? "Less detail" : "More detail";
+}
+
+function drawAssistant(batch, picks, pick) {
+  const adaptive = mode === "adaptive";
+  byId("assistant").hidden = !adaptive;
+  byId("schedule").hidden = adaptive;
+  byId("offer").hidden = !adaptive || (!pick.pause && !simple);
+  byId("memory").hidden = true;
+  byId("memory").open = false;
+  if (!adaptive) return;
+
+  byId("attention").textContent = simple ? "Simplified view" : "Low attention in the synthetic replay";
+  control("simplify").textContent = simple ? "Full view" : "Simplify view";
+  if (pick.reminder != null && pick.reminder < pick.index) {
+    const prior = batch.orders[pick.reminder];
+    byId("memory").hidden = false;
+    control("reminder").textContent = "Revisit slip " + slipNumber(pick.reminder) + " · " + prior.item;
+    byId("earlier").textContent = "An earlier replay cue marked this slip for another look. Requested "
+      + prior.requested + ", packed " + prior.packed + ". Your score stays the same.";
+  }
+
+  const previous = decisions.length - 1;
+  const correction = byId("correction");
+  correction.hidden = true;
+  if (previous >= 0) {
+    const index = picks[previous].index;
+    const prior = batch.orders[index];
+    if (decisions[previous] !== mismatch(prior)) {
+      correction.hidden = false;
+      correction.textContent = "Slip " + slipNumber(index) + " · " + (decisions[previous]
+        ? "Both counts were " + prior.requested + ". Choose Matches when they agree."
+        : "You missed a mismatch. The request was " + prior.requested + " and the pack held " + prior.packed + ".");
+    }
+  }
+  const cue = pick.reason === "error";
+  byId("guidance").textContent = cue
+    ? "A synthetic error cue picked this slip for a closer look. The quantities may still match."
+    : "This scheduled slip fills a gap in the review queue.";
+  byId("explanation").textContent = (cue
+    ? "The replay ranks slips by possible error, then shows the selected slips in order. "
+    : "The replay had too few usable cues. ")
+    + "Check both numbers. Even one extra or missing unit counts as a mismatch.";
+  showDetail();
+}
+
+function drawSlip(focus = true) {
+  const batch = batches[batchIndex];
+  const picks = batch[mode];
+  const pick = picks[decisions.length];
+  const order = batch.orders[pick.index];
+  document.body.classList.toggle("simple", simple);
+  byId("recap").hidden = true;
+  byId("review").hidden = false;
+  for (const name of ["adaptive", "fixed"]) {
+    control(name).setAttribute("aria-pressed", String(mode === name));
+  }
+  byId("batch").textContent = "Batch " + slipNumber(batchIndex) + " / " + slipNumber(batches.length - 1);
+  const pos = (decisions.length + 1) + " of " + picks.length;
+  byId("position").textContent = pos;
+  byId("slip-number").textContent = "Slip " + slipNumber(pick.index) + " / " + batch.orders.length;
+  byId("context").textContent = mode + " review, " + pos + ". ";
+  for (const field of ["item", "requested", "packed"]) byId(field).textContent = order[field];
+  drawQueue(batch, picks);
+  drawAssistant(batch, picks, pick);
+  if (focus) byId("current").focus();
+}
+
+function recap(batch) {
+  const counts = { caught: 0, matched: 0, "false-flags": 0, missed: 0 };
+  const labels = { caught: "Caught", matched: "Correct", "false-flags": "False flag", missed: "Missed" };
+  byId("decisions").replaceChildren();
+  batch[mode].forEach(({ index }, pos) => {
+    const order = batch.orders[index];
+    const flagged = decisions[pos];
+    const result = mismatch(order) ? (flagged ? "caught" : "missed") : (flagged ? "false-flags" : "matched");
+    counts[result]++;
+    const row = document.createElement("tr");
+    row.setAttribute("role", "row");
+    const values = [order.item, order.requested, order.packed, choice(flagged), labels[result]];
+    values.forEach((value, column) => {
+      const cell = document.createElement("td");
+      cell.setAttribute("role", "cell");
+      cell.textContent = value;
+      if (column >= 1 && column <= 3) {
+        const label = document.createElement("span");
+        label.className = "mobile-label";
+        label.setAttribute("aria-hidden", "true");
+        label.textContent = byId("breakdown").tHead.rows[0].cells[column].textContent + " ";
+        cell.prepend(label);
+      }
+      row.append(cell);
+    });
+    if (flagged !== mismatch(order)) row.lastElementChild.className = "mistake";
+    byId("decisions").append(row);
+  });
+  for (const [id, count] of Object.entries(counts)) byId(id).textContent = count;
+  byId("score").textContent = (counts.caught + counts.matched) + "/" + decisions.length;
+  byId("recap-mode").textContent = mode + " review";
+  const errors = batch.orders.filter(mismatch).length;
+  const outside = errors - counts.caught - counts.missed;
+  byId("totals").textContent = "The batch contained " + errors + " " + errorUnit(errors)
+    + " across 20 slips. " + outside + " fell outside your queue.";
+  for (const name of ["adaptive", "fixed"]) {
+    const count = batch[name].filter(pick => mismatch(batch.orders[pick.index])).length;
+    byId(name + "-count").textContent = count;
+    if (name === "adaptive") byId("error-unit").textContent = errorUnit(count);
+  }
+  byId("next-label").textContent = batchIndex + 1 < batches.length ? "Next batch" : "Back to batch 1";
+  byId("review").hidden = true;
+  byId("recap").hidden = false;
+  byId("result").focus();
+}
+
+function decide(flagged) {
+  const batch = batches[batchIndex];
+  const picks = batch[mode];
+  const pick = picks[decisions.length];
+  // A mistake expands future explanations, even across batches. A detail click
+  // overrides this preference until the next mistake or session reset.
+  if (mode === "adaptive" && flagged !== mismatch(batch.orders[pick.index])) detailed = true;
+  decisions.push(flagged);
+  if (decisions.length === picks.length) recap(batch);
+  else drawSlip();
+}
+
+function restart() {
+  decisions = [];
+  simple = false;
+  drawSlip();
+}
+
+for (const name of ["adaptive", "fixed"]) {
+  control(name).onclick = () => {
+    if (name === mode) return;
+    mode = name;
+    restart();
+  };
+}
+control("matches").onclick = () => decide(false);
+control("flag").onclick = () => decide(true);
+control("detail").onclick = () => {
+  detailed = !detailed;
+  showDetail();
+};
+control("simplify").onclick = () => {
+  simple = !simple;
+  drawSlip();
+};
+control("pause").onclick = () => byId("break").showModal();
+control("resume").onclick = () => byId("break").close();
+byId("break").onclose = () => {
+  simple = true;
+  drawSlip();
+};
+control("restart").onclick = restart;
+control("retry").onclick = restart;
+control("next-batch").onclick = () => {
+  batchIndex = (batchIndex + 1) % batches.length;
+  restart();
+};
+control("reset").onclick = () => {
+  batchIndex = 0;
+  mode = "adaptive";
+  detailed = false;
+  restart();
+};
+drawSlip(false);
+</script>
+</body>
+</html>

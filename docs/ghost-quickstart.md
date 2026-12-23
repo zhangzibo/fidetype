@@ -69,6 +69,16 @@ function. **Confirm** holds the request for review. **Block** refuses it.
 If EEG quality fails or the detector abstains, undoable actions require
 confirmation and irreversible actions are blocked.
 
+## Optional practice with the adaptive assistant
+
+Generate an offline [review desk](../apps/ghost-assistant/README.md) with fictional packing slips. Use a fresh local output path outside the checkout.
+
+```powershell
+python -I -B apps/ghost-assistant/app.py --output "$env:TEMP/review-desk.html"
+```
+
+Open the HTML file. Compare the requested and packed quantities on four slips. Try the same batch with **Fixed** to see which slips a regular schedule would select. Your score measures your decisions. The queue comparison measures which slips were offered for review. All cues in this exercise are synthetic.
+
 ## Privacy and limits
 
 See [how to read a ghost score](ghost-confidence.md) for the limits of each
