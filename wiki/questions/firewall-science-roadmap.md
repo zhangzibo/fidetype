@@ -242,8 +242,8 @@ Known facts: robot-observation ErrPs decode at about 73.8–74.3 % online (Iturr
 
 ### F5.1 Preview hold and timing
 - **F5.1.1** Use an 800 ms event window from the preview marker. Done: prototype. `done` ([firewall](../../docs/ghost-firewall.md#connect-a-local-host))
-- **F5.1.2** Write the hold budget: window, processing, transfer (target about 1 s). Done: timing table. `todo`
-- **F5.1.3** Design a salient preview (highlighted target, icon, recipient picture), not a line of JSON. Done: design note with mock-ups. `todo`
+- **F5.1.2** Write the hold budget: window, processing, transfer (target about 1 s). Done: timing table. `done` ([veto design, 1](firewall-errp-veto-design.md#1-hold-budget-f512)): about 0.86 s planned from the visible preview (0.80 s window + ≤ 55 ms processing), 1.05 s at most; window starts at t0 + d̂, and the display + device offset d̂ is not yet measured on hardware.
+- **F5.1.3** Design a salient preview (highlighted target, icon, recipient picture), not a line of JSON. Done: design note with mock-ups. `done` ([veto design, 2](firewall-errp-veto-design.md#2-salient-preview-f513)): rules S1–S10 (one focal field, one change, request shown, static one-frame onset, no JSON) and mock-ups for email, pay, delete, invite, file write; salience gain for text previews is unmeasured.
 - **F5.1.4** Measure the time cost of holds per completed task in replay. Done: table. `todo`
 
 ### F5.2 False alarms
@@ -265,7 +265,7 @@ Known facts: robot-observation ErrPs decode at about 73.8–74.3 % online (Iturr
 - **F5.4.5** Calibrate the pooled detector and run the conformal check per person. Done: results page. `todo`
 
 ### F5.5 What the veto can and cannot say
-- **F5.5.1** Write the rule: a veto routes to confirm or undo, never to an alternative action. Done: rule with sources (severity not visible in discrete errors, Spüler and Niethammer). `todo`
+- **F5.5.1** Write the rule: a veto routes to confirm or undo, never to an alternative action. Done: rule with sources (severity not visible in discrete errors, Spüler and Niethammer). `done` ([veto design, 3](firewall-errp-veto-design.md#3-the-veto-rule-f551)): rules V1–V6 per tier; reasons: no severity (45° vs 180° at 47.1–50.5 %, verified), no right-action content, 5.3 % false vetoes per preview, event-locked only, never the only veto.
 - **F5.5.2** Test whether Iwane ErrP output scales with error size on the replay previews. Done: results page. `todo`
 - **F5.5.3** Check whether an undo window changes attention to previews (search only; no data expected). Done: short note. `todo`
 

@@ -1971,3 +1971,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Contradiction recorded: Al Kork's 311 / 62 trials per person match the main sets plus 3 extra sets; we use the 300 / 60 main sets.
 - F5.4.2: [prereg](../experiments/2026-12-23-firewall-pooled-errp/prereg.md) frozen (SHA-256 `2fba8530…20dd74`), with `label_counts.py` (labels, headers and markers only; no EEG sample read). Primary: G1.1.10 recipe, leave-one-person-out over 16 Iwane people, scored on the held-out S2; PASS if the person-level CI lower bound > 0.70 and above N1–N3. Kueper as a second display (TP9 / TP10 reference with FCz restored, window 0–0.50 s, accelerometer null, squeeze control). Calibration lines on held-out people; cross-display arms reported only.
 - Roadmap: F5.4.1 and F5.4.2 marked `done`.
+
+## [2026-12-23] query | Firewall ErrP veto design
+
+- New design page [firewall ErrP veto design](questions/firewall-errp-veto-design.md) for F5.1.2, F5.1.3 and F5.5.1. Design only; no code changed.
+- F5.1.2 hold budget: about 0.86 s from the visible preview (0.80 s window + ≤ 55 ms processing), 1.05 s at most. The window starts at t0 + d̂ (display + device offset). d̂ is not measured on hardware (photodiode tool checked on generated traces only; kit externally blocked). Measured in repo: LSL transport p95 21.1 ms (synthetic board), collector p95 1.07 ms. Scoring time is a derived batch bound only (≤ 0.23 ms per window).
+- F5.1.3 salient preview: rules S1–S10 (one action, one focal field, one change, request shown, plain words, static one-frame onset with a timing patch, same frame for every type, cancel always visible) and text mock-ups for send email, pay, delete, calendar invite, file write. Evidence: Chavarriaga 2014 and Hou 2025 (verified against local copies; Hou is confounded and intracortical); Iturrate 2015 and DelPreto 2018 reported.
+- F5.5.1 rule V1–V6: a veto routes to confirm or undo, never to an alternative action; event-locked only; never the only veto; the agent receives only `held_for_confirmation`. Reasons: Spüler and Niethammer 2015 found no severity effect (45° vs 180° at 47.1–50.5 %, verified; continuous task, not discrete), plus the F5.2.2 false-alarm results. Contradiction recorded (Bernstein 1995, Falkenstein 1996 as cited by Spüler).
+- Roadmap: F5.1.2, F5.1.3 and F5.5.1 marked `done`. Index row added.
