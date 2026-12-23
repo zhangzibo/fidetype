@@ -1808,3 +1808,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Toronto completed both CPU arms at 21:01 PST. Independent review verified all nine card bindings, historical metrics and status, denominators and paired intervals at `1e6cdde8`. The historical trainer emitted a scalar-conversion warning while logging loss. All fits completed.
 - The [combined report](../experiments/2026-12-07-p6-15-timing-only/card-report.md) at `b8f0cb12` passed on the actual private outputs. Independent review verified full coverage. The five always-commit control failures remain visible. The CPU MEG comparison remains separate from the historical fit. Updated [error metrics](concepts/error-metrics.md#how-to-read-the-timing-control) to describe scorer support.
 - P6-15 closed for the registered decoder controls. The private results stay outside Git. Dashboard 795/874. P19-25 waits on data access. No GPU or CPU job remains active.
+
+## [2026-12-22] ingest | Real idle windows and the KT offer test
+
+- P5-59. Independent review passed the amendment, runner and aggregate results at `ab4bcf45`. The measurement met the roadmap criterion. Neither guard permits commits. Both results remain inconclusive for safety. Synthetic results unchanged.
+- P5-34. Calibration under `87aad081` with `b08b29a1` produced no eligible gate. Independent review confirmed the negative result. A future design needs a separate registration. No reserved evaluation or release change.
+- P11-15. Fixed a review finding that hid complete clean runs with failed quality checks. Re-review passed before `ad62bd5e`. All 26 generated checks passed. P4-24 still needs the checkpoint review fixes. Dashboard 796/874. Hosted tests pending.

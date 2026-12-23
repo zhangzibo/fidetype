@@ -10,7 +10,7 @@ updated: 2026-12-22
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 33 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (141 of 184). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-22T21:03:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 32 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (140 of 183). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-22T21:42:41-08:00.
 
 ## In progress
 
@@ -175,7 +175,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P5-20](roadmap-standard.md#p5-20-certified-precision-at-a-useful-target-08-or-more) | Certified precision at a useful target (0.8 or more) |
-| [P5-59](roadmap-standard.md#p5-59-non-target-track-amendment-real-labelled-rest-windows) | Non-target track amendment: real labelled rest windows (open gap 455) |
 
 ### P6: Public benchmark + leaderboard
 

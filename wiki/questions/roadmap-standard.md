@@ -1920,6 +1920,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** each packaged guard has a policy (for example a no-signal gate before the offer list) under which `recheck_offer_control` passes, or numbers say why not; then a recorded decision whether `offer_control="refuse"` becomes the default, with a test.
 
 #### P5-34 Offer gate for kt-semg-lda
+- **2026-12-22.** The registered calibration (87aad081, runner b08b29a1) finished with a negative result. The independent review confirmed that all three gates retained too many shuffled offers. No gate qualified for the reserved recheck. The release manifest stays unchanged. A new design or stronger upstream evidence needs separate registration before evaluation.
 - **Gap:** 155 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P5-33; split from gap 152). Follow-up of P5-33.
 - **Status:** `in_progress`.
 - **2026-12-17 (R-110).** 87aad081 registered the [prospective KT order gate](../../experiments/2026-12-17-kt-order-offers/plan.md) after review. Unexpected selection commits now trigger refusal before a no-choice result. All 18 generated tests and seven probes passed. No data access or study run. Recheck and manifest work remain open.
@@ -2134,8 +2135,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the two-label-source replay runs on a run with commits > 0; it reports both wrong-commit bounds, their difference and the 2x2 table; when runs repeat the same items, per-run results only (no pooled bound).
 
 #### P5-59 Non-target track amendment: real labelled rest windows
+- **2026-12-22.** Done. Amendment ab4bcf45 preceded the CPU replay of instructed idle windows with both released handwriting guards. Independent review verified the unintended-output rates, offer rates and nominal intervals. Evidence was insufficient for both guards. They can only offer text. No synthetic results changed. [Recorded rest](../../experiments/2026-12-22-labelled-rest/amendment-2026-12-22.md)
 - **Gap:** 455 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
-- **Status:** `todo`.
 - **Priority:** medium.
 - **Serves:** research labs, BCI companies, users.
 - **Depends on:** a public dataset with labelled rest or non-task windows (licence check first); CPU.
