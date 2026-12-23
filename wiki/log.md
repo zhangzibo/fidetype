@@ -1856,3 +1856,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - The [corrected update replay](../experiments/2026-12-22-edit8-followup/results.md#updates) at `4c182294` finished at 03:01 PST. Review confirmed all 16 comparisons, 112 passing null controls and one change meeting the effect rule. In seed 1 with simulated feedback, wrong commits rose from 2 to 6 out of 365. Report `858729d6`. Both language model families await the registered memory minimum. No application was stopped to make room.
 - Dashboard 798/873. P14-24 remains open.
+
+## [2026-12-23] ingest | Exact CTC speed and T15 evidence checks
+
+- The owner requested faster typing, completion of P14-24 where possible and a new verification method for P5-25 and P5-26. Added P11-31 and gap 560. Dashboard 798/874.
+- The earlier timing trial and failed T15 provenance check remain unchanged. CPU only. No external access or acquisition authorized.

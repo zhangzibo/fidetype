@@ -173,6 +173,7 @@ updated: 2026-12-22
 | 557 | [P15-104](roadmap-standard.md#p15-104-owner-discussion-of-the-december-literature-shortlist) | Owner discussion of the December literature shortlist | `externally_blocked` | P15-57 | The owner discusses the four candidates in the 2026-12-17 shortlist before ingest. This wait covers this cycle only. | R-111 review, split in R-112. |
 | 558 | [P9-05](roadmap-standard.md#p9-05-licence-and-patent-decision) | Licence and patent decision | `externally_blocked` | P9-01 | Record the owner decision on spec text licensing and patents. | R-111 review, split in R-112. |
 | 559 | [P9-06](roadmap-standard.md#p9-06-hosted-dco-evidence) | Hosted DCO evidence | `externally_blocked` | P9-01 | Verify and record the DCO sign-off check on a hosted pull request. Workflow registration alone is insufficient. | R-111 review, split in R-112. |
+| 560 | [P11-31](roadmap-standard.md#p11-31-faster-exact-ctc-rescoring-for-the-emg-typing-guard) | Exact CTC rescoring exceeds the decision budget | `in_progress` | P11-15 | Independent review and isolated CPU replay | 5c448821 |
 
 ## Closed gaps
 | Gap | Item | How it closed |

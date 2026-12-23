@@ -2920,6 +2920,11 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **Source:** Ingest of Jayalath & Parker Jones 2026 (85af4ee, [source](../sources/jayalath-timing-shortcuts.md)): overlapping windows can leak word timing, so a decoder can score well with no brain information. M1-09 trains the async decoder with key times as auxiliary-loss labels; inference gets only the MEG segment. The training labels may still teach a timing shortcut. User approved 2026-11-28 (priority medium).
 - **Done when:** a timing-only null run on the M1 async decoder is reported.
 
+#### P11-31 Faster exact CTC rescoring for the EMG typing guard
+- **Gap:** 560, follows [P11-15](#p11-15-latency-cost-of-the-p11-14-confidence).
+- **Status:** `in_progress` (2026-12-23). The [earlier measurement](../../experiments/2026-12-16-confidence-cost/results.md) missed the deadline. Exact rescoring alone took 135.208 ms at p95.
+- **Done when:** Implement a faster exact scorer for the streaming replay, verify agreement with the frozen scorer and guard, and report the measured rescoring and total decision costs on the same 1,221 windows under timing isolation. Report both the 50 ms decision and 40 ms chunk verdicts. A missed deadline remains a performance gap. Keep implementation and deployment claims separate.
+
 ## Publications (no deadline)
 Added 2026-11-13 (user decision). Review and publishing run on outside timelines. The user expects them to take 50 to 60 times longer than planned. So the papers are a separate track, **PUB**.
 - PUB has no due date. It never counts as late. It is not part of the M1–M7 target or of any phase window.
