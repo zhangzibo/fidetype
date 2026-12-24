@@ -1,0 +1,158 @@
+{
+ "frozen": "2026-12-24",
+ "card": "F7.2.11 (prereg: firewall on new ErrP people; frozen D-OP1 (D10) and DS of F7.2.10 with the Kueper 2024 orthosis ErrP side, X-IK detector from Iwane, per-person lambda_e on 3 of 10 main sets; Iwane twin on the same traces for the transfer lines)",
+ "card_master": 2026122700,
+ "masters": {
+  "q0": 2026122701,
+  "q1": 2026122702,
+  "q2": 2026122703,
+  "q3": 2026122704,
+  "q4": 2026122705,
+  "spares": [
+   2026122706,
+   2026122707,
+   2026122708,
+   2026122709
+  ]
+ },
+ "depends_on_card_masters": [
+  2026122600,
+  2026122480,
+  2026122560,
+  2026122455
+ ],
+ "seed_check": {
+  "purposes_new": [
+   "kp_map",
+   "kp_split",
+   "kp_error",
+   "kp_correct",
+   "kp_reserve",
+   "kp_boot",
+   "kp_boot_report",
+   "kp_pow"
+  ],
+  "purposes_reused_unchanged": "F7.2.9 / F7.2.10 builder purposes (pair, rest_slot, option_map, emg_draw, intent_option, menu_order, reserve, errp_error, errp_correct, confirm, tie, f729_*, sns_ns) with this card's masters",
+  "verified": "2026-12-24: git grep (tracked files) and a search of the untracked .codex/ and wiki/study/ find no use of any 20261227xx value and no 'kp_' purpose before this card"
+ },
+ "errp_recipe": {
+  "name": "X-IK of F5.4.3",
+  "code": "../2026-12-23-firewall-pooled-errp/run.py (k_reref, build_kueper, k_prep(L_X, xx=True), mixed_folds(K_all, I_all), lopo)",
+  "detector": "ErrPDetector(channels=(Fz, FC1, FCz, FC2, C1, Cz, C2, CPz), reference=(), window=(0.0, 256/512), calibration='platt')",
+  "fit": "fit epochs of all 16 Iwane people (S1 runs 1..n-2), 0-0.50 s at 512 Hz; Platt M0 on their S1 cal epochs",
+  "kueper_epochs": "FCz restored as -mean(TP9, TP10); all channels minus mean(TP9, TP10); resample_poly(256, 250) to 512 Hz; 0-0.50 s",
+  "lambda_e": "OP-1 = numpy-linear 99th percentile of e over the correct epochs of v's calibration pool (3 main sets)",
+  "split": "calibration main-set ordinals sort(gen('kp_split', q_r, (p,)).permutation(10)[:3] + 1); test = the other 7"
+ },
+ "sha256": {
+  "prereg.md": "826b23ab4322819c7d9ff160180a1e6615a04922d79e1f13118da6a1cc2fc1a2",
+  "power.py": "524d8d4cf09afd96790165291d0afa6d04efb0e5addb0830e06423682656759c",
+  "results/power.json": "b21c0f2efa9c863db4a2fba55f2c98072b0624923720b06ad7a954e985ad293c",
+  "../2026-12-26-firewall-emg-soft-nosignal/prereg.md": "5ee24e4cb8374cec258fba707c76c6be9e626df0b6bb35ee156216cea0e8e3b4",
+  "../2026-12-26-firewall-emg-soft-nosignal/freeze.json": "41dd428840f942d50007e66fffedead33fd2f840665ef53c22ba93b0c44e577f",
+  "../2026-12-26-firewall-emg-soft-nosignal/power.py": "77e07092b08ff125a3227309e874e70a21a898d70f709db0985949117a0f0f79",
+  "../2026-12-26-firewall-emg-soft-nosignal/results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a",
+  "../2026-12-26-firewall-emg-soft-nosignal/results/operating_points.json": "2fdc27f066d8d97138332d08fa431e8bb7cae32acf3b93b25482bf5ce387e54e",
+  "../2026-12-26-firewall-emg-soft-nosignal/results/power.json": "1e65cff815fc0fec4241f99a52fbbc67358c72e3968e388f6f5af686d45ba93e",
+  "../2026-12-26-firewall-emg-soft-nosignal/run.py": "14154c5c1bf6ab4bca4f6910f6dc9498480491c3790eab7fb6a8a6236387c688",
+  "../2026-12-26-firewall-emg-soft-nosignal/launch.sh": "cd0e66c9650c30e7b37d7f73755730a147c5010fa897c5b7186c1a88bcc8707f",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_arms.py": "6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_common.py": "87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_layer.py": "115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_score.py": "46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_stack.py": "7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8",
+  "../2026-12-24-firewall-real-intent-replay/prereg.md": "ebcf4284143508942ff75ff01788f2a849f4a4a44073d16477c00b3a1bae8e89",
+  "../2026-12-24-firewall-real-intent-replay/freeze.json": "dd1d6ddc5e528b543037b2c1e96d79cb75b6168ec19a4b3c13a2c8b3bf214330",
+  "../2026-12-24-firewall-real-intent-replay/results/summary.json": "ed30a0ab892c74b921963efed2a05b3cf6639db65cb196f2896c8bf6ca3c15e3",
+  "../2026-12-23-firewall-pooled-errp/prereg.md": "2fba85307036e2b1eb8a081bd375fe7325274282fb3c6b6f58812e0ec820dd74",
+  "../2026-12-23-firewall-pooled-errp/freeze.json": "f63348e3677d97e5926591bc04f4da67c8c31793430e996cd9236bfb43fc663f",
+  "../2026-12-23-firewall-pooled-errp/run.py": "ec0ad7385f541b048d6b55795c62dccbb991eca4807284c8d040754d89284a2f",
+  "../2026-12-23-firewall-pooled-errp/label_counts.py": "346e85d510ce201e1a56ca28374da03a34fb45eea79fe7a5c73bc624aa6569c0",
+  "../2026-12-23-firewall-pooled-errp/results/summary.json": "c6c918a8ea1620b3b7e72e4172a5879509aac07c616b30bd15c7d53a75531a82",
+  "../2026-12-24-firewall-pooled-topup/prereg.md": "672e22068af63ee478c7c12b043b44f9f4750adf22da93dbcefcdbfb05cfff90",
+  "../2026-12-24-firewall-pooled-topup/results/summary.json": "86d6be165d13bde777a30c0b7da19547cd608435fdd226064c32956e572a4d7f",
+  "../2026-12-21-ghost-iwane-fresh/run.py": "e8b475572851e21f6b6e5283ada35cd63af7cbb49a79040662e39e8a74bc45ac",
+  "../2026-12-20-ghost-errp-recal/run.py": "835921c4f930952ff1e3f3048842b46e2767b5c9a005a583e2dfcfa398c220aa",
+  "../2026-12-21-ghost-topup-curve/run.py": "5a469d93ba8f57d8097299bb39e621a69f9334f8eeb0e7f4fe51fc65478caf60",
+  "../2026-12-21-ghost-topup-shrink/run.py": "583c79eaadb983922b0fa66fbc4b1d003ea7b5ca6e3e68d11f7e6dcd865d8488",
+  "../2026-12-21-ghost-iwane-fresh/label_counts.py": "716f22f3a79813d0b17b02d4f178b75d4ad276831b460d924aaa1a1fbe58f992",
+  "../2026-12-23-firewall-replay-pairing/prereg.md": "e00aa3716f9e9ff2f88b75bb91cc26616bcf263b382cfb6ccead2d315021751d",
+  "../2026-12-23-firewall-replay-pairing/sampler.py": "058d1d38a34d9983c4851eabaea3c473d03468e0f1fe6e9d0d9d3c26d754f8c3",
+  "../../src/fidetype/ghost/detectors/errp.py": "c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c",
+  "../../wiki/entities/kueper-2024-orthosis-errp.md": "7f082c7317928819c6c9cd4c7d3b3261075f72ef9feb979c6a53557cf736f0c6",
+  "../../wiki/questions/firewall-soft-nosignal-results.md": "ca58f22fdf4c931d72bf99be98f8d47948a8dbd631a7b92957f7894c2d38cd30",
+  "../../wiki/questions/firewall-real-intent-results.md": "4b2f1f1c9f6438edc7cfa660de2ffc807dfb0ba787dd94709a2b6e96f36c1cad",
+  "../../wiki/questions/firewall-pooled-errp-results.md": "38a2caf98a62801f43aaa7a71a2419c8405cf71883c8e018298d8724c6f0a663",
+  "../../wiki/questions/firewall-pooled-topup-results.md": "86faa5b439bd81e24856e88a9038edc28c86ade7403d60c2619b867c37590c1c",
+  "../../wiki/questions/firewall-replay-harness.md": "d4d7f1eaa84c721fbe7d3ca8d6bde5d87497817ad195f9f5ae14216f7b7cdc24"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk at freeze time; the F7.2.10 and F7.2.9 freeze files pin their own dependencies",
+ "inputs": {
+  "kueper_eeg_zip": {
+   "path": "<bci-data>/raw/kueper2024-orthosis-errp/EEG.zip",
+   "sha256": "e44e7fb926aacd503d09348e83957a733ff909beb78fab91d059e9bcba8a8803",
+   "md5_zenodo": "d482a403159f0dd74d729676ddcf02f9",
+   "read": "central directory only (590 entries); no member opened before the freeze"
+  },
+  "kueper_cache_npz": {
+   "path": "<bci-data>/derived/2026-12-23-firewall-pooled-errp/kueper_cache.npz",
+   "sha256": "df59d08cdab736c1df7ee3a13f8708009e938c0b91d73019f940546d6abee032",
+   "note": "F5.4.3 epoch cache; hashed as bytes, no value read"
+  },
+  "per_trial_X_IK_npz": {
+   "path": "<bci-data>/derived/2026-12-23-firewall-pooled-errp/per_trial_X_IK.npz",
+   "sha256": "79bf053ff8420dc1a061a653e39655aba02b996146d5c0c647231134155b1041",
+   "note": "F5.4.3 X-IK per-trial scores; hashed as bytes, no value read; G-R6 (ii) target"
+  },
+  "kueper_meta_json": {
+   "path": "<bci-data>/derived/2026-12-23-firewall-pooled-errp/kueper_meta.json",
+   "sha256": "86fe38146dc01d79d815373dae5c5bc0a95255958be58460143b68545841531d",
+   "note": "hashed as bytes, not opened"
+  },
+  "emg_and_iwane_inputs": "as pinned in ../2026-12-26-firewall-emg-soft-nosignal/freeze.json and ../2026-12-24-firewall-real-intent-replay/freeze.json 'inputs' (hashes checked at run start)"
+ },
+ "read_before_freeze": "No Kueper signal or label read for this card. EEG.zip: central directory and SHA-256 only. Derived F5.4.3 files hashed as bytes only. power.py read only the committed F7.2.10 and F5.4.3 summary.json files and metadata counts.",
+ "dataset_check": {
+  "licence": "CC BY 4.0 (Zenodo API 2026-12-23)",
+  "people": 8,
+  "main_sets_per_person": 10,
+  "errors_per_set": 6,
+  "correct_per_set": 24,
+  "paradigm": "felt orthosis error (250 ms reversal), interaction ErrP with matched no-error marker",
+  "verdict": "usable (transfer test; firewall-fresh, detector-reused)"
+ },
+ "fresh_status": {
+  "kueper_errp": "firewall-fresh (no firewall card used a Kueper epoch, lambda_e or metric); detector-reused (F5.4.3 all arms incl. X-IK; F5.4.4-F5.4.6 arm K)",
+  "emg_epn_612": "R block B reused (new pairings, new slot and no-signal draws)",
+  "iwane_errp": "reused (X-IK training data and the Iwane twin)"
+ },
+ "hypotheses": {
+  "H1": [
+   "H1a M3 DS/C10 upper <= 1.10",
+   "H1b dw T1-T3 DS - C10 upper < 0",
+   "H1c M4 DS upper <= 10 %",
+   "H1d NSU DS tier-A pooled upper <= 0.1 % (R-CI; 'none' reserve block counts as commit)"
+  ],
+  "holm": [
+   "H2 D10 meets H1a-H1c",
+   "H3 TRg = dw_K - dw_I upper <= +0.228 pp",
+   "H4 TRc = M3 ratio DS_K - DS_I upper <= +0.05"
+  ],
+  "cluster": "Kueper person (8)"
+ },
+ "gates_pending": [
+  "G-S6",
+  "G-R6",
+  "G-KP",
+  "G-TW",
+  "G-OP",
+  "G-I",
+  "G-NC",
+  "G-S4",
+  "G-SF",
+  "G-S5"
+ ],
+ "amendments": [],
+ "deviations": [],
+ "post_results_corrections": []
+}

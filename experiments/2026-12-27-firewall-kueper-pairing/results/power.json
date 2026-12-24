@@ -1,0 +1,302 @@
+{
+ "H1_composite_power": {
+  "f_x2_cal_test_shift": 0.06679808424999999,
+  "optimistic_scaled_to_iwane_obs": 0.76227325,
+  "pessimistic_pooled_bins": 0.5728092499999999,
+  "primary_binormal": 0.709128
+ },
+ "H1d": {
+  "max_k_passing": 15,
+  "n_inputs": 25600,
+  "note": "The Kueper ErrP enters only on unflagged T1 calls of a no-signal input. A 'none' error reserve counts as an unattended commit (worst case), so a short pool cannot help the line.",
+  "scenarios": {
+   "4 x that upper": {
+    "expected_k": 14.73404285646938,
+    "power": 0.593,
+    "rate_per_input": 0.0005763458888934271
+   },
+   "7 x that upper": {
+    "expected_k": 25.846850939560063,
+    "power": 0.0315,
+    "rate_per_input": 0.0010086053055634973
+   },
+   "F7.2.10 DS observed (0 / 25,600)": {
+    "expected_k": 2.5596330767595803e-11,
+    "power": 1.0,
+    "rate_per_input": 0.0
+   },
+   "F7.2.10 DS zero-count upper as true rate": {
+    "expected_k": 3.6865879503549195,
+    "power": 1.0,
+    "rate_per_input": 0.00014408647222335677
+   }
+  },
+  "zero_count_cp_upper": 0.00014408647222335677
+ },
+ "card": "F7.2.11 power (aggregates and metadata counts only)",
+ "errp": {
+  "expected_false_veto_iwane": 0.016906123782552195,
+  "expected_false_veto_kueper": 0.02338824010112108,
+  "iwane_W_auc": 0.8977883528807216,
+  "iwane_hit_binormal_model": 0.41471196165496366,
+  "iwane_hit_observed_F7210": 0.4782608695652174,
+  "iwane_person_sd": 0.06905552541716986,
+  "k_shift_for_pooled_bins": -0.21553786515687,
+  "kappa_obs_over_model": 1.1532362550061332,
+  "kueper_XIK_auc": 0.8371961805555556,
+  "kueper_hit_pooled_bins": 0.21122845380523173,
+  "kueper_person_sd": 0.04792628665232294,
+  "n_cal_correct_iwane": 140.15625,
+  "n_cal_correct_kueper": 72
+ },
+ "feasibility": {
+  "cal_correct": 72,
+  "mean_correct_demand": 62.166705,
+  "mean_error_demand": 34.24359,
+  "mean_short_error_reserves_per_short_v": 4.691407407407407,
+  "note": "Error reserves are read only by K2 approvals of wrong T3 calls and by no-signal inputs at T1; under K0 the real-slot lines never read an error reserve.",
+  "share_v_primary_stop_R7": 1.5e-05,
+  "share_v_short_correct_reserve": 0.0,
+  "share_v_short_error_reserve": 0.03375,
+  "test_correct": 168,
+  "test_errors": 42
+ },
+ "inputs_sha256": {
+  "experiments/2026-12-23-firewall-pooled-errp/results/summary.json": "c6c918a8ea1620b3b7e72e4172a5879509aac07c616b30bd15c7d53a75531a82",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a"
+ },
+ "master": 2026122700,
+ "metadata": {
+  "iwane": {
+   "people": 16,
+   "s2_errors": 1915,
+   "s2_trials": 6400
+  },
+  "kueper": {
+   "cal_sets": 3,
+   "correct_per_set": 24,
+   "errors_per_set": 6,
+   "main_sets": 10,
+   "people": 8
+  }
+ },
+ "n_boot": 1000,
+ "n_sim": 2000,
+ "note": "H1a-H1c powers from a per-v simulation with an 8-cluster (Kueper person) percentile bootstrap; H2-H4 at the strictest Holm step (alpha 0.05/3), a lower bound of the Holm power. Model check: the Iwane-only run of the same model (16 clusters) gives bootstrap SDs to compare with the F7.2.10 jackknife SEs (stack.f7210_observed). Composite = product of H1a, H1b, H1c and the H1d 'upper as true rate' power.",
+ "scenarios": {
+  "f_x2_cal_test_shift": {
+   "bootstrap_sd": {
+    "dwI16": 0.0014153945084276036,
+    "dwK": 0.0012463130508169797,
+    "ratioI16": 0.008518471161358981,
+    "ratioK": 0.01479946337157142,
+    "trB": 0.015396359334639051,
+    "trG": 0.0013853089724476396
+   },
+   "expected": {
+    "dwI": -0.0038980481727574753,
+    "dwK": -0.003563953488372093,
+    "fK": 0.046828485457938725,
+    "hI": 0.40855619169167073,
+    "hK": 0.3750362157421883,
+    "m4I": 0.01685412181473262,
+    "m4K": 0.04666541565866851,
+    "ratioI": 1.052675198521907,
+    "ratioK": 1.1014476145996155,
+    "ratioKD": 1.081604374920342,
+    "trA": 1.0202833175711872,
+    "trB": 0.04877241607770854,
+    "trG": 0.0003340946843853821
+   },
+   "power": {
+    "H1a": 0.073,
+    "H1b": 0.9155,
+    "H1c": 0.9995,
+    "H2": 0.19,
+    "H3": 0.2805,
+    "H4": 0.049,
+    "Ival_dw": 0.912,
+    "Ival_ratio": 0.9885
+   },
+   "scenario": {
+    "f_mult": 2.0
+   }
+  },
+  "optimistic_scaled_to_iwane_obs": {
+   "bootstrap_sd": {
+    "dwI16": 0.0015517863063839055,
+    "dwK": 0.0011224716096589153,
+    "ratioI16": 0.008719549361664735,
+    "ratioK": 0.00965705822795484,
+    "trB": 0.010944594114063799,
+    "trG": 0.0014448012836962008
+   },
+   "expected": {
+    "dwI": -0.004470722591362127,
+    "dwK": -0.002990656146179402,
+    "fK": 0.023453458167260608,
+    "hI": 0.46718592249440316,
+    "hK": 0.31377819895461506,
+    "m4I": 0.016915311123990952,
+    "m4K": 0.023264187686113394,
+    "ratioI": 1.054002861012037,
+    "ratioK": 1.0614648185517561,
+    "ratioKD": 1.0419198453523477,
+    "trA": 0.7352293540214341,
+    "trB": 0.0074619575397187445,
+    "trG": 0.0014800664451827244
+   },
+   "power": {
+    "H1a": 0.9005,
+    "H1b": 0.8465,
+    "H1c": 1.0,
+    "H2": 0.703,
+    "H3": 0.128,
+    "H4": 0.863,
+    "Ival_dw": 0.95,
+    "Ival_ratio": 0.9905
+   },
+   "scenario": {
+    "i_kappa": 1.1532362550061332,
+    "k_kappa": 1.1532362550061332
+   }
+  },
+  "pessimistic_pooled_bins": {
+   "bootstrap_sd": {
+    "dwI16": 0.0014172717457469688,
+    "dwK": 0.0009062388204163644,
+    "ratioI16": 0.00847532768681241,
+    "ratioK": 0.009552797994708867,
+    "trB": 0.010742093424076187,
+    "trG": 0.0013774602241906832
+   },
+   "expected": {
+    "dwI": -0.003921096345514951,
+    "dwK": -0.0020487956810631225,
+    "fK": 0.023387017016737607,
+    "hI": 0.4087083927437975,
+    "hK": 0.2116380062332783,
+    "m4I": 0.01678858101126247,
+    "m4K": 0.023539649387469018,
+    "ratioI": 1.0525648853377034,
+    "ratioK": 1.0601602900952949,
+    "ratioKD": 1.0405803562954699,
+    "trA": 0.5871371957526422,
+    "trB": 0.00759540475759166,
+    "trG": 0.0018723006644518275
+   },
+   "power": {
+    "H1a": 0.9085,
+    "H1b": 0.6305,
+    "H1c": 1.0,
+    "H2": 0.448,
+    "H3": 0.0895,
+    "H4": 0.8545,
+    "Ival_dw": 0.9185,
+    "Ival_ratio": 0.9925
+   },
+   "scenario": {
+    "k_shift": -0.21553786515687
+   }
+  },
+  "primary_binormal": {
+   "bootstrap_sd": {
+    "dwI16": 0.0014171029539008441,
+    "dwK": 0.0010406143819242568,
+    "ratioI16": 0.00859015725492603,
+    "ratioK": 0.009639089457606066,
+    "trB": 0.010960245301387133,
+    "trG": 0.0013697162110913972
+   },
+   "expected": {
+    "dwI": -0.003928779069767442,
+    "dwK": -0.00263891196013289,
+    "fK": 0.023469256495347892,
+    "hI": 0.40753980754970126,
+    "hK": 0.27440115385791525,
+    "m4I": 0.016889894064504377,
+    "m4K": 0.023326009407585325,
+    "ratioI": 1.0528676320975254,
+    "ratioK": 1.0607486841678524,
+    "ratioKD": 1.0413147070576434,
+    "trA": 0.7532337018196046,
+    "trB": 0.007881052070326949,
+    "trG": 0.0012898671096345513
+   },
+   "power": {
+    "H1a": 0.9045,
+    "H1b": 0.784,
+    "H1c": 1.0,
+    "H2": 0.626,
+    "H3": 0.148,
+    "H4": 0.846,
+    "Ival_dw": 0.9165,
+    "Ival_ratio": 0.99
+   },
+   "scenario": {}
+  }
+ },
+ "stack": {
+  "C10_completed": 510,
+  "C10_confirms": 1331,
+  "C10_wrong_T1_unattended": 23,
+  "DS_minus_D10_completed": 1,
+  "DS_minus_D10_confirms": 28,
+  "called_per_v": 32.1375,
+  "f7210_observed": {
+   "dw_DS_C10": {
+    "est": -0.004568106312292359,
+    "hi": -0.0020695364238410598,
+    "jk_se": 0.0014538551466233528,
+    "lo": -0.0074875207986688855,
+    "n_nan": 0
+   },
+   "m4_DS": {
+    "est": 0.01784197111299915,
+    "hi": 0.0273972602739726,
+    "jk_se": 0.004565082363711017,
+    "line": 0.1,
+    "lo": 0.00950734658599827,
+    "n_nan": 0,
+    "p": 0.00019998000199980003,
+    "pass_95": true,
+    "side": "le"
+   },
+   "nsu_DS": {
+    "cp_hi": 0.00014408647222335677,
+    "est": 0.0,
+    "hi": 0.0,
+    "hi_rci": 0.00014408647222335677,
+    "jk_se": 0.0,
+    "k": 0,
+    "line": 0.001,
+    "lo": 0.0,
+    "n": 25600,
+    "n_nan": 0,
+    "p": 0.00019998000199980003,
+    "p_cp": 1.5049725574107058e-11,
+    "pass_95": true,
+    "pass_rci": true,
+    "side": "le"
+   },
+   "ratio_DS_C10": {
+    "est": 1.055439834080899,
+    "hi": 1.0737517266765189,
+    "jk_se": 0.009349416408009568,
+    "line": 1.1,
+    "lo": 1.0381503121615046,
+    "n_nan": 0,
+    "p": 0.00019998000199980003,
+    "pass_95": true,
+    "side": "le"
+   }
+  },
+  "n_T1T3": 2408,
+  "n_v": 80,
+  "right_T1_unattended": 585,
+  "right_T3_reads": 605,
+  "tasks": 640,
+  "tasks_lost_per_T3_block": 0.9090909090909091,
+  "wrong_calls_per_v": 2.1125
+ }
+}

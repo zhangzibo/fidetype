@@ -2248,3 +2248,10 @@ The M4-13 process finished at about 11:20 PST after 34,364 seconds. Independent 
 The [AMD process check](../tools/amd_measure/idle.py) at 6b5ab4fc ignores only stable zero-thread Python entries absent from both thread inventories. It verifies venv launcher paths. Independent review and 18 unit tests passed. The separately reviewed private handoff passed 20 operator tests. A live CPU probe ignored two inactive records and blocked a sleeping worker. An older completed job's PID now belongs to a different process. The guarded GPU smoke still needs that conflict resolved.
 
 The initial review caught an overly broad Python parent exemption. Both redirector checks now require the venv executable identity. The independent reviewer passed eight additional generated probes. Windows reported a December 17 process creation time after the December 2 PID marker and December 3 completion record. The queue and prior output remain unchanged. The original stopped attempt did not retain its failing check. These observations describe the current gates.
+
+## [2026-12-24] setup | F7.2.11 prereg: firewall on new ErrP people (Kueper 2024)
+- Froze experiments/2026-12-27-firewall-kueper-pairing/ (prereg, power.py, power.json, freeze.json; master 2026122700). Phase 2 not started.
+- Kueper 2024: CC BY 4.0, 8 people x 10 main sets, a felt-error interaction ErrP. Usable as a transfer test. The people are firewall-fresh but detector-reused (F5.4.3-F5.4.6).
+- ErrP recipe frozen: X-IK (one detector on all 16 Iwane people) with a personal lambda_e (OP-1) on 3 of 10 main sets per replicate; the other 7 sets are the test pool.
+- H1 (DS, 8 Kueper clusters): M3 vs C10 <= 1.10, wrong T1-T3 vs C10 < 0, false vetoes <= 10 %, no-signal leak <= 0.1 %. Holm H2-H4: D10 alone, gain and cost transfer vs an Iwane twin.
+- Power: H1 0.71 (main risk the wrong-action line); H3 0.15 (underpowered).
