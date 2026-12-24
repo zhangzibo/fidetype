@@ -2239,3 +2239,6 @@ The M4-13 process finished at about 11:20 PST after 34,364 seconds. Independent 
 - H1 (DS) passes: under K0, 0 of 25,600 synthetic tier-A no-signal inputs committed unattended (D10: 920); M3 ratio 1.055; 0 pp extra lost; false vetoes 1.8 %. The leak moves to the confirm step: under K2, 318 (1.24 %) are approved. NS16 (common block shuffle) still commits 803 of 2,560.
 - Holm: H2 (two-level DSb) passes; H3 (per-person DSa) fails the budget (upper 1.115). Hard blocking (DH) loses +1.68 pp more real actions than DS.
 - All lines are reuse tests; the cost lines were close to known. Independent post-results review: no blockers; wording fixes applied.
+
+## [2026-12-24] query | Fresh public EMG datasets survey
+- New page questions/fresh-emg-datasets-survey.md: 16 candidates checked on primary hosts. Top 3: Long-term 3DC (CC BY 4.0, IEEE login), Ozdemir 2022 (CC BY 4.0, open, 2 kHz), putEMG (NC). Open runners-up: EMG-EPN-107 (500 Hz, CC BY 4.0), GRABMyoFlow (CC BY 4.0). Meta sets all non-commercial.
