@@ -222,6 +222,35 @@
     "The ErrP-person jackknife report row gives, per soft arm and H line, the min and max of the 16 leave-one-out estimates and how many lie beyond the line.",
     "operating_points.json passes the same privacy key check as summary.json."
    ]
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "kind": "run record (post-run; no change to any rule or result)",
+   "run": {
+    "claim": "ea6c61bc (owner claude, 1 thread, 4 h, 2 GB)",
+    "windows_pid": 28664,
+    "exit": 0,
+    "runtime_s": 637,
+    "peak_ram_gb": 0.72,
+    "invocations": 1,
+    "outputs": {
+     "results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a",
+     "results/operating_points.json": "2fdc27f066d8d97138332d08fa431e8bb7cae32acf3b93b25482bf5ce387e54e",
+     "results/run.log": "7df6bd0cf69ff4f23e4665ef31d1214e52935a0f27cb9ce21da8a9bde0fa8b20"
+    }
+   },
+   "definitions": [
+    "SFC per task = soft-flag confirms on real slots / tasks (640 clean, 560 drift).",
+    "SFC per hour = 60 x soft-flag confirms / real slots, i.e. at 60 proposals per hour as prereg 6 states."
+   ],
+   "observations": [
+    "Drift: X_G makes no call on any tier-A no-signal input in any arm (consistent with F6.2.10 on GRABMyo, where every no-signal kind got 0 calls), so the drift H1a line is 0 in every arm and is uninformative.",
+    "DSb: the q 0.01 % hard floors flag no real call (clean), so DSb equals DS on every real-slot line; it differs only on the no-signal inputs.",
+    "The estimate in prereg 11 was about 1.5 h; the run took 637 s. The 3 h stop rule was never near.",
+    "The log line 'scored <c> (0 s)' times the scoring call only."
+   ],
+   "deviations_from_prereg": "none beyond A1 and N1"
   }
  ],
  "post_results_corrections": [],

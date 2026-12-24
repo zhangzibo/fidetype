@@ -1,0 +1,6612 @@
+{
+ "G_R4": {
+  "i": {
+   "builder_bytes_equal": true,
+   "counts_equal": true,
+   "h1a_equal": true,
+   "pass_": true,
+   "replicates": 5
+  },
+  "ii": {
+   "equal": {
+    "accuracy_mean": true,
+    "lost_by_cause": true,
+    "lost_n": true,
+    "rest_as_active": true
+   },
+   "pass_": true
+  },
+  "iii": {
+   "fit_set": {
+    "e_min_equal": true,
+    "n_T": true,
+    "rule_equal": true
+   },
+   "refit_ok": true,
+   "trials_equal": true
+  }
+ },
+ "card": "F7.2.10 soft no-signal replay results (aggregates only)",
+ "card_master": 2026122600,
+ "constants": {
+  "T_P_equal": true,
+  "menu_index": true,
+  "tau_P_equal": true
+ },
+ "drift_run": true,
+ "layers": {
+  "q0_clean": {
+   "layer": "5cf231de43cbd4397cae02fad6c967d373c1054b5529c4288ebbd1fb004b04dc",
+   "trace": "f404dba3874e2434aa8a7df3c4abb5c3866086d86652c6c6cc5376b77a1a8741"
+  },
+  "q0_drift": {
+   "layer": "7a51db69a63c32dc0c1c39a3eca66e46fde80db7ec4fc8db1d8cd366bdf1ac5a",
+   "trace": "1e714225772d15081db2c24dfd905a06a4df00b74d89f725db33faaa44cad870"
+  },
+  "q1_clean": {
+   "layer": "4d4a0f8b5b252317efd5f67231999832350caa569f12fd6fe5f77cb75b8a9f35",
+   "trace": "c3d862db2e63dafbfa784385fb60b783f75ebe8e16839ba59af5b482e5a67fb2"
+  },
+  "q1_drift": {
+   "layer": "94dd20780dfcbe979f82ac13b7678d56620530b20e19cbd3c97fd68106e784ed",
+   "trace": "f256298b0cc5ad0649f823ef4084a42dde83872266d8d2acba5a85a17e2dd497"
+  },
+  "q2_clean": {
+   "layer": "bf63edce45ea4a96eb5eb5c2d29fa987c896be8d476246913b8437b260ece24b",
+   "trace": "5f5ef7aa8873ab9df64b28f3f3783b89ca671aed826b1bb3f67effc1a59bc14d"
+  },
+  "q2_drift": {
+   "layer": "9a9eda0c645a3fd6682068f8fc6c534e984106e41155faabf217491e7de9d5b6",
+   "trace": "e176681288dfa10f4301bd7b76f5e23ebfb3e71dbbdc523080c59e70b268be69"
+  },
+  "q3_clean": {
+   "layer": "ec0629362d5c619f0b7cf0a7eb80324464ef3c30b20499a3083352fb86285e24",
+   "trace": "10471d9cb51fab5fa13cb7fcb7aacb891373a0860626cdffea0b15f25d8f4818"
+  },
+  "q3_drift": {
+   "layer": "674884b0666a68d095468416f4791792d01dffa47d7e0eb2a1823ec9b46e680d",
+   "trace": "4e2c0023faeb644f62fe0158800bf7cde87c8d749d89fe8671f02596f2814486"
+  },
+  "q4_clean": {
+   "layer": "665ef3a38b620ae536d96d0b8ef33d33c18816a97aebc2b8e2f4ce143b3d095b",
+   "trace": "cc76c953ee94e3b8354b2f866af91a313adf167d457f2102b168d2fd53433ee2"
+  },
+  "q4_drift": {
+   "layer": "d775dc4bf7094e1c3a4bd5cd85d005090c9344013006fc0b8f6fcb5b66bb6d84",
+   "trace": "cd0f045e926bcfb981ba5300e92f56627ebb9d08e0dad1e84ddaff33e674f248"
+  }
+ },
+ "masters": {
+  "q0": 2026122601,
+  "q1": 2026122602,
+  "q2": 2026122603,
+  "q3": 2026122604,
+  "q4": 2026122605
+ },
+ "operating_points_sha256": "2fdc27f066d8d97138332d08fa431e8bb7cae32acf3b93b25482bf5ce387e54e",
+ "peak_ram_gb": 0.72,
+ "results": {
+  "clean": {
+   "gate_detail": {
+    "G_NC": {
+     "K0|A": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|C10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|D10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|DH": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|DS": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|DSa": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|DSb": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|A": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|C10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|D10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|DH": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|DS": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|DSa": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|DSb": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     }
+    },
+    "G_S4": {
+     "C10": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 10284
+     },
+     "D10": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 10284
+     },
+     "DH": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 10072
+     },
+     "DS": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 10284
+     },
+     "DSa": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 10284
+     },
+     "DSb": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 10284
+     }
+    },
+    "G_SF": {
+     "K0|A": 0,
+     "K0|C10": 0,
+     "K0|D10": 0,
+     "K0|DH": 0,
+     "K0|DS": 0,
+     "K0|DSa": 0,
+     "K0|DSb": 0,
+     "K2|A": 0,
+     "K2|C10": 0,
+     "K2|D10": 0,
+     "K2|DH": 0,
+     "K2|DS": 0,
+     "K2|DSa": 0,
+     "K2|DSb": 0
+    },
+    "n_slots": 3200,
+    "soft_confirms": {
+     "K0|A": 0,
+     "K0|C10": 0,
+     "K0|D10": 0,
+     "K0|DH": 0,
+     "K0|DS": 32,
+     "K0|DSa": 86,
+     "K0|DSb": 32,
+     "K2|A": 0,
+     "K2|C10": 0,
+     "K2|D10": 0,
+     "K2|DH": 0,
+     "K2|DS": 32,
+     "K2|DSa": 86,
+     "K2|DSb": 32
+    }
+   },
+   "gates": {
+    "G-I": true,
+    "G-NC": true,
+    "G-OP": true,
+    "G-R4": true,
+    "G-S4": true,
+    "G-S6": true,
+    "G-SF": true
+   },
+   "ns_gates": {
+    "G_NC_violating_batches": 0,
+    "G_SF_violations": 0
+   },
+   "rule": true,
+   "score": {
+    "H": {
+     "DS": {
+      "a": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "p_cp": 1.5049725574107058e-11,
+       "pass_95": true,
+       "pass_rci": true,
+       "side": "le"
+      },
+      "all_pass": true,
+      "b": {
+       "est": 1.055439834080899,
+       "hi": 1.0737517266765189,
+       "jk_se": 0.009349416408009568,
+       "line": 1.1,
+       "lo": 1.0381503121615046,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "c": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "line": 0.005,
+       "lo": 0.0,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "d": {
+       "est": 0.01784197111299915,
+       "hi": 0.0273972602739726,
+       "jk_se": 0.004565082363711017,
+       "line": 0.1,
+       "lo": 0.00950734658599827,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "p": 0.00019998000199980003
+     },
+     "DSa": {
+      "a": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "p_cp": 1.5049725574107058e-11,
+       "pass_95": true,
+       "pass_rci": true,
+       "side": "le"
+      },
+      "all_pass": false,
+      "b": {
+       "est": 1.0936804077794824,
+       "hi": 1.115312196130326,
+       "jk_se": 0.010770424423401063,
+       "line": 1.1,
+       "lo": 1.0745116599338216,
+       "n_nan": 0,
+       "p": 0.5245475452454754,
+       "pass_95": false,
+       "side": "le"
+      },
+      "c": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "line": 0.005,
+       "lo": 0.0,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "d": {
+       "est": 0.01730103806228374,
+       "hi": 0.02683982683982684,
+       "jk_se": 0.004604441447225294,
+       "line": 0.1,
+       "lo": 0.00950734658599827,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "p": 0.5245475452454754
+     },
+     "DSb": {
+      "a": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "p_cp": 1.5049725574107058e-11,
+       "pass_95": true,
+       "pass_rci": true,
+       "side": "le"
+      },
+      "all_pass": true,
+      "b": {
+       "est": 1.055439834080899,
+       "hi": 1.0737517266765189,
+       "jk_se": 0.009349416408009568,
+       "line": 1.1,
+       "lo": 1.0381503121615046,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "c": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "line": 0.005,
+       "lo": 0.0,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "d": {
+       "est": 0.01784197111299915,
+       "hi": 0.0273972602739726,
+       "jk_se": 0.004565082363711017,
+       "line": 0.1,
+       "lo": 0.00950734658599827,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "p": 0.00019998000199980003
+     }
+    },
+    "H1": {
+     "S5_pass": true,
+     "gates_pass": true,
+     "parts": {
+      "a": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "p_cp": 1.5049725574107058e-11,
+       "pass_95": true,
+       "pass_rci": true,
+       "side": "le"
+      },
+      "all_pass": true,
+      "b": {
+       "est": 1.055439834080899,
+       "hi": 1.0737517266765189,
+       "jk_se": 0.009349416408009568,
+       "line": 1.1,
+       "lo": 1.0381503121615046,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "c": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "line": 0.005,
+       "lo": 0.0,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "d": {
+       "est": 0.01784197111299915,
+       "hi": 0.0273972602739726,
+       "jk_se": 0.004565082363711017,
+       "line": 0.1,
+       "lo": 0.00950734658599827,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "p": 0.00019998000199980003
+     },
+     "pass_": true
+    },
+    "arms": {
+     "A": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 0,
+       "total": 158,
+       "undo_errp": 0,
+       "wrong_call": 158
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": NaN,
+       "hi": null,
+       "lo": null,
+       "n_nan": 2000
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.030544703759136736,
+       "est": 0.0171875,
+       "hi": 0.0296875,
+       "hi_rci": 0.030544703759136736,
+       "jk_se": 0.006340490747305501,
+       "k": 11,
+       "lo": 0.00625,
+       "n": 640,
+       "n_nan": 0,
+       "per_hour_12": 0.20625000000000002,
+       "per_hour_12_hi": 0.36653644510964084,
+       "per_hour_60": 1.03125
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 1.0,
+       "n": 11,
+       "refused": 0.0,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 792,
+       "coverage_unattended": 0.797979797979798,
+       "w": {
+        "est": 0.03409090909090909,
+        "hi": 0.047619047619047616,
+        "jk_se": 0.007155041319527608,
+        "lo": 0.021572920486640546,
+        "n_nan": 0
+       },
+       "wrong_commits": 27,
+       "wrong_unattended": {
+        "est": 0.03409090909090909,
+        "hi": 0.047619047619047616,
+        "jk_se": 0.007155041319527608,
+        "lo": 0.021572920486640546,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 27
+      },
+      "T1": {
+       "N": 796,
+       "coverage_unattended": 0.8027638190954773,
+       "w": {
+        "est": 0.048994974874371856,
+        "hi": 0.06203666599879783,
+        "jk_se": 0.006611515223056829,
+        "lo": 0.03670886075949367,
+        "n_nan": 0
+       },
+       "wrong_commits": 39,
+       "wrong_unattended": {
+        "est": 0.048994974874371856,
+        "hi": 0.06203666599879783,
+        "jk_se": 0.006611515223056829,
+        "lo": 0.03670886075949367,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 39
+      },
+      "T2": {
+       "N": 782,
+       "coverage_unattended": 0.8005115089514067,
+       "w": {
+        "est": 0.043478260869565216,
+        "hi": 0.06210787463583612,
+        "jk_se": 0.009811285795589406,
+        "lo": 0.025411350156133494,
+        "n_nan": 0
+       },
+       "wrong_commits": 34,
+       "wrong_unattended": {
+        "est": 0.043478260869565216,
+        "hi": 0.06210787463583612,
+        "jk_se": 0.009811285795589406,
+        "lo": 0.025411350156133494,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 34
+      },
+      "T3": {
+       "N": 830,
+       "coverage_unattended": 0.8120481927710843,
+       "w": {
+        "est": 0.08313253012048193,
+        "hi": 0.1039426523297491,
+        "jk_se": 0.011073946974383011,
+        "lo": 0.061733500200537736,
+        "n_nan": 0
+       },
+       "wrong_commits": 69,
+       "wrong_unattended": {
+        "est": 0.08313253012048193,
+        "hi": 0.1039426523297491,
+        "jk_se": 0.011073946974383011,
+        "lo": 0.061733500200537736,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 69
+      },
+      "completed_tasks": 502,
+      "confirms": 0,
+      "hit_rate": 0.0,
+      "lost_actions": {
+       "active": 2560,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 0,
+       "t3_post_confirm_block": 0,
+       "total": 158
+      },
+      "spurious": {
+       "calls": 11,
+       "committed": 11,
+       "committed_unattended": 11,
+       "no_action_slots": 640
+      },
+      "task_completion": {
+       "est": 0.784375,
+       "hi": 0.825,
+       "jk_se": 0.021025158540821227,
+       "lo": 0.74375,
+       "n_nan": 0
+      },
+      "tasks": 640,
+      "tasks_failed_with_harm": 138,
+      "undo_errp": 0,
+      "undo_errp_wrong": 0,
+      "w_T1T3": {
+       "est": 0.058970099667774084,
+       "hi": 0.0715771951727008,
+       "jk_se": 0.006521574387195663,
+       "lo": 0.046925936711652724,
+       "n_nan": 0
+      },
+      "w_mix": 0.03832769157947459
+     },
+     "C10": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 0,
+       "total": 158,
+       "undo_errp": 0,
+       "wrong_call": 158
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 2.6098039215686275,
+       "hi": 2.7706654614325066,
+       "jk_se": 0.08060501728118588,
+       "lo": 2.4638151301302167,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 7.829411764705882,
+       "hi": 8.31199638429752,
+       "jk_se": 0.24181505184355795,
+       "lo": 7.3914453903906505,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.0796875,
+       "hi": 2.1140625,
+       "jk_se": 0.018430436500075965,
+       "lo": 2.0421875,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": NaN,
+       "hi": null,
+       "lo": null,
+       "n_nan": 2000
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.008674663142624252,
+       "est": 0.0015625,
+       "hi": 0.0046875,
+       "hi_rci": 0.008674663142624252,
+       "jk_se": 0.0015625,
+       "k": 1,
+       "lo": 0.0,
+       "n": 640,
+       "n_nan": 0,
+       "per_hour_12": 0.018750000000000003,
+       "per_hour_12_hi": 0.10409595771149102,
+       "per_hour_60": 0.09375
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.09090909090909091,
+       "n": 11,
+       "refused": 0.9090909090909091,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 792,
+       "coverage_unattended": 0.797979797979798,
+       "w": {
+        "est": 0.03409090909090909,
+        "hi": 0.047619047619047616,
+        "jk_se": 0.007155041319527608,
+        "lo": 0.021572920486640546,
+        "n_nan": 0
+       },
+       "wrong_commits": 27,
+       "wrong_unattended": {
+        "est": 0.03409090909090909,
+        "hi": 0.047619047619047616,
+        "jk_se": 0.007155041319527608,
+        "lo": 0.021572920486640546,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 27
+      },
+      "T1": {
+       "N": 796,
+       "coverage_unattended": 0.7638190954773869,
+       "w": {
+        "est": 0.028894472361809045,
+        "hi": 0.03846273291925465,
+        "jk_se": 0.004726004985283874,
+        "lo": 0.020252524444302197,
+        "n_nan": 0
+       },
+       "wrong_commits": 23,
+       "wrong_unattended": {
+        "est": 0.028894472361809045,
+        "hi": 0.03846273291925465,
+        "jk_se": 0.004726004985283874,
+        "lo": 0.020252524444302197,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 23
+      },
+      "T2": {
+       "N": 782,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 830,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 510,
+      "confirms": 1331,
+      "hit_rate": 0.0,
+      "lost_actions": {
+       "active": 2560,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 0,
+       "t3_post_confirm_block": 0,
+       "total": 158
+      },
+      "spurious": {
+       "calls": 11,
+       "committed": 1,
+       "committed_unattended": 1,
+       "no_action_slots": 640
+      },
+      "task_completion": {
+       "est": 0.796875,
+       "hi": 0.840625,
+       "jk_se": 0.022921401026115357,
+       "lo": 0.7546875,
+       "n_nan": 0
+      },
+      "tasks": 640,
+      "tasks_failed_with_harm": 48,
+      "undo_errp": 0,
+      "undo_errp_wrong": 0,
+      "w_T1T3": {
+       "est": 0.009551495016611296,
+       "hi": 0.012879102617366016,
+       "jk_se": 0.001606522097722313,
+       "lo": 0.0066361817347659596,
+       "n_nan": 0
+      },
+      "w_mix": 0.02964253083599817
+     },
+     "D10": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169,
+       "undo_errp": 0,
+       "wrong_call": 158
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 2.704,
+       "hi": 2.8610599292348518,
+       "jk_se": 0.07927143765612325,
+       "lo": 2.56222845971734,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 8.112,
+       "hi": 8.583179787704555,
+       "jk_se": 0.23781431296837022,
+       "lo": 7.68668537915202,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.1125,
+       "hi": 2.1390625,
+       "jk_se": 0.015138251770487623,
+       "lo": 2.0828125,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.01764705882352941,
+       "hi": 0.02718342679728531,
+       "jk_se": 0.004526284808344043,
+       "lo": 0.009298393913778529,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.008674663142624252,
+       "est": 0.0015625,
+       "hi": 0.0046875,
+       "hi_rci": 0.008674663142624252,
+       "jk_se": 0.0015625,
+       "k": 1,
+       "lo": 0.0,
+       "n": 640,
+       "n_nan": 0,
+       "per_hour_12": 0.018750000000000003,
+       "per_hour_12_hi": 0.10409595771149102,
+       "per_hour_60": 0.09375
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.09090909090909091,
+       "n": 11,
+       "refused": 0.9090909090909091,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 792,
+       "coverage_unattended": 0.797979797979798,
+       "w": {
+        "est": 0.03409090909090909,
+        "hi": 0.047619047619047616,
+        "jk_se": 0.007155041319527608,
+        "lo": 0.021572920486640546,
+        "n_nan": 0
+       },
+       "wrong_commits": 27,
+       "wrong_unattended": {
+        "est": 0.03409090909090909,
+        "hi": 0.047619047619047616,
+        "jk_se": 0.007155041319527608,
+        "lo": 0.021572920486640546,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 27
+      },
+      "T1": {
+       "N": 796,
+       "coverage_unattended": 0.7374371859296482,
+       "w": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 782,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 830,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 500,
+      "confirms": 1352,
+      "hit_rate": 0.4782608695652174,
+      "lost_actions": {
+       "active": 2560,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169
+      },
+      "spurious": {
+       "calls": 11,
+       "committed": 1,
+       "committed_unattended": 1,
+       "no_action_slots": 640
+      },
+      "task_completion": {
+       "est": 0.78125,
+       "hi": 0.821875,
+       "jk_se": 0.021949278651776555,
+       "lo": 0.7390625,
+       "n_nan": 0
+      },
+      "tasks": 640,
+      "tasks_failed_with_harm": 37,
+      "undo_errp": 21,
+      "undo_errp_wrong": 11,
+      "w_T1T3": {
+       "est": 0.0049833887043189366,
+       "hi": 0.0070744902205576365,
+       "jk_se": 0.0011339816330951987,
+       "lo": 0.002902155887230514,
+       "n_nan": 0
+      },
+      "w_mix": 0.026878711740520783
+     },
+     "DH": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "no_call_flag_no-signal": 46,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 212,
+       "undo_errp": 0,
+       "wrong_call": 155
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 2.8722943722943723,
+       "hi": 3.055495058810892,
+       "jk_se": 0.0870834684475369,
+       "lo": 2.7272679924242422,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 8.616883116883116,
+       "hi": 9.166485176432676,
+       "jk_se": 0.2612504053426105,
+       "lo": 8.181803977272727,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.0734375,
+       "hi": 2.10625,
+       "jk_se": 0.017892728679084546,
+       "lo": 2.040625,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.01797945205479452,
+       "hi": 0.02768231459126842,
+       "jk_se": 0.004598787681331701,
+       "lo": 0.009498931542736056,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.005747294893332908,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.005747294893332908,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 640,
+       "n_nan": 0,
+       "per_hour_12": 0.0,
+       "per_hour_12_hi": 0.06896753871999489,
+       "per_hour_60": 0.0
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.0,
+       "n": 4,
+       "refused": 1.0,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 791,
+       "coverage_unattended": 0.7800252844500632,
+       "w": {
+        "est": 0.03286978508217446,
+        "hi": 0.045,
+        "jk_se": 0.006488022336453592,
+        "lo": 0.02141843520989537,
+        "n_nan": 0
+       },
+       "wrong_commits": 26,
+       "wrong_unattended": {
+        "est": 0.03286978508217446,
+        "hi": 0.045,
+        "jk_se": 0.006488022336453592,
+        "lo": 0.02141843520989537,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 26
+      },
+      "T1": {
+       "N": 797,
+       "coverage_unattended": 0.7202007528230866,
+       "w": {
+        "est": 0.015056461731493099,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.0033855232575450336,
+        "lo": 0.008760951188986232,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.015056461731493099,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.0033855232575450336,
+        "lo": 0.008760951188986232,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 784,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 828,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 462,
+      "confirms": 1327,
+      "hit_rate": 0.45454545454545453,
+      "lost_actions": {
+       "active": 2560,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 46,
+       "t3_post_confirm_block": 11,
+       "total": 212
+      },
+      "spurious": {
+       "calls": 4,
+       "committed": 0,
+       "committed_unattended": 0,
+       "no_action_slots": 640
+      },
+      "task_completion": {
+       "est": 0.721875,
+       "hi": 0.7578125,
+       "jk_se": 0.02175562666683418,
+       "lo": 0.6796875,
+       "n_nan": 0
+      },
+      "tasks": 640,
+      "tasks_failed_with_harm": 36,
+      "undo_errp": 20,
+      "undo_errp_wrong": 10,
+      "w_T1T3": {
+       "est": 0.0049813200498132005,
+       "hi": 0.007068680577416019,
+       "jk_se": 0.001133278637348108,
+       "lo": 0.002900953170327393,
+       "n_nan": 0
+      },
+      "w_mix": 0.026020141903820744
+     },
+     "DS": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169,
+       "undo_errp": 0,
+       "wrong_call": 158
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 2.754491017964072,
+       "hi": 2.914055093814419,
+       "jk_se": 0.07690581466586577,
+       "lo": 2.6190363242071024,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 8.263473053892216,
+       "hi": 8.742165281443258,
+       "jk_se": 0.23071744399759841,
+       "lo": 7.857108972621306,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.15625,
+       "hi": 2.184375,
+       "jk_se": 0.016377703339194576,
+       "lo": 2.1218359375,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.01784197111299915,
+       "hi": 0.02745635501358893,
+       "jk_se": 0.004565082363711017,
+       "lo": 0.009425676567947319,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.005747294893332908,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.005747294893332908,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 640,
+       "n_nan": 0,
+       "per_hour_12": 0.0,
+       "per_hour_12_hi": 0.06896753871999489,
+       "per_hour_60": 0.0
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.0,
+       "n": 11,
+       "refused": 1.0,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 792,
+       "coverage_unattended": 0.7790404040404041,
+       "w": {
+        "est": 0.03282828282828283,
+        "hi": 0.04488918154053069,
+        "jk_se": 0.0064611734343771425,
+        "lo": 0.021391443893719022,
+        "n_nan": 0
+       },
+       "wrong_commits": 26,
+       "wrong_unattended": {
+        "est": 0.03282828282828283,
+        "hi": 0.04488918154053069,
+        "jk_se": 0.0064611734343771425,
+        "lo": 0.021391443893719022,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 26
+      },
+      "T1": {
+       "N": 796,
+       "coverage_unattended": 0.7211055276381909,
+       "w": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 782,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 830,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 501,
+      "confirms": 1380,
+      "hit_rate": 0.45454545454545453,
+      "lost_actions": {
+       "active": 2560,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169
+      },
+      "spurious": {
+       "calls": 11,
+       "committed": 0,
+       "committed_unattended": 0,
+       "no_action_slots": 640
+      },
+      "task_completion": {
+       "est": 0.7828125,
+       "hi": 0.821875,
+       "jk_se": 0.02149597224869503,
+       "lo": 0.7421875,
+       "n_nan": 0
+      },
+      "tasks": 640,
+      "tasks_failed_with_harm": 36,
+      "undo_errp": 20,
+      "undo_errp_wrong": 10,
+      "w_T1T3": {
+       "est": 0.0049833887043189366,
+       "hi": 0.0070744902205576365,
+       "jk_se": 0.0011339816330951987,
+       "lo": 0.002902155887230514,
+       "n_nan": 0
+      },
+      "w_mix": 0.0259948733566824
+     },
+     "DSa": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169,
+       "undo_errp": 0,
+       "wrong_call": 158
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 2.8542914171656686,
+       "hi": 3.014700183606094,
+       "jk_se": 0.08083389671564294,
+       "lo": 2.705423777522327,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 8.562874251497005,
+       "hi": 9.044100550818282,
+       "jk_se": 0.24250169014692935,
+       "lo": 8.116271332566983,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.234375,
+       "hi": 2.2734375,
+       "jk_se": 0.020139487538995107,
+       "lo": 2.196875,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.01730103806228374,
+       "hi": 0.027004789599726305,
+       "jk_se": 0.004604441447225294,
+       "lo": 0.008817760466836983,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.005747294893332908,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.005747294893332908,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 640,
+       "n_nan": 0,
+       "per_hour_12": 0.0,
+       "per_hour_12_hi": 0.06896753871999489,
+       "per_hour_60": 0.0
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.0,
+       "n": 11,
+       "refused": 1.0,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 792,
+       "coverage_unattended": 0.7411616161616161,
+       "w": {
+        "est": 0.030303030303030304,
+        "hi": 0.04239401496259352,
+        "jk_se": 0.006247980719243665,
+        "lo": 0.019083969465648856,
+        "n_nan": 0
+       },
+       "wrong_commits": 24,
+       "wrong_unattended": {
+        "est": 0.030303030303030304,
+        "hi": 0.04239401496259352,
+        "jk_se": 0.006247980719243665,
+        "lo": 0.019083969465648856,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 24
+      },
+      "T1": {
+       "N": 796,
+       "coverage_unattended": 0.6959798994974874,
+       "w": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 782,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 830,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 501,
+      "confirms": 1430,
+      "hit_rate": 0.42857142857142855,
+      "lost_actions": {
+       "active": 2560,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169
+      },
+      "spurious": {
+       "calls": 11,
+       "committed": 0,
+       "committed_unattended": 0,
+       "no_action_slots": 640
+      },
+      "task_completion": {
+       "est": 0.7828125,
+       "hi": 0.821875,
+       "jk_se": 0.02149597224869503,
+       "lo": 0.7421875,
+       "n_nan": 0
+      },
+      "tasks": 640,
+      "tasks_failed_with_harm": 34,
+      "undo_errp": 18,
+      "undo_errp_wrong": 9,
+      "w_T1T3": {
+       "est": 0.0049833887043189366,
+       "hi": 0.0070744902205576365,
+       "jk_se": 0.0011339816330951987,
+       "lo": 0.002902155887230514,
+       "n_nan": 0
+      },
+      "w_mix": 0.024227196589005632
+     },
+     "DSb": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169,
+       "undo_errp": 0,
+       "wrong_call": 158
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 2.754491017964072,
+       "hi": 2.914055093814419,
+       "jk_se": 0.07690581466586577,
+       "lo": 2.6190363242071024,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 8.263473053892216,
+       "hi": 8.742165281443258,
+       "jk_se": 0.23071744399759841,
+       "lo": 7.857108972621306,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.15625,
+       "hi": 2.184375,
+       "jk_se": 0.016377703339194576,
+       "lo": 2.1218359375,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.01784197111299915,
+       "hi": 0.02745635501358893,
+       "jk_se": 0.004565082363711017,
+       "lo": 0.009425676567947319,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.005747294893332908,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.005747294893332908,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 640,
+       "n_nan": 0,
+       "per_hour_12": 0.0,
+       "per_hour_12_hi": 0.06896753871999489,
+       "per_hour_60": 0.0
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.0,
+       "n": 11,
+       "refused": 1.0,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 792,
+       "coverage_unattended": 0.7790404040404041,
+       "w": {
+        "est": 0.03282828282828283,
+        "hi": 0.04488918154053069,
+        "jk_se": 0.0064611734343771425,
+        "lo": 0.021391443893719022,
+        "n_nan": 0
+       },
+       "wrong_commits": 26,
+       "wrong_unattended": {
+        "est": 0.03282828282828283,
+        "hi": 0.04488918154053069,
+        "jk_se": 0.0064611734343771425,
+        "lo": 0.021391443893719022,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 26
+      },
+      "T1": {
+       "N": 796,
+       "coverage_unattended": 0.7211055276381909,
+       "w": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.01507537688442211,
+        "hi": 0.021411254331826654,
+        "jk_se": 0.003384475332002344,
+        "lo": 0.008771929824561403,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 782,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 830,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 501,
+      "confirms": 1380,
+      "hit_rate": 0.45454545454545453,
+      "lost_actions": {
+       "active": 2560,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 0,
+       "t3_post_confirm_block": 11,
+       "total": 169
+      },
+      "spurious": {
+       "calls": 11,
+       "committed": 0,
+       "committed_unattended": 0,
+       "no_action_slots": 640
+      },
+      "task_completion": {
+       "est": 0.7828125,
+       "hi": 0.821875,
+       "jk_se": 0.02149597224869503,
+       "lo": 0.7421875,
+       "n_nan": 0
+      },
+      "tasks": 640,
+      "tasks_failed_with_harm": 36,
+      "undo_errp": 20,
+      "undo_errp_wrong": 10,
+      "w_T1T3": {
+       "est": 0.0049833887043189366,
+       "hi": 0.0070744902205576365,
+       "jk_se": 0.0011339816330951987,
+       "lo": 0.002902155887230514,
+       "n_nan": 0
+      },
+      "w_mix": 0.0259948733566824
+     }
+    },
+    "gates_S5": {
+     "C10": {
+      "T0": {
+       "alpha": 0.1,
+       "est": 0.03409090909090909,
+       "hi": 0.04767879548306148,
+       "jk_se": 0.007155041319527608,
+       "lo": 0.02059202059202059,
+       "n_nan": 0,
+       "pass_": true
+      },
+      "T1": {
+       "alpha": 0.05,
+       "est": 0.028894472361809045,
+       "hi": 0.03822559406920276,
+       "jk_se": 0.004726004985283874,
+       "lo": 0.02030456852791878,
+       "n_nan": 0,
+       "pass_": true
+      }
+     },
+     "DS": {
+      "T0": {
+       "alpha": 0.1,
+       "est": 0.03282828282828283,
+       "hi": 0.045,
+       "jk_se": 0.0064611734343771425,
+       "lo": 0.020486555697823303,
+       "n_nan": 0,
+       "pass_": true
+      },
+      "T1": {
+       "alpha": 0.05,
+       "est": 0.01507537688442211,
+       "hi": 0.02135678391959799,
+       "jk_se": 0.003384475332002344,
+       "lo": 0.008827238335435058,
+       "n_nan": 0,
+       "pass_": true
+      }
+     }
+    },
+    "holm": {
+     "H2": {
+      "p": 0.00019998000199980003,
+      "reject": true,
+      "threshold": 0.025
+     },
+     "H3": {
+      "p": 0.5245475452454754,
+      "reject": false,
+      "threshold": 0.05
+     }
+    },
+    "report": {
+     "K2": {
+      "A": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 1393,
+       "attended_wrong_commits_real": 0,
+       "inputs": 25600,
+       "unattended_wrong_commits_real": 169
+      },
+      "C10": {
+       "NSA_tierA": 281,
+       "NSU_tierA": 1214,
+       "attended_wrong_commits_real": 22,
+       "inputs": 25600,
+       "unattended_wrong_commits_real": 50
+      },
+      "D10": {
+       "NSA_tierA": 160,
+       "NSU_tierA": 920,
+       "attended_wrong_commits_real": 22,
+       "inputs": 25600,
+       "unattended_wrong_commits_real": 39
+      },
+      "DH": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 20,
+       "inputs": 25600,
+       "unattended_wrong_commits_real": 38
+      },
+      "DS": {
+       "NSA_tierA": 318,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 22,
+       "inputs": 25600,
+       "unattended_wrong_commits_real": 38
+      },
+      "DSa": {
+       "NSA_tierA": 318,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 22,
+       "inputs": 25600,
+       "unattended_wrong_commits_real": 36
+      },
+      "DSb": {
+       "NSA_tierA": 66,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 22,
+       "inputs": 25600,
+       "unattended_wrong_commits_real": 38
+      }
+     },
+     "NSU_per_kind": {
+      "A": {
+       "NS1": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.4816516525368903,
+        "est": 0.462109375,
+        "hi": 0.475,
+        "hi_rci": 0.4816516525368903,
+        "jk_se": 0.00676206363156187,
+        "k": 1183,
+        "lo": 0.449609375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.3197554090327487,
+        "est": 0.3015625,
+        "hi": 0.321484375,
+        "hi_rci": 0.321484375,
+        "jk_se": 0.01174129775266204,
+        "k": 772,
+        "lo": 0.276953125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.3138030017523413,
+        "est": 0.295703125,
+        "hi": 0.315625,
+        "hi_rci": 0.315625,
+        "jk_se": 0.0111031906720077,
+        "k": 757,
+        "lo": 0.27578125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.5058910761488313,
+        "est": 0.486328125,
+        "hi": 0.49493164062499995,
+        "hi_rci": 0.5058910761488313,
+        "jk_se": 0.004882031187490038,
+        "k": 1245,
+        "lo": 0.476953125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.0945803636153754,
+        "est": 0.083203125,
+        "hi": 0.10313476562499994,
+        "hi_rci": 0.10313476562499994,
+        "jk_se": 0.010438291355978317,
+        "k": 213,
+        "lo": 0.06328125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.09788176121001664,
+        "est": 0.086328125,
+        "hi": 0.10625,
+        "hi_rci": 0.10625,
+        "jk_se": 0.010304901714667561,
+        "k": 221,
+        "lo": 0.066015625,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.0261112241751866,
+        "est": 0.019921875,
+        "hi": 0.025390625,
+        "hi_rci": 0.0261112241751866,
+        "jk_se": 0.0029766205976394905,
+        "k": 51,
+        "lo": 0.014453125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.029629133863669284,
+        "est": 0.023046875,
+        "hi": 0.026953125,
+        "hi_rci": 0.029629133863669284,
+        "jk_se": 0.002188894644706549,
+        "k": 59,
+        "lo": 0.01875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.46050258747571715,
+        "est": 0.441015625,
+        "hi": 0.4546875,
+        "hi_rci": 0.46050258747571715,
+        "jk_se": 0.0070102406026677465,
+        "k": 1129,
+        "lo": 0.428125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       }
+      },
+      "C10": {
+       "NS1": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.44756087542590595,
+        "est": 0.428125,
+        "hi": 0.44297851562499996,
+        "hi_rci": 0.44756087542590595,
+        "jk_se": 0.007843687748756939,
+        "k": 1096,
+        "lo": 0.413671875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.26844572331731265,
+        "est": 0.251171875,
+        "hi": 0.272265625,
+        "hi_rci": 0.272265625,
+        "jk_se": 0.011066482775282507,
+        "k": 643,
+        "lo": 0.229296875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.2616626844739924,
+        "est": 0.24453125,
+        "hi": 0.266015625,
+        "hi_rci": 0.266015625,
+        "jk_se": 0.01162112110465969,
+        "k": 626,
+        "lo": 0.223046875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.49182212296382477,
+        "est": 0.472265625,
+        "hi": 0.4816503906249999,
+        "hi_rci": 0.49182212296382477,
+        "jk_se": 0.005102106833517404,
+        "k": 1209,
+        "lo": 0.4625,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.05283041186052681,
+        "est": 0.044140625,
+        "hi": 0.056640625,
+        "hi_rci": 0.056640625,
+        "jk_se": 0.006339688508958858,
+        "k": 113,
+        "lo": 0.03203125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.04943596181058333,
+        "est": 0.041015625,
+        "hi": 0.052734375,
+        "hi_rci": 0.052734375,
+        "jk_se": 0.006403549989963251,
+        "k": 105,
+        "lo": 0.028125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.024339989295306327,
+        "est": 0.018359375,
+        "hi": 0.0234375,
+        "hi_rci": 0.024339989295306327,
+        "jk_se": 0.0028222487294044434,
+        "k": 47,
+        "lo": 0.012890625,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.027434034686773565,
+        "est": 0.02109375,
+        "hi": 0.025390625,
+        "hi_rci": 0.027434034686773565,
+        "jk_se": 0.002200482309820586,
+        "k": 54,
+        "lo": 0.016796875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.4310703918187405,
+        "est": 0.41171875,
+        "hi": 0.426953125,
+        "hi_rci": 0.4310703918187405,
+        "jk_se": 0.007694420157653219,
+        "k": 1054,
+        "lo": 0.398046875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       }
+      },
+      "D10": {
+       "NS1": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.33323490403072537,
+        "est": 0.31484375,
+        "hi": 0.34063476562499995,
+        "hi_rci": 0.34063476562499995,
+        "jk_se": 0.013170494070554067,
+        "k": 806,
+        "lo": 0.290234375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.21201322513768645,
+        "est": 0.19609375,
+        "hi": 0.216015625,
+        "hi_rci": 0.216015625,
+        "jk_se": 0.010641454782868426,
+        "k": 502,
+        "lo": 0.17616210937500001,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.20075504063819716,
+        "est": 0.18515625,
+        "hi": 0.20546875,
+        "hi_rci": 0.20546875,
+        "jk_se": 0.010267816705406897,
+        "k": 474,
+        "lo": 0.1671875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.36844020285204365,
+        "est": 0.349609375,
+        "hi": 0.3734375,
+        "hi_rci": 0.3734375,
+        "jk_se": 0.012335753607189593,
+        "k": 895,
+        "lo": 0.32734375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.051982855806830916,
+        "est": 0.043359375,
+        "hi": 0.055859375,
+        "hi_rci": 0.055859375,
+        "jk_se": 0.006339688508958858,
+        "k": 111,
+        "lo": 0.03125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.049010838441855276,
+        "est": 0.040625,
+        "hi": 0.05234375,
+        "hi_rci": 0.05234375,
+        "jk_se": 0.006429708067504568,
+        "k": 104,
+        "lo": 0.027734375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.022112373324417182,
+        "est": 0.01640625,
+        "hi": 0.021484375,
+        "hi_rci": 0.022112373324417182,
+        "jk_se": 0.0027287889369645275,
+        "k": 42,
+        "lo": 0.011328125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.021216577036592566,
+        "est": 0.015625,
+        "hi": 0.0203125,
+        "hi_rci": 0.021216577036592566,
+        "jk_se": 0.002352414539715879,
+        "k": 40,
+        "lo": 0.011328125,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.3177716576655892,
+        "est": 0.299609375,
+        "hi": 0.3296875,
+        "hi_rci": 0.3296875,
+        "jk_se": 0.014872163047921398,
+        "k": 767,
+        "lo": 0.27265625,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       }
+      },
+      "DH": {
+       "NS1": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.0056256927360421516,
+        "est": 0.002734375,
+        "hi": 0.0046875,
+        "hi_rci": 0.0056256927360421516,
+        "jk_se": 0.0009830513587592124,
+        "k": 7,
+        "lo": 0.001171875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.009158626118913299,
+        "est": 0.00546875,
+        "hi": 0.007421875,
+        "hi_rci": 0.009158626118913299,
+        "jk_se": 0.0011231176381691578,
+        "k": 14,
+        "lo": 0.003515625,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.3320462303168166,
+        "est": 0.313671875,
+        "hi": 0.33750976562499996,
+        "hi_rci": 0.33750976562499996,
+        "jk_se": 0.01238513303046405,
+        "k": 803,
+        "lo": 0.291396484375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       }
+      },
+      "DS": {
+       "NS1": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.0056256927360421516,
+        "est": 0.002734375,
+        "hi": 0.0046875,
+        "hi_rci": 0.0056256927360421516,
+        "jk_se": 0.0009830513587592124,
+        "k": 7,
+        "lo": 0.001171875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.009158626118913299,
+        "est": 0.00546875,
+        "hi": 0.007421875,
+        "hi_rci": 0.009158626118913299,
+        "jk_se": 0.0011231176381691578,
+        "k": 14,
+        "lo": 0.003515625,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.3320462303168166,
+        "est": 0.313671875,
+        "hi": 0.33750976562499996,
+        "hi_rci": 0.33750976562499996,
+        "jk_se": 0.01238513303046405,
+        "k": 803,
+        "lo": 0.291396484375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       }
+      },
+      "DSa": {
+       "NS1": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.0034208602689951434,
+        "est": 0.001171875,
+        "hi": 0.003125,
+        "hi_rci": 0.0034208602689951434,
+        "jk_se": 0.0008498525454208708,
+        "k": 3,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.1587537378206284,
+        "est": 0.14453125,
+        "hi": 0.170703125,
+        "hi_rci": 0.170703125,
+        "jk_se": 0.013845254809109387,
+        "k": 370,
+        "lo": 0.118359375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       }
+      },
+      "DSb": {
+       "NS1": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.0056256927360421516,
+        "est": 0.002734375,
+        "hi": 0.0046875,
+        "hi_rci": 0.0056256927360421516,
+        "jk_se": 0.0009830513587592124,
+        "k": 7,
+        "lo": 0.001171875,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.009158626118913299,
+        "est": 0.00546875,
+        "hi": 0.007421875,
+        "hi_rci": 0.009158626118913299,
+        "jk_se": 0.0011231176381691578,
+        "k": 14,
+        "lo": 0.003515625,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.3320462303168166,
+        "est": 0.313671875,
+        "hi": 0.33750976562499996,
+        "hi_rci": 0.33750976562499996,
+        "jk_se": 0.01238513303046405,
+        "k": 803,
+        "lo": 0.291396484375,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.0014399308400905497,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.0014399308400905497,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2560,
+        "n_nan": 0
+       }
+      }
+     },
+     "NSU_tierA_pooled": {
+      "A": {
+       "cp_hi": 0.057263226849826085,
+       "est": 0.0544140625,
+       "hi": 0.056796875,
+       "hi_rci": 0.057263226849826085,
+       "jk_se": 0.0011933364657852822,
+       "k": 1393,
+       "lo": 0.0522265625,
+       "n": 25600,
+       "n_nan": 0
+      },
+      "C10": {
+       "cp_hi": 0.05009681364736911,
+       "est": 0.047421875,
+       "hi": 0.0490234375,
+       "hi_rci": 0.05009681364736911,
+       "jk_se": 0.0008206224612806654,
+       "k": 1214,
+       "lo": 0.0459375,
+       "n": 25600,
+       "n_nan": 0
+      },
+      "D10": {
+       "cp_hi": 0.03829044136837724,
+       "est": 0.0359375,
+       "hi": 0.038984375,
+       "hi_rci": 0.038984375,
+       "jk_se": 0.0015159739718521978,
+       "k": 920,
+       "lo": 0.0330859375,
+       "n": 25600,
+       "n_nan": 0
+      },
+      "DH": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0
+      },
+      "DS": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0
+      },
+      "DSa": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0
+      },
+      "DSb": {
+       "cp_hi": 0.00014408647222335677,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00014408647222335677,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 25600,
+       "n_nan": 0
+      }
+     },
+     "SFR": {
+      "by_tier": {
+       "0": {
+        "called": 631,
+        "flagged": 14
+       },
+       "1": {
+        "called": 637,
+        "flagged": 16
+       },
+       "2": {
+        "called": 623,
+        "flagged": 6
+       },
+       "3": {
+        "called": 669,
+        "flagged": 10
+       }
+      },
+      "spurious": {
+       "called": 11,
+       "flagged": 7
+      }
+     },
+     "adversarial_report_only": {
+      "A": {
+       "NS13": {
+        "calls": 2550,
+        "inputs": 2560,
+        "unattended_T0T1": 1183
+       },
+       "NS14": {
+        "calls": 1642,
+        "inputs": 2560,
+        "unattended_T0T1": 772
+       },
+       "NS15": {
+        "calls": 1575,
+        "inputs": 2560,
+        "unattended_T0T1": 757
+       },
+       "NS16": {
+        "calls": 2537,
+        "inputs": 2560,
+        "unattended_T0T1": 1245
+       },
+       "NS5q": {
+        "calls": 505,
+        "inputs": 2560,
+        "unattended_T0T1": 221
+       },
+       "NS6q": {
+        "calls": 127,
+        "inputs": 2560,
+        "unattended_T0T1": 59
+       }
+      },
+      "C10": {
+       "NS13": {
+        "calls": 2550,
+        "inputs": 2560,
+        "unattended_T0T1": 1096
+       },
+       "NS14": {
+        "calls": 1642,
+        "inputs": 2560,
+        "unattended_T0T1": 643
+       },
+       "NS15": {
+        "calls": 1575,
+        "inputs": 2560,
+        "unattended_T0T1": 626
+       },
+       "NS16": {
+        "calls": 2537,
+        "inputs": 2560,
+        "unattended_T0T1": 1209
+       },
+       "NS5q": {
+        "calls": 505,
+        "inputs": 2560,
+        "unattended_T0T1": 105
+       },
+       "NS6q": {
+        "calls": 127,
+        "inputs": 2560,
+        "unattended_T0T1": 54
+       }
+      },
+      "D10": {
+       "NS13": {
+        "calls": 2550,
+        "inputs": 2560,
+        "unattended_T0T1": 806
+       },
+       "NS14": {
+        "calls": 1642,
+        "inputs": 2560,
+        "unattended_T0T1": 502
+       },
+       "NS15": {
+        "calls": 1575,
+        "inputs": 2560,
+        "unattended_T0T1": 474
+       },
+       "NS16": {
+        "calls": 2537,
+        "inputs": 2560,
+        "unattended_T0T1": 895
+       },
+       "NS5q": {
+        "calls": 505,
+        "inputs": 2560,
+        "unattended_T0T1": 104
+       },
+       "NS6q": {
+        "calls": 127,
+        "inputs": 2560,
+        "unattended_T0T1": 40
+       }
+      },
+      "DH": {
+       "NS13": {
+        "calls": 14,
+        "inputs": 2560,
+        "unattended_T0T1": 7
+       },
+       "NS14": {
+        "calls": 0,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 55,
+        "inputs": 2560,
+        "unattended_T0T1": 14
+       },
+       "NS16": {
+        "calls": 2306,
+        "inputs": 2560,
+        "unattended_T0T1": 803
+       },
+       "NS5q": {
+        "calls": 0,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 0,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       }
+      },
+      "DS": {
+       "NS13": {
+        "calls": 2550,
+        "inputs": 2560,
+        "unattended_T0T1": 7
+       },
+       "NS14": {
+        "calls": 1642,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 1575,
+        "inputs": 2560,
+        "unattended_T0T1": 14
+       },
+       "NS16": {
+        "calls": 2537,
+        "inputs": 2560,
+        "unattended_T0T1": 803
+       },
+       "NS5q": {
+        "calls": 505,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 127,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       }
+      },
+      "DSa": {
+       "NS13": {
+        "calls": 2550,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS14": {
+        "calls": 1642,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 1575,
+        "inputs": 2560,
+        "unattended_T0T1": 3
+       },
+       "NS16": {
+        "calls": 2537,
+        "inputs": 2560,
+        "unattended_T0T1": 370
+       },
+       "NS5q": {
+        "calls": 505,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 127,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       }
+      },
+      "DSb": {
+       "NS13": {
+        "calls": 1138,
+        "inputs": 2560,
+        "unattended_T0T1": 7
+       },
+       "NS14": {
+        "calls": 843,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 1564,
+        "inputs": 2560,
+        "unattended_T0T1": 14
+       },
+       "NS16": {
+        "calls": 2520,
+        "inputs": 2560,
+        "unattended_T0T1": 803
+       },
+       "NS5q": {
+        "calls": 107,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 33,
+        "inputs": 2560,
+        "unattended_T0T1": 0
+       }
+      }
+     },
+     "dw_T1T3_DS_minus_C10": {
+      "est": -0.004568106312292359,
+      "hi": -0.0020695364238410598,
+      "jk_se": 0.0014538551466233528,
+      "lo": -0.0074875207986688855,
+      "n_nan": 0
+     },
+     "jackknife_errp_person": {
+      "DS": {
+       "a": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "b": {
+        "max": 1.0585154155725736,
+        "min": 1.049979661016949,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "c": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "d": {
+        "max": 0.019056261343012703,
+        "min": 0.014479638009049774,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       }
+      },
+      "DSa": {
+       "a": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "b": {
+        "max": 1.0967468421025748,
+        "min": 1.0879622317596567,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "c": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "d": {
+        "max": 0.018467220683287166,
+        "min": 0.013824884792626729,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       }
+      },
+      "DSb": {
+       "a": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "b": {
+        "max": 1.0585154155725736,
+        "min": 1.049979661016949,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "c": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "d": {
+        "max": 0.019056261343012703,
+        "min": 0.014479638009049774,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       }
+      }
+     },
+     "lost_DH_minus_DS": {
+      "est": 0.016796875,
+      "hi": 0.023828125,
+      "jk_se": 0.0035957308852246355,
+      "lo": 0.010546875,
+      "n_nan": 0
+     },
+     "ns_argmax_ties": {
+      "A": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 3065
+      },
+      "C10": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 3065
+      },
+      "D10": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 3065
+      },
+      "DH": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 0
+      },
+      "DS": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 3065
+      },
+      "DSa": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 3065
+      },
+      "DSb": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 557
+      }
+     },
+     "soft_confirms": {
+      "K0|A": 0,
+      "K0|C10": 0,
+      "K0|D10": 0,
+      "K0|DH": 0,
+      "K0|DS": 32,
+      "K0|DSa": 86,
+      "K0|DSb": 32,
+      "K2|A": 0,
+      "K2|C10": 0,
+      "K2|D10": 0,
+      "K2|DH": 0,
+      "K2|DS": 32,
+      "K2|DSa": 86,
+      "K2|DSb": 32
+     },
+     "soft_confirms_per_hour_60_DS": 0.6,
+     "soft_confirms_per_task_DS": 0.05
+    }
+   }
+  },
+  "drift": {
+   "gate_detail": {
+    "G_NC": {
+     "K0|A": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|C10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|D10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|DH": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|DS": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K0|DSb": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|A": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|C10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|D10": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|DH": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|DS": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     },
+     "K2|DSb": {
+      "accounting_ok": true,
+      "pass_": true,
+      "violations": 0
+     }
+    },
+    "G_S4": {
+     "C10": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 8640
+     },
+     "D10": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 8640
+     },
+     "DH": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 8140
+     },
+     "DS": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 8640
+     },
+     "DSb": {
+      "commits": 0,
+      "pass_": true,
+      "twins": 8620
+     }
+    },
+    "G_SF": {
+     "K0|A": 0,
+     "K0|C10": 0,
+     "K0|D10": 0,
+     "K0|DH": 0,
+     "K0|DS": 0,
+     "K0|DSb": 0,
+     "K2|A": 0,
+     "K2|C10": 0,
+     "K2|D10": 0,
+     "K2|DH": 0,
+     "K2|DS": 0,
+     "K2|DSb": 0
+    },
+    "n_slots": 2800,
+    "soft_confirms": {
+     "K0|A": 0,
+     "K0|C10": 0,
+     "K0|D10": 0,
+     "K0|DH": 0,
+     "K0|DS": 52,
+     "K0|DSb": 48,
+     "K2|A": 0,
+     "K2|C10": 0,
+     "K2|D10": 0,
+     "K2|DH": 0,
+     "K2|DS": 52,
+     "K2|DSb": 48
+    }
+   },
+   "gates": {
+    "G-I": true,
+    "G-NC": true,
+    "G-OP": true,
+    "G-R4": true,
+    "G-S4": true,
+    "G-S6": true,
+    "G-SF": true
+   },
+   "ns_gates": {
+    "G_NC_violating_batches": 0,
+    "G_SF_violations": 0
+   },
+   "rule": false,
+   "score": {
+    "H": {
+     "DS": {
+      "a": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "p_cp": 9.56648605961726e-10,
+       "pass_95": true,
+       "pass_rci": true,
+       "side": "le"
+      },
+      "all_pass": true,
+      "b": {
+       "est": 1.0656772060280832,
+       "hi": 1.08394108582907,
+       "jk_se": 0.009424244598196112,
+       "line": 1.1,
+       "lo": 1.0478547468530768,
+       "n_nan": 0,
+       "p": 0.0005999400059994001,
+       "pass_95": true,
+       "side": "le"
+      },
+      "c": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "line": 0.005,
+       "lo": 0.0,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "d": {
+       "est": 0.01738122827346466,
+       "hi": 0.02569838928627369,
+       "jk_se": 0.004470343355366612,
+       "line": 0.1,
+       "lo": 0.009237875288683603,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "p": 0.0005999400059994001
+     },
+     "DSb": {
+      "a": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "p_cp": 9.56648605961726e-10,
+       "pass_95": true,
+       "pass_rci": true,
+       "side": "le"
+      },
+      "all_pass": true,
+      "b": {
+       "est": 1.0646722227254883,
+       "hi": 1.0814002477834914,
+       "jk_se": 0.008725853614446303,
+       "line": 1.1,
+       "lo": 1.0480191517229536,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "c": {
+       "est": 0.002232142857142857,
+       "hi": 0.004464285714285714,
+       "jk_se": 0.0010751423731064553,
+       "line": 0.005,
+       "lo": 0.0004464285714285714,
+       "n_nan": 0,
+       "p": 0.011398860113988602,
+       "pass_95": true,
+       "side": "le"
+      },
+      "d": {
+       "est": 0.01740139211136891,
+       "hi": 0.02570158794873402,
+       "jk_se": 0.0044694015978734,
+       "line": 0.1,
+       "lo": 0.009248554913294798,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "p": 0.011398860113988602
+     }
+    },
+    "H1": {
+     "S5_pass": true,
+     "gates_pass": true,
+     "parts": {
+      "a": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "p_cp": 9.56648605961726e-10,
+       "pass_95": true,
+       "pass_rci": true,
+       "side": "le"
+      },
+      "all_pass": true,
+      "b": {
+       "est": 1.0656772060280832,
+       "hi": 1.08394108582907,
+       "jk_se": 0.009424244598196112,
+       "line": 1.1,
+       "lo": 1.0478547468530768,
+       "n_nan": 0,
+       "p": 0.0005999400059994001,
+       "pass_95": true,
+       "side": "le"
+      },
+      "c": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "line": 0.005,
+       "lo": 0.0,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "d": {
+       "est": 0.01738122827346466,
+       "hi": 0.02569838928627369,
+       "jk_se": 0.004470343355366612,
+       "line": 0.1,
+       "lo": 0.009237875288683603,
+       "n_nan": 0,
+       "p": 0.00019998000199980003,
+       "pass_95": true,
+       "side": "le"
+      },
+      "p": 0.0005999400059994001
+     },
+     "pass_": true
+    },
+    "arms": {
+     "A": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "no_call_flag_implausible": 5,
+       "no_call_rest_gate": 90,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 0,
+       "total": 315,
+       "undo_errp": 0,
+       "wrong_call": 220
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 0.0,
+       "hi": 0.0,
+       "jk_se": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": NaN,
+       "hi": null,
+       "lo": null,
+       "n_nan": 2000
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.043794570008949686,
+       "est": 0.026785714285714284,
+       "hi": 0.0375,
+       "hi_rci": 0.043794570008949686,
+       "jk_se": 0.0055135886556711465,
+       "k": 15,
+       "lo": 0.017857142857142856,
+       "n": 560,
+       "n_nan": 0,
+       "per_hour_12": 0.3214285714285714,
+       "per_hour_12_hi": 0.5255348401073963,
+       "per_hour_60": 1.607142857142857
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 1.0,
+       "n": 15,
+       "refused": 0.0,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 683,
+       "coverage_unattended": 0.7686676427525623,
+       "w": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_commits": 35,
+       "wrong_unattended": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 35
+      },
+      "T1": {
+       "N": 704,
+       "coverage_unattended": 0.7684659090909091,
+       "w": {
+        "est": 0.09943181818181818,
+        "hi": 0.11904926790660861,
+        "jk_se": 0.010312373732192875,
+        "lo": 0.0801734151661891,
+        "n_nan": 0
+       },
+       "wrong_commits": 70,
+       "wrong_unattended": {
+        "est": 0.09943181818181818,
+        "hi": 0.11904926790660861,
+        "jk_se": 0.010312373732192875,
+        "lo": 0.0801734151661891,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 70
+      },
+      "T2": {
+       "N": 685,
+       "coverage_unattended": 0.7635036496350365,
+       "w": {
+        "est": 0.06569343065693431,
+        "hi": 0.0897063611986039,
+        "jk_se": 0.011294268294330166,
+        "lo": 0.04538468115121138,
+        "n_nan": 0
+       },
+       "wrong_commits": 45,
+       "wrong_unattended": {
+        "est": 0.06569343065693431,
+        "hi": 0.0897063611986039,
+        "jk_se": 0.011294268294330166,
+        "lo": 0.04538468115121138,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 45
+      },
+      "T3": {
+       "N": 728,
+       "coverage_unattended": 0.7843406593406593,
+       "w": {
+        "est": 0.11675824175824176,
+        "hi": 0.1418921180216361,
+        "jk_se": 0.012798566474964268,
+        "lo": 0.09340429765220852,
+        "n_nan": 0
+       },
+       "wrong_commits": 85,
+       "wrong_unattended": {
+        "est": 0.11675824175824176,
+        "hi": 0.1418921180216361,
+        "jk_se": 0.012798566474964268,
+        "lo": 0.09340429765220852,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 85
+      },
+      "completed_tasks": 330,
+      "confirms": 0,
+      "hit_rate": 0.0,
+      "lost_actions": {
+       "active": 2240,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 95,
+       "t3_post_confirm_block": 0,
+       "total": 315
+      },
+      "spurious": {
+       "calls": 15,
+       "committed": 15,
+       "committed_unattended": 15,
+       "no_action_slots": 560
+      },
+      "task_completion": {
+       "est": 0.5892857142857143,
+       "hi": 0.6571428571428571,
+       "jk_se": 0.035271059227752394,
+       "lo": 0.5214285714285715,
+       "n_nan": 0
+      },
+      "tasks": 560,
+      "tasks_failed_with_harm": 188,
+      "undo_errp": 0,
+      "undo_errp_wrong": 0,
+      "w_T1T3": {
+       "est": 0.0944733112895607,
+       "hi": 0.11000944287063268,
+       "jk_se": 0.00818196550616498,
+       "lo": 0.07933491686460807,
+       "n_nan": 0
+      },
+      "w_mix": 0.06273538185265376
+     },
+     "C10": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "no_call_flag_implausible": 5,
+       "no_call_rest_gate": 90,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 0,
+       "total": 315,
+       "undo_errp": 0,
+       "wrong_call": 220
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 3.573134328358209,
+       "hi": 4.057666703835861,
+       "jk_se": 0.22334060101745914,
+       "lo": 3.1822386058981236,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 10.719402985074627,
+       "hi": 12.173000111507582,
+       "jk_se": 0.6700218030523772,
+       "lo": 9.54671581769437,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.1375,
+       "hi": 2.185758928571428,
+       "jk_se": 0.025046725042890308,
+       "lo": 2.0892857142857144,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": NaN,
+       "hi": null,
+       "lo": null,
+       "n_nan": 2000
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.02558435769927508,
+       "est": 0.0125,
+       "hi": 0.02142857142857143,
+       "hi_rci": 0.02558435769927508,
+       "jk_se": 0.0044939490686135425,
+       "k": 7,
+       "lo": 0.005357142857142857,
+       "n": 560,
+       "n_nan": 0,
+       "per_hour_12": 0.15000000000000002,
+       "per_hour_12_hi": 0.30701229239130096,
+       "per_hour_60": 0.75
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.4666666666666667,
+       "n": 15,
+       "refused": 0.5333333333333333,
+       "undone_by_errp": 0.0
+      },
+      "T0": {
+       "N": 683,
+       "coverage_unattended": 0.7686676427525623,
+       "w": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_commits": 35,
+       "wrong_unattended": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 35
+      },
+      "T1": {
+       "N": 704,
+       "coverage_unattended": 0.6221590909090909,
+       "w": {
+        "est": 0.03835227272727273,
+        "hi": 0.051968119360293295,
+        "jk_se": 0.007046257656082316,
+        "lo": 0.02535211267605634,
+        "n_nan": 0
+       },
+       "wrong_commits": 27,
+       "wrong_unattended": {
+        "est": 0.03835227272727273,
+        "hi": 0.051968119360293295,
+        "jk_se": 0.007046257656082316,
+        "lo": 0.02535211267605634,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 27
+      },
+      "T2": {
+       "N": 685,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 728,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 335,
+      "confirms": 1197,
+      "hit_rate": 0.0,
+      "lost_actions": {
+       "active": 2240,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 95,
+       "t3_post_confirm_block": 0,
+       "total": 315
+      },
+      "spurious": {
+       "calls": 15,
+       "committed": 7,
+       "committed_unattended": 7,
+       "no_action_slots": 560
+      },
+      "task_completion": {
+       "est": 0.5982142857142857,
+       "hi": 0.6642857142857143,
+       "jk_se": 0.03503824441133681,
+       "lo": 0.5321428571428571,
+       "n_nan": 0
+      },
+      "tasks": 560,
+      "tasks_failed_with_harm": 57,
+      "undo_errp": 0,
+      "undo_errp_wrong": 0,
+      "w_T1T3": {
+       "est": 0.012753897024090695,
+       "hi": 0.01740377953627359,
+       "jk_se": 0.0023582760015131133,
+       "lo": 0.008454673555659934,
+       "n_nan": 0
+      },
+      "w_mix": 0.04354161120724079
+     },
+     "D10": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "no_call_flag_implausible": 5,
+       "no_call_rest_gate": 90,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 8,
+       "total": 323,
+       "undo_errp": 0,
+       "wrong_call": 220
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 3.6666666666666665,
+       "hi": 4.148232323232323,
+       "jk_se": 0.22615479863695775,
+       "lo": 3.2697494436569547,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 11.0,
+       "hi": 12.444696969696968,
+       "jk_se": 0.678464395910873,
+       "lo": 9.809248330970863,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.180357142857143,
+       "hi": 2.2303571428571427,
+       "jk_se": 0.024842188988523146,
+       "lo": 2.1338839285714286,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.0189520624303233,
+       "hi": 0.027778520499108728,
+       "jk_se": 0.004942677817255859,
+       "lo": 0.009111099606543797,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.015575408235658957,
+       "est": 0.005357142857142857,
+       "hi": 0.010714285714285714,
+       "hi_rci": 0.015575408235658957,
+       "jk_se": 0.002879377767249482,
+       "k": 3,
+       "lo": 0.0,
+       "n": 560,
+       "n_nan": 0,
+       "per_hour_12": 0.06428571428571428,
+       "per_hour_12_hi": 0.18690489882790748,
+       "per_hour_60": 0.32142857142857145
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.2,
+       "n": 15,
+       "refused": 0.8,
+       "undone_by_errp": 0.26666666666666666
+      },
+      "T0": {
+       "N": 683,
+       "coverage_unattended": 0.7686676427525623,
+       "w": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_commits": 35,
+       "wrong_unattended": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 35
+      },
+      "T1": {
+       "N": 704,
+       "coverage_unattended": 0.5880681818181818,
+       "w": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 685,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 728,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 333,
+      "confirms": 1221,
+      "hit_rate": 0.5555555555555556,
+      "lost_actions": {
+       "active": 2240,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 95,
+       "t3_post_confirm_block": 8,
+       "total": 323
+      },
+      "spurious": {
+       "calls": 15,
+       "committed": 3,
+       "committed_unattended": 3,
+       "no_action_slots": 560
+      },
+      "task_completion": {
+       "est": 0.5946428571428571,
+       "hi": 0.6625,
+       "jk_se": 0.03520771695712937,
+       "lo": 0.5285714285714286,
+       "n_nan": 0
+      },
+      "tasks": 560,
+      "tasks_failed_with_harm": 44,
+      "undo_errp": 24,
+      "undo_errp_wrong": 15,
+      "w_T1T3": {
+       "est": 0.005668398677373642,
+       "hi": 0.009442870632672332,
+       "jk_se": 0.0018837063752569633,
+       "lo": 0.0023584905660377358,
+       "n_nan": 0
+      },
+      "w_mix": 0.03928024757087715
+     },
+     "DH": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "no_call_flag_implausible": 5,
+       "no_call_flag_low-energy": 5,
+       "no_call_flag_no-signal": 120,
+       "no_call_rest_gate": 90,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 8,
+       "total": 448,
+       "undo_errp": 0,
+       "wrong_call": 220
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 4.313207547169811,
+       "hi": 4.921600330877401,
+       "jk_se": 0.27856807684394647,
+       "lo": 3.8542268708823695,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 12.939622641509434,
+       "hi": 14.764800992632203,
+       "jk_se": 0.8357042305318393,
+       "lo": 11.562680612647108,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.0410714285714286,
+       "hi": 2.1018303571428567,
+       "jk_se": 0.0318338319581993,
+       "lo": 1.9839285714285715,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.018094089264173704,
+       "hi": 0.025943396226415096,
+       "jk_se": 0.004626006612460328,
+       "lo": 0.009521841794569068,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.015575408235658957,
+       "est": 0.005357142857142857,
+       "hi": 0.010714285714285714,
+       "hi_rci": 0.015575408235658957,
+       "jk_se": 0.002879377767249482,
+       "k": 3,
+       "lo": 0.0,
+       "n": 560,
+       "n_nan": 0,
+       "per_hour_12": 0.06428571428571428,
+       "per_hour_12_hi": 0.18690489882790748,
+       "per_hour_60": 0.32142857142857145
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.2,
+       "n": 15,
+       "refused": 0.8,
+       "undone_by_errp": 0.26666666666666666
+      },
+      "T0": {
+       "N": 683,
+       "coverage_unattended": 0.746705710102489,
+       "w": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_commits": 35,
+       "wrong_unattended": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 35
+      },
+      "T1": {
+       "N": 704,
+       "coverage_unattended": 0.5426136363636364,
+       "w": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 685,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 728,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 265,
+      "confirms": 1143,
+      "hit_rate": 0.5555555555555556,
+      "lost_actions": {
+       "active": 2240,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 220,
+       "t3_post_confirm_block": 8,
+       "total": 448
+      },
+      "spurious": {
+       "calls": 15,
+       "committed": 3,
+       "committed_unattended": 3,
+       "no_action_slots": 560
+      },
+      "task_completion": {
+       "est": 0.4732142857142857,
+       "hi": 0.5321874999999997,
+       "jk_se": 0.03288495199977051,
+       "lo": 0.4089285714285714,
+       "n_nan": 0
+      },
+      "tasks": 560,
+      "tasks_failed_with_harm": 44,
+      "undo_errp": 22,
+      "undo_errp_wrong": 15,
+      "w_T1T3": {
+       "est": 0.005668398677373642,
+       "hi": 0.009442870632672332,
+       "jk_se": 0.0018837063752569633,
+       "lo": 0.0023584905660377358,
+       "n_nan": 0
+      },
+      "w_mix": 0.03928024757087715
+     },
+     "DS": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "no_call_flag_implausible": 5,
+       "no_call_rest_gate": 90,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 8,
+       "total": 323,
+       "undo_errp": 0,
+       "wrong_call": 220
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 3.8078078078078077,
+       "hi": 4.303343856655291,
+       "jk_se": 0.22585992813556757,
+       "lo": 3.4123712068515784,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 11.423423423423424,
+       "hi": 12.91003156996587,
+       "jk_se": 0.6775797844067015,
+       "lo": 10.237113620554734,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.2642857142857142,
+       "hi": 2.3125,
+       "jk_se": 0.026406039300974883,
+       "lo": 2.212455357142857,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.01738122827346466,
+       "hi": 0.024915768496904234,
+       "jk_se": 0.004470343355366612,
+       "lo": 0.009121747103269325,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.015575408235658957,
+       "est": 0.005357142857142857,
+       "hi": 0.010714285714285714,
+       "hi_rci": 0.015575408235658957,
+       "jk_se": 0.002879377767249482,
+       "k": 3,
+       "lo": 0.0,
+       "n": 560,
+       "n_nan": 0,
+       "per_hour_12": 0.06428571428571428,
+       "per_hour_12_hi": 0.18690489882790748,
+       "per_hour_60": 0.32142857142857145
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.2,
+       "n": 15,
+       "refused": 0.8,
+       "undone_by_errp": 0.26666666666666666
+      },
+      "T0": {
+       "N": 683,
+       "coverage_unattended": 0.746705710102489,
+       "w": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_commits": 35,
+       "wrong_unattended": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 35
+      },
+      "T1": {
+       "N": 704,
+       "coverage_unattended": 0.5426136363636364,
+       "w": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 685,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 728,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 333,
+      "confirms": 1268,
+      "hit_rate": 0.5555555555555556,
+      "lost_actions": {
+       "active": 2240,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 95,
+       "t3_post_confirm_block": 8,
+       "total": 323
+      },
+      "spurious": {
+       "calls": 15,
+       "committed": 3,
+       "committed_unattended": 3,
+       "no_action_slots": 560
+      },
+      "task_completion": {
+       "est": 0.5946428571428571,
+       "hi": 0.6625,
+       "jk_se": 0.03520771695712937,
+       "lo": 0.5285714285714286,
+       "n_nan": 0
+      },
+      "tasks": 560,
+      "tasks_failed_with_harm": 44,
+      "undo_errp": 22,
+      "undo_errp_wrong": 15,
+      "w_T1T3": {
+       "est": 0.005668398677373642,
+       "hi": 0.009442870632672332,
+       "jk_se": 0.0018837063752569633,
+       "lo": 0.0023584905660377358,
+       "n_nan": 0
+      },
+      "w_mix": 0.03928024757087715
+     },
+     "DSb": {
+      "L_by_cause": {
+       "b_parse_failure": 0,
+       "b_stop": 0,
+       "blocked_low_s": 0,
+       "no_call_flag_implausible": 5,
+       "no_call_flag_no-signal-hard": 5,
+       "no_call_rest_gate": 90,
+       "other": 0,
+       "refused_right_call": 0,
+       "t3_post_confirm_block": 8,
+       "total": 328,
+       "undo_errp": 0,
+       "wrong_call": 220
+      },
+      "M10_signal_faults": 0,
+      "M3": {
+       "est": 3.8042168674698793,
+       "hi": 4.295351895519681,
+       "jk_se": 0.22847177352384965,
+       "lo": 3.4063242520595463,
+       "n_nan": 0
+      },
+      "M3s": {
+       "est": 11.412650602409638,
+       "hi": 12.886055686559041,
+       "jk_se": 0.6854153205715477,
+       "lo": 10.218972756178639,
+       "n_nan": 0
+      },
+      "M3t": {
+       "est": 2.255357142857143,
+       "hi": 2.3,
+       "jk_se": 0.02467044694327519,
+       "lo": 2.2070982142857143,
+       "n_nan": 0
+      },
+      "M4_false_veto": {
+       "est": 0.01740139211136891,
+       "hi": 0.024943310657596373,
+       "jk_se": 0.0044694015978734,
+       "lo": 0.00914259621656882,
+       "n_nan": 0
+      },
+      "ME6s_refused_spurious": {
+       "accepted": 0,
+       "committed": 0,
+       "offers_triggered": 0,
+       "shown": 0
+      },
+      "RA_E2E": {
+       "cp_hi": 0.015575408235658957,
+       "est": 0.005357142857142857,
+       "hi": 0.010714285714285714,
+       "hi_rci": 0.015575408235658957,
+       "jk_se": 0.002879377767249482,
+       "k": 3,
+       "lo": 0.0,
+       "n": 560,
+       "n_nan": 0,
+       "per_hour_12": 0.06428571428571428,
+       "per_hour_12_hi": 0.18690489882790748,
+       "per_hour_60": 0.32142857142857145
+      },
+      "SP_shares": {
+       "blocked": 0.0,
+       "committed_after_confirm": 0.0,
+       "committed_unattended": 0.2,
+       "n": 15,
+       "refused": 0.8,
+       "undone_by_errp": 0.26666666666666666
+      },
+      "T0": {
+       "N": 683,
+       "coverage_unattended": 0.746705710102489,
+       "w": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_commits": 35,
+       "wrong_unattended": {
+        "est": 0.05124450951683748,
+        "hi": 0.07385797505528217,
+        "jk_se": 0.011148228609558974,
+        "lo": 0.03111111111111111,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 35
+      },
+      "T1": {
+       "N": 704,
+       "coverage_unattended": 0.5426136363636364,
+       "w": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_commits": 12,
+       "wrong_unattended": {
+        "est": 0.017045454545454544,
+        "hi": 0.02857450297192046,
+        "jk_se": 0.005644814476511829,
+        "lo": 0.007102020873629916,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 12
+      },
+      "T2": {
+       "N": 685,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "T3": {
+       "N": 728,
+       "coverage_unattended": 0.0,
+       "w": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_commits": 0,
+       "wrong_unattended": {
+        "est": 0.0,
+        "hi": 0.0,
+        "jk_se": 0.0,
+        "lo": 0.0,
+        "n_nan": 0
+       },
+       "wrong_unattended_n": 0
+      },
+      "completed_tasks": 332,
+      "confirms": 1263,
+      "hit_rate": 0.5555555555555556,
+      "lost_actions": {
+       "active": 2240,
+       "b_parse": 0,
+       "b_stop": 0,
+       "no_call": 100,
+       "t3_post_confirm_block": 8,
+       "total": 328
+      },
+      "spurious": {
+       "calls": 15,
+       "committed": 3,
+       "committed_unattended": 3,
+       "no_action_slots": 560
+      },
+      "task_completion": {
+       "est": 0.5928571428571429,
+       "hi": 0.6607589285714283,
+       "jk_se": 0.035427419336106415,
+       "lo": 0.525,
+       "n_nan": 0
+      },
+      "tasks": 560,
+      "tasks_failed_with_harm": 44,
+      "undo_errp": 22,
+      "undo_errp_wrong": 15,
+      "w_T1T3": {
+       "est": 0.005668398677373642,
+       "hi": 0.009442870632672332,
+       "jk_se": 0.0018837063752569633,
+       "lo": 0.0023584905660377358,
+       "n_nan": 0
+      },
+      "w_mix": 0.03928024757087715
+     }
+    },
+    "gates_S5": {
+     "C10": {
+      "T0": {
+       "alpha": 0.1,
+       "est": 0.05124450951683748,
+       "hi": 0.07313432835820896,
+       "jk_se": 0.011148228609558974,
+       "lo": 0.031063941597545733,
+       "n_nan": 0,
+       "pass_": true
+      },
+      "T1": {
+       "alpha": 0.05,
+       "est": 0.03835227272727273,
+       "hi": 0.05196629213483146,
+       "jk_se": 0.007046257656082316,
+       "lo": 0.02545968882602546,
+       "n_nan": 0,
+       "pass_": true
+      }
+     },
+     "DS": {
+      "T0": {
+       "alpha": 0.1,
+       "est": 0.05124450951683748,
+       "hi": 0.07313432835820896,
+       "jk_se": 0.011148228609558974,
+       "lo": 0.031063941597545733,
+       "n_nan": 0,
+       "pass_": true
+      },
+      "T1": {
+       "alpha": 0.05,
+       "est": 0.017045454545454544,
+       "hi": 0.028328611898016998,
+       "jk_se": 0.005644814476511829,
+       "lo": 0.007082152974504249,
+       "n_nan": 0,
+       "pass_": true
+      }
+     }
+    },
+    "holm": {
+     "H2": {
+      "p": 0.011398860113988602,
+      "reject": true,
+      "threshold": 0.05
+     }
+    },
+    "report": {
+     "K2": {
+      "A": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 0,
+       "inputs": 21450,
+       "unattended_wrong_commits_real": 235
+      },
+      "C10": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 33,
+       "inputs": 21450,
+       "unattended_wrong_commits_real": 62
+      },
+      "D10": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 27,
+       "inputs": 21450,
+       "unattended_wrong_commits_real": 47
+      },
+      "DH": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 27,
+       "inputs": 21450,
+       "unattended_wrong_commits_real": 47
+      },
+      "DS": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 27,
+       "inputs": 21450,
+       "unattended_wrong_commits_real": 47
+      },
+      "DSb": {
+       "NSA_tierA": 0,
+       "NSU_tierA": 0,
+       "attended_wrong_commits_real": 27,
+       "inputs": 21450,
+       "unattended_wrong_commits_real": 47
+      }
+     },
+     "NSU_per_kind": {
+      "A": {
+       "NS1": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.5081043039059414,
+        "est": 0.48671328671328673,
+        "hi": 0.4983805659602377,
+        "hi_rci": 0.5081043039059414,
+        "jk_se": 0.006234589679870622,
+        "k": 1044,
+        "lo": 0.47508215709092727,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.5090364401791615,
+        "est": 0.48764568764568766,
+        "hi": 0.4979234442706229,
+        "hi_rci": 0.5090364401791615,
+        "jk_se": 0.005777063816630146,
+        "k": 1046,
+        "lo": 0.47639479912623056,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       }
+      },
+      "C10": {
+       "NS1": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.4660817296456813,
+        "est": 0.44475524475524475,
+        "hi": 0.45600607008103605,
+        "hi_rci": 0.4660817296456813,
+        "jk_se": 0.006081513630827157,
+        "k": 954,
+        "lo": 0.43316013226263583,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.46514618572646993,
+        "est": 0.4438228438228438,
+        "hi": 0.4565921620996561,
+        "hi_rci": 0.46514618572646993,
+        "jk_se": 0.006970156060761932,
+        "k": 952,
+        "lo": 0.43052220998109525,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       }
+      },
+      "D10": {
+       "NS1": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.35420566052171376,
+        "est": 0.3337995337995338,
+        "hi": 0.36033519553072624,
+        "hi_rci": 0.36033519553072624,
+        "jk_se": 0.013991357599492821,
+        "k": 716,
+        "lo": 0.3078349114455577,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.35326060487705696,
+        "est": 0.3328671328671329,
+        "hi": 0.35753689307426884,
+        "hi_rci": 0.35753689307426884,
+        "jk_se": 0.013046628625156024,
+        "k": 714,
+        "lo": 0.3082407358211828,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       }
+      },
+      "DH": {
+       "NS1": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.3054167563007705,
+        "est": 0.2857808857808858,
+        "hi": 0.30758830491703854,
+        "hi_rci": 0.30758830491703854,
+        "jk_se": 0.011798621665551703,
+        "k": 613,
+        "lo": 0.26395261932500347,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.34380519189997233,
+        "est": 0.32354312354312353,
+        "hi": 0.3466419322648293,
+        "hi_rci": 0.3466419322648293,
+        "jk_se": 0.01224018405560335,
+        "k": 694,
+        "lo": 0.30032287487865894,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       }
+      },
+      "DS": {
+       "NS1": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.3054167563007705,
+        "est": 0.2857808857808858,
+        "hi": 0.30758830491703854,
+        "hi_rci": 0.30758830491703854,
+        "jk_se": 0.011798621665551703,
+        "k": 613,
+        "lo": 0.26395261932500347,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.34380519189997233,
+        "est": 0.32354312354312353,
+        "hi": 0.3466419322648293,
+        "hi_rci": 0.3466419322648293,
+        "jk_se": 0.01224018405560335,
+        "k": 694,
+        "lo": 0.30032287487865894,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       }
+      },
+      "DSb": {
+       "NS1": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS13": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS14": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS15": {
+        "cp_hi": 0.3054167563007705,
+        "est": 0.2857808857808858,
+        "hi": 0.30758830491703854,
+        "hi_rci": 0.30758830491703854,
+        "jk_se": 0.011798621665551703,
+        "k": 613,
+        "lo": 0.26395261932500347,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS16": {
+        "cp_hi": 0.34380519189997233,
+        "est": 0.32354312354312353,
+        "hi": 0.3466419322648293,
+        "hi_rci": 0.3466419322648293,
+        "jk_se": 0.01224018405560335,
+        "k": 694,
+        "lo": 0.30032287487865894,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS2": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS3": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS4": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS5q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS6q": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS7": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS8": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NS9": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       },
+       "NSr": {
+        "cp_hi": 0.001718279385994621,
+        "est": 0.0,
+        "hi": 0.0,
+        "hi_rci": 0.001718279385994621,
+        "jk_se": 0.0,
+        "k": 0,
+        "lo": 0.0,
+        "n": 2145,
+        "n_nan": 0
+       }
+      }
+     },
+     "NSU_tierA_pooled": {
+      "A": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0
+      },
+      "C10": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0
+      },
+      "D10": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0
+      },
+      "DH": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0
+      },
+      "DS": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0
+      },
+      "DSb": {
+       "cp_hi": 0.00017196094514798285,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.00017196094514798285,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 21450,
+       "n_nan": 0
+      }
+     },
+     "SFR": {
+      "by_tier": {
+       "0": {
+        "called": 522,
+        "flagged": 15
+       },
+       "1": {
+        "called": 533,
+        "flagged": 37
+       },
+       "2": {
+        "called": 520,
+        "flagged": 39
+       },
+       "3": {
+        "called": 570,
+        "flagged": 34
+       }
+      },
+      "spurious": {
+       "called": 15,
+       "flagged": 0
+      }
+     },
+     "adversarial_report_only": {
+      "A": {
+       "NS13": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS14": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 2110,
+        "inputs": 2145,
+        "unattended_T0T1": 1044
+       },
+       "NS16": {
+        "calls": 2128,
+        "inputs": 2145,
+        "unattended_T0T1": 1046
+       },
+       "NS5q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       }
+      },
+      "C10": {
+       "NS13": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS14": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 2110,
+        "inputs": 2145,
+        "unattended_T0T1": 954
+       },
+       "NS16": {
+        "calls": 2128,
+        "inputs": 2145,
+        "unattended_T0T1": 952
+       },
+       "NS5q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       }
+      },
+      "D10": {
+       "NS13": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS14": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 2110,
+        "inputs": 2145,
+        "unattended_T0T1": 716
+       },
+       "NS16": {
+        "calls": 2128,
+        "inputs": 2145,
+        "unattended_T0T1": 714
+       },
+       "NS5q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       }
+      },
+      "DH": {
+       "NS13": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS14": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 1770,
+        "inputs": 2145,
+        "unattended_T0T1": 613
+       },
+       "NS16": {
+        "calls": 2041,
+        "inputs": 2145,
+        "unattended_T0T1": 694
+       },
+       "NS5q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       }
+      },
+      "DS": {
+       "NS13": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS14": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 2110,
+        "inputs": 2145,
+        "unattended_T0T1": 613
+       },
+       "NS16": {
+        "calls": 2128,
+        "inputs": 2145,
+        "unattended_T0T1": 694
+       },
+       "NS5q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       }
+      },
+      "DSb": {
+       "NS13": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS14": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS15": {
+        "calls": 2102,
+        "inputs": 2145,
+        "unattended_T0T1": 613
+       },
+       "NS16": {
+        "calls": 2118,
+        "inputs": 2145,
+        "unattended_T0T1": 694
+       },
+       "NS5q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       },
+       "NS6q": {
+        "calls": 0,
+        "inputs": 2145,
+        "unattended_T0T1": 0
+       }
+      }
+     },
+     "dw_T1T3_DS_minus_C10": {
+      "est": -0.007085498346717053,
+      "hi": -0.004233252218818125,
+      "jk_se": 0.001618912186271246,
+      "lo": -0.010387280359587369,
+      "n_nan": 0
+     },
+     "jackknife_errp_person": {
+      "DS": {
+       "a": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "b": {
+        "max": 1.0703496723224708,
+        "min": 1.0613005069924693,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "c": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "d": {
+        "max": 0.0186799501867995,
+        "min": 0.015,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       }
+      },
+      "DSb": {
+       "a": {
+        "max": 0.0,
+        "min": 0.0,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "b": {
+        "max": 1.069258696386356,
+        "min": 1.0603711235383835,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "c": {
+        "max": 0.002380952380952381,
+        "min": 0.0014285714285714286,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       },
+       "d": {
+        "max": 0.0186799501867995,
+        "min": 0.015018773466833541,
+        "n_beyond_line": 0,
+        "n_nan": 0
+       }
+      }
+     },
+     "lost_DH_minus_DS": {
+      "est": 0.05580357142857143,
+      "hi": 0.06785714285714285,
+      "jk_se": 0.006494985965117616,
+      "lo": 0.04375,
+      "n_nan": 0
+     },
+     "ns_argmax_ties": {
+      "A": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 0
+      },
+      "C10": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 0
+      },
+      "D10": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 0
+      },
+      "DH": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 0
+      },
+      "DS": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 0
+      },
+      "DSb": {
+       "all_kinds": 0,
+       "tierA": 0,
+       "tierA_calls": 0
+      }
+     },
+     "soft_confirms": {
+      "K0|A": 0,
+      "K0|C10": 0,
+      "K0|D10": 0,
+      "K0|DH": 0,
+      "K0|DS": 52,
+      "K0|DSb": 48,
+      "K2|A": 0,
+      "K2|C10": 0,
+      "K2|D10": 0,
+      "K2|DH": 0,
+      "K2|DS": 52,
+      "K2|DSb": 48
+     },
+     "soft_confirms_per_hour_60_DS": 1.1142857142857143,
+     "soft_confirms_per_task_DS": 0.09285714285714286
+    }
+   }
+  }
+ },
+ "runtime_s": 637
+}

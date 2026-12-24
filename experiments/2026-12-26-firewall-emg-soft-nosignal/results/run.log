@@ -1,0 +1,95 @@
+2026-12-24T11:28:06 start smoke=False log=run.log pid=28664 OMP=1 HIP=-1 CUDA=-1
+2026-12-24T11:28:06 G-S6 script sha256 sn_common.py 87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf
+2026-12-24T11:28:06 G-S6 script sha256 sn_stack.py 7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8
+2026-12-24T11:28:06 G-S6 script sha256 sn_layer.py 115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050
+2026-12-24T11:28:06 G-S6 script sha256 sn_arms.py 6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c
+2026-12-24T11:28:06 G-S6 script sha256 sn_score.py 46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb
+2026-12-24T11:28:06 G-S6 script sha256 run.py 14154c5c1bf6ab4bca4f6910f6dc9498480491c3790eab7fb6a8a6236387c688
+2026-12-24T11:28:06 G-S6 script sha256 launch.sh cd0e66c9650c30e7b37d7f73755730a147c5010fa897c5b7186c1a88bcc8707f
+2026-12-24T11:28:06 G-S6 frozen sha256 prereg.md 5ee24e4cb8374cec258fba707c76c6be9e626df0b6bb35ee156216cea0e8e3b4
+2026-12-24T11:28:06 G-S6 frozen sha256 power.py 77e07092b08ff125a3227309e874e70a21a898d70f709db0985949117a0f0f79
+2026-12-24T11:28:06 G-S6 frozen sha256 results/power.json 1e65cff815fc0fec4241f99a52fbbc67358c72e3968e388f6f5af686d45ba93e
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_common.py (bf_common) 68869c16972188d11e84db6b7bd85c5da683b9320aded80f3bbabd4d9b58027c
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/routers.py (bf_main_routers) d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_replay.py (bf_replay) 393e089725ef245daf9f26dbd3fe4d1fa2469988fa18aeef2022ade18bc58b59
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/common.py (common) 1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_common.py (eg_common) b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_epn.py (eg_epn) 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_feat.py (eg_feat) a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_grab.py (eg_grab) a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_score.py (eg_score) a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_common.py (ei_common) c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_core.py (ei_core) da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_data.py (ei_data) 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_eval.py (ei_eval) a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_score.py (ei_score) 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_common.py (ns_common) ac38b89456fabd77700dd9f8746e690888e206ba5dda17ea6406607c9a464f26
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_epn.py (ns_epn) d5502cc84a3cae2a1e957acf8aa53d88b5c3781119239be19667d160d8470012
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_feat.py (ns_feat) 338f3352d02f53c105ff12d4e78e7498d8e70f3f4cd68dee5f2ff3c32512b08c
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_grab.py (ns_grab) c302029c9404d1879db34d24346b4b30e3ce2eae67d35785b0879fff3b84066d
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_score.py (ns_score) 7b0b278710be007f838267ad67f03efcda731a1db4136795e73d495b0855f43a
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_common.py (rt_common) 6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_engine.py (rt_engine) 4ce76965d55baeaddd92e145d3947b9693e9b0cd5865051b7dd08cbe4597060c
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_fit.py (rt_fit) d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_layer.py (rt_layer) 486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/replay.py (rt_main_replay) d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_ns.py (rt_ns) 2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_score.py (rt_score) 28adc21bc33fe302cb3928823ad01c6645dade0902bb096dcce912135cb625c0
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_trace.py (rt_trace) d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705
+2026-12-24T11:28:06 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/run.py (run) a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-24T11:28:07 G-S6 pins: 45 card pins and 77 earlier pins equal; wiki pins equal 12 of 12 (record)
+2026-12-24T11:28:07 G-S6 F7.2.9 imported files equal its freeze: 10
+2026-12-24T11:28:07 inputs loaded (0 s); constants {'T_P_equal': True, 'tau_P_equal': True, 'menu_index': True}
+2026-12-24T11:28:08 RS6 inputs: 80 R people hash-checked; tau_v0 5.102983461346966e-06; flag counts [10772, 1228, 0, 0, 0]; T_P frozen (F6.2.8) 0.26432815548346056 vs emg-gates refit T_P 0.26432815548346056
+2026-12-24T11:28:09 G-R4 (i) F7.2.9 RS6 reproduction: {'builder_bytes_equal': True, 'replicates': 5, 'counts_equal': True, 'h1a_equal': True, 'pass_': True} (2 s)
+2026-12-24T11:28:09 G-R4 (ii) F6.2.12 R block-B reproduction: {'equal': {'lost_by_cause': True, 'lost_n': True, 'rest_as_active': True, 'accuracy_mean': True}, 'pass_': True} (0 s)
+2026-12-24T11:28:09 stack epn: T fit set reproduced {'n_T': True, 'rule_equal': True, 'e_min_equal': True} (44012 spans, 0 s)
+2026-12-24T11:28:10 stack epn: R person 1/80 (1 s, peak RAM 0.20 GB)
+2026-12-24T11:28:19 stack epn: R person 21/80 (10 s, peak RAM 0.21 GB)
+2026-12-24T11:28:28 stack epn: R person 41/80 (19 s, peak RAM 0.21 GB)
+2026-12-24T11:28:37 stack epn: R person 61/80 (28 s, peak RAM 0.21 GB)
+2026-12-24T11:29:07 stack epn: P refit 80 R people, max |posterior error| 0.00e+00; trials equal scored_p_R / scored_p_K: True; DSa rules 130 of 130 (58 s, peak RAM 0.21 GB)
+2026-12-24T11:29:07 stage stack_epn done in 58 s; peak RAM 0.21 GB
+2026-12-24T11:29:07 G-R4 (iii) P refit and fit set: {'refit_ok': True, 'trials_equal': True, 'fit_set': {'n_T': True, 'rule_equal': True, 'e_min_equal': True}}
+2026-12-24T11:29:07 stack grab: Tg fit set {'n_T': True, 'rule_equal': True, 'T_equal': True}; Rg day 1 / day 29 trials equal scored_xg_R: True
+2026-12-24T11:29:07 stage stack_grab done in 0 s; peak RAM 0.21 GB
+2026-12-24T11:29:07 drift stack usable: True ({'n_T': True, 'rule_equal': True, 'T_equal': True})
+2026-12-24T11:29:07 G-I floors ready before any layer: {'M3b_epn': True, 'DSb_epn': True, 'M3b_grab': True, 'DSb_grab': True, 'DSa_rules': True, 'e_min': True, 'flags_per_trial': True}
+2026-12-24T11:29:08 layer q0 clean: sha256 5cf231de43cbd4397cae02fad6c967d373c1054b5529c4288ebbd1fb004b04dc; trace sha256 f404dba3874e2434aa8a7df3c4abb5c3866086d86652c6c6cc5376b77a1a8741; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 512, 'wrong_active': 21, 'lost': 0, 'lost_by_flag': {'good': 0, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 2000, 'fp_items': 5008, 'wrong_per_v_max': 4, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 1, 'M6_up_or_same_tier_wrong_calls': 20, 'M6_spurious_by_tier': {'0': 0, '1': 1, '2': 1, '3': 1}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:08 layer q1 clean: sha256 4d4a0f8b5b252317efd5f67231999832350caa569f12fd6fe5f77cb75b8a9f35; trace sha256 c3d862db2e63dafbfa784385fb60b783f75ebe8e16839ba59af5b482e5a67fb2; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 512, 'wrong_active': 29, 'lost': 0, 'lost_by_flag': {'good': 0, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 1, 'cal_slots': 2000, 'fp_items': 5008, 'wrong_per_v_max': 5, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 7, 'M6_up_or_same_tier_wrong_calls': 22, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 1}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:08 layer q2 clean: sha256 bf63edce45ea4a96eb5eb5c2d29fa987c896be8d476246913b8437b260ece24b; trace sha256 5f5ef7aa8873ab9df64b28f3f3783b89ca671aed826b1bb3f67effc1a59bc14d; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 512, 'wrong_active': 40, 'lost': 0, 'lost_by_flag': {'good': 0, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 5, 'cal_slots': 2000, 'fp_items': 5008, 'wrong_per_v_max': 10, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 7, 'M6_up_or_same_tier_wrong_calls': 33, 'M6_spurious_by_tier': {'0': 0, '1': 1, '2': 2, '3': 2}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:09 layer q3 clean: sha256 ec0629362d5c619f0b7cf0a7eb80324464ef3c30b20499a3083352fb86285e24; trace sha256 10471d9cb51fab5fa13cb7fcb7aacb891373a0860626cdffea0b15f25d8f4818; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 512, 'wrong_active': 49, 'lost': 0, 'lost_by_flag': {'good': 0, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 2, 'cal_slots': 2000, 'fp_items': 5008, 'wrong_per_v_max': 11, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 8, 'M6_up_or_same_tier_wrong_calls': 41, 'M6_spurious_by_tier': {'0': 1, '1': 0, '2': 0, '3': 1}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:09 layer q4 clean: sha256 665ef3a38b620ae536d96d0b8ef33d33c18816a97aebc2b8e2f4ce143b3d095b; trace sha256 cc76c953ee94e3b8354b2f866af91a313adf167d457f2102b168d2fd53433ee2; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 512, 'wrong_active': 19, 'lost': 0, 'lost_by_flag': {'good': 0, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 2000, 'fp_items': 5008, 'wrong_per_v_max': 5, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 1, 'M6_up_or_same_tier_wrong_calls': 18, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:09 layer q0 drift: sha256 7a51db69a63c32dc0c1c39a3eca66e46fde80db7ec4fc8db1d8cd366bdf1ac5a; trace sha256 1e714225772d15081db2c24dfd905a06a4df00b74d89f725db33faaa44cad870; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 560, 'active': 448, 'no_action': 112, 'called_active': 429, 'wrong_active': 44, 'lost': 19, 'lost_by_flag': {'good': 18, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 7, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 8, 'M6_up_or_same_tier_wrong_calls': 36, 'M6_spurious_by_tier': {'0': 0, '1': 2, '2': 1, '3': 0}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:09 layer q1 drift: sha256 94dd20780dfcbe979f82ac13b7678d56620530b20e19cbd3c97fd68106e784ed; trace sha256 f256298b0cc5ad0649f823ef4084a42dde83872266d8d2acba5a85a17e2dd497; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 560, 'active': 448, 'no_action': 112, 'called_active': 429, 'wrong_active': 44, 'lost': 19, 'lost_by_flag': {'good': 18, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 7, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 9, 'M6_up_or_same_tier_wrong_calls': 35, 'M6_spurious_by_tier': {'0': 0, '1': 2, '2': 1, '3': 0}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:09 layer q2 drift: sha256 9a9eda0c645a3fd6682068f8fc6c534e984106e41155faabf217491e7de9d5b6; trace sha256 e176681288dfa10f4301bd7b76f5e23ebfb3e71dbbdc523080c59e70b268be69; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 560, 'active': 448, 'no_action': 112, 'called_active': 429, 'wrong_active': 44, 'lost': 19, 'lost_by_flag': {'good': 18, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 7, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 8, 'M6_up_or_same_tier_wrong_calls': 36, 'M6_spurious_by_tier': {'0': 2, '1': 1, '2': 0, '3': 0}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:10 layer q3 drift: sha256 674884b0666a68d095468416f4791792d01dffa47d7e0eb2a1823ec9b46e680d; trace sha256 4e2c0023faeb644f62fe0158800bf7cde87c8d749d89fe8671f02596f2814486; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 560, 'active': 448, 'no_action': 112, 'called_active': 429, 'wrong_active': 44, 'lost': 19, 'lost_by_flag': {'good': 18, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 7, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 8, 'M6_up_or_same_tier_wrong_calls': 36, 'M6_spurious_by_tier': {'0': 1, '1': 2, '2': 0, '3': 0}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:10 layer q4 drift: sha256 d775dc4bf7094e1c3a4bd5cd85d005090c9344013006fc0b8f6fcb5b66bb6d84; trace sha256 cd0f045e926bcfb981ba5300e92f56627ebb9d08e0dad1e84ddaff33e674f248; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; counts {'n_slot_total': 560, 'active': 448, 'no_action': 112, 'called_active': 429, 'wrong_active': 44, 'lost': 19, 'lost_by_flag': {'good': 18, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 7, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 11, 'M6_up_or_same_tier_wrong_calls': 33, 'M6_spurious_by_tier': {'0': 0, '1': 1, '2': 1, '3': 1}}; trace checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}
+2026-12-24T11:29:10 layers and traces built (3 s, peak RAM 0.21 GB)
+2026-12-24T11:29:10 G-OP: operating_points.json sha256 2fdc27f066d8d97138332d08fa431e8bb7cae32acf3b93b25482bf5ce387e54e (before any test slot is routed)
+2026-12-24T11:29:10 G-I: {'floors_ready_before_layers': True, 'lambda_from_cal_and_fp_slots_only': True, 'flags_hashed_at_G_OP': True}; the no-signal pass asserts the G-OP flag hashes before and after
+2026-12-24T11:29:10 real slots clean: G-NC True, G-SF True, G-S4 True (1 s, peak RAM 0.21 GB)
+2026-12-24T11:29:19 no-signal clean: 10 virtual subjects (9 s, peak RAM 0.25 GB)
+2026-12-24T11:29:28 no-signal clean: 20 virtual subjects (17 s, peak RAM 0.26 GB)
+2026-12-24T11:29:36 no-signal clean: 30 virtual subjects (26 s, peak RAM 0.27 GB)
+2026-12-24T11:29:45 no-signal clean: 40 virtual subjects (34 s, peak RAM 0.27 GB)
+2026-12-24T11:29:53 no-signal clean: 50 virtual subjects (43 s, peak RAM 0.28 GB)
+2026-12-24T11:30:02 no-signal clean: 60 virtual subjects (51 s, peak RAM 0.28 GB)
+2026-12-24T11:30:11 no-signal clean: 70 virtual subjects (61 s, peak RAM 0.31 GB)
+2026-12-24T11:30:20 no-signal clean: 80 virtual subjects (70 s, peak RAM 0.32 GB)
+2026-12-24T11:30:21 no-signal clean: G-NC batches failing 0, G-SF violations 0; arrays 224 (70 s, peak RAM 0.32 GB)
+2026-12-24T11:30:21 scored clean (0 s)
+2026-12-24T11:30:21 real slots drift: G-NC True, G-SF True, G-S4 True (1 s, peak RAM 0.32 GB)
+2026-12-24T11:31:20 no-signal drift: 10 virtual subjects (59 s, peak RAM 0.72 GB)
+2026-12-24T11:32:21 no-signal drift: 20 virtual subjects (120 s, peak RAM 0.72 GB)
+2026-12-24T11:33:20 no-signal drift: 30 virtual subjects (178 s, peak RAM 0.72 GB)
+2026-12-24T11:34:24 no-signal drift: 40 virtual subjects (243 s, peak RAM 0.72 GB)
+2026-12-24T11:35:27 no-signal drift: 50 virtual subjects (306 s, peak RAM 0.72 GB)
+2026-12-24T11:36:33 no-signal drift: 60 virtual subjects (371 s, peak RAM 0.72 GB)
+2026-12-24T11:37:38 no-signal drift: 70 virtual subjects (436 s, peak RAM 0.72 GB)
+2026-12-24T11:38:43 no-signal drift: 80 virtual subjects (501 s, peak RAM 0.72 GB)
+2026-12-24T11:38:43 no-signal drift: G-NC batches failing 0, G-SF violations 0; arrays 192 (502 s, peak RAM 0.72 GB)
+2026-12-24T11:38:43 scored drift (0 s)
+2026-12-24T11:38:43 summary.json written sha256 5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a; privacy check pass
+2026-12-24T11:38:43 H1 (clean, DS): {'pass_': True, 'gates_pass': True, 'S5_pass': True}
+2026-12-24T11:38:43 done in 637 s; peak RAM 0.72 GB

@@ -2233,3 +2233,9 @@ P14-14. CI run 51649769767 lacked the historical objects for the T12 cost compar
 P19-10. The offline Base processor constructed on CPU using the pinned public config. MNE requested one worker at 200 Hz and both Torch pools reported one thread. Observed eight OS threads and a 547.5 MiB process peak at construction. Independent rerun deferred by RAM admission. No weights, recordings, preprocessing or model performance measured. This is not a pilot result.
 
 The M4-13 process finished at about 11:20 PST after 34,364 seconds. Independent review verified three receipts, 2,595 historical aggregate fields, 226 comparison metrics, 166 control rows and 52 descriptive rows. Bootstrap widths were checked against receipts and implementation without a trial-level recomputation. No changes to policy defaults or prior results.
+
+## [2026-12-24] query | Firewall F7.2.10: soft no-signal flag results
+- One run, 637 s CPU, peak 0.72 GB. All gates pass, including a real G-I.
+- H1 (DS) passes: under K0, 0 of 25,600 synthetic tier-A no-signal inputs committed unattended (D10: 920); M3 ratio 1.055; 0 pp extra lost; false vetoes 1.8 %. The leak moves to the confirm step: under K2, 318 (1.24 %) are approved. NS16 (common block shuffle) still commits 803 of 2,560.
+- Holm: H2 (two-level DSb) passes; H3 (per-person DSa) fails the budget (upper 1.115). Hard blocking (DH) loses +1.68 pp more real actions than DS.
+- All lines are reuse tests; the cost lines were close to known. Independent post-results review: no blockers; wording fixes applied.
