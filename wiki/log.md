@@ -2306,3 +2306,8 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - DS: 0 of 21,670 tier-A no-signal inputs unattended; RA-E2E 0/640. Rate row "does not replicate" for this stack (NS7 75.6 % under D10 at 2 kHz); Contradiction with F6.2.10 noted, causes hedged.
 - Personal decoder accuracy on sessions 2-3: mean 67.3 %. Candidate causes (in-sample optimism, decoder/channel change, session shift) not separated; a session-1 held-out check is proposed.
 - Independent post-results review: no blockers; wording fixes applied.
+
+## [2026-12-24] setup | F7.2.13 prereg: held-out cause test of the F7.2.12 G-S5 failure
+- New card experiments/2026-12-29-firewall-heldout-cause/ (prereg, power.py, results/power.json, freeze.json); master 2026122900; reused data only, and the F7.2.12 result shaped the questions (stated).
+- 5-fold rotation inside session 1 (P_w on 2 runs, lambda on 2 runs, 1 held-out run); C0 reproduces F7.2.12 exactly; C1 Flow cross-fit, C2 Flow prior only, C3 GRABMyo wrist vs 28 channels.
+- Holm H1 shift, H2 in-sample optimism, H3 channels (C10, T1); pre-stated cause-reading table; fix candidates as report rows. Power 0.61-0.72 for a cause that carries most of the excess; underpowered for small causes.

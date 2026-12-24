@@ -1,0 +1,160 @@
+{
+ "card": "F7.2.13",
+ "inputs": {
+  "experiments/2026-12-28-firewall-fresh-emg/results/summary.json": "d9da19b74e09629644583a31e9164f399cb88a840f801eff9259ff0a4f555f92",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a"
+ },
+ "from_summaries": {
+  "F7212_C10_T1": {
+   "N": 807,
+   "wrong": 105,
+   "est": 0.13011,
+   "emg_ci": [
+    0.07820058517555267,
+    0.1977201545358026
+   ],
+   "se_cluster": 0.03049,
+   "se_binomial": 0.01184,
+   "deff_se": 2.575
+  },
+  "F7210_drift_C10_T1": {
+   "N": 704,
+   "est": 0.03835,
+   "ci": [
+    0.02545968882602546,
+    0.05196629213483146
+   ]
+  }
+ },
+ "assumptions": [
+  "normal approximation of the one-sided percentile cluster bootstrap; Holm worst level 0.05/3",
+  "held-out session-1 T1 called slots n1h = 500 over 5 replicates; SE inflated by the F7.2.12 design effect",
+  "sessions 2-3 SE under the fold models = the F7.2.12 EMG-person cluster SE of C10 T1",
+  "H1: correlation rho of the per-person held-out and later-session rates 0 / 0.3 / 0.5",
+  "H2: same slots and models, only lambda differs; SE = f x the sessions 2-3 SE, f 0.35 / 0.5 / 0.7",
+  "H3: Rg rate 8 % for the SE, n = the F7.2.10 drift T1 count, 16 clusters (x sqrt(20/16)), rho 0.3 / 0.5",
+  "effect scenarios: F7.2.12 excess over alpha at T1 is 0.080 (13.0 % - 5 %); the scenarios split it"
+ ],
+ "power": {
+  "H1_rho0.0": {
+   "delta_0.04": {
+    "holm_worst": 0.132,
+    "alpha": 0.264
+   },
+   "delta_0.06": {
+    "holm_worst": 0.271,
+    "alpha": 0.45
+   },
+   "delta_0.08": {
+    "holm_worst": 0.459,
+    "alpha": 0.648
+   },
+   "se": 0.0395
+  },
+  "H1_rho0.3": {
+   "delta_0.04": {
+    "holm_worst": 0.178,
+    "alpha": 0.33
+   },
+   "delta_0.06": {
+    "holm_worst": 0.375,
+    "alpha": 0.565
+   },
+   "delta_0.08": {
+    "holm_worst": 0.612,
+    "alpha": 0.778
+   },
+   "se": 0.0332
+  },
+  "H1_rho0.5": {
+   "delta_0.04": {
+    "holm_worst": 0.239,
+    "alpha": 0.411
+   },
+   "delta_0.06": {
+    "holm_worst": 0.5,
+    "alpha": 0.686
+   },
+   "delta_0.08": {
+    "holm_worst": 0.761,
+    "alpha": 0.884
+   },
+   "se": 0.0282
+  },
+  "H2_f0.35": {
+   "delta_0.02": {
+    "holm_worst": 0.4,
+    "alpha": 0.591
+   },
+   "delta_0.04": {
+    "holm_worst": 0.947,
+    "alpha": 0.982
+   },
+   "delta_0.06": {
+    "holm_worst": 1.0,
+    "alpha": 1.0
+   },
+   "se": 0.0107
+  },
+  "H2_f0.5": {
+   "delta_0.02": {
+    "holm_worst": 0.207,
+    "alpha": 0.37
+   },
+   "delta_0.04": {
+    "holm_worst": 0.69,
+    "alpha": 0.836
+   },
+   "delta_0.06": {
+    "holm_worst": 0.965,
+    "alpha": 0.989
+   },
+   "se": 0.0152
+  },
+  "H2_f0.7": {
+   "delta_0.02": {
+    "holm_worst": 0.117,
+    "alpha": 0.24
+   },
+   "delta_0.04": {
+    "holm_worst": 0.4,
+    "alpha": 0.591
+   },
+   "delta_0.06": {
+    "holm_worst": 0.753,
+    "alpha": 0.878
+   },
+   "se": 0.0213
+  },
+  "H3_rho0.3": {
+   "delta_0.03": {
+    "holm_worst": 0.103,
+    "alpha": 0.217
+   },
+   "delta_0.05": {
+    "holm_worst": 0.244,
+    "alpha": 0.417
+   },
+   "delta_0.08": {
+    "holm_worst": 0.567,
+    "alpha": 0.743
+   },
+   "se": 0.0348
+  },
+  "H3_rho0.5": {
+   "delta_0.03": {
+    "holm_worst": 0.134,
+    "alpha": 0.266
+   },
+   "delta_0.05": {
+    "holm_worst": 0.334,
+    "alpha": 0.522
+   },
+   "delta_0.08": {
+    "holm_worst": 0.722,
+    "alpha": 0.858
+   },
+   "se": 0.0294
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "frozen": "2026-12-24",
+ "card": "F7.2.13 (prereg: held-out cause test of the F7.2.12 G-S5 failure; C10 only; reused data only)",
+ "card_master": 2026122900,
+ "masters": {
+  "q0": 2026122901,
+  "q1": 2026122902,
+  "q2": 2026122903,
+  "q3": 2026122904,
+  "q4": 2026122905
+ },
+ "spares": [
+  2026122906,
+  2026122907,
+  2026122908,
+  2026122909
+ ],
+ "reproduction_masters": "F7.2.12 q0-q4 = 2026122801-2026122805 (C0 only)",
+ "seed_check": {
+  "purposes_new": [
+   "ho_pick",
+   "ho_boot",
+   "ho_boot_report",
+   "ho_pow"
+  ],
+  "purposes_reused_unchanged": "F7.2.9 builder purposes with this card's masters; fe_menu (M 2026122800) for the Flow menus; F6.2.8 GRABMyo menus for Rg",
+  "verified": "2026-12-24: git grep (tracked files) finds no 20261229xx value and no ho_ purpose"
+ },
+ "sha256": {
+  "prereg.md": "a330817f91ced056b59209d35a267484ab1a3a1abb826ad468312330163a3b0d",
+  "power.py": "c43b2ed6ffd7ff7007bc2bc02ce7251668ccc25204c852db60332350afed2a36",
+  "results/power.json": "489bb4526b131037617044e531b5c8f622d5fa16ea2dfa7e506295984461398e",
+  "../2026-12-28-firewall-fresh-emg/prereg.md": "c9192fbc10eb31f541163e13b9c0115087c00476e83390ae87dc55f229f4ff4d",
+  "../2026-12-28-firewall-fresh-emg/freeze.json": "5532122be71beed03464e78659a39d0308c7a6c1f86e286aaf2bec2f2b2c2bb0",
+  "../2026-12-28-firewall-fresh-emg/results/summary.json": "d9da19b74e09629644583a31e9164f399cb88a840f801eff9259ff0a4f555f92",
+  "../2026-12-28-firewall-fresh-emg/results/operating_points.json": "5936f472399a612efc2763f0b82bde2df7487c5031afad0ac3b088a41a5b415d",
+  "../2026-12-28-firewall-fresh-emg/results/run.log": "8327bf38dc350bd5d20838537bbf27ed21a6a2b6a939ce0ce112c2619868abf8",
+  "../2026-12-28-firewall-fresh-emg/fe_core.py": "9b43e6e238c6a64c5eec1d74ee998cf1c186b518c82a9874ae4c9b294aad4367",
+  "../2026-12-28-firewall-fresh-emg/fe_common.py": "7dd558218104d7af3531acd00361d1fb9ad987c55495b5a904d1a5e3ef71d1e7",
+  "../2026-12-28-firewall-fresh-emg/fe_fit.py": "9f801e61031cc1519e7980154bb54dad0456af36c2148c6bab4ed082ddbde824",
+  "../2026-12-28-firewall-fresh-emg/fe_flow.py": "9d77d01551d380ba3b76cb0a612c6c3df8b53bf9a32485a3e393772ef2d0fc67",
+  "../2026-12-28-firewall-fresh-emg/fe_replay.py": "16a8870d4fe70abbfc18ecd6840b42500e573e4b00bd775343ec0e39525344c1",
+  "../2026-12-28-firewall-fresh-emg/fe_score.py": "283b642c45030b0546870fec25af55aacb5b729188d6d6ad6a81e03426907bda",
+  "../2026-12-26-firewall-emg-soft-nosignal/prereg.md": "5ee24e4cb8374cec258fba707c76c6be9e626df0b6bb35ee156216cea0e8e3b4",
+  "../2026-12-26-firewall-emg-soft-nosignal/freeze.json": "41dd428840f942d50007e66fffedead33fd2f840665ef53c22ba93b0c44e577f",
+  "../2026-12-26-firewall-emg-soft-nosignal/results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a",
+  "../2026-12-24-firewall-real-intent-replay/prereg.md": "ebcf4284143508942ff75ff01788f2a849f4a4a44073d16477c00b3a1bae8e89",
+  "../2026-12-24-firewall-real-intent-replay/rt_fit.py": "d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e",
+  "../2026-12-24-firewall-real-intent-replay/rt_common.py": "6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545",
+  "../2026-12-24-firewall-emg-intent/prereg.md": "1cd7a7fe91ee78d103dc0e778b59c21577e636385111aff2867a922a9134c165",
+  "../2026-12-24-firewall-emg-intent/freeze.json": "61dcc24f7ebc92fa33d5069df72547cd4a25d1039622f6d1cbfb617d30e1b4d3",
+  "../../wiki/questions/firewall-fresh-emg-results.md": "028aea225769d2ab3d3d18129bab400320ecb5cd303d488f8eac6da248be5fb1"
+ },
+ "hash_note": "Paths relative to this folder. Wiki pages are pinned as a record of what was read (a later edit is logged, not a stop). Code, prereg, freeze and results pins stop the run on a mismatch.",
+ "raw_archives": {
+  "<bci-data>/raw/grabmyoflow/grabmyo-flow-1.0.0.zip": "83f5b0f41fb52c71feb52e72c8d6727e2a17d646ba9325b89da7693ef87b5cd4 (as F7.2.12)",
+  "<bci-data>/raw/grabmyo/grabmyo-1.1.0.zip": "pinned by the F6.2.8 freeze (reused)"
+ },
+ "inputs": {
+  "ruled": "GRABMyoFlow people 44-63: session 1 runs 3-7 (folds), sessions 2-3 (later-session test); GRABMyo Rg 16 people sessions 1-3 (C3)",
+  "frozen_stack": "F7.2.12 2,048 Hz wrist stack (operating_points.json, A1 tau_off); F6.2.8 X_G / P (28 channels) with the F6.2.10 / F6.2.12 GRABMyo gate and floors",
+  "not_used": "Iwane epochs in any ruled line (C10 reads none); Ozdemir; EMG-EPN-107"
+ },
+ "read_before_freeze": "no signal; only committed aggregates (F7.2.12 and F7.2.10 summary.json) via power.py",
+ "fresh_status": "none: every signal is reused (Flow session 1 was fit and calibration data in F7.2.12; Flow sessions 2-3 were read once as the F7.2.12 test; Rg read by F6.2.8, F6.2.11, F7.2.10, F7.2.12 smoke). New: the fold splits, slot draws and contrasts",
+ "hypotheses": {
+  "H1": "Delta_S = R23(C1-out) - R1h(C1-out) > 0 (Flow, C10, T1); lower 95 % bound > 0",
+  "H2": "Delta_O = R23(C1-in) - R23(C1-out) > 0 (Flow, C10, T1)",
+  "H3": "Delta_C = R23(C3-w) - R23(C3-28) > 0 (Rg, C10, T1)",
+  "holm": "one-sided, Holm at 0.05 over H1-H3"
+ },
+ "gates_pending": [
+  "G-S6",
+  "G-R7",
+  "G-F",
+  "G-OP",
+  "G-NC",
+  "G-SF",
+  "G-N"
+ ],
+ "amendments": [],
+ "deviations": [],
+ "post_results_corrections": [],
+ "task_claim": "21a97119 (owner claude, F7.2.13, 48 h)"
+}
