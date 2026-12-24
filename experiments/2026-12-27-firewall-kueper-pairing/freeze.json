@@ -197,6 +197,22 @@
    "smoke_runs": "4 smoke runs on 2026-12-24, all with the same checks. Runs 1-3 were made while the code was finished (report rows, spare-master rule, then the review fixes spare_used and the EMG layer hash line). Before each later run the smoke folder was removed, so only the outputs of run 4 (code hashes above) remain. Every run printed only checks, shapes, hashes and timings, and every check passed in every run.",
    "label_free_note": "The X-IK label-free check is structural: score_rows never receives the labels or the set numbers, so the permuted-label scores are equal by construction. It guards against a later code change, and it is not evidence about the data.",
    "review_fixes": "2026-12-24 pre-run review: summary.json layers/<r> holds master and spare_used; the log gives the EMG layer sha256 once per replicate, read by both sides; README states the gate and S5 read order for H1 and H2-H4 and the STOP RULE amendment step before a resume."
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "kind": "run record (no prereg rule changed)",
+   "run": "one real run through launch.sh; CPU claim 9154269a (1 thread, 2.1 GB), Windows pid 25024; exit 0; 158 s wall clock (prereg 13 estimate about 1.2 h); peak RAM 1.56 GB; results/run.log, results/summary.json (sha256 a5a128ab427e87edcd619f3cdcdd22bd98e4332d459b8d244755a46b504b731b), results/operating_points.json (sha256 301ab8026cc0dec8ea98c291372710137b9531850c0a75ed55016c81b567afa3)",
+   "observations": [
+    "H1d input count is 25,590 (2,559 called active slots x 10 tier-A kinds), not the 25,600 estimate of prereg 12 (power.py used 2,560 slots). The rule (R-CI upper <= 0.1 %) is unchanged; k = 0",
+    "no spare master was used (spare_used false in q0-q4); Kueper short error reserves 3 (q2), Iwane 0; 0 short-reserve undos were counted as leaks",
+    "Holm order: H4 p 0.0002 <= 0.0167 rejected; H2 p 0.046 (its H2b part, equal to H1b because D10 and DS have equal w T1-T3) > 0.025, so H2 and H3 are not rejected; H3 p 1.0 (point estimate above the line)",
+    "the bootstrap took under 1 s (8 clusters); the full runtime is far below the 3 h stop rule",
+    "the G-R6 (i) count part (5 F7.2.10 replicates: C10 / D10 / DS confirms, done tasks, w T1-T3, undo counts, H1b est) had not run before (the smoke runs check the bytes only); it ran in this run and passed"
+   ],
+   "results_page": "wiki/questions/firewall-kueper-results.md",
+   "code": "code commit 257c37c8; run.py sha256 926cdbbc9a92e64d9f7566c707e34dc7764bb11d5921f53b57454fefbc772567 (equal to the N1 pin)",
+   "claims": "CPU claim 9154269a was no longer live at release (claims.py: no live claim, rc 0); task claim 318af37a released 2026-12-24 after the results page"
   }
  ],
  "post_results_corrections": []

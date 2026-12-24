@@ -76,4 +76,4 @@ updated: 2026-12-23
 
 > **Our take:** this is the only licence-clean ErrP set in the pool with a display that is not a cursor. Its error is felt, not seen, so it does not stand in for an agent-action preview; it tests whether the recipe moves to a different error display and a different lab. Use a window that ends before the squeeze (the [F5.4.2 prereg](../../experiments/2026-12-23-firewall-pooled-errp/prereg.md) uses 0–0.50 s), and check the accelerometer as a null.
 
-Related: [error-related potentials](../concepts/error-related-potentials.md) · [Iwane 2023](iwane-2023-errp-multisession.md) · [Al Kork pool](observation-errp-pool-datasets.md) · [firewall science roadmap](../questions/firewall-science-roadmap.md) · [EEG](../concepts/eeg.md)
+Related: [error-related potentials](../concepts/error-related-potentials.md) · [Iwane 2023](iwane-2023-errp-multisession.md) · [Al Kork pool](observation-errp-pool-datasets.md) · [firewall science roadmap](../questions/firewall-science-roadmap.md) · [firewall on Kueper people, F7.2.11 results](../questions/firewall-kueper-results.md) · [EEG](../concepts/eeg.md)

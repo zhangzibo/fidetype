@@ -2273,3 +2273,9 @@ P15-03. The [T12 optimizer](../tools/t12_stage2/optimizer.py) at 61a26ae5 connec
 P19-10. The [paired MEG scorer](../tools/ubm_meg/score.py) at 6bf4b70e requires both studies, all four arms, both heads and decoders, and the five adaptation budgets. Nine generated tests passed. An independent reviewer reproduced all 128 means and intervals with 10,000 shared draws of 19 people. The scores were synthetic. The real comparisons still require authorized measurements.
 
 P15-03. The [phase-B gate](../tools/t12_stage2/gate.py) at 1653d2af compares day versions on the 45 check items. It retains rejection, unknown feedback and null evidence and can recalibrate the champion. All 22 focused tests passed. An independent reviewer matched the pinned E2 decisions and the control random generator state across all 24 registered configurations on generated inputs. Phase-C feedback, recovery, clock verification, admission and actual replay remain open.
+
+## [2026-12-24] query | F7.2.11 firewall on new ErrP people (Kueper 2024): results
+- One run (158 s, exit 0, peak 1.56 GB); all gates pass, including exact reproduction of F7.2.10 and the F5.4.3 X-IK scores.
+- H1 passes, narrowly and fragile (DS, Kueper side; firewall-fresh, detector-reused): M3 ratio 1.048, wrong T1-T3 -0.25 pp (upper -0.082 pp, p 0.046; rests on 6 caught calls; a jackknife-t interval would cross 0), false vetoes 2.0 %, 0 of 25,590 no-signal inputs unattended.
+- Holm: H4 cost transfer passes; H2 D10 alone not shown (p 0.046 > 0.025); H3 gain transfer not shown (upper +0.455 pp > +0.228 pp; veto hits 6/28 vs 12/28 for the Iwane twin). Detector, paradigm, lab, device and people are confounded.
+- Independent post-results review: no blockers; wording fixes applied.

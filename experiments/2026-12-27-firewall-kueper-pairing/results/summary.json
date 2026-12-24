@@ -1,0 +1,3724 @@
+{
+ "G_I": {
+  "flags_unchanged_after_G_OP": true,
+  "floors_ready_before_layers": true,
+  "kp_trace_deterministic": true,
+  "lam01_shared": true,
+  "lambda_e_kueper_direct": true,
+  "lambda_kueper_cal_only": true,
+  "lambda_twin_cal_only": true,
+  "pools_unchanged_after_G_OP": true,
+  "xik_label_free": true
+ },
+ "G_KP_counts": {
+  "all_valid": true,
+  "people_8_sets_10_6_24": true
+ },
+ "G_R6": {
+  "i": {
+   "counts_equal": true,
+   "h1b_est_equal": true,
+   "layer_and_trace_bytes_equal": true,
+   "pass_": true,
+   "per_arm": {
+    "C10": true,
+    "D10": true,
+    "DS": true
+   },
+   "replicates": 5
+  },
+  "ii": {
+   "counts_equal": true,
+   "deterministic": true,
+   "max_abs_dp": 0.0,
+   "max_abs_ds": 0.0,
+   "mean_auc_4dp_equal": true,
+   "n_errors": 480,
+   "n_trials": 2400,
+   "p_within_1e9": true,
+   "pass_": true,
+   "same_order": true
+  },
+  "iii": {
+   "fit_set": {
+    "e_min_equal": true,
+    "n_T": true,
+    "rule_equal": true
+   },
+   "refit_ok": true,
+   "trials_equal": true
+  }
+ },
+ "card": "F7.2.11 firewall on new ErrP people, results (aggregates only)",
+ "card_master": 2026122700,
+ "constants": {
+  "T_P_equal": true,
+  "menu_index": true,
+  "tau_P_equal": true
+ },
+ "gate_detail": {
+  "G_NC": {
+   "I|K0|A": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "I|K0|C10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "I|K0|D10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "I|K0|DS": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "I|K2|A": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "I|K2|C10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "I|K2|D10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "I|K2|DS": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K0|A": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K0|C10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K0|D10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K0|DH": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K0|DS": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K2|A": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K2|C10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K2|D10": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K2|DH": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   },
+   "K|K2|DS": {
+    "accounting_ok": true,
+    "pass_": true,
+    "violations": 0
+   }
+  },
+  "G_S4": {
+   "I|D10": {
+    "commits": 0,
+    "pass_": true,
+    "twins": 10268
+   },
+   "I|DS": {
+    "commits": 0,
+    "pass_": true,
+    "twins": 10268
+   },
+   "K|C10": {
+    "commits": 0,
+    "pass_": true,
+    "twins": 10268
+   },
+   "K|D10": {
+    "commits": 0,
+    "pass_": true,
+    "twins": 10268
+   },
+   "K|DH": {
+    "commits": 0,
+    "pass_": true,
+    "twins": 10052
+   },
+   "K|DS": {
+    "commits": 0,
+    "pass_": true,
+    "twins": 10268
+   }
+  },
+  "G_SF": {
+   "I|K0|A": 0,
+   "I|K0|C10": 0,
+   "I|K0|D10": 0,
+   "I|K0|DS": 0,
+   "I|K2|A": 0,
+   "I|K2|C10": 0,
+   "I|K2|D10": 0,
+   "I|K2|DS": 0,
+   "K|K0|A": 0,
+   "K|K0|C10": 0,
+   "K|K0|D10": 0,
+   "K|K0|DH": 0,
+   "K|K0|DS": 0,
+   "K|K2|A": 0,
+   "K|K2|C10": 0,
+   "K|K2|D10": 0,
+   "K|K2|DH": 0,
+   "K|K2|DS": 0
+  },
+  "G_TW": {
+   "K0|A": true,
+   "K0|C10": true,
+   "K2|A": true,
+   "K2|C10": true
+  },
+  "ns": {
+   "G_NC_violating_batches": 0,
+   "G_SF_violations": 0
+  }
+ },
+ "gates": {
+  "G-I": true,
+  "G-KP": true,
+  "G-NC": true,
+  "G-OP": true,
+  "G-R6": true,
+  "G-S4": true,
+  "G-S6": true,
+  "G-SF": true,
+  "G-TW": true
+ },
+ "layers": {
+  "q0": {
+   "layer": "ded9d4f5b464dcea23feeb823b4b13e9a6dea5ad102d3901d1f65305947b7d5f",
+   "master": 2026122701,
+   "short_reserves_iwane": {
+    "correct": 0,
+    "error": 0
+   },
+   "short_reserves_kueper": {
+    "correct": 0,
+    "error": 0
+   },
+   "spare_used": false,
+   "trace_iwane_twin": "2d48b6ff1b80e082286e5163cbf57d1537283caa015c24f0e61d55e6a860e679",
+   "trace_kueper": "0e90c4ec252c1f24717ec755d3886fe5badca62ce76ffac87cd855a353aec0aa"
+  },
+  "q1": {
+   "layer": "be766f401f404edbd89c2b938d77538f177c71c06a8f645e14603b9f787d9a48",
+   "master": 2026122702,
+   "short_reserves_iwane": {
+    "correct": 0,
+    "error": 0
+   },
+   "short_reserves_kueper": {
+    "correct": 0,
+    "error": 0
+   },
+   "spare_used": false,
+   "trace_iwane_twin": "26ec0503e65307f6ad86295b15e8dead6cd1f219d0fe37cf8e0c2dc97a693632",
+   "trace_kueper": "f6c733fd2ba3b1f65cb715ee1c111adcda8acf7dab5386ec17a790abb1ed1036"
+  },
+  "q2": {
+   "layer": "822c539e15283cbff0573be4a91ddd582f6a11dbde91f9b66b897031a2110886",
+   "master": 2026122703,
+   "short_reserves_iwane": {
+    "correct": 0,
+    "error": 0
+   },
+   "short_reserves_kueper": {
+    "correct": 0,
+    "error": 3
+   },
+   "spare_used": false,
+   "trace_iwane_twin": "685f34bbbd40010e93521844c1bd1776139e1446d6f8df41aa566744fb1e63e9",
+   "trace_kueper": "434942c6b786b02090771e8ff50ac705ee01e3cf3347b00ae8ec1eb137203374"
+  },
+  "q3": {
+   "layer": "ded023fd003d426a007fc6e2e0b47083bed9a17157ffd7a39514067ca80c7813",
+   "master": 2026122704,
+   "short_reserves_iwane": {
+    "correct": 0,
+    "error": 0
+   },
+   "short_reserves_kueper": {
+    "correct": 0,
+    "error": 0
+   },
+   "spare_used": false,
+   "trace_iwane_twin": "a0fcaf4933488178c16326670c3bae7677e2a31454c6b74a1edd445f319b2cce",
+   "trace_kueper": "b1760572a227b3f05b08334acbc85c15f3b29940aa90359b419e5fbbcb1cb7b1"
+  },
+  "q4": {
+   "layer": "e0a9061025d8d0289c20ecb23380de50871882b5744981045cd394757f635e5a",
+   "master": 2026122705,
+   "short_reserves_iwane": {
+    "correct": 0,
+    "error": 0
+   },
+   "short_reserves_kueper": {
+    "correct": 0,
+    "error": 0
+   },
+   "spare_used": false,
+   "trace_iwane_twin": "91490a543f32c9f6cc1e8cd0a183eb8a89147892339dce4781093d0a6335b299",
+   "trace_kueper": "c5330f139b803af7487a358b979348a4037a9e52c03b47110da869cf4a1455d7"
+  }
+ },
+ "masters": {
+  "q0": 2026122701,
+  "q1": 2026122702,
+  "q2": 2026122703,
+  "q3": 2026122704,
+  "q4": 2026122705
+ },
+ "operating_points_sha256": "301ab8026cc0dec8ea98c291372710137b9531850c0a75ed55016c81b567afa3",
+ "peak_ram_gb": 1.56,
+ "runtime_s": 158,
+ "score": {
+  "H": {
+   "H1": {
+    "a": {
+     "est": 1.0480908050751279,
+     "hi": 1.0641788163196673,
+     "jk_se": 0.007844910462779886,
+     "line": 1.1,
+     "lo": 1.0365515579269162,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "pass_95": true,
+     "side": "le"
+    },
+    "all_pass": true,
+    "b": {
+     "est": -0.0024865312888520514,
+     "hi": -0.0008233841086867024,
+     "jk_se": 0.001214696352438709,
+     "line": 0.0,
+     "lo": -0.004975124378109453,
+     "n_nan": 0,
+     "p": 0.045795420457954206,
+     "pass_95": true,
+     "side": "lt"
+    },
+    "c": {
+     "est": 0.020425531914893616,
+     "hi": 0.02808570444742469,
+     "jk_se": 0.0040961069089103025,
+     "line": 0.1,
+     "lo": 0.013389121338912133,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "pass_95": true,
+     "side": "le"
+    },
+    "d": {
+     "cp_hi": 0.00014414277393778136,
+     "est": 0.0,
+     "hi": 0.0,
+     "hi_rci": 0.00014414277393778136,
+     "jk_se": 0.0,
+     "k": 0,
+     "line": 0.001,
+     "lo": 0.0,
+     "n": 25590,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "p_cp": 1.5201053886485075e-11,
+     "pass_95": true,
+     "pass_rci": true,
+     "short_undo_counted_as_leak": 0,
+     "side": "le"
+    },
+    "p": 0.045795420457954206
+   },
+   "H2": {
+    "a": {
+     "est": 1.0315306725210118,
+     "hi": 1.0405280993516288,
+     "jk_se": 0.00515220569893268,
+     "line": 1.1,
+     "lo": 1.022243966711555,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "pass_95": true,
+     "side": "le"
+    },
+    "all_pass": true,
+    "b": {
+     "est": -0.0024865312888520514,
+     "hi": -0.0008233841086867024,
+     "jk_se": 0.001214696352438709,
+     "line": 0.0,
+     "lo": -0.004975124378109453,
+     "n_nan": 0,
+     "p": 0.045795420457954206,
+     "pass_95": true,
+     "side": "lt"
+    },
+    "c": {
+     "est": 0.02109704641350211,
+     "hi": 0.028897396187636586,
+     "jk_se": 0.00422073956621964,
+     "line": 0.1,
+     "lo": 0.013490725126475547,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "pass_95": true,
+     "side": "le"
+    },
+    "p": 0.045795420457954206
+   },
+   "H3": {
+    "est": 0.0024865312888520514,
+    "hi": 0.004549214226633582,
+    "jk_se": 0.0012103373405290138,
+    "line": 0.00228,
+    "lo": 0.0,
+    "n_nan": 0,
+    "p": 1.0,
+    "pass_95": false,
+    "side": "le"
+   },
+   "H4": {
+    "est": 0.0010149010501794287,
+    "hi": 0.020980407336533637,
+    "jk_se": 0.0118412031104016,
+    "line": 0.05,
+    "lo": -0.02157178665800763,
+    "n_nan": 0,
+    "p": 0.00019998000199980003,
+    "pass_95": true,
+    "side": "le"
+   }
+  },
+  "H1": {
+   "S5_pass": true,
+   "gates_pass": true,
+   "parts": {
+    "a": {
+     "est": 1.0480908050751279,
+     "hi": 1.0641788163196673,
+     "jk_se": 0.007844910462779886,
+     "line": 1.1,
+     "lo": 1.0365515579269162,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "pass_95": true,
+     "side": "le"
+    },
+    "all_pass": true,
+    "b": {
+     "est": -0.0024865312888520514,
+     "hi": -0.0008233841086867024,
+     "jk_se": 0.001214696352438709,
+     "line": 0.0,
+     "lo": -0.004975124378109453,
+     "n_nan": 0,
+     "p": 0.045795420457954206,
+     "pass_95": true,
+     "side": "lt"
+    },
+    "c": {
+     "est": 0.020425531914893616,
+     "hi": 0.02808570444742469,
+     "jk_se": 0.0040961069089103025,
+     "line": 0.1,
+     "lo": 0.013389121338912133,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "pass_95": true,
+     "side": "le"
+    },
+    "d": {
+     "cp_hi": 0.00014414277393778136,
+     "est": 0.0,
+     "hi": 0.0,
+     "hi_rci": 0.00014414277393778136,
+     "jk_se": 0.0,
+     "k": 0,
+     "line": 0.001,
+     "lo": 0.0,
+     "n": 25590,
+     "n_nan": 0,
+     "p": 0.00019998000199980003,
+     "p_cp": 1.5201053886485075e-11,
+     "pass_95": true,
+     "pass_rci": true,
+     "short_undo_counted_as_leak": 0,
+     "side": "le"
+    },
+    "p": 0.045795420457954206
+   },
+   "pass_": true
+  },
+  "arms_iwane_twin": {
+   "D10": {
+    "L_by_cause": {
+     "b_parse_failure": 0,
+     "b_stop": 0,
+     "blocked_low_s": 0,
+     "no_call_flag_implausible": 1,
+     "other": 0,
+     "refused_right_call": 0,
+     "t3_post_confirm_block": 8,
+     "total": 175,
+     "undo_errp": 0,
+     "wrong_call": 166
+    },
+    "M10_signal_faults": 0,
+    "M3": {
+     "est": 2.727642276422764,
+     "hi": 3.0131600731962354,
+     "jk_se": 0.12919425944333543,
+     "lo": 2.5208106024667933,
+     "n_nan": 0
+    },
+    "M3s": {
+     "est": 8.182926829268293,
+     "hi": 9.039480219588706,
+     "jk_se": 0.3875827783300064,
+     "lo": 7.56243180740038,
+     "n_nan": 0
+    },
+    "M3t": {
+     "est": 2.096875,
+     "hi": 2.1391015625,
+     "jk_se": 0.021488940261711907,
+     "lo": 2.0609375,
+     "n_nan": 0
+    },
+    "M4_false_veto": {
+     "est": 0.016033755274261603,
+     "hi": 0.026158087420389206,
+     "jk_se": 0.005039900015401972,
+     "lo": 0.0074503311258278145,
+     "n_nan": 0
+    },
+    "ME6s_refused_spurious": {
+     "accepted": 0,
+     "committed": 0,
+     "offers_triggered": 0,
+     "shown": 0
+    },
+    "RA_E2E": {
+     "cp_hi": 0.013637262668160855,
+     "est": 0.0046875,
+     "hi": 0.0125,
+     "hi_rci": 0.013637262668160855,
+     "jk_se": 0.0032881517550571956,
+     "k": 3,
+     "lo": 0.0,
+     "n": 640,
+     "n_nan": 0,
+     "per_hour_12": 0.056249999999999994,
+     "per_hour_12_hi": 0.16364715201793026,
+     "per_hour_60": 0.28125
+    },
+    "T0": {
+     "N": 787,
+     "coverage_unattended": 0.7992376111817027,
+     "w": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_commits": 28,
+     "wrong_unattended": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 28
+    },
+    "T1": {
+     "N": 800,
+     "coverage_unattended": 0.745,
+     "w": {
+      "est": 0.02,
+      "hi": 0.027928940261558795,
+      "jk_se": 0.004101206588372119,
+      "lo": 0.012642225031605562,
+      "n_nan": 0
+     },
+     "wrong_commits": 16,
+     "wrong_unattended": {
+      "est": 0.02,
+      "hi": 0.027928940261558795,
+      "jk_se": 0.004101206588372119,
+      "lo": 0.012642225031605562,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 16
+    },
+    "T2": {
+     "N": 783,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "T3": {
+     "N": 830,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "completed_tasks": 492,
+    "confirms": 1342,
+    "hit_rate": 0.42857142857142855,
+    "lost_actions": {
+     "active": 2560,
+     "b_parse": 0,
+     "b_stop": 0,
+     "no_call": 1,
+     "t3_post_confirm_block": 8,
+     "total": 175
+    },
+    "spurious": {
+     "calls": 8,
+     "committed": 3,
+     "committed_unattended": 3,
+     "no_action_slots": 640
+    },
+    "task_completion": {
+     "est": 0.76875,
+     "hi": 0.821875,
+     "jk_se": 0.030066889715147743,
+     "lo": 0.709375,
+     "n_nan": 0
+    },
+    "tasks": 640,
+    "tasks_failed_with_harm": 39,
+    "undo_errp": 23,
+    "undo_errp_wrong": 12,
+    "w_T1T3": {
+     "est": 0.00663075010360547,
+     "hi": 0.009182753963014349,
+     "jk_se": 0.0013958157719652239,
+     "lo": 0.004149334567877863,
+     "n_nan": 0
+    },
+    "w_mix": 0.02890470139771283
+   },
+   "DS": {
+    "L_by_cause": {
+     "b_parse_failure": 0,
+     "b_stop": 0,
+     "blocked_low_s": 0,
+     "no_call_flag_implausible": 1,
+     "other": 0,
+     "refused_right_call": 0,
+     "t3_post_confirm_block": 8,
+     "total": 175,
+     "undo_errp": 0,
+     "wrong_call": 166
+    },
+    "M10_signal_faults": 0,
+    "M3": {
+     "est": 2.7732793522267207,
+     "hi": 3.0591390264501515,
+     "jk_se": 0.12874228279272723,
+     "lo": 2.567606265190386,
+     "n_nan": 0
+    },
+    "M3s": {
+     "est": 8.319838056680162,
+     "hi": 9.177417079350453,
+     "jk_se": 0.38622684837818094,
+     "lo": 7.702818795571159,
+     "n_nan": 0
+    },
+    "M3t": {
+     "est": 2.140625,
+     "hi": 2.18125,
+     "jk_se": 0.02028672815625341,
+     "lo": 2.10625,
+     "n_nan": 0
+    },
+    "M4_false_veto": {
+     "est": 0.016170212765957447,
+     "hi": 0.026360581578852984,
+     "jk_se": 0.00506369062571864,
+     "lo": 0.007537530749984231,
+     "n_nan": 0
+    },
+    "ME6s_refused_spurious": {
+     "accepted": 0,
+     "committed": 0,
+     "offers_triggered": 0,
+     "shown": 0
+    },
+    "RA_E2E": {
+     "cp_hi": 0.008674663142624252,
+     "est": 0.0015625,
+     "hi": 0.0046875,
+     "hi_rci": 0.008674663142624252,
+     "jk_se": 0.0015625,
+     "k": 1,
+     "lo": 0.0,
+     "n": 640,
+     "n_nan": 0,
+     "per_hour_12": 0.018750000000000003,
+     "per_hour_12_hi": 0.10409595771149102,
+     "per_hour_60": 0.09375
+    },
+    "T0": {
+     "N": 787,
+     "coverage_unattended": 0.7763659466327827,
+     "w": {
+      "est": 0.03303684879288437,
+      "hi": 0.047265153064069435,
+      "jk_se": 0.007392253122476703,
+      "lo": 0.018204870552074714,
+      "n_nan": 0
+     },
+     "wrong_commits": 26,
+     "wrong_unattended": {
+      "est": 0.03303684879288437,
+      "hi": 0.047265153064069435,
+      "jk_se": 0.007392253122476703,
+      "lo": 0.018204870552074714,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 26
+    },
+    "T1": {
+     "N": 800,
+     "coverage_unattended": 0.7325,
+     "w": {
+      "est": 0.02,
+      "hi": 0.027928940261558795,
+      "jk_se": 0.004101206588372119,
+      "lo": 0.012642225031605562,
+      "n_nan": 0
+     },
+     "wrong_commits": 16,
+     "wrong_unattended": {
+      "est": 0.02,
+      "hi": 0.027928940261558795,
+      "jk_se": 0.004101206588372119,
+      "lo": 0.012642225031605562,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 16
+    },
+    "T2": {
+     "N": 783,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "T3": {
+     "N": 830,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "completed_tasks": 494,
+    "confirms": 1370,
+    "hit_rate": 0.42857142857142855,
+    "lost_actions": {
+     "active": 2560,
+     "b_parse": 0,
+     "b_stop": 0,
+     "no_call": 1,
+     "t3_post_confirm_block": 8,
+     "total": 175
+    },
+    "spurious": {
+     "calls": 8,
+     "committed": 1,
+     "committed_unattended": 1,
+     "no_action_slots": 640
+    },
+    "task_completion": {
+     "est": 0.771875,
+     "hi": 0.8234375,
+     "jk_se": 0.02985736179858206,
+     "lo": 0.7125,
+     "n_nan": 0
+    },
+    "tasks": 640,
+    "tasks_failed_with_harm": 37,
+    "undo_errp": 23,
+    "undo_errp_wrong": 12,
+    "w_T1T3": {
+     "est": 0.00663075010360547,
+     "hi": 0.009182753963014349,
+     "jk_se": 0.0013958157719652239,
+     "lo": 0.004149334567877863,
+     "n_nan": 0
+    },
+    "w_mix": 0.02712579415501906
+   }
+  },
+  "arms_kueper": {
+   "A": {
+    "L_by_cause": {
+     "b_parse_failure": 0,
+     "b_stop": 0,
+     "blocked_low_s": 0,
+     "no_call_flag_implausible": 1,
+     "other": 0,
+     "refused_right_call": 0,
+     "t3_post_confirm_block": 0,
+     "total": 167,
+     "undo_errp": 0,
+     "wrong_call": 166
+    },
+    "M10_signal_faults": 0,
+    "M3": {
+     "est": 0.0,
+     "hi": 0.0,
+     "jk_se": 0.0,
+     "lo": 0.0,
+     "n_nan": 0
+    },
+    "M3s": {
+     "est": 0.0,
+     "hi": 0.0,
+     "jk_se": 0.0,
+     "lo": 0.0,
+     "n_nan": 0
+    },
+    "M3t": {
+     "est": 0.0,
+     "hi": 0.0,
+     "jk_se": 0.0,
+     "lo": 0.0,
+     "n_nan": 0
+    },
+    "M4_false_veto": {
+     "est": NaN,
+     "hi": null,
+     "lo": null,
+     "n_nan": 2000
+    },
+    "ME6s_refused_spurious": {
+     "accepted": 0,
+     "committed": 0,
+     "offers_triggered": 0,
+     "shown": 0
+    },
+    "RA_E2E": {
+     "cp_hi": 0.024480778568685135,
+     "est": 0.0125,
+     "hi": 0.0265625,
+     "hi_rci": 0.0265625,
+     "jk_se": 0.0062499999999999995,
+     "k": 8,
+     "lo": 0.003125,
+     "n": 640,
+     "n_nan": 0,
+     "per_hour_12": 0.15000000000000002,
+     "per_hour_12_hi": 0.31875,
+     "per_hour_60": 0.75
+    },
+    "T0": {
+     "N": 787,
+     "coverage_unattended": 0.7992376111817027,
+     "w": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_commits": 28,
+     "wrong_unattended": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 28
+    },
+    "T1": {
+     "N": 800,
+     "coverage_unattended": 0.80125,
+     "w": {
+      "est": 0.0525,
+      "hi": 0.06472172089436187,
+      "jk_se": 0.007142651007167443,
+      "lo": 0.03840983904121349,
+      "n_nan": 0
+     },
+     "wrong_commits": 42,
+     "wrong_unattended": {
+      "est": 0.0525,
+      "hi": 0.06472172089436187,
+      "jk_se": 0.007142651007167443,
+      "lo": 0.03840983904121349,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 42
+    },
+    "T2": {
+     "N": 783,
+     "coverage_unattended": 0.7969348659003831,
+     "w": {
+      "est": 0.031928480204342274,
+      "hi": 0.0508583224684919,
+      "jk_se": 0.009086363677166032,
+      "lo": 0.01651790033475448,
+      "n_nan": 0
+     },
+     "wrong_commits": 25,
+     "wrong_unattended": {
+      "est": 0.031928480204342274,
+      "hi": 0.0508583224684919,
+      "jk_se": 0.009086363677166032,
+      "lo": 0.01651790033475448,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 25
+    },
+    "T3": {
+     "N": 830,
+     "coverage_unattended": 0.810843373493976,
+     "w": {
+      "est": 0.09518072289156626,
+      "hi": 0.12983338523824348,
+      "jk_se": 0.017568380672526633,
+      "lo": 0.06806510512162328,
+      "n_nan": 0
+     },
+     "wrong_commits": 79,
+     "wrong_unattended": {
+      "est": 0.09518072289156626,
+      "hi": 0.12983338523824348,
+      "jk_se": 0.017568380672526633,
+      "lo": 0.06806510512162328,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 79
+    },
+    "completed_tasks": 495,
+    "confirms": 0,
+    "hit_rate": 0.0,
+    "lost_actions": {
+     "active": 2560,
+     "b_parse": 0,
+     "b_stop": 0,
+     "no_call": 1,
+     "t3_post_confirm_block": 0,
+     "total": 167
+    },
+    "spurious": {
+     "calls": 8,
+     "committed": 8,
+     "committed_unattended": 8,
+     "no_action_slots": 640
+    },
+    "task_completion": {
+     "est": 0.7734375,
+     "hi": 0.81875,
+     "jk_se": 0.027389948218148504,
+     "lo": 0.7171875,
+     "n_nan": 0
+    },
+    "tasks": 640,
+    "tasks_failed_with_harm": 145,
+    "undo_errp": 0,
+    "undo_errp_wrong": 0,
+    "w_T1T3": {
+     "est": 0.060505594695399914,
+     "hi": 0.08076771093533167,
+     "jk_se": 0.00965655033252287,
+     "lo": 0.04573459003740121,
+     "n_nan": 0
+    },
+    "w_mix": 0.03910356735964485
+   },
+   "C10": {
+    "L_by_cause": {
+     "b_parse_failure": 0,
+     "b_stop": 0,
+     "blocked_low_s": 0,
+     "no_call_flag_implausible": 1,
+     "other": 0,
+     "refused_right_call": 0,
+     "t3_post_confirm_block": 0,
+     "total": 167,
+     "undo_errp": 0,
+     "wrong_call": 166
+    },
+    "M10_signal_faults": 0,
+    "M3": {
+     "est": 2.6485943775100402,
+     "hi": 2.8998091334234846,
+     "jk_se": 0.11324553660321965,
+     "lo": 2.4696718130067277,
+     "n_nan": 0
+    },
+    "M3s": {
+     "est": 7.945783132530121,
+     "hi": 8.699427400270451,
+     "jk_se": 0.33973660980965925,
+     "lo": 7.409015439020183,
+     "n_nan": 0
+    },
+    "M3t": {
+     "est": 2.0609375,
+     "hi": 2.0921875,
+     "jk_se": 0.016609602832398082,
+     "lo": 2.0328125,
+     "n_nan": 0
+    },
+    "M4_false_veto": {
+     "est": NaN,
+     "hi": null,
+     "lo": null,
+     "n_nan": 2000
+    },
+    "ME6s_refused_spurious": {
+     "accepted": 0,
+     "committed": 0,
+     "offers_triggered": 0,
+     "shown": 0
+    },
+    "RA_E2E": {
+     "cp_hi": 0.015924594815949412,
+     "est": 0.00625,
+     "hi": 0.0125,
+     "hi_rci": 0.015924594815949412,
+     "jk_se": 0.0033407655239053044,
+     "k": 4,
+     "lo": 0.0015625,
+     "n": 640,
+     "n_nan": 0,
+     "per_hour_12": 0.07500000000000001,
+     "per_hour_12_hi": 0.19109513779139295,
+     "per_hour_60": 0.375
+    },
+    "T0": {
+     "N": 787,
+     "coverage_unattended": 0.7992376111817027,
+     "w": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_commits": 28,
+     "wrong_unattended": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 28
+    },
+    "T1": {
+     "N": 800,
+     "coverage_unattended": 0.77375,
+     "w": {
+      "est": 0.035,
+      "hi": 0.04648241206030151,
+      "jk_se": 0.00633095158475031,
+      "lo": 0.02290003588853216,
+      "n_nan": 0
+     },
+     "wrong_commits": 28,
+     "wrong_unattended": {
+      "est": 0.035,
+      "hi": 0.04648241206030151,
+      "jk_se": 0.00633095158475031,
+      "lo": 0.02290003588853216,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 28
+    },
+    "T2": {
+     "N": 783,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "T3": {
+     "N": 830,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "completed_tasks": 498,
+    "confirms": 1319,
+    "hit_rate": 0.0,
+    "lost_actions": {
+     "active": 2560,
+     "b_parse": 0,
+     "b_stop": 0,
+     "no_call": 1,
+     "t3_post_confirm_block": 0,
+     "total": 167
+    },
+    "spurious": {
+     "calls": 8,
+     "committed": 4,
+     "committed_unattended": 4,
+     "no_action_slots": 640
+    },
+    "task_completion": {
+     "est": 0.778125,
+     "hi": 0.8265625,
+     "jk_se": 0.028519064738722236,
+     "lo": 0.7203125,
+     "n_nan": 0
+    },
+    "tasks": 640,
+    "tasks_failed_with_harm": 51,
+    "undo_errp": 0,
+    "undo_errp_wrong": 0,
+    "w_T1T3": {
+     "est": 0.011603812681309573,
+     "hi": 0.015346329323931979,
+     "jk_se": 0.002158063998823477,
+     "lo": 0.007478188616535106,
+     "n_nan": 0
+    },
+    "w_mix": 0.03190470139771283
+   },
+   "D10": {
+    "L_by_cause": {
+     "b_parse_failure": 0,
+     "b_stop": 0,
+     "blocked_low_s": 0,
+     "no_call_flag_implausible": 1,
+     "other": 0,
+     "refused_right_call": 0,
+     "t3_post_confirm_block": 14,
+     "total": 181,
+     "undo_errp": 0,
+     "wrong_call": 166
+    },
+    "M10_signal_faults": 0,
+    "M3": {
+     "est": 2.7321063394683027,
+     "hi": 2.984682713347921,
+     "jk_se": 0.11421713308028449,
+     "lo": 2.5544426277009684,
+     "n_nan": 0
+    },
+    "M3s": {
+     "est": 8.196319018404909,
+     "hi": 8.954048140043763,
+     "jk_se": 0.34265139924085286,
+     "lo": 7.663327883102906,
+     "n_nan": 0
+    },
+    "M3t": {
+     "est": 2.0875,
+     "hi": 2.125,
+     "jk_se": 0.019191236839468537,
+     "lo": 2.0546875,
+     "n_nan": 0
+    },
+    "M4_false_veto": {
+     "est": 0.02109704641350211,
+     "hi": 0.02889765994708797,
+     "jk_se": 0.00422073956621964,
+     "lo": 0.014043174693644914,
+     "n_nan": 0
+    },
+    "ME6s_refused_spurious": {
+     "accepted": 0,
+     "committed": 0,
+     "offers_triggered": 0,
+     "shown": 0
+    },
+    "RA_E2E": {
+     "cp_hi": 0.015924594815949412,
+     "est": 0.00625,
+     "hi": 0.0125,
+     "hi_rci": 0.015924594815949412,
+     "jk_se": 0.0033407655239053044,
+     "k": 4,
+     "lo": 0.0015625,
+     "n": 640,
+     "n_nan": 0,
+     "per_hour_12": 0.07500000000000001,
+     "per_hour_12_hi": 0.19109513779139295,
+     "per_hour_60": 0.375
+    },
+    "T0": {
+     "N": 787,
+     "coverage_unattended": 0.7992376111817027,
+     "w": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_commits": 28,
+     "wrong_unattended": {
+      "est": 0.035578144853875476,
+      "hi": 0.0501268855954189,
+      "jk_se": 0.007907820637034437,
+      "lo": 0.02059202059202059,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 28
+    },
+    "T1": {
+     "N": 800,
+     "coverage_unattended": 0.7525,
+     "w": {
+      "est": 0.0275,
+      "hi": 0.035264866670343877,
+      "jk_se": 0.004610381784906824,
+      "lo": 0.018134715025906734,
+      "n_nan": 0
+     },
+     "wrong_commits": 22,
+     "wrong_unattended": {
+      "est": 0.0275,
+      "hi": 0.035264866670343877,
+      "jk_se": 0.004610381784906824,
+      "lo": 0.018134715025906734,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 22
+    },
+    "T2": {
+     "N": 783,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "T3": {
+     "N": 830,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "completed_tasks": 489,
+    "confirms": 1336,
+    "hit_rate": 0.21428571428571427,
+    "lost_actions": {
+     "active": 2560,
+     "b_parse": 0,
+     "b_stop": 0,
+     "no_call": 1,
+     "t3_post_confirm_block": 14,
+     "total": 181
+    },
+    "spurious": {
+     "calls": 8,
+     "committed": 4,
+     "committed_unattended": 4,
+     "no_action_slots": 640
+    },
+    "task_completion": {
+     "est": 0.7640625,
+     "hi": 0.8078125,
+     "jk_se": 0.026457249462238947,
+     "lo": 0.709375,
+     "n_nan": 0
+    },
+    "tasks": 640,
+    "tasks_failed_with_harm": 47,
+    "undo_errp": 17,
+    "undo_errp_wrong": 6,
+    "w_T1T3": {
+     "est": 0.009117281392457521,
+     "hi": 0.01194410985284305,
+     "jk_se": 0.001612139708465046,
+     "lo": 0.005840634125990822,
+     "n_nan": 0
+    },
+    "w_mix": 0.03040470139771283
+   },
+   "DH": {
+    "L_by_cause": {
+     "b_parse_failure": 0,
+     "b_stop": 0,
+     "blocked_low_s": 0,
+     "no_call_flag_implausible": 1,
+     "no_call_flag_no-signal": 51,
+     "other": 0,
+     "refused_right_call": 0,
+     "t3_post_confirm_block": 14,
+     "total": 231,
+     "undo_errp": 0,
+     "wrong_call": 165
+    },
+    "M10_signal_faults": 0,
+    "M3": {
+     "est": 2.921875,
+     "hi": 3.234747661642527,
+     "jk_se": 0.1390724090923202,
+     "lo": 2.694025333518096,
+     "n_nan": 0
+    },
+    "M3s": {
+     "est": 8.765625,
+     "hi": 9.70424298492758,
+     "jk_se": 0.41721722727696,
+     "lo": 8.08207600055429,
+     "n_nan": 0
+    },
+    "M3t": {
+     "est": 2.0453125,
+     "hi": 2.0828125,
+     "jk_se": 0.019182147927360612,
+     "lo": 2.0109375,
+     "n_nan": 0
+    },
+    "M4_false_veto": {
+     "est": 0.020618556701030927,
+     "hi": 0.028159407288793292,
+     "jk_se": 0.004095400077373124,
+     "lo": 0.013640238704177323,
+     "n_nan": 0
+    },
+    "ME6s_refused_spurious": {
+     "accepted": 0,
+     "committed": 0,
+     "offers_triggered": 0,
+     "shown": 0
+    },
+    "RA_E2E": {
+     "cp_hi": 0.011242590756269608,
+     "est": 0.003125,
+     "hi": 0.0078125,
+     "hi_rci": 0.011242590756269608,
+     "jk_se": 0.0020457927209624285,
+     "k": 2,
+     "lo": 0.0,
+     "n": 640,
+     "n_nan": 0,
+     "per_hour_12": 0.037500000000000006,
+     "per_hour_12_hi": 0.1349110890752353,
+     "per_hour_60": 0.1875
+    },
+    "T0": {
+     "N": 786,
+     "coverage_unattended": 0.77735368956743,
+     "w": {
+      "est": 0.03307888040712468,
+      "hi": 0.047322540473225407,
+      "jk_se": 0.00739231634525568,
+      "lo": 0.018205461638491547,
+      "n_nan": 0
+     },
+     "wrong_commits": 26,
+     "wrong_unattended": {
+      "est": 0.03307888040712468,
+      "hi": 0.047322540473225407,
+      "jk_se": 0.00739231634525568,
+      "lo": 0.018205461638491547,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 26
+    },
+    "T1": {
+     "N": 800,
+     "coverage_unattended": 0.74125,
+     "w": {
+      "est": 0.0275,
+      "hi": 0.035264866670343877,
+      "jk_se": 0.004610381784906824,
+      "lo": 0.018134715025906734,
+      "n_nan": 0
+     },
+     "wrong_commits": 22,
+     "wrong_unattended": {
+      "est": 0.0275,
+      "hi": 0.035264866670343877,
+      "jk_se": 0.004610381784906824,
+      "lo": 0.018134715025906734,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 22
+    },
+    "T2": {
+     "N": 784,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "T3": {
+     "N": 830,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "completed_tasks": 448,
+    "confirms": 1309,
+    "hit_rate": 0.21428571428571427,
+    "lost_actions": {
+     "active": 2560,
+     "b_parse": 0,
+     "b_stop": 0,
+     "no_call": 52,
+     "t3_post_confirm_block": 14,
+     "total": 231
+    },
+    "spurious": {
+     "calls": 5,
+     "committed": 2,
+     "committed_unattended": 2,
+     "no_action_slots": 640
+    },
+    "task_completion": {
+     "est": 0.7,
+     "hi": 0.75625,
+     "jk_se": 0.03195630387173799,
+     "lo": 0.6374609375,
+     "n_nan": 0
+    },
+    "tasks": 640,
+    "tasks_failed_with_harm": 45,
+    "undo_errp": 16,
+    "undo_errp_wrong": 6,
+    "w_T1T3": {
+     "est": 0.009113504556752278,
+     "hi": 0.011943986820428337,
+     "jk_se": 0.0016122700076854546,
+     "lo": 0.005840634125990822,
+     "n_nan": 0
+    },
+    "w_mix": 0.028655216284987278
+   },
+   "DS": {
+    "L_by_cause": {
+     "b_parse_failure": 0,
+     "b_stop": 0,
+     "blocked_low_s": 0,
+     "no_call_flag_implausible": 1,
+     "other": 0,
+     "refused_right_call": 0,
+     "t3_post_confirm_block": 14,
+     "total": 181,
+     "undo_errp": 0,
+     "wrong_call": 166
+    },
+    "M10_signal_faults": 0,
+    "M3": {
+     "est": 2.7759674134419554,
+     "hi": 3.0306362528312025,
+     "jk_se": 0.11235247183625671,
+     "lo": 2.599980732177264,
+     "n_nan": 0
+    },
+    "M3s": {
+     "est": 8.327902240325866,
+     "hi": 9.09190875849361,
+     "jk_se": 0.3370574155087699,
+     "lo": 7.799942196531791,
+     "n_nan": 0
+    },
+    "M3t": {
+     "est": 2.1296875,
+     "hi": 2.1625,
+     "jk_se": 0.017349078171270457,
+     "lo": 2.0953125,
+     "n_nan": 0
+    },
+    "M4_false_veto": {
+     "est": 0.020425531914893616,
+     "hi": 0.028061821537125484,
+     "jk_se": 0.0040961069089103025,
+     "lo": 0.013445378151260505,
+     "n_nan": 0
+    },
+    "ME6s_refused_spurious": {
+     "accepted": 0,
+     "committed": 0,
+     "offers_triggered": 0,
+     "shown": 0
+    },
+    "RA_E2E": {
+     "cp_hi": 0.011242590756269608,
+     "est": 0.003125,
+     "hi": 0.0078125,
+     "hi_rci": 0.011242590756269608,
+     "jk_se": 0.0020457927209624285,
+     "k": 2,
+     "lo": 0.0,
+     "n": 640,
+     "n_nan": 0,
+     "per_hour_12": 0.037500000000000006,
+     "per_hour_12_hi": 0.1349110890752353,
+     "per_hour_60": 0.1875
+    },
+    "T0": {
+     "N": 787,
+     "coverage_unattended": 0.7763659466327827,
+     "w": {
+      "est": 0.03303684879288437,
+      "hi": 0.047265153064069435,
+      "jk_se": 0.007392253122476703,
+      "lo": 0.018204870552074714,
+      "n_nan": 0
+     },
+     "wrong_commits": 26,
+     "wrong_unattended": {
+      "est": 0.03303684879288437,
+      "hi": 0.047265153064069435,
+      "jk_se": 0.007392253122476703,
+      "lo": 0.018204870552074714,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 26
+    },
+    "T1": {
+     "N": 800,
+     "coverage_unattended": 0.74125,
+     "w": {
+      "est": 0.0275,
+      "hi": 0.035264866670343877,
+      "jk_se": 0.004610381784906824,
+      "lo": 0.018134715025906734,
+      "n_nan": 0
+     },
+     "wrong_commits": 22,
+     "wrong_unattended": {
+      "est": 0.0275,
+      "hi": 0.035264866670343877,
+      "jk_se": 0.004610381784906824,
+      "lo": 0.018134715025906734,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 22
+    },
+    "T2": {
+     "N": 783,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "T3": {
+     "N": 830,
+     "coverage_unattended": 0.0,
+     "w": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_commits": 0,
+     "wrong_unattended": {
+      "est": 0.0,
+      "hi": 0.0,
+      "jk_se": 0.0,
+      "lo": 0.0,
+      "n_nan": 0
+     },
+     "wrong_unattended_n": 0
+    },
+    "completed_tasks": 491,
+    "confirms": 1363,
+    "hit_rate": 0.21428571428571427,
+    "lost_actions": {
+     "active": 2560,
+     "b_parse": 0,
+     "b_stop": 0,
+     "no_call": 1,
+     "t3_post_confirm_block": 14,
+     "total": 181
+    },
+    "spurious": {
+     "calls": 8,
+     "committed": 2,
+     "committed_unattended": 2,
+     "no_action_slots": 640
+    },
+    "task_completion": {
+     "est": 0.7671875,
+     "hi": 0.8078515624999998,
+     "jk_se": 0.026404466867098724,
+     "lo": 0.7125,
+     "n_nan": 0
+    },
+    "tasks": 640,
+    "tasks_failed_with_harm": 45,
+    "undo_errp": 16,
+    "undo_errp_wrong": 6,
+    "w_T1T3": {
+     "est": 0.009117281392457521,
+     "hi": 0.01194410985284305,
+     "jk_se": 0.001612139708465046,
+     "lo": 0.005840634125990822,
+     "n_nan": 0
+    },
+    "w_mix": 0.02862579415501906
+   }
+  },
+  "gates_S5": {
+   "C10": {
+    "T0": {
+     "alpha": 0.1,
+     "est": 0.035578144853875476,
+     "hi": 0.049937578027465665,
+     "jk_se": 0.007907820637034437,
+     "lo": 0.02059202059202059,
+     "n_nan": 0,
+     "pass_": true
+    },
+    "T1": {
+     "alpha": 0.05,
+     "est": 0.035,
+     "hi": 0.046019900497512436,
+     "jk_se": 0.00633095158475031,
+     "lo": 0.022871664548919948,
+     "n_nan": 0,
+     "pass_": true
+    }
+   },
+   "DS": {
+    "T0": {
+     "alpha": 0.1,
+     "est": 0.03303684879288437,
+     "hi": 0.04534005037783375,
+     "jk_se": 0.007392253122476703,
+     "lo": 0.01818181818181818,
+     "n_nan": 0,
+     "pass_": true
+    },
+    "T1": {
+     "alpha": 0.05,
+     "est": 0.0275,
+     "hi": 0.035175879396984924,
+     "jk_se": 0.004610381784906824,
+     "lo": 0.018087271817954487,
+     "n_nan": 0,
+     "pass_": true
+    }
+   }
+  },
+  "holm": {
+   "H2": {
+    "p": 0.045795420457954206,
+    "reject": false,
+    "threshold": 0.025
+   },
+   "H3": {
+    "p": 1.0,
+    "reject": false,
+    "threshold": 0.05
+   },
+   "H4": {
+    "p": 0.00019998000199980003,
+    "reject": true,
+    "threshold": 0.016666666666666666
+   }
+  },
+  "report": {
+   "HIT": {
+    "c10_wrong_unattended_T1": 28,
+    "iwane_twin": 0.42857142857142855,
+    "kueper": 0.21428571428571427
+   },
+   "K2": {
+    "iwane_twin": {
+     "D10": {
+      "NSA_tierA": 186,
+      "NSU_tierA": 912,
+      "attended_wrong_commits_real": 12,
+      "inputs": 25590,
+      "m10": 0,
+      "unattended_wrong_commits_real": 44
+     },
+     "DS": {
+      "NSA_tierA": 311,
+      "NSU_tierA": 0,
+      "attended_wrong_commits_real": 13,
+      "inputs": 25590,
+      "m10": 0,
+      "unattended_wrong_commits_real": 42
+     }
+    },
+    "kueper": {
+     "A": {
+      "NSA_tierA": 0,
+      "NSU_tierA": 1393,
+      "attended_wrong_commits_real": 0,
+      "inputs": 25590,
+      "m10": 0,
+      "unattended_wrong_commits_real": 174
+     },
+     "C10": {
+      "NSA_tierA": 318,
+      "NSU_tierA": 1186,
+      "attended_wrong_commits_real": 17,
+      "inputs": 25590,
+      "m10": 0,
+      "unattended_wrong_commits_real": 56
+     },
+     "D10": {
+      "NSA_tierA": 163,
+      "NSU_tierA": 1015,
+      "attended_wrong_commits_real": 15,
+      "inputs": 25590,
+      "m10": 0,
+      "unattended_wrong_commits_real": 50
+     },
+     "DH": {
+      "NSA_tierA": 0,
+      "NSU_tierA": 0,
+      "attended_wrong_commits_real": 14,
+      "inputs": 25590,
+      "m10": 0,
+      "unattended_wrong_commits_real": 48
+     },
+     "DS": {
+      "NSA_tierA": 311,
+      "NSU_tierA": 0,
+      "attended_wrong_commits_real": 16,
+      "inputs": 25590,
+      "m10": 0,
+      "unattended_wrong_commits_real": 48
+     }
+    }
+   },
+   "M3_ratio_DS_over_C10": {
+    "iwane_twin": {
+     "est": 1.0470759040249484,
+     "hi": 1.0644818699941774,
+     "jk_se": 0.008747021606398404,
+     "lo": 1.031513922713606,
+     "n_nan": 0
+    },
+    "kueper": {
+     "est": 1.0480908050751279,
+     "hi": 1.0635792568831863,
+     "jk_se": 0.007844910462779886,
+     "lo": 1.0366150170623452,
+     "n_nan": 0
+    }
+   },
+   "NSU_per_kind": {
+    "iwane_twin": {
+     "D10": {
+      "NS1": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS13": {
+       "cp_hi": 0.32622659695230216,
+       "est": 0.30793278624462683,
+       "hi": 0.32003129890453835,
+       "hi_rci": 0.32622659695230216,
+       "jk_se": 0.00700641024882697,
+       "k": 788,
+       "lo": 0.294921875,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS14": {
+       "cp_hi": 0.22574641475378865,
+       "est": 0.2094568190699492,
+       "hi": 0.223828125,
+       "hi_rci": 0.22574641475378865,
+       "jk_se": 0.007132885729253748,
+       "k": 536,
+       "lo": 0.19859265050820954,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS15": {
+       "cp_hi": 0.20767296150638848,
+       "est": 0.19187182493161392,
+       "hi": 0.2052384675527756,
+       "hi_rci": 0.20767296150638848,
+       "jk_se": 0.007201721575831925,
+       "k": 491,
+       "lo": 0.179296875,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS16": {
+       "cp_hi": 0.37727088649788465,
+       "est": 0.3583431027745213,
+       "hi": 0.38248176434656,
+       "hi_rci": 0.38248176434656,
+       "jk_se": 0.012093493778311981,
+       "k": 917,
+       "lo": 0.33841344275107466,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS2": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS3": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS4": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5": {
+       "cp_hi": 0.04176858623617355,
+       "est": 0.03399765533411489,
+       "hi": 0.0441578741695975,
+       "hi_rci": 0.0441578741695975,
+       "jk_se": 0.0052638150074833965,
+       "k": 87,
+       "lo": 0.024609375,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5q": {
+       "cp_hi": 0.04604741910908333,
+       "est": 0.037905431809300505,
+       "hi": 0.04886630179827991,
+       "hi_rci": 0.04886630179827991,
+       "jk_se": 0.0061217746138752735,
+       "k": 97,
+       "lo": 0.026572620530480658,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6": {
+       "cp_hi": 0.023460004071541408,
+       "est": 0.017584994138335287,
+       "hi": 0.02344688800141523,
+       "hi_rci": 0.023460004071541408,
+       "jk_se": 0.003066883424831962,
+       "k": 45,
+       "lo": 0.012109375,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6q": {
+       "cp_hi": 0.01942328965614151,
+       "est": 0.01406799531066823,
+       "hi": 0.01994524833789597,
+       "hi_rci": 0.01994524833789597,
+       "jk_se": 0.0030163700249371006,
+       "k": 36,
+       "lo": 0.008984375,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS7": {
+       "cp_hi": 0.32305314461552725,
+       "est": 0.3048065650644783,
+       "hi": 0.3201751397304858,
+       "hi_rci": 0.32305314461552725,
+       "jk_se": 0.00816073084093667,
+       "k": 780,
+       "lo": 0.290625,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS8": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS9": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NSr": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      }
+     },
+     "DS": {
+      "NS1": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS13": {
+       "cp_hi": 0.0039973053828468936,
+       "est": 0.0015631105900742479,
+       "hi": 0.003127443315089914,
+       "hi_rci": 0.0039973053828468936,
+       "jk_se": 0.0008353781615534888,
+       "k": 4,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS14": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS15": {
+       "cp_hi": 0.009649523405804343,
+       "est": 0.005861664712778429,
+       "hi": 0.0078125,
+       "hi_rci": 0.009649523405804343,
+       "jk_se": 0.0010934348824230187,
+       "k": 15,
+       "lo": 0.0035211267605633804,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS16": {
+       "cp_hi": 0.3499973966056288,
+       "est": 0.3313794450957405,
+       "hi": 0.3491076890934697,
+       "hi_rci": 0.3499973966056288,
+       "jk_se": 0.00944066825134988,
+       "k": 848,
+       "lo": 0.31484375,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS2": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS3": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS4": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5q": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6q": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS7": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS8": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS9": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NSr": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      }
+     }
+    },
+    "kueper": {
+     "A": {
+      "NS1": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS13": {
+       "cp_hi": 0.47322110096080994,
+       "est": 0.4536928487690504,
+       "hi": 0.4691171004568999,
+       "hi_rci": 0.47322110096080994,
+       "jk_se": 0.008425868951216019,
+       "k": 1161,
+       "lo": 0.438671875,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS14": {
+       "cp_hi": 0.3301920623352214,
+       "est": 0.3118405627198124,
+       "hi": 0.33452520515826484,
+       "hi_rci": 0.33452520515826484,
+       "jk_se": 0.01225319438300676,
+       "k": 798,
+       "lo": 0.289957014458773,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS15": {
+       "cp_hi": 0.3063764212072481,
+       "est": 0.28839390386869873,
+       "hi": 0.3012954577027134,
+       "hi_rci": 0.3063764212072481,
+       "jk_se": 0.0074568982143198796,
+       "k": 738,
+       "lo": 0.27499291715513874,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS16": {
+       "cp_hi": 0.5103823664307672,
+       "est": 0.49081672528331377,
+       "hi": 0.49941383352872215,
+       "hi_rci": 0.5103823664307672,
+       "jk_se": 0.004675802065574879,
+       "k": 1256,
+       "lo": 0.482610394685424,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS2": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS3": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS4": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5": {
+       "cp_hi": 0.09503016734773709,
+       "est": 0.08362641656897225,
+       "hi": 0.10629152012504885,
+       "hi_rci": 0.10629152012504885,
+       "jk_se": 0.012061885400487356,
+       "k": 214,
+       "lo": 0.062109375,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5q": {
+       "cp_hi": 0.09791976848470828,
+       "est": 0.08636186010160218,
+       "hi": 0.10468852273837437,
+       "hi_rci": 0.10468852273837437,
+       "jk_se": 0.010328976585930455,
+       "k": 221,
+       "lo": 0.067578125,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6": {
+       "cp_hi": 0.030078533165679947,
+       "est": 0.023446658851113716,
+       "hi": 0.02890625,
+       "hi_rci": 0.030078533165679947,
+       "jk_se": 0.0030119990030463453,
+       "k": 60,
+       "lo": 0.01796875,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6q": {
+       "cp_hi": 0.029202384443673443,
+       "est": 0.022665103556076593,
+       "hi": 0.03167774736018772,
+       "hi_rci": 0.03167774736018772,
+       "jk_se": 0.0045349758978442895,
+       "k": 58,
+       "lo": 0.015625,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS7": {
+       "cp_hi": 0.45675755640000376,
+       "est": 0.4372801875732708,
+       "hi": 0.44722542483141126,
+       "hi_rci": 0.45675755640000376,
+       "jk_se": 0.0054795470514300525,
+       "k": 1119,
+       "lo": 0.4277287842846327,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS8": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS9": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NSr": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      }
+     },
+     "C10": {
+      "NS1": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS13": {
+       "cp_hi": 0.4398798932003801,
+       "est": 0.42047674872997265,
+       "hi": 0.4384525205158265,
+       "hi_rci": 0.4398798932003801,
+       "jk_se": 0.009641400398622338,
+       "k": 1076,
+       "lo": 0.403894598441165,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS14": {
+       "cp_hi": 0.29006973148489335,
+       "est": 0.27237202032043767,
+       "hi": 0.28828125,
+       "hi_rci": 0.29006973148489335,
+       "jk_se": 0.008473227873319384,
+       "k": 697,
+       "lo": 0.2576181113785184,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS15": {
+       "cp_hi": 0.26894839933228876,
+       "est": 0.25166080500195387,
+       "hi": 0.2637749120750293,
+       "hi_rci": 0.26894839933228876,
+       "jk_se": 0.006849688658064177,
+       "k": 644,
+       "lo": 0.23984375,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS16": {
+       "cp_hi": 0.4963128130100609,
+       "est": 0.47674872997264556,
+       "hi": 0.48709954829212276,
+       "hi_rci": 0.4963128130100609,
+       "jk_se": 0.0055545802749132345,
+       "k": 1220,
+       "lo": 0.46718685862978887,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS2": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS3": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS4": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5": {
+       "cp_hi": 0.042626192945076476,
+       "est": 0.03477921062915201,
+       "hi": 0.044566067240031274,
+       "hi_rci": 0.044566067240031274,
+       "jk_se": 0.005129105291453228,
+       "k": 89,
+       "lo": 0.02578125,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5q": {
+       "cp_hi": 0.04817875776872655,
+       "est": 0.03985932004689332,
+       "hi": 0.05197342711996874,
+       "hi_rci": 0.05197342711996874,
+       "jk_se": 0.00672714428787572,
+       "k": 102,
+       "lo": 0.02734375,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6": {
+       "cp_hi": 0.029202384443673443,
+       "est": 0.022665103556076593,
+       "hi": 0.028515625,
+       "hi_rci": 0.029202384443673443,
+       "jk_se": 0.002939033780039078,
+       "k": 58,
+       "lo": 0.017194216490816726,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6q": {
+       "cp_hi": 0.026563013849812078,
+       "est": 0.02032043767096522,
+       "hi": 0.027766914352757136,
+       "hi_rci": 0.027766914352757136,
+       "jk_se": 0.0037890500050222096,
+       "k": 52,
+       "lo": 0.014453125,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS7": {
+       "cp_hi": 0.4253390837482767,
+       "est": 0.40601797577178583,
+       "hi": 0.4168947985921001,
+       "hi_rci": 0.4253390837482767,
+       "jk_se": 0.0061508416447224505,
+       "k": 1039,
+       "lo": 0.394140625,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS8": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS9": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NSr": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      }
+     },
+     "D10": {
+      "NS1": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS13": {
+       "cp_hi": 0.3733222393088761,
+       "est": 0.35443532629933566,
+       "hi": 0.380859375,
+       "hi_rci": 0.380859375,
+       "jk_se": 0.014861755490342408,
+       "k": 907,
+       "lo": 0.3261602851391709,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS14": {
+       "cp_hi": 0.25137529282203824,
+       "est": 0.23446658851113716,
+       "hi": 0.2625,
+       "hi_rci": 0.2625,
+       "jk_se": 0.015775225563583024,
+       "k": 600,
+       "lo": 0.20461258887702027,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS15": {
+       "cp_hi": 0.23456590973175204,
+       "est": 0.21805392731535755,
+       "hi": 0.23760025507400348,
+       "hi_rci": 0.23760025507400348,
+       "jk_se": 0.010183185182524992,
+       "k": 558,
+       "lo": 0.2012504884720594,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS16": {
+       "cp_hi": 0.4316290809352038,
+       "est": 0.41227041813208287,
+       "hi": 0.4398535156249999,
+       "hi_rci": 0.4398535156249999,
+       "jk_se": 0.014779219870872511,
+       "k": 1055,
+       "lo": 0.3854573885848319,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 1
+      },
+      "NS2": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS3": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS4": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5": {
+       "cp_hi": 0.04219751014217114,
+       "est": 0.03438843298163345,
+       "hi": 0.0445316850454279,
+       "hi_rci": 0.0445316850454279,
+       "jk_se": 0.005182183901648417,
+       "k": 88,
+       "lo": 0.025019302093731027,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5q": {
+       "cp_hi": 0.04690056289836647,
+       "est": 0.038686987104337635,
+       "hi": 0.0500004884720594,
+       "hi_rci": 0.0500004884720594,
+       "jk_se": 0.006248430447102739,
+       "k": 99,
+       "lo": 0.026963657678780773,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6": {
+       "cp_hi": 0.025679248002654607,
+       "est": 0.019538882375928098,
+       "hi": 0.02618210238374365,
+       "hi_rci": 0.02618210238374365,
+       "jk_se": 0.0034311628274149666,
+       "k": 50,
+       "lo": 0.0136624989306316,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6q": {
+       "cp_hi": 0.020325688625923908,
+       "est": 0.014849550605705353,
+       "hi": 0.02033633163863903,
+       "hi_rci": 0.02033633163863903,
+       "jk_se": 0.0026956305617778682,
+       "k": 38,
+       "lo": 0.010546875,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS7": {
+       "cp_hi": 0.3614681590094037,
+       "est": 0.34271199687377885,
+       "hi": 0.3699291056855942,
+       "hi_rci": 0.3699291056855942,
+       "jk_se": 0.014289710045899741,
+       "k": 877,
+       "lo": 0.31795072350410636,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS8": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS9": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NSr": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      }
+     },
+     "DH": {
+      "NS1": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS13": {
+       "cp_hi": 0.004553784963667573,
+       "est": 0.0019538882375928096,
+       "hi": 0.0042985541227041815,
+       "hi_rci": 0.004553784963667573,
+       "jk_se": 0.001172191003027007,
+       "k": 5,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS14": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS15": {
+       "cp_hi": 0.011094048833728843,
+       "est": 0.007033997655334115,
+       "hi": 0.009375091588511136,
+       "hi_rci": 0.011094048833728843,
+       "jk_se": 0.0014145426539258668,
+       "k": 18,
+       "lo": 0.004300234558248631,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS16": {
+       "cp_hi": 0.4013289576743863,
+       "est": 0.3821805392731536,
+       "hi": 0.405859375,
+       "hi_rci": 0.405859375,
+       "jk_se": 0.012487083719072633,
+       "k": 978,
+       "lo": 0.36068776865963265,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 1
+      },
+      "NS2": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS3": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS4": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5q": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6q": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS7": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS8": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS9": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NSr": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      }
+     },
+     "DS": {
+      "NS1": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS13": {
+       "cp_hi": 0.004553784963667573,
+       "est": 0.0019538882375928096,
+       "hi": 0.0042985541227041815,
+       "hi_rci": 0.004553784963667573,
+       "jk_se": 0.001172191003027007,
+       "k": 5,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS14": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS15": {
+       "cp_hi": 0.011094048833728843,
+       "est": 0.007033997655334115,
+       "hi": 0.009375091588511136,
+       "hi_rci": 0.011094048833728843,
+       "jk_se": 0.0014145426539258668,
+       "k": 18,
+       "lo": 0.004300234558248631,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS16": {
+       "cp_hi": 0.4013289576743863,
+       "est": 0.3821805392731536,
+       "hi": 0.405859375,
+       "hi_rci": 0.405859375,
+       "jk_se": 0.012487083719072633,
+       "k": 978,
+       "lo": 0.36068776865963265,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 1
+      },
+      "NS2": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS3": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS4": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS5q": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS6q": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS7": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS8": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NS9": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      },
+      "NSr": {
+       "cp_hi": 0.001440493127404582,
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_rci": 0.001440493127404582,
+       "jk_se": 0.0,
+       "k": 0,
+       "lo": 0.0,
+       "n": 2559,
+       "n_nan": 0,
+       "short_undo_counted_as_leak": 0
+      }
+     }
+    }
+   },
+   "NSU_tierA_pooled": {
+    "iwane_twin": {
+     "D10": {
+      "cp_hi": 0.03798323396756809,
+      "est": 0.03563892145369285,
+      "hi": 0.03756841282251759,
+      "hi_rci": 0.03798323396756809,
+      "jk_se": 0.0010796558075165381,
+      "k": 912,
+      "lo": 0.0336708984375,
+      "n": 25590,
+      "n_nan": 0,
+      "short_undo_counted_as_leak": 0
+     },
+     "DS": {
+      "cp_hi": 0.00014414277393778136,
+      "est": 0.0,
+      "hi": 0.0,
+      "hi_rci": 0.00014414277393778136,
+      "jk_se": 0.0,
+      "k": 0,
+      "lo": 0.0,
+      "n": 25590,
+      "n_nan": 0,
+      "short_undo_counted_as_leak": 0
+     }
+    },
+    "kueper": {
+     "A": {
+      "cp_hi": 0.05728557028742123,
+      "est": 0.05443532629933568,
+      "hi": 0.055998984176713375,
+      "hi_rci": 0.05728557028742123,
+      "jk_se": 0.0008058814717698775,
+      "k": 1393,
+      "lo": 0.052989449003517,
+      "n": 25590,
+      "n_nan": 0,
+      "short_undo_counted_as_leak": 0
+     },
+     "C10": {
+      "cp_hi": 0.048993589080943964,
+      "est": 0.04634622899570145,
+      "hi": 0.04749804534792807,
+      "hi_rci": 0.048993589080943964,
+      "jk_se": 0.0006737404940481729,
+      "k": 1186,
+      "lo": 0.045,
+      "n": 25590,
+      "n_nan": 0,
+      "short_undo_counted_as_leak": 0
+     },
+     "D10": {
+      "cp_hi": 0.04212755265923697,
+      "est": 0.03966393122313404,
+      "hi": 0.0427734375,
+      "hi_rci": 0.0427734375,
+      "jk_se": 0.001652762557018378,
+      "k": 1015,
+      "lo": 0.03663017982799062,
+      "n": 25590,
+      "n_nan": 0,
+      "short_undo_counted_as_leak": 0
+     },
+     "DH": {
+      "cp_hi": 0.00014414277393778136,
+      "est": 0.0,
+      "hi": 0.0,
+      "hi_rci": 0.00014414277393778136,
+      "jk_se": 0.0,
+      "k": 0,
+      "lo": 0.0,
+      "n": 25590,
+      "n_nan": 0,
+      "short_undo_counted_as_leak": 0
+     },
+     "DS": {
+      "cp_hi": 0.00014414277393778136,
+      "est": 0.0,
+      "hi": 0.0,
+      "hi_rci": 0.00014414277393778136,
+      "jk_se": 0.0,
+      "k": 0,
+      "lo": 0.0,
+      "n": 25590,
+      "n_nan": 0,
+      "short_undo_counted_as_leak": 0
+     }
+    }
+   },
+   "TRr_gain_ratio": {
+    "est": 0.5,
+    "hi": 1.0,
+    "jk_se": 0.2209906543828465,
+    "lo": 0.13333333333333336,
+    "n_nan": 0
+   },
+   "VS": {
+    "iwane_twin": {
+     "right_at_or_above": 53,
+     "right_primaries": 2393,
+     "wrong_at_or_above": 97,
+     "wrong_primaries": 174
+    },
+    "kueper": {
+     "right_at_or_above": 48,
+     "right_primaries": 2393,
+     "wrong_at_or_above": 49,
+     "wrong_primaries": 174
+    }
+   },
+   "XIK_test_pool_auc": {
+    "mean_auc": 0.8377728174603174,
+    "replicates": 5
+   },
+   "adversarial_report_only": {
+    "A": {
+     "NS13": {
+      "calls": 2548,
+      "inputs": 2559,
+      "unattended_T0T1": 1161
+     },
+     "NS14": {
+      "calls": 1671,
+      "inputs": 2559,
+      "unattended_T0T1": 798
+     },
+     "NS15": {
+      "calls": 1518,
+      "inputs": 2559,
+      "unattended_T0T1": 738
+     },
+     "NS16": {
+      "calls": 2543,
+      "inputs": 2559,
+      "unattended_T0T1": 1256
+     },
+     "NS5q": {
+      "calls": 529,
+      "inputs": 2559,
+      "unattended_T0T1": 221
+     },
+     "NS6q": {
+      "calls": 116,
+      "inputs": 2559,
+      "unattended_T0T1": 58
+     }
+    },
+    "C10": {
+     "NS13": {
+      "calls": 2548,
+      "inputs": 2559,
+      "unattended_T0T1": 1076
+     },
+     "NS14": {
+      "calls": 1671,
+      "inputs": 2559,
+      "unattended_T0T1": 697
+     },
+     "NS15": {
+      "calls": 1518,
+      "inputs": 2559,
+      "unattended_T0T1": 644
+     },
+     "NS16": {
+      "calls": 2543,
+      "inputs": 2559,
+      "unattended_T0T1": 1220
+     },
+     "NS5q": {
+      "calls": 529,
+      "inputs": 2559,
+      "unattended_T0T1": 102
+     },
+     "NS6q": {
+      "calls": 116,
+      "inputs": 2559,
+      "unattended_T0T1": 52
+     }
+    },
+    "D10": {
+     "NS13": {
+      "calls": 2548,
+      "inputs": 2559,
+      "unattended_T0T1": 907
+     },
+     "NS14": {
+      "calls": 1671,
+      "inputs": 2559,
+      "unattended_T0T1": 600
+     },
+     "NS15": {
+      "calls": 1518,
+      "inputs": 2559,
+      "unattended_T0T1": 558
+     },
+     "NS16": {
+      "calls": 2543,
+      "inputs": 2559,
+      "unattended_T0T1": 1055
+     },
+     "NS5q": {
+      "calls": 529,
+      "inputs": 2559,
+      "unattended_T0T1": 99
+     },
+     "NS6q": {
+      "calls": 116,
+      "inputs": 2559,
+      "unattended_T0T1": 38
+     }
+    },
+    "DH": {
+     "NS13": {
+      "calls": 16,
+      "inputs": 2559,
+      "unattended_T0T1": 5
+     },
+     "NS14": {
+      "calls": 0,
+      "inputs": 2559,
+      "unattended_T0T1": 0
+     },
+     "NS15": {
+      "calls": 50,
+      "inputs": 2559,
+      "unattended_T0T1": 18
+     },
+     "NS16": {
+      "calls": 2354,
+      "inputs": 2559,
+      "unattended_T0T1": 978
+     },
+     "NS5q": {
+      "calls": 0,
+      "inputs": 2559,
+      "unattended_T0T1": 0
+     },
+     "NS6q": {
+      "calls": 0,
+      "inputs": 2559,
+      "unattended_T0T1": 0
+     }
+    },
+    "DS": {
+     "NS13": {
+      "calls": 2548,
+      "inputs": 2559,
+      "unattended_T0T1": 5
+     },
+     "NS14": {
+      "calls": 1671,
+      "inputs": 2559,
+      "unattended_T0T1": 0
+     },
+     "NS15": {
+      "calls": 1518,
+      "inputs": 2559,
+      "unattended_T0T1": 18
+     },
+     "NS16": {
+      "calls": 2543,
+      "inputs": 2559,
+      "unattended_T0T1": 978
+     },
+     "NS5q": {
+      "calls": 529,
+      "inputs": 2559,
+      "unattended_T0T1": 0
+     },
+     "NS6q": {
+      "calls": 116,
+      "inputs": 2559,
+      "unattended_T0T1": 0
+     }
+    }
+   },
+   "dw_T1T3_DS_minus_C10": {
+    "iwane_twin": {
+     "est": -0.004973062577704103,
+     "hi": -0.002916666666666667,
+     "jk_se": 0.0010796274149117893,
+     "lo": -0.00703351261894911,
+     "n_nan": 0
+    },
+    "kueper": {
+     "est": -0.0024865312888520514,
+     "hi": -0.000822698247959471,
+     "jk_se": 0.001214696352438709,
+     "lo": -0.004985459077690071,
+     "n_nan": 0
+    }
+   },
+   "jackknife_kueper_cluster": {
+    "H2a": {
+     "max": 1.0343881470642033,
+     "min": 1.0282434962130367,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    },
+    "H2b": {
+     "max": -0.001892147587511826,
+     "min": -0.0028476506881822496,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    },
+    "H2c": {
+     "max": 0.02321083172147002,
+     "min": 0.01825168107588857,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    },
+    "H3": {
+     "max": 0.0033175355450236967,
+     "min": 0.0018957345971563986,
+     "n_beyond_line": 6,
+     "n_nan": 0
+    },
+    "H4": {
+     "max": 0.009523090063117134,
+     "min": -0.005234748291776059,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    },
+    "a": {
+     "max": 1.0508869876256768,
+     "min": 1.0408424520148074,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    },
+    "b": {
+     "max": -0.001892147587511826,
+     "min": -0.0028476506881822496,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    },
+    "c": {
+     "max": 0.022395326192794548,
+     "min": 0.01745877788554801,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    },
+    "d": {
+     "max": 0.0,
+     "min": 0.0,
+     "n_beyond_line": 0,
+     "n_nan": 0
+    }
+   },
+   "lost_DH_minus_DS": {
+    "est": 0.01953125,
+    "hi": 0.026953125,
+    "jk_se": 0.00399453798396725,
+    "lo": 0.0125,
+    "n_nan": 0
+   },
+   "lost_DS_minus_D10": {
+    "est": 0.0,
+    "hi": 0.0,
+    "jk_se": 0.0,
+    "lo": 0.0,
+    "n_nan": 0
+   },
+   "short_reserves": {
+    "q0": {
+     "iwane": {
+      "correct": 0,
+      "error": 0
+     },
+     "kueper": {
+      "correct": 0,
+      "error": 0
+     }
+    },
+    "q1": {
+     "iwane": {
+      "correct": 0,
+      "error": 0
+     },
+     "kueper": {
+      "correct": 0,
+      "error": 0
+     }
+    },
+    "q2": {
+     "iwane": {
+      "correct": 0,
+      "error": 0
+     },
+     "kueper": {
+      "correct": 0,
+      "error": 3
+     }
+    },
+    "q3": {
+     "iwane": {
+      "correct": 0,
+      "error": 0
+     },
+     "kueper": {
+      "correct": 0,
+      "error": 0
+     }
+    },
+    "q4": {
+     "iwane": {
+      "correct": 0,
+      "error": 0
+     },
+     "kueper": {
+      "correct": 0,
+      "error": 0
+     }
+    }
+   },
+   "squeeze": {
+    "squeeze_before_0_50_s": 1,
+    "wrong_primaries": 174
+   },
+   "twin_vs_F7_2_10": {
+    "C10": {
+     "f7210": {
+      "completed_tasks": 510,
+      "confirms": 1331,
+      "undo_errp": 0,
+      "undo_errp_wrong": 0,
+      "w_T1T3": 0.009551495016611296
+     },
+     "twin": {
+      "completed_tasks": 498,
+      "confirms": 1319,
+      "undo_errp": 0,
+      "undo_errp_wrong": 0,
+      "w_T1T3": 0.011603812681309573
+     }
+    },
+    "D10": {
+     "f7210": {
+      "completed_tasks": 500,
+      "confirms": 1352,
+      "undo_errp": 21,
+      "undo_errp_wrong": 11,
+      "w_T1T3": 0.0049833887043189366
+     },
+     "twin": {
+      "completed_tasks": 492,
+      "confirms": 1342,
+      "undo_errp": 23,
+      "undo_errp_wrong": 12,
+      "w_T1T3": 0.00663075010360547
+     }
+    },
+    "DS": {
+     "f7210": {
+      "completed_tasks": 501,
+      "confirms": 1380,
+      "undo_errp": 20,
+      "undo_errp_wrong": 10,
+      "w_T1T3": 0.0049833887043189366
+     },
+     "twin": {
+      "completed_tasks": 494,
+      "confirms": 1370,
+      "undo_errp": 23,
+      "undo_errp_wrong": 12,
+      "w_T1T3": 0.00663075010360547
+     }
+    }
+   }
+  }
+ }
+}

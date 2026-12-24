@@ -270,3 +270,4 @@ Recorded, dated, in `freeze.json`:
 - [Prereg](../../experiments/2026-12-26-firewall-emg-soft-nosignal/prereg.md), [experiment README](../../experiments/2026-12-26-firewall-emg-soft-nosignal/README.md)
 - [Real-intent replay results](firewall-real-intent-results.md), [EMG no-signal detector results](firewall-emg-nosignal-results.md), [EMG input checks results](firewall-emg-gates-results.md), [EMG intent decoder results](firewall-emg-intent-results.md)
 - [Evaluation design](firewall-evaluation-design.md), [risk tiers](firewall-risk-tiers.md), [firewall roadmap](firewall-science-roadmap.md)
+- Follow-up: [the same DS firewall on new ErrP people (F7.2.11)](firewall-kueper-results.md)
