@@ -3,16 +3,12 @@ title: Future benchmark comparisons on matching units
 type: overview
 tags: [benchmark, governance]
 sources: []
-updated: 2026-12-17
+updated: 2026-12-23
 ---
 
 # Future benchmark comparisons on matching units
 
-**Draft only.** [D-45 and D-46](../questions/decision-queue.md#decided)
-select the proposal. Adoption still needs an issue or PR and the
-[seven-day consensus process](../../GOVERNANCE.md#3-decision-process).
-No review period has started through this note. Existing submissions,
-including the two M4 entries, retain their original scores and labels.
+**Under discussion.** [Proposal 5](https://github.com/zhangzibo/fidetype/issues/5) covers partial rankings only. The owner confirmed the proposed rule on 2026-12-23 ([D-68](../questions/decision-queue.md#decided)). Check objections after 2026-12-25 07:31:47 UTC under the [consensus process](../../GOVERNANCE.md#3-decision-process). Current rankings stay unchanged. The notes about repeated text and trials are separate.
 
 ## Proposed rules
 

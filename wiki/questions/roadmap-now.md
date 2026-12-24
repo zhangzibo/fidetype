@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 24 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (132 of 174). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 45 in progress, 24 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 173). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
 
 ## In progress
 
@@ -133,7 +133,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P19-01](roadmap-standard.md#p19-01-works-on-a-new-person) | Works on a new person (open gap 519) |
 | [P19-08](roadmap-standard.md#p19-08-label-free-self-teaching-behind-the-update-gate) | Label-free self-teaching behind the update gate (open gap 526) |
-| [P19-23](roadmap-standard.md#p19-23-optional-meg-masc-subset-download) | MEG-MASC subset download and verification (open gap 544) |
 
 ## To do
 

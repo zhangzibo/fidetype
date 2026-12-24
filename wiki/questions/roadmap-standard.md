@@ -217,6 +217,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** The next spec draft applies option A2 of RC4 Appendix C.2: a frame may carry dense and sparse values together, and the sparse keys are type-checked (in line with GEN-11). The Python, TypeScript and Rust validators, the proto / JSON Schema and new conformance vectors agree (parity check passes), and G-13 is marked closed in the traceability table.
 
 #### P1-15 SC-9: `eeg.*` and `fnirs.*` semconv keys from a real producer
+- **2026-12-23.** D-63. [FEP-0014](https://github.com/zhangzibo/fidetype/pull/7) opened for review at `b4917c17`. Check objections after Dec 30 at 21:14:46 PST. The [Muse 2 layout and generated bridge checks](../proposals/0014-eeg-channel-labels.md#producer-evidence-for-review-2026-12-23) show why a count check misses swapped labels. Acceptance and a separate implementation PR remain pending.
 - **2026-12-23.** The bigP3BCI adapter preserves EEG input order. Commit 86e84fee adds the [draft proposal](../proposals/0014-eeg-channel-labels.md) for optional ordered channel labels. The producer still needs a trusted layout. Proposal acceptance, registry, validators, vectors and CI remain open.
 - **Gap:** 7 of the [open-gap list](open-gaps.md). Follow-up of P1-04.
 - **Status:** `externally_blocked`.
@@ -2362,6 +2363,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** the score card has optional offer and withhold counts (new optional fields), the scorer fills them, the benchmark page shows them; no existing card number changes.
 
 #### P6-19 Proposal 5 consensus period
+- **2026-12-23.** D-68. The owner confirmed [proposal 5](https://github.com/zhangzibo/fidetype/issues/5) for future entries. No comments at 21:11 PST on Dec 23. Check objections after Dec 24 at 23:31:47 PST before adopting the rule. Previous ranks stay unchanged.
 - **Gap:** 553 of the [open-gap list](open-gaps.md). Parent: P6-07.
 - **Status:** `externally_blocked` (R-112, 2026-12-17).
 - **Done when:** The objection period for proposal #5 ends at 2026-12-25 07:31:47 UTC. Expiry alone does not adopt the proposal.
@@ -6285,9 +6287,10 @@ Current depth and showcase queue, in order:
 - **Done when:** a pre-registered CPU pilot reports whether the signal is decodable above the control; or numbers say why not.
 
 #### P19-23 Optional: MEG-MASC subset download
+- **2026-12-23.** D-65. [MEG-MASC](../entities/meg-masc-dataset.md#approved-subset) root node ag3kj verified on D:. All 573 OSF SHA-256 checks passed, 45,616,869,402 bytes. Independent review matched the complete inventory. Listed in references/README.md. The three child nodes remain excluded.
 - **2026-12-23.** D-65. The owner approved only OSF ag3kj on D:. The pinned catalogue lists 573 files and 45,616,869,402 bytes. Transfer started. Verify every SHA-256 before closing.
 - **Gap:** 544 of the [open-gap list](open-gaps.md) (added 2026-12-13 by records).
-- **Status:** `in_progress`.
+- **Status:** `done`.
 - **Priority:** medium.
 - **Depends on:** the owner OK. The 11-subject subset on OSF (`ag3kj`) is about 45.6 GB. The full set is over the 50 GB limit.
 - **Source:** [MEG-MASC](../entities/meg-masc-dataset.md); `references/briefings/2026-12-13-ubm-datasets-for-niche.md`.

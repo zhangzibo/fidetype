@@ -12,12 +12,12 @@ updated: 2026-12-23
 |---|---|
 | **FEP** | 0014 (proposed) |
 | **Title** | Ordered EEG channel labels |
-| **Author(s)** | Pending submission |
-| **Status** | Draft |
+| **Author(s)** | Fidetype maintainers |
+| **Status** | Under review |
 | **Type** | Semantic convention |
 | **Affects** | [NTS §3.4, §12.5 and Appendix A.8](../../spec/nts-1.0-rc5.md), [SC-9](../../spec/semconv/manifest.yaml#L151-L158) |
 | **Created** | 2026-12-23 |
-| **Discussion** | None opened |
+| **Discussion** | [PR 7](https://github.com/zhangzibo/fidetype/pull/7) |
 
 ## Summary
 
@@ -63,7 +63,7 @@ Existing producers may omit the key. Files without it remain valid. Under [MET-3
 
 ## Reference implementation
 
-This wiki draft follows the [FEP template](../../spec/feps/0000-template.md). Confirm the number and submit the FEP alone for review under [CONTRIBUTING §8](../../CONTRIBUTING.md#L205-L212). Only after acceptance would a second PR change the spec, implementation, tests and changelog.
+This wiki draft follows the [FEP template](../../spec/feps/0000-template.md). The proposal alone went to [PR 7](https://github.com/zhangzibo/fidetype/pull/7) under [CONTRIBUTING §8](../../CONTRIBUTING.md#L205-L212). Only after acceptance would a second PR change the spec, implementation, tests and changelog.
 
 Keep the [existing metadata dictionary](../../src/fidetype/streams/spec.py) and codecs. Add `attributes/eeg.yaml` to the [registry](../../spec/semconv/manifest.yaml), update generated references and run the [semconv CI check](../../tools/semconv/semconv.py). Update defined keys, namespace lists and modality maps in [Python](../../src/fidetype/conformance/checks.py), [TypeScript](../../sdk/typescript/src/checks.ts) and [Rust](../../sdk/rust/src/checks.rs). Apply the additional list and count rules only to this key.
 
@@ -89,3 +89,18 @@ Generic validators cannot establish provenance. Test the [adapter output](../../
 ## Open questions
 
 Which public device layouts have independently documented label spelling and order? How should reviewers verify each allowlist before enabling emission?
+
+## Producer evidence for review (2026-12-23)
+
+The [BrainFlow 5.19.0 board definition](https://github.com/brainflow-dev/brainflow/blob/5.19.0/src/board_controller/brainflow_boards.cpp#L647-L658) lists Muse 2 board 38 default EEG rows 1, 2, 3, 4 in the order TP9, AF7, AF8, TP10. This is a candidate for a version-specific layout check. It gives no evidence about the order of a bigP3BCI recording.
+
+Four generated checks exercised [stream_desc](../../src/fidetype/adapters/brainflow_bridge.py#L267-L282) and [BrainFlowBridge.step](../../src/fidetype/adapters/brainflow_bridge.py#L420-L452) on bridge blob 9c8a7222f073. Use a fake board and outlets. Supply three samples per row with values equal to 100 times the row index plus the sample index. Check the signal outlet and the separate marker outlet.
+
+| Descriptor | Labels | Signal at sample zero |
+|---|---|---|
+| Published order | TP9, AF7, AF8, TP10 | 100, 200, 300, 400 |
+| Swap rows 1 and 2 only | TP9, AF7, AF8, TP10 | 200, 100, 300, 400 |
+| Swap the two corresponding labels only | AF7, TP9, AF8, TP10 | 100, 200, 300, 400 |
+| Omit a label | ch1, ch2, ch3, ch4 | 100, 200, 300, 400 |
+
+The bridge preserves the supplied row and label order independently. A count check misses a swapped label. A future producer must check both sequences against the trusted layout before emitting metadata and omit the field on any mismatch. No hardware was used. The bridge sends LSL signals and does not yet emit this NTS field.

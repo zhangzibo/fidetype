@@ -2086,3 +2086,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Cost: ErrP loss on every step cuts D to 149 of 800 tasks (C 522). The gate misses 50 µV single-channel noise, blinks and a layout error (false vetoes rise; none breaks the C floor).
 - Open risk (N5, report only): Y07 (rest decoded as a confident call) is invisible to every router: T0 1,238 wrong unattended commits for C and D alike; T1 D 209 vs C 692. Fix belongs in the intent decoder (rest detection, F6).
 - Independent review: no blockers; deviations D0-D6; no existing number changed.
+
+## [2026-12-23] query | EEG review, partial rankings and verified MEG subset
+
+- D-63. Opened [PR 7](https://github.com/zhangzibo/fidetype/pull/7) at b4917c17 with only the reviewed proposal. Independent checks covered both examples and 17 local links. No specification changes. The seven-day window ends on 2026-12-31 at 05:14:46 UTC.
+- D-68. The owner confirmed [proposal 5](https://github.com/zhangzibo/fidetype/issues/5). Check objections after 2026-12-25 07:31:47 UTC. No live ranking changes.
+- P19-23 and gap 544 closed. Transfer completed at 21:11:49 PST. All 573 files and 45,616,869,402 bytes matched the pinned inventory. The reviewer matched all verification events to inventory totals and checked on-disk sizes without reading recordings. No extra or partial files.
+- Main tests still queued at the earlier check. Public wording passed. Repo hygiene flagged pre-existing example addresses in the separate firewall lane.
+- Four generated Muse 2 checks confirmed existing LSL order preservation and the limits of a count check. See [producer evidence](proposals/0014-eeg-channel-labels.md#producer-evidence-for-review-2026-12-23). No hardware or recordings used.
