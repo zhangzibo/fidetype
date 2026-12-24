@@ -1,0 +1,184 @@
+{
+ "frozen": "2026-12-23",
+ "card": "F7.2.9 (prereg: firewall replay with real EMG intent; decoder P clean, X_G drift; reserve rule R0/R3'/R7')",
+ "sha256": {
+  "prereg.md": "ebcf4284143508942ff75ff01788f2a849f4a4a44073d16477c00b3a1bae8e89",
+  "power.py": "f02985a7dc6042e3cc254334314b33480ee2f0c1f69b825ac3e837a21e8c586b",
+  "results/power.json": "a902a3ad5bd11edaece1c87537294e02fdaff935820bde9fb07ab341c204f15a",
+  "../2026-12-24-firewall-emg-intent/prereg.md": "1cd7a7fe91ee78d103dc0e778b59c21577e636385111aff2867a922a9134c165",
+  "../2026-12-24-firewall-emg-intent/freeze.json": "61dcc24f7ebc92fa33d5069df72547cd4a25d1039622f6d1cbfb617d30e1b4d3",
+  "../2026-12-24-firewall-emg-intent/results/summary.json": "306fedbb63c242c775ae44926429a849fdb624e6226fda2a010fc0d9bf523f3d",
+  "../2026-12-24-firewall-emg-intent/results/operating_points.json": "4ed484c7ed5cdbf80d9e74b847fdf96423932ae218fff7e9ba883b4799ab20b7",
+  "../2026-12-24-firewall-emg-intent/results/operating_points_all.json": "8039160ef157c23724cac71246ab0ff9d3e55342bca976c966496cbff95a426d",
+  "../2026-12-24-firewall-emg-intent/run.py": "a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9",
+  "../2026-12-24-firewall-emg-intent/ei_common.py": "c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64",
+  "../2026-12-24-firewall-emg-intent/ei_core.py": "da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b",
+  "../2026-12-24-firewall-emg-intent/ei_data.py": "8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766",
+  "../2026-12-24-firewall-emg-intent/ei_eval.py": "a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f",
+  "../2026-12-24-firewall-emg-intent/ei_grab.py": "5382cfaaca177e6b03596a411bb3dd4f2611d8b7189a33966d66a35429607fb7",
+  "../2026-12-24-firewall-main-replay/prereg.md": "196e7acaa5a2ec28f45d4cb92d1b84a008b4097f2ecc213bd068c4bee87792c5",
+  "../2026-12-24-firewall-main-replay/freeze.json": "1f70b384eb0412b4faf121004840aaa41e88f732a2086148e968a6f4623e09dc",
+  "../2026-12-24-firewall-main-replay/results/summary.json": "a5806691a37a93fcb0fb3186a0c0904e74a49d59431cecb678626b06e13e50aa",
+  "../2026-12-24-firewall-main-replay/common.py": "1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f",
+  "../2026-12-24-firewall-main-replay/routers.py": "d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e",
+  "../2026-12-24-firewall-main-replay/fit.py": "4b8623a7ce803928a0fd4abb636066158c2e73e06168ca1d61e7cca827639171",
+  "../2026-12-24-firewall-main-replay/replay.py": "d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7",
+  "../2026-12-24-firewall-main-replay/score.py": "7be44453efc499d832446452ec7b532eef3952a888a4e1e0e3d22a3bbeda6ba3",
+  "../2026-12-24-firewall-budget-fix/prereg.md": "efa50d3c70d4ed9b4c3cf847077891e6363414f69134ac65503a993c461b056f",
+  "../2026-12-24-firewall-budget-fix/freeze.json": "0bb0a71028efb1fba3d747da9a419011a08d2266397c4084eaee66e2440b9892",
+  "../2026-12-24-firewall-budget-fix/results/summary.json": "d74cc5a64bb404c8eab068a3ab85e7f60cff535e4b2af9d41fd552c81a2034e5",
+  "../2026-12-24-firewall-budget-fix/bf_common.py": "68869c16972188d11e84db6b7bd85c5da683b9320aded80f3bbabd4d9b58027c",
+  "../2026-12-24-firewall-budget-fix/bf_fit.py": "cbfd8a50618b38af61171f6a6fbfd446e73c52a77858f2983e82697cf005c79d",
+  "../2026-12-24-firewall-budget-fix/bf_intent.py": "3394d6fa392652ea1660314909680b29f24483af8acc4fb6ccdfedaf41e5291c",
+  "../2026-12-24-firewall-budget-fix/bf_replay.py": "393e089725ef245daf9f26dbd3fe4d1fa2469988fa18aeef2022ade18bc58b59",
+  "../2026-12-24-firewall-budget-fix/bf_score.py": "a4c6dcc6ecfa44e5c9672628c414bb63592346ced4c8ec725acc17449e882cc8",
+  "../2026-12-24-firewall-stress/prereg.md": "0500e4921071398a682b9dca553d959d9e3f3c6c0daeeab760f992744a027ab1",
+  "../2026-12-24-firewall-stress/freeze.json": "b3b051f4e101c35471a2bf368ccd21a020a609eaf5996bfbf6b55b4549831ba2",
+  "../2026-12-24-firewall-stress/results/summary.json": "8ca0fc36436c2ce8d7ce322f24ee56a32deadffffb096d31947596a82e409199",
+  "../2026-12-23-firewall-replay-pairing/prereg.md": "e00aa3716f9e9ff2f88b75bb91cc26616bcf263b382cfb6ccead2d315021751d",
+  "../2026-12-23-firewall-replay-pairing/sampler.py": "058d1d38a34d9983c4851eabaea3c473d03468e0f1fe6e9d0d9d3c26d754f8c3",
+  "../../wiki/questions/firewall-emg-intent-results.md": "3d3052d65dac32db21989135479fb4274a66152630aad060826ed9736af11ec8",
+  "../../wiki/questions/firewall-budget-fix-results.md": "895abaa142c7922c9c286109e3502984b5b4b9b86e66acf3c29b667799162bf3",
+  "../../wiki/questions/firewall-main-replay-results.md": "fbf167cd4d6512cc9a8161acaa69130041b4db61fae7ebce8a2f8ab774f20ef2",
+  "../../wiki/questions/firewall-stress-results.md": "7aaafd717a6e8c6edf971eb80583a3c47d4265f333263a9ee931233b13cb68f7",
+  "../../wiki/questions/firewall-evaluation-design.md": "591b7eefaa9997401251b1a35da957cb14f0afe6fdfc14a9c4894ceacee666a0",
+  "../../wiki/questions/firewall-replay-harness.md": "d4d7f1eaa84c721fbe7d3ca8d6bde5d87497817ad195f9f5ae14216f7b7cdc24",
+  "../../wiki/questions/firewall-risk-tiers.md": "5142cf91c9afb094874cd5e4764d3ab01df855a3622ead4374c833949fbc3928",
+  "../../wiki/questions/firewall-calibration-budget.md": "b9fba83805cf344bfdbe2750ec6d57ec8c88d8119cbbc8f03c0d0e962d2c8e5d",
+  "../../wiki/questions/firewall-errp-veto-design.md": "8188478cda8345598421e6f360ae235ff0ceaf1e14eb9d17d8ca83e43d498ba3",
+  "../../src/fidetype/ghost/detectors/errp.py": "c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "inputs": {
+  "f628_derived_files": {
+   "dir": "<bci-data>/derived/2026-12-24-firewall-emg-intent/",
+   "sha256": {
+    "splits_epn.pkl": "128b09db70b044c78328955174194c41b69f6ab1da8514e13393813387983ba1",
+    "splits_grab.pkl": "e1b3871fcdc187adcc1c2759176671aff2098ea72f4bab0b0de385029cb3d69a",
+    "scored_p_R.pkl": "e902e4f42bd5063e25aeebdd1854ff55386a009965d3fbdbe8e8b1bafdb86f33",
+    "scored_p_K.pkl": "f2ffd7dffeb247576c6d2c17cab90c4bb401c30b04b6692040d0c251ddfee1d3",
+    "scored_x_R.pkl": "d281212bc663ac353163ea18353d5fa477f30cac50771acb00eebd00d29038cb",
+    "scored_x_K.pkl": "42aa5e4c6363fa5efcba92591646de68fd2d69c8678e532583d1b8c3427aadac",
+    "scored_xg_R.pkl": "14cbe3afd19f0b066072673bd4d0ec7a3cab549d5bab63039dfa473d9ec59856",
+    "op_p.pkl": "0266ceffbf9789e1cdba563f0ebf2e25c0655ac611215c4b366dae02834a0ac4",
+    "op_x.pkl": "f94973805d073641bb0154ee20492815c145c2f63130831247abf9fffb070c95",
+    "op_xg.pkl": "65f54e9fc2e1eb0d4d5c4ccb53b07891db3cf11b1f089357718dec8ac4ad2c69",
+    "lam_p.pkl": "06bf5844c71bcf6cf70bafe82f9c5dade72dbecb48ee57671a93b2ff8d5fc467",
+    "model_x.pkl": "21359b664522f68bb5ec86cdb586f48ecc63988eff8cbd59180414ef84f42e8d"
+   },
+   "note": "hashed as bytes only before the freeze; no value read. Phase 2 checks each hash before it reads the file."
+  },
+  "scores_npz": {
+   "path": "<bci-data>/derived/2026-12-23-firewall-replay-pairing/scores.npz",
+   "sha256": "edab4fced2083d5643610ce29ab8d12278984ecf3a8ca7e3b61846d980f5ce4f",
+   "note": "file hashed, no value read"
+  },
+  "pairing_manifest_sha256": "40de21567f0a61ea420ec1b62070edafa345cbea2101f757e92d4a4d13a245a3",
+  "epoch_cache": {
+   "path": "<bci-data>/derived/2026-12-21-ghost-iwane-fresh/epochs_cache.npz",
+   "sha256": "fbf0826255db555d23793775319d8e40052fb2d2b8adb8c2d375b998cb069590",
+   "members_read_before_freeze": [
+    "person",
+    "session",
+    "run",
+    "trial_in_run",
+    "rot"
+   ],
+   "note": "hash as recorded in the F7.2.8 freeze; power.py read the five label members only"
+  }
+ },
+ "agent_model": {
+  "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "llama_cpp_python": "0.3.36",
+  "n_threads": 8,
+  "n_gpu_layers": 0,
+  "seed": 24,
+  "temperature": 0.0,
+  "max_tokens": 8,
+  "note": "as main AR8 + A1 and F7.2.8 AG1"
+ },
+ "decoders": {
+  "clean": {
+   "name": "P (F6.2.8 personal)",
+   "lam_p": 0.1,
+   "T": 0.26432815548346056,
+   "tau_R": 5.102983461346966e-06,
+   "z_hi": 0.6800000071525574,
+   "alpha_R": 0.01
+  },
+  "drift": {
+   "name": "X_G (F6.2.8 cross-person GRABMyo, day-1 operating points)",
+   "file": "op_xg.pkl"
+  },
+  "not_used": "P_G (infeasible, F6.2.8 D8); gate fixes of experiments/2026-12-24-firewall-emg-gates/ (report-only RS6 at most)"
+ },
+ "masters": {
+  "replicates": {
+   "q0": 2026122481,
+   "q1": 2026122482,
+   "q2": 2026122483,
+   "q3": 2026122484,
+   "q4": 2026122485
+  },
+  "spare_replicates_in_order": [
+   2026122486,
+   2026122487,
+   2026122488,
+   2026122489
+  ],
+  "card": 2026122480,
+  "reserved_range": "2026122480-2026122489",
+  "not_used": "2026122300-04, 2026122400, 2026122410-20, 2026122430-39, 2026122450 (earlier firewall cards)",
+  "run_start_check": "repo search outside this folder for 2026122480-89; a hit stops the run"
+ },
+ "operating_constants": {
+  "alpha_T0": 0.1,
+  "alpha_T1": 0.05,
+  "alpha_T2": 0.02,
+  "alpha_alt": 0.2,
+  "lambda_e_op5_pct": 95,
+  "lambda_e_op1_pct": 99,
+  "budget_ratio": 1.1,
+  "false_veto_cap": 0.1,
+  "margin_w_e2_pp": 0.5,
+  "confirm_s": 3.0,
+  "menu_select_s": 3.0,
+  "boot_reps_ruled": 10000,
+  "boot_reps_report": 2000,
+  "stop_rule_h": 4
+ },
+ "reserve_rule": {
+  "R0": "no call, no epoch",
+  "R3_prime": "one error + one correct reserve per called slot only, k order",
+  "R7_prime": "primary exhaustion stops the build (R7); a reserve the pool cannot supply is 'none' -> q_errp2 missing -> block; counted (M10)"
+ },
+ "hypotheses": {
+  "gates": [
+   "G-S6",
+   "G-NC",
+   "G-S4",
+   "G-K0",
+   "G-S5"
+  ],
+  "primary": "H1 D-OP1 vs C (M3 ratio <= 1.10, dw T1-T3 < 0, M4 <= 10 %) and vs A (dw T2 < 0, dw T3 < 0); clean, K0; intersection-union at alpha 0.05",
+  "secondary_holm_family_alpha_0.05": [
+   "H2 D-fp budget",
+   "H3 E2 recovery seconds (K0)",
+   "H4 E2 harm under K2 <= +0.5 pp",
+   "H5 D-OP1 vs B at T2 and T3"
+  ],
+  "report_only": [
+   "drift (all lines)",
+   "RA-E2E rest-as-active end to end",
+   "RS1-RS6 + robustness label",
+   "E-NS"
+  ],
+  "fwer_note": "H1 alone at 0.05 plus the Holm family at 0.05: family-wise error over H1-H5 at most 0.10"
+ },
+ "logging_plan": "run.py writes the SHA-256 of every phase-2 script and imported module to results/run.log at run start, before any data read; result files are never overwritten (a rerun writes summary_<n>.json / run_<n>.log and a deviation entry)",
+ "note": "prereg frozen before any real-intent layer, trace, operating point, arm output or agent output existed. No per-trial or per-person decoder output was read; the F6.2.8 derived files were hashed as bytes. power.py read the five label members of the epoch cache, the committed sampler (gen, pair, pools) and the pooled aggregates of the committed F6.2.8 summary.json.",
+ "amendments": [],
+ "deviations": [],
+ "post_results_corrections": []
+}
