@@ -16,6 +16,8 @@ Pre-registered in [F7.2.12](../../experiments/2026-12-28-firewall-fresh-emg/prer
 - [operating_points.json](../../experiments/2026-12-28-firewall-fresh-emg/results/operating_points.json) (SHA-256 `5936f472…`, hashed before any session-2 or session-3 trial was read)
 - [run.log](../../experiments/2026-12-28-firewall-fresh-emg/results/run.log)
 
+Follow-up: [held-out cause test](firewall-heldout-cause-results.md) (F7.2.13: session shift, in-sample λ optimism and the channel change are each supported on reused data).
+
 Parent results: [soft no-signal flag](firewall-soft-nosignal-results.md) (F7.2.10, the frozen arms and stack), [Kueper transfer](firewall-kueper-results.md) (F7.2.11, new ErrP people), [real-intent replay](firewall-real-intent-results.md) (F7.2.9, the engine), [EMG no-signal gate](firewall-emg-nosignal-results.md) (F6.2.11, the M3b floors).
 
 Data:

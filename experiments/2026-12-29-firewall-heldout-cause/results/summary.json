@@ -1,0 +1,907 @@
+{
+ "A2": {
+  "checks": {
+   "x28_e_min_equals_f6212": true,
+   "x28_equals_f628_model_xg": true,
+   "x28_rule_equals_f6212": true,
+   "x28_tau_equals_f6212_tau_off": true
+  },
+  "constants": {
+   "P": {
+    "T": 0.7946225875957582,
+    "e_min": 0.5664218786079558,
+    "lam_p": 0.1,
+    "tau": 0.9510157899109359
+   },
+   "P28": {
+    "T": 0.8057712360612554,
+    "e_min": 0.3294919449490939,
+    "lam_p": 0.1,
+    "tau": 0.9532946758653806
+   },
+   "X": {
+    "T": 1.0499726573963584,
+    "e_min": 0.5664218786079558,
+    "lam_p": 0.1,
+    "tau": 0.9991948547523387
+   }
+  }
+ },
+ "G_R7": {
+  "C0_counts": {
+   "T0": {
+    "slots": 752,
+    "wrong_unatt": 60
+   },
+   "T1": {
+    "slots": 807,
+    "wrong_unatt": 105
+   }
+  },
+  "C10_T0_equal": true,
+  "C10_T1_equal": true,
+  "layers_equal": {
+   "q0": true,
+   "q1": true,
+   "q2": true,
+   "q3": true,
+   "q4": true
+  },
+  "pass_": true
+ },
+ "G_S6": {
+  "raw": {
+   "flow": true,
+   "grabmyo": true
+  }
+ },
+ "card": "F7.2.13",
+ "estimand": "R_t = WU_t / N_t (slots at tier t; amendment A1)",
+ "gates": {
+  "G_F_test": true,
+  "G_I": true,
+  "G_NC": true,
+  "G_SF": true,
+  "IC": true
+ },
+ "lines": {
+  "G_N": {
+   "C1-in|23": {
+    "called_T1": 2714,
+    "need": 300,
+    "ok": true
+   },
+   "C1-in|h": {
+    "called_T1": 381,
+    "need": 150,
+    "ok": true
+   },
+   "C1-out|23": {
+    "called_T1": 2714,
+    "need": 300,
+    "ok": true
+   },
+   "C1-out|h": {
+    "called_T1": 381,
+    "need": 150,
+    "ok": true
+   },
+   "C3-28|23": {
+    "called_T1": 2911,
+    "need": 300,
+    "ok": true
+   },
+   "C3-28|h": {
+    "called_T1": 385,
+    "need": 150,
+    "ok": true
+   },
+   "C3-w|23": {
+    "called_T1": 2860,
+    "need": 300,
+    "ok": true
+   },
+   "C3-w|h": {
+    "called_T1": 386,
+    "need": 150,
+    "ok": true
+   }
+  },
+  "H1": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 234
+    },
+    "b": {
+     "called": 381,
+     "lost_actions": 63,
+     "slots": 511,
+     "wrong_unatt": 10
+    }
+   },
+   "est": 0.038872086817292296,
+   "lo95_one_sided": 0.010546310298858603,
+   "n_nan": 0,
+   "p": 0.0058,
+   "read": true,
+   "reject_at_05": true
+  },
+  "H2": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 367
+    },
+    "b": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 234
+    }
+   },
+   "est": 0.03321678321678322,
+   "lo95_one_sided": 0.022704929603204308,
+   "n_nan": 0,
+   "p": 0.0,
+   "read": true,
+   "reject_at_05": true
+  },
+  "H3": {
+   "counts": {
+    "a": {
+     "called": 2860,
+     "lost_actions": 1142,
+     "slots": 4083,
+     "wrong_unatt": 210
+    },
+    "b": {
+     "called": 2911,
+     "lost_actions": 447,
+     "slots": 4031,
+     "wrong_unatt": 124
+    }
+   },
+   "est": 0.020671172403585656,
+   "lo95_one_sided": 0.003275887071787667,
+   "n_nan": 0,
+   "p": 0.0252,
+   "read": true,
+   "reject_at_05": true
+  },
+  "clusters": {
+   "flow": 20,
+   "rg": 16
+  },
+  "holm": {
+   "H1": {
+    "level": 0.025,
+    "p": 0.0058,
+    "reject": true
+   },
+   "H2": {
+    "level": 0.016666666666666666,
+    "p": 0.0,
+    "reject": true
+   },
+   "H3": {
+    "level": 0.05,
+    "p": 0.0252,
+    "reject": true
+   }
+  }
+ },
+ "n_replicates": 5,
+ "peak_ram_gb": 0.34,
+ "readings": {
+  "W": "holds within session",
+  "readings": [
+   "(c) session shift is supported",
+   "(a) in-sample optimism is supported",
+   "(b) the channel change is supported (Rg, reused)",
+   "the personal fit, not the prior, carries the excess"
+  ]
+ },
+ "report": {
+  "Delta_O share of excess | T0 | C10": {
+   "counts": {
+    "a": {
+     "called": 2591,
+     "lost_actions": 911,
+     "slots": 3902,
+     "wrong_unatt": 398
+    },
+    "b": {
+     "called": 2591,
+     "lost_actions": 951,
+     "slots": 3902,
+     "wrong_unatt": 379
+    }
+   },
+   "est": 2.4358974358974494,
+   "hi": 3.2503826530612243,
+   "lo": -2.8584415584415606,
+   "n_nan": 0
+  },
+  "Delta_O share of excess | T1 | A": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 558
+    },
+    "b": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 558
+    }
+   },
+   "est": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "Delta_O share of excess | T1 | C10": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 367
+    },
+    "b": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 234
+    }
+   },
+   "est": 0.7973621103117507,
+   "hi": 2.9759385665528946,
+   "lo": 0.38981716672529326,
+   "n_nan": 0
+  },
+  "Delta_P | T0 | C10": {
+   "counts": {
+    "a": {
+     "called": 2591,
+     "lost_actions": 951,
+     "slots": 3902,
+     "wrong_unatt": 379
+    },
+    "b": {
+     "called": 1650,
+     "lost_actions": 2212,
+     "slots": 3845,
+     "wrong_unatt": 113
+    }
+   },
+   "est": 0.06774086044367897,
+   "hi": 0.11497998304578014,
+   "lo": 0.028025474570769215,
+   "n_nan": 0
+  },
+  "Delta_P | T1 | A": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 558
+    },
+    "b": {
+     "called": 1710,
+     "lost_actions": 1970,
+     "slots": 4055,
+     "wrong_unatt": 425
+    }
+   },
+   "est": 0.034551761432156006,
+   "hi": 0.09647334064327676,
+   "lo": -0.03824714658876993,
+   "n_nan": 0
+  },
+  "Delta_P | T1 | C10": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 234
+    },
+    "b": {
+     "called": 1710,
+     "lost_actions": 1970,
+     "slots": 4055,
+     "wrong_unatt": 35
+    }
+   },
+   "est": 0.049810239082742166,
+   "hi": 0.0873167683078661,
+   "lo": 0.021493071062248296,
+   "n_nan": 0
+  },
+  "Delta_people | T0 | C10": {
+   "counts": {
+    "a": {
+     "called": 2591,
+     "lost_actions": 951,
+     "slots": 3902,
+     "wrong_unatt": 379
+    },
+    "b": {
+     "called": 2494,
+     "lost_actions": 1029,
+     "slots": 3766,
+     "wrong_unatt": 349
+    }
+   },
+   "est": 0.004458407837477571,
+   "hi": 0.0693117967836433,
+   "lo": -0.05741950446948462,
+   "n_nan": 0
+  },
+  "Delta_people | T1 | A": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 558
+    },
+    "b": {
+     "called": 2860,
+     "lost_actions": 1142,
+     "slots": 4083,
+     "wrong_unatt": 721
+    }
+   },
+   "est": -0.037225204381706956,
+   "hi": 0.03082077800428335,
+   "lo": -0.10476172389564334,
+   "n_nan": 0
+  },
+  "Delta_people | T1 | C10": {
+   "counts": {
+    "a": {
+     "called": 2714,
+     "lost_actions": 1053,
+     "slots": 4004,
+     "wrong_unatt": 234
+    },
+    "b": {
+     "called": 2860,
+     "lost_actions": 1142,
+     "slots": 4083,
+     "wrong_unatt": 210
+    }
+   },
+   "est": 0.007008788419515827,
+   "hi": 0.05233936603909955,
+   "lo": -0.029556268019687436,
+   "n_nan": 0
+  },
+  "FX1 R_23 | T0 | C10": {
+   "counts": {
+    "called": 2591,
+    "lost_actions": 1431,
+    "slots": 3902,
+    "wrong_unatt": 240
+   },
+   "est": 0.06150691952844695,
+   "hi": 0.11342590018349206,
+   "lo": 0.02648078868354715,
+   "n_nan": 0
+  },
+  "FX1 R_23 | T1 | A": {
+   "counts": {
+    "called": 2714,
+    "lost_actions": 1053,
+    "slots": 4004,
+    "wrong_unatt": 558
+   },
+   "est": 0.13936063936063936,
+   "hi": 0.18509533407932116,
+   "lo": 0.09897479829026429,
+   "n_nan": 0
+  },
+  "FX1 R_23 | T1 | C10": {
+   "counts": {
+    "called": 2714,
+    "lost_actions": 1053,
+    "slots": 4004,
+    "wrong_unatt": 0
+   },
+   "est": 0.0,
+   "hi": 0.0,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "FX2 R_29 Rg | T0 | C10": {
+   "counts": {
+    "called": 446,
+    "lost_actions": 289,
+    "slots": 672,
+    "wrong_unatt": 9
+   },
+   "est": 0.013392857142857142,
+   "hi": 0.030442560418754865,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "FX2 R_29 Rg | T1 | A": {
+   "counts": {
+    "called": 459,
+    "lost_actions": 157,
+    "slots": 677,
+    "wrong_unatt": 76
+   },
+   "est": 0.11225997045790251,
+   "hi": 0.16114702894417907,
+   "lo": 0.07058611933982226,
+   "n_nan": 0
+  },
+  "FX2 R_29 Rg | T1 | C10": {
+   "counts": {
+    "called": 459,
+    "lost_actions": 157,
+    "slots": 677,
+    "wrong_unatt": 8
+   },
+   "est": 0.011816838995568686,
+   "hi": 0.028064992614475627,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "FX2 R_3 Flow | T0 | C10": {
+   "counts": {
+    "called": 450,
+    "lost_actions": 165,
+    "slots": 662,
+    "wrong_unatt": 58
+   },
+   "est": 0.08761329305135952,
+   "hi": 0.14402652529237706,
+   "lo": 0.04610785147098459,
+   "n_nan": 0
+  },
+  "FX2 R_3 Flow | T1 | A": {
+   "counts": {
+    "called": 479,
+    "lost_actions": 188,
+    "slots": 701,
+    "wrong_unatt": 103
+   },
+   "est": 0.14693295292439373,
+   "hi": 0.22297644531628757,
+   "lo": 0.08030708661417323,
+   "n_nan": 0
+  },
+  "FX2 R_3 Flow | T1 | C10": {
+   "counts": {
+    "called": 479,
+    "lost_actions": 188,
+    "slots": 701,
+    "wrong_unatt": 29
+   },
+   "est": 0.04136947218259629,
+   "hi": 0.09000718194254442,
+   "lo": 0.0072144881497399485,
+   "n_nan": 0
+  },
+  "R_1h C1-in | T0 | C10": {
+   "counts": {
+    "called": 341,
+    "lost_actions": 54,
+    "slots": 471,
+    "wrong_unatt": 14
+   },
+   "est": 0.029723991507430998,
+   "hi": 0.05394471234720196,
+   "lo": 0.008657075682937752,
+   "n_nan": 0
+  },
+  "R_1h C1-in | T1 | A": {
+   "counts": {
+    "called": 381,
+    "lost_actions": 63,
+    "slots": 511,
+    "wrong_unatt": 37
+   },
+   "est": 0.07240704500978473,
+   "hi": 0.1090917222312571,
+   "lo": 0.039907249348263736,
+   "n_nan": 0
+  },
+  "R_1h C1-in | T1 | C10": {
+   "counts": {
+    "called": 381,
+    "lost_actions": 63,
+    "slots": 511,
+    "wrong_unatt": 22
+   },
+   "est": 0.043052837573385516,
+   "hi": 0.07358577381641393,
+   "lo": 0.015872230080150873,
+   "n_nan": 0
+  },
+  "R_1h C1-out | T0 | C10": {
+   "counts": {
+    "called": 341,
+    "lost_actions": 55,
+    "slots": 471,
+    "wrong_unatt": 14
+   },
+   "est": 0.029723991507430998,
+   "hi": 0.05485625823779561,
+   "lo": 0.007009345794392523,
+   "n_nan": 0
+  },
+  "R_1h C1-out | T1 | A": {
+   "counts": {
+    "called": 381,
+    "lost_actions": 63,
+    "slots": 511,
+    "wrong_unatt": 37
+   },
+   "est": 0.07240704500978473,
+   "hi": 0.10909090909090909,
+   "lo": 0.040227787566070976,
+   "n_nan": 0
+  },
+  "R_1h C1-out | T1 | C10": {
+   "counts": {
+    "called": 381,
+    "lost_actions": 63,
+    "slots": 511,
+    "wrong_unatt": 10
+   },
+   "est": 0.019569471624266144,
+   "hi": 0.0340711337204323,
+   "lo": 0.007619047619047619,
+   "n_nan": 0
+  },
+  "R_1h C2 | T0 | C10": {
+   "counts": {
+    "called": 213,
+    "lost_actions": 273,
+    "slots": 470,
+    "wrong_unatt": 9
+   },
+   "est": 0.019148936170212766,
+   "hi": 0.03899431591543676,
+   "lo": 0.004473774681992795,
+   "n_nan": 0
+  },
+  "R_1h C2 | T1 | A": {
+   "counts": {
+    "called": 232,
+    "lost_actions": 205,
+    "slots": 496,
+    "wrong_unatt": 45
+   },
+   "est": 0.0907258064516129,
+   "hi": 0.13978719105663678,
+   "lo": 0.04926695364651569,
+   "n_nan": 0
+  },
+  "R_1h C2 | T1 | C10": {
+   "counts": {
+    "called": 232,
+    "lost_actions": 205,
+    "slots": 496,
+    "wrong_unatt": 3
+   },
+   "est": 0.006048387096774193,
+   "hi": 0.012931732702763085,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "R_1h C3-28 | T0 | C10": {
+   "counts": {
+    "called": 389,
+    "lost_actions": 11,
+    "slots": 491,
+    "wrong_unatt": 1
+   },
+   "est": 0.002036659877800407,
+   "hi": 0.006160164271047228,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "R_1h C3-28 | T1 | A": {
+   "counts": {
+    "called": 385,
+    "lost_actions": 16,
+    "slots": 504,
+    "wrong_unatt": 1
+   },
+   "est": 0.001984126984126984,
+   "hi": 0.006036217303822937,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "R_1h C3-28 | T1 | C10": {
+   "counts": {
+    "called": 385,
+    "lost_actions": 16,
+    "slots": 504,
+    "wrong_unatt": 1
+   },
+   "est": 0.001984126984126984,
+   "hi": 0.006036217303822937,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "R_1h C3-w | T0 | C10": {
+   "counts": {
+    "called": 374,
+    "lost_actions": 53,
+    "slots": 479,
+    "wrong_unatt": 20
+   },
+   "est": 0.04175365344467641,
+   "hi": 0.06512722706190419,
+   "lo": 0.0209632641246283,
+   "n_nan": 0
+  },
+  "R_1h C3-w | T1 | A": {
+   "counts": {
+    "called": 386,
+    "lost_actions": 45,
+    "slots": 503,
+    "wrong_unatt": 32
+   },
+   "est": 0.0636182902584493,
+   "hi": 0.09942493219349738,
+   "lo": 0.032941765154403356,
+   "n_nan": 0
+  },
+  "R_1h C3-w | T1 | C10": {
+   "counts": {
+    "called": 386,
+    "lost_actions": 45,
+    "slots": 503,
+    "wrong_unatt": 7
+   },
+   "est": 0.013916500994035786,
+   "hi": 0.030365912245115822,
+   "lo": 0.0,
+   "n_nan": 0
+  },
+  "R_23 C1-in | T0 | C10": {
+   "counts": {
+    "called": 2591,
+    "lost_actions": 911,
+    "slots": 3902,
+    "wrong_unatt": 398
+   },
+   "est": 0.10199897488467452,
+   "hi": 0.16246071957481747,
+   "lo": 0.05555009179124049,
+   "n_nan": 0
+  },
+  "R_23 C1-in | T1 | A": {
+   "counts": {
+    "called": 2714,
+    "lost_actions": 1053,
+    "slots": 4004,
+    "wrong_unatt": 558
+   },
+   "est": 0.13936063936063936,
+   "hi": 0.18674935491437938,
+   "lo": 0.10029130212106314,
+   "n_nan": 0
+  },
+  "R_23 C1-in | T1 | C10": {
+   "counts": {
+    "called": 2714,
+    "lost_actions": 1053,
+    "slots": 4004,
+    "wrong_unatt": 367
+   },
+   "est": 0.09165834165834166,
+   "hi": 0.13427391857142773,
+   "lo": 0.059366146297287634,
+   "n_nan": 0
+  },
+  "R_23 C1-out | T0 | C10": {
+   "counts": {
+    "called": 2591,
+    "lost_actions": 951,
+    "slots": 3902,
+    "wrong_unatt": 379
+   },
+   "est": 0.09712967708867247,
+   "hi": 0.15798905080822306,
+   "lo": 0.049505101571444804,
+   "n_nan": 0
+  },
+  "R_23 C1-out | T1 | A": {
+   "counts": {
+    "called": 2714,
+    "lost_actions": 1053,
+    "slots": 4004,
+    "wrong_unatt": 558
+   },
+   "est": 0.13936063936063936,
+   "hi": 0.18650805132565762,
+   "lo": 0.09884102765634382,
+   "n_nan": 0
+  },
+  "R_23 C1-out | T1 | C10": {
+   "counts": {
+    "called": 2714,
+    "lost_actions": 1053,
+    "slots": 4004,
+    "wrong_unatt": 234
+   },
+   "est": 0.05844155844155844,
+   "hi": 0.09622111275393433,
+   "lo": 0.03054398128426769,
+   "n_nan": 0
+  },
+  "R_23 C2 | T0 | C10": {
+   "counts": {
+    "called": 1650,
+    "lost_actions": 2212,
+    "slots": 3845,
+    "wrong_unatt": 113
+   },
+   "est": 0.029388816644993498,
+   "hi": 0.04749365294706219,
+   "lo": 0.012481962063549595,
+   "n_nan": 0
+  },
+  "R_23 C2 | T1 | A": {
+   "counts": {
+    "called": 1710,
+    "lost_actions": 1970,
+    "slots": 4055,
+    "wrong_unatt": 425
+   },
+   "est": 0.10480887792848335,
+   "hi": 0.17287542269936626,
+   "lo": 0.04696308370213338,
+   "n_nan": 0
+  },
+  "R_23 C2 | T1 | C10": {
+   "counts": {
+    "called": 1710,
+    "lost_actions": 1970,
+    "slots": 4055,
+    "wrong_unatt": 35
+   },
+   "est": 0.008631319358816275,
+   "hi": 0.01582067171777347,
+   "lo": 0.0025996176886271503,
+   "n_nan": 0
+  },
+  "R_23 C3-28 | T0 | C10": {
+   "counts": {
+    "called": 2832,
+    "lost_actions": 393,
+    "slots": 3945,
+    "wrong_unatt": 78
+   },
+   "est": 0.01977186311787072,
+   "hi": 0.03139379833513645,
+   "lo": 0.00997104829395956,
+   "n_nan": 0
+  },
+  "R_23 C3-28 | T1 | A": {
+   "counts": {
+    "called": 2911,
+    "lost_actions": 447,
+    "slots": 4031,
+    "wrong_unatt": 127
+   },
+   "est": 0.0315058298189035,
+   "hi": 0.04920531041435157,
+   "lo": 0.015187736158540441,
+   "n_nan": 0
+  },
+  "R_23 C3-28 | T1 | C10": {
+   "counts": {
+    "called": 2911,
+    "lost_actions": 447,
+    "slots": 4031,
+    "wrong_unatt": 124
+   },
+   "est": 0.030761597618456957,
+   "hi": 0.04788016193402534,
+   "lo": 0.014943681205434822,
+   "n_nan": 0
+  },
+  "R_23 C3-w | T0 | C10": {
+   "counts": {
+    "called": 2494,
+    "lost_actions": 1029,
+    "slots": 3766,
+    "wrong_unatt": 349
+   },
+   "est": 0.0926712692511949,
+   "hi": 0.13276895435524153,
+   "lo": 0.059191469845329386,
+   "n_nan": 0
+  },
+  "R_23 C3-w | T1 | A": {
+   "counts": {
+    "called": 2860,
+    "lost_actions": 1142,
+    "slots": 4083,
+    "wrong_unatt": 721
+   },
+   "est": 0.17658584374234632,
+   "hi": 0.2331551199150096,
+   "lo": 0.1245685746835324,
+   "n_nan": 0
+  },
+  "R_23 C3-w | T1 | C10": {
+   "counts": {
+    "called": 2860,
+    "lost_actions": 1142,
+    "slots": 4083,
+    "wrong_unatt": 210
+   },
+   "est": 0.05143277002204261,
+   "hi": 0.07298149804147998,
+   "lo": 0.031669370966261795,
+   "n_nan": 0
+  },
+  "per-fold R_1h C1-out (point values)": {
+   "fold 0": {
+    "R_1h_T1": 0.00980392156862745,
+    "counts": {
+     "called": 70,
+     "lost_actions": 13,
+     "slots": 102,
+     "wrong_unatt": 1
+    }
+   },
+   "fold 1": {
+    "R_1h_T1": 0.030303030303030304,
+    "counts": {
+     "called": 80,
+     "lost_actions": 9,
+     "slots": 99,
+     "wrong_unatt": 3
+    }
+   },
+   "fold 2": {
+    "R_1h_T1": 0.019417475728155338,
+    "counts": {
+     "called": 79,
+     "lost_actions": 16,
+     "slots": 103,
+     "wrong_unatt": 2
+    }
+   },
+   "fold 3": {
+    "R_1h_T1": 0.01904761904761905,
+    "counts": {
+     "called": 75,
+     "lost_actions": 16,
+     "slots": 105,
+     "wrong_unatt": 2
+    }
+   },
+   "fold 4": {
+    "R_1h_T1": 0.0196078431372549,
+    "counts": {
+     "called": 77,
+     "lost_actions": 9,
+     "slots": 102,
+     "wrong_unatt": 2
+    }
+   }
+  }
+ },
+ "runtime_s": 166
+}

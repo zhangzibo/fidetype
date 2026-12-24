@@ -2311,3 +2311,10 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - New card experiments/2026-12-29-firewall-heldout-cause/ (prereg, power.py, results/power.json, freeze.json); master 2026122900; reused data only, and the F7.2.12 result shaped the questions (stated).
 - 5-fold rotation inside session 1 (P_w on 2 runs, lambda on 2 runs, 1 held-out run); C0 reproduces F7.2.12 exactly; C1 Flow cross-fit, C2 Flow prior only, C3 GRABMyo wrist vs 28 channels.
 - Holm H1 shift, H2 in-sample optimism, H3 channels (C10, T1); pre-stated cause-reading table; fix candidates as report rows. Power 0.61-0.72 for a cause that carries most of the excess; underpowered for small causes.
+
+## [2026-12-24] query | F7.2.13 held-out cause test: results
+- One run, exit 0 after 166 s, all gates pass; C0 reproduces F7.2.12 (105 / 807). All data reused; F7.2.12 shaped the questions.
+- Holm rejects H2 in-sample optimism (+3.32 pp), H1 session shift (+3.89 pp) and H3 channels on Rg (+2.07 pp, p 0.0252, channels plus tau source); W holds (1.96 %). Each is supported inside these reused sets; the parts are not shown independent.
+- About 3.8 pp between F7.2.12 and C1-in is untested and within sampling noise.
+- FX1 (alpha/2) is no fix (every T1 call confirmed). FX2 (calibrate on a later session) meets alpha with margin on Rg (reused), not on Flow.
+- Independent post-results review: no blockers; wording fixes applied.
