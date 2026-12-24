@@ -2164,3 +2164,17 @@ P13-24. [Recovery diagnosis](../tools/es_rank_recovery/README.md) 65d363d2. The 
 P15-76. [Prospective budget rule](../tools/t15_budget/plan.md) 8bf81002. The original 20 validation points matched. Active wall time was 146,695 seconds after excluding a 6,226-second pause. Independent review and 18 tests passed. Recommend the shorter schedule for exploratory work only if its final PER cost is at most 0.003 and active time at most 88,017 seconds. The 57,500-step run is still required.
 
 Review fixes covered cumulative timing drift, contradictory shutdown records, paired baseline failures, split capacities and cross-split overlap. One item closed. Five other items advanced.
+
+## [2026-12-24] setup | Five engineering components alongside the CPU benchmark
+
+P15-42. [Alignment routing](../tools/aligner_routing/plan.md) 90e0430c. The rule retains lags 1 through 98 and falls back to uniform cuts at 0, 99 or 100. Six of 12 libraries would switch on the archived statistics. Independent review and 11 generated tests passed after clarifying the thresholds. The new paired runs and H2-H4 evaluation remain open.
+
+P19-08. [Frozen-label reconstruction](../tools/self_teaching/README.md) 2a575245. Ten generated checks and independent review passed. The 21 expected inputs were present by file metadata only. The prior refusal rate of 60.5% still misses the 90% target. Independent source reconstruction, ordered prediction verification and prospective registration are pending.
+
+P6-09. [Validation split draft](../tools/t15_coverage/README.md) 6a8f9ace. Independent reconstruction verified 701 eligible units out of 704 positions. The archived M4-12 and M4-13 inventories each had zero train-trial matches. Six tests passed. Repeated-text review, adoption and migration of both scored entries remain open. The active registry is unchanged.
+
+P14-27. [Offline smoothing comparison](../tools/t15_smoothing/plan.md) dae919bb. The centered model uses 80 ms of future context. Independent review and 21 CPU tests passed after tightening timing, cost and wrong-commit checks. The historical causal guard measured 2.225317 safe WPM. With guard recall, words per correct commit and total minutes fixed, the 4.02 WPM target requires 66.23% exact choices versus 36.66% observed. The paired training and measurement of centered performance remain open.
+
+P15-03. [T12 tuning](../tools/t12_stage2/s7.py) a0542e2d. Added initialization, word calibration, the commit floor and paired learning-rate selection through the update gate. Independent review and 22 generated tests passed after isolating the word route and accepting trainer lengths. Real day fitting, nightly updates, verified inputs and the registered replay remain open.
+
+No closures in this batch. Leave the active comparison, waiting AMD smoke handoff and shared queue untouched.
