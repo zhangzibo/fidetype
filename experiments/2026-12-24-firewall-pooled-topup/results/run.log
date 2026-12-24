@@ -1,0 +1,68 @@
+F5.4.4 + F5.4.5 + F5.4.6 pooled top-up, conformal and nulls; Iwane 2023 (Zenodo 6415455) + Kueper 2024 (Zenodo 8345429), both CC BY 4.0
+I0 freeze hashes all match: True; amendments: []
+I1 md5-verified extracts: True
+epoch cache loaded: C:\Users\zhang\bci-data\derived\2026-12-21-ghost-iwane-fresh\epochs_cache.npz
+Iwane epochs preprocessed (0.70 s)
+I4 [A] block counts before drops {'T': [1280, 376], 'G': [1280, 379], 'R': [3840, 1160]}: equal prereg 2: True
+I4 [A] S2 time order: True; blocks disjoint and counts ok: True; drops in T/G/R: {'T': 0, 'G': 0, 'R': 0}
+[A_pooled] 16 folds fitted
+I2 [A] refitted pooled scores vs parent: max |ds| 0.0e+00; all-trial AUC 0.887 (parent 0.887): True
+I5 [A] blend endpoints exact: True (max |d| 0.0e+00); I7 constant-0.5 control full sets: True; T fallbacks: 0
+[A] pooled AUC on R 0.892 [0.856, 0.926]; usable-R True; U20 slopes>0 True, W075 slopes>0 True, P100 slopes>0 True
+[A] M0: ECE 0.040 [0.025, 0.070], HCE 0.083 [0.027, 0.175], |H| 856, Brier 0.1197, G0.3 -0.053 [-0.151, +0.027]; calibrated False; overshoot False; overconf False
+[A] B: ECE 0.045 [0.029, 0.074], HCE 0.093 [0.029, 0.183], |H| 843, Brier 0.1202, G0.3 -0.059 [-0.156, +0.021]; calibrated False; overshoot False; overconf False
+[A] U20: ECE 0.016 [0.013, 0.033], HCE 0.042 [0.027, 0.072], |H| 881, Brier 0.1055, G0.3 -0.026 [-0.070, +0.016]; calibrated True; overshoot False; overconf False
+[A] W075: ECE 0.023 [0.017, 0.039], HCE 0.055 [0.033, 0.087], |H| 875, Brier 0.1058, G0.3 -0.035 [-0.073, -0.000]; calibrated True; overshoot False; overconf False
+[A] P100: ECE 0.042 [0.033, 0.056], HCE 0.095 [0.053, 0.146], |H| 823, Brier 0.1111, G0.3 -0.062 [-0.123, -0.009]; calibrated True; overshoot True; overconf False
+[A] CF-pool: mean coverage 0.9305 [0.9122, 0.9471]; people >= 0.90: 14/16; significantly below: 0; min 0.842; kept 0.673; kept risk 0.0887349660945081; error-class coverage 0.801; holds per person True
+[A] CF-own: mean coverage 0.8937 [0.8708, 0.9154]; people >= 0.90: 8/16; significantly below: 3; min 0.804; kept 0.708; kept risk 0.07808254667301576; error-class coverage 0.747; holds per person False
+[A_N1_seed1] 16 folds fitted
+I3 [A] N1 seed 1 all-trial AUC 0.691 (parent 0.691): True
+[A_N1_seed2] 16 folds fitted
+[A_N1_seed3] 16 folds fitted
+[A_N1_seed4] 16 folds fitted
+[A_N1_seed5] 16 folds fitted
+[A_N1_seed6] 16 folds fitted
+[A_N1_seed7] 16 folds fitted
+[A_N1_seed8] 16 folds fitted
+[A_N1_seed9] 16 folds fitted
+[A_N1_seed10] 16 folds fitted
+[A] N1 x10 on R: 0.694, 0.404, 0.547, 0.584, 0.425, 0.718, 0.672, 0.647, 0.526, 0.593; max upper CI 0.758; real-N1x10 True
+[A] label-free on R: LF-var 0.761 [0.720, 0.801], LF-ga 0.805 [0.744, 0.856], LF-p2p 0.744 [0.705, 0.780]; detector - LF-ga +0.087 [+0.051, +0.128]; real-LF True; real-LF0 True
+[A_DT20] 16 folds fitted
+[A] DT20 AUC on R 0.894; delta vs pooled +0.0016 [-0.0005, +0.0039]
+[A] lines: {'U20_calibrated': True, 'AUC_kept_U20': True, 'usable_R': True, 'W075_calibrated': True, 'AUC_kept_W075': True, 'P100_calibrated': True, 'AUC_kept_P100': True, 'M0_on_R_calibrated': False, 'CF_pool_holds_per_person': True, 'CF_own_holds_per_person': False, 'real_N1x10': True, 'real_LF': True, 'real_LF0': True}
+[A] verdict: {'F5.4.4_topup_calibrates': True, 'F5.4.6_real': True}
+Kueper cache loaded: kueper_cache.npz
+Kueper epochs preprocessed (0.50 s)
+I4 [K] block counts before drops {'T': [480, 96], 'G': [480, 96], 'R': [1440, 288]}: equal prereg 2: True
+I4 [K] set order and blocks = sets 1-2 / 3-4 / 5-10: True; counts ok: True; drops in T/G/R: {'T': 0, 'G': 0, 'R': 0}
+[K_pooled] 8 folds fitted
+I2 [K] refitted pooled scores vs parent: max |ds| 0.0e+00; all-trial AUC 0.818 (parent 0.818): True
+I5 [K] blend endpoints exact: True (max |d| 0.0e+00); I7 constant-0.5 control full sets: True; T fallbacks: 0
+[K] pooled AUC on R 0.814 [0.771, 0.855]; usable-R True; U20 slopes>0 True, W075 slopes>0 True, P100 slopes>0 True
+[K] M0: ECE 0.029 [0.019, 0.076], HCE 0.081 [0.036, 0.189], |H| 141, Brier 0.1303, G0.3 +0.030 [-0.088, +0.119]; calibrated False; overshoot False; overconf False
+[K] B: ECE 0.026 [0.020, 0.072], HCE 0.062 [0.043, 0.169], |H| 134, Brier 0.1300, G0.3 +0.014 [-0.102, +0.102]; calibrated False; overshoot False; overconf False
+[K] U20: ECE 0.036 [0.027, 0.057], HCE 0.083 [0.045, 0.156], |H| 114, Brier 0.1244, G0.3 -0.018 [-0.074, +0.031]; calibrated False; overshoot False; overconf False
+[K] W075: ECE 0.029 [0.017, 0.058], HCE 0.033 [0.029, 0.122], |H| 120, Brier 0.1245, G0.3 -0.022 [-0.069, +0.019]; calibrated True; overshoot False; overconf False
+[K] P100: ECE 0.027 [0.016, 0.062], HCE 0.047 [0.029, 0.127], |H| 114, Brier 0.1255, G0.3 -0.022 [-0.081, +0.027]; calibrated True; overshoot False; overconf False
+[K] CF-pool: mean coverage 0.8701 [0.8500, 0.8896]; people >= 0.90: 2/8; significantly below: 1; min 0.811; kept 0.673; kept risk 0.12420557130794857; error-class coverage 0.438; holds per person False
+[K] CF-own: mean coverage 0.9153 [0.9028, 0.9264]; people >= 0.90: 6/8; significantly below: 0; min 0.883; kept 0.637; kept risk 0.08083192732664564; error-class coverage 0.604; holds per person True
+[K_N1_seed1] 8 folds fitted
+I3 [K] N1 seed 1 all-trial AUC 0.550 (parent 0.55): True
+[K_N1_seed2] 8 folds fitted
+[K_N1_seed3] 8 folds fitted
+[K_N1_seed4] 8 folds fitted
+[K_N1_seed5] 8 folds fitted
+[K_N1_seed6] 8 folds fitted
+[K_N1_seed7] 8 folds fitted
+[K_N1_seed8] 8 folds fitted
+[K_N1_seed9] 8 folds fitted
+[K_N1_seed10] 8 folds fitted
+[K] N1 x10 on R: 0.551, 0.476, 0.589, 0.544, 0.478, 0.480, 0.507, 0.607, 0.477, 0.523; max upper CI 0.699; real-N1x10 True
+[K] label-free on R: LF-var 0.687 [0.615, 0.762], LF-ga 0.723 [0.642, 0.811], LF-p2p 0.673 [0.626, 0.723]; detector - LF-ga +0.090 [+0.033, +0.151]; real-LF False; real-LF0 True
+[K_DT20] 8 folds fitted
+[K] DT20 AUC on R 0.827; delta vs pooled +0.0137 [+0.0086, +0.0206]
+[K] lines: {'U20_calibrated': False, 'AUC_kept_U20': True, 'usable_R': True, 'W075_calibrated': True, 'AUC_kept_W075': True, 'P100_calibrated': True, 'AUC_kept_P100': True, 'M0_on_R_calibrated': False, 'CF_pool_holds_per_person': False, 'CF_own_holds_per_person': True, 'real_N1x10': True, 'real_LF': False, 'real_LF0': True}
+[K] verdict: {'F5.4.4_topup_calibrates': False, 'F5.4.6_real': False}
+done in 447.0 s; run.py sha256 6516fe319a2ca3f654cba10ad7977812ad2444468a6664194297b603d420cfc3
