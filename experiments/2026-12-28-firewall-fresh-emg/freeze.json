@@ -233,6 +233,17 @@
    "post_review": "post-results review fixes changed wording and records only (results page, roadmap, index, decision queue, this freeze.json). Every script sha256 equals the G-S6 values logged at run start (fe_core 9b43e6e2, fe_common 7dd55821, fe_fit 9f801e61, fe_flow 9d77d015, fe_replay 16a8870d, fe_score 283b642c, fe_oz 76efb723, run.py 15d3e565, launch.sh f7119298); only freeze.json itself changed after the run"
   }
  ],
- "post_results_corrections": [],
+ "post_results_corrections": [
+  {
+   "id": "PC1",
+   "date": "2026-12-24",
+   "text": "wiki/questions/firewall-fresh-emg-results.md, G-S5 table header: 'Wrong unattended / called' corrected to 'Wrong unattended / slots at the tier'. The G-S5 estimand (rt_score.sums) is WU_t / N_t with N_t all slots at tier t; 807 and 752 are slots at the tier, not called slots. No number changes. Found by F7.2.13 (amendment A1 there)."
+  },
+  {
+   "id": "PC2",
+   "date": "2026-12-24",
+   "text": "The committed results/run.log contains 67 public-dataset participant numbers in its stage lines (flow/s1_pNN and similar). This breaks the prereg rule 'no participant number in any committed file'. They are public dataset IDs, not identities. The log is not edited now, because F7.2.13 pins its SHA-256. Redaction is planned after F7.2.13 finishes, with a pin note in both freeze files."
+  }
+ ],
  "task_claim": "ccb48a83 (owner claude, F7.2.12) released 2026-12-24 after the results page"
 }

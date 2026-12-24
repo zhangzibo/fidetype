@@ -91,7 +91,7 @@ H1 and H2 are read only if every gate and G-S5 pass. **G-S5 fails**, so neither 
 
 ### G-S5 in full (2,048 Hz, ErrP-person bootstrap; the EMG-person version is a report row)
 
-| Arm | Tier | α | Wrong unattended / called | Est | 95 % CI | Pass | EMG-person CI (report) |
+| Arm | Tier | α | Wrong unattended / slots at the tier | Est | 95 % CI | Pass | EMG-person CI (report) |
 |---|---|---|---|---|---|---|---|
 | C10 | T0 | 0.10 | 60 / 752 | 7.98 % | [6.29, 9.85] % | yes | [5.23, 11.43] % |
 | **C10** | **T1** | **0.05** | **105 / 807** | **13.01 %** | **[9.95, 16.24] %** | **no** | [7.82, 19.77] % |
