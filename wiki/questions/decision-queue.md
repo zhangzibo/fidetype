@@ -3,7 +3,7 @@ title: Decision queue (key decisions for the user)
 type: question
 tags: [planning, process, decisions, internal]
 sources: []
-updated: 2026-12-20
+updated: 2026-12-23
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -34,7 +34,7 @@ The items below still wait for the owner.
 
 ### D-63 EEG channel label proposal (open, 2026-12-23)
 
-[Draft for P1-15](../proposals/0014-eeg-channel-labels.md). Option A (recommended) is to submit the proposal alone for review under CONTRIBUTING section 8. Keep emission off pending acceptance and a trusted ordered layout. Option B is to continue with channel count alone and defer the proposal. No submission or specification change has taken place.
+[Draft for P1-15](../proposals/0014-eeg-channel-labels.md). Option A (recommended) is to submit the proposal alone for review under CONTRIBUTING section 8. Keep emission off pending acceptance and a trusted ordered layout. Option B is to continue with channel count alone and defer the proposal. An independent technical review found no blocker to proposal-only review. The founder is the sole maintainer. Anyone may comment on the public PR. Implementation needs a trusted layout and consistent validation of nonblank, distinct channel labels in the three SDKs. No submission or specification change has taken place.
 
 ### D-25 follow-up (open, 2026-12-06)
 
@@ -116,6 +116,10 @@ The Kunz inner-speech data (Dryad, CC0, 10.8 GB) need a Dryad account that is at
 | D-60 | 2026-12-18 | Weights hosting ([P14-02](roadmap-standard.md#p14-02-weight-release-decision-and-hosting)) and release 0.2 | Hugging Face. The owner publishes the D-02 clean models (`willett-hw-v2`, `toronto-semg-cnn`) together with release 0.2 on 2026-12-19. Models trained on own-user recordings stay private. Claude prepares model cards, the upload script, the manifest URLs and the release dry run; the owner logs in and publishes. | 2026-12-18 |
 | D-61 | 2026-12-19 | Project north star ([north star](north-star.md)) | The north star becomes **the ghost layer**: an open layer that turns any body sensor into a few calibrated brain-state signals and learns each person over time. Preprint 1 is on hold. The owner wants foundational, widely used work, not narrow papers. Owner decision. | 2026-12-19 |
 | D-62 | 2026-12-20 | Buy an EEG kit for own recordings ([kit guide](ghost-kit-buying-guide.md)) | **Wait.** No kit now. Revisit after the current public-data tests (C5 workload, C6 Stage 3). If they show the brain signal is worth it, buy the Ganglion minimum kit (about USD 646). Owner decision. | 2026-12-20 |
+| D-64 | 2026-12-23 | P9-05 specification licence and patents | Keep Apache-2.0 for code and specification text. Make no additional patent commitment at this time. Existing licence text stays unchanged. | 2026-12-23 |
+| D-65 | 2026-12-23 | P19-23 MEG-MASC | Download and verify only OSF `ag3kj` (11 participants, 45,616,869,402 bytes) on D:. The three other nodes remain out of scope. | 2026-12-23 |
+| D-66 | 2026-12-23 | P2-18 GPU verification | Allow one AMD compatibility smoke through the queue after both CPU comparisons finish successfully and resources permit. No training campaign. | 2026-12-23 |
+| D-67 | 2026-12-23 | P13-35 and P15-53 | Confirm one live benchmark fixture check on GitHub and proceed with the CPU wrapper and pre-run registration for T12. No T12 training authorization. | 2026-12-23 |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
 

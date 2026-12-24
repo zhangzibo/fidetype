@@ -486,6 +486,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** `.gitattributes` has `*.sh text eol=lf`, the script is renormalised, and a check shows LF bytes in a fresh checkout.
 
 #### P2-18 MIOpen BatchNorm kernel on gfx1101
+- **2026-12-23.** D-66. One AMD smoke check is armed after successful completion of both P14-24 CPU comparisons, subject to shared queue and resource checks. No hardware result yet.
 - **Gap:** 249 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P16-07, M0-14.
 - **Status:** `in_progress` 2026-12-16 ([6b9fc4d2](../questions/compute-setup.md)). Toronto now restores the MIOpen setting after training. Both BatchNorm trainers are covered. The gfx1101 hardware smoke remains pending. Earlier record. (2026-12-15). The 6eff744a mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
 - **Serves:** contributors with AMD GPUs.
@@ -2674,11 +2675,13 @@ These four items record cleanup work that the orchestrator did on 2026-12-14. Th
 - **Done when:** after the user approves, GOVERNANCE.md uses the 6-level ladder and points to the maturity-levels page; the 7-day objection window is respected; the maturity test checks GOVERNANCE.md too.
 
 #### P9-05 Licence and patent decision
+- **2026-12-23.** D-64. The owner kept Apache-2.0 for specification text and code, with no additional patent commitment for now. The licence file stays unchanged.
 - **Gap:** 558 of the [open-gap list](open-gaps.md). Parent: P9-01.
-- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Status:** `done`. See [D-64](decision-queue.md#decided).
 - **Done when:** Record the owner decision on spec text licensing and patents.
 
 #### P9-06 Hosted DCO evidence
+- **2026-12-23.** [PR 6 DCO run](https://github.com/zhangzibo/fidetype/actions/runs/51499067822) stopped at startup. The public repository policy restricted `pull_request_target`. Zero jobs ran. No sign-off was evaluated. Keep the policy unchanged.
 - **Gap:** 559 of the [open-gap list](open-gaps.md). Parent: P9-01.
 - **Status:** `externally_blocked` (R-112, 2026-12-17).
 - **Done when:** Verify and record the DCO sign-off check on a hosted pull request. Workflow registration alone is insufficient.
@@ -3311,6 +3314,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** `pr.py` has no `FIDETYPE_TRUTH_REF` read (or the variable is documented in `docs/benchmark-truth-store.md` with a test); the benchmark tests pass.
 
 #### P13-35 Repeatable live test of the benchmark scoring path
+- **2026-12-23.** [Repeatable fixture verification](../../tools/benchmark/live-fixture.md) at `f8c3bca5`. Both validations passed for [PR 6](https://github.com/zhangzibo/fidetype/pull/6). Approval label applied once. Confirm the actual score, download, public report and manual CI verification before closing.
 - **2026-12-23.** The [historical receipt verifier](../../tools/benchmark/verify_scoring_receipt.py) at fadf8f07 verified the public archives for PR 3. It ties the initial validation to the exact download and posted result. All 84 generated checks passed. This reads one prior run. A fresh dispatch and visible failure on missing reports remain open.
 - **2026-12-23.** [Archived run and leak review](../progress/benchmark-pr3.md) at 319c5a97. The initial validation supplied the scored artifact. The live checker expects a later trigger. PR 3 is closed. A repeatable live dispatch and visible CI failure remain open.
 - **2026-12-17 (R-110).** a1610be8 added the [PR #3 fixture checker](../../tools/benchmark/check_fixture_pr.py). All 86 generated tests passed after fixes for branch and report matching, contradictory controls, timestamp order and the count of 172 units plus a header. No live success established. Owner authorized the live test. PR #3 is open with one fixture. Validation 50237077793 queued. Gate, fetch-truth, score, report and leak checks remain unverified.
@@ -5127,8 +5131,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** each wrapper exists, calls the frozen trainers unchanged, has CPU tests, and passes a dry run (no result files), before any GPU launch.
 
 #### P15-53 T12 stage-2 wrapper for E2
+- **Status:** `done` (engineering and registration).
+- **2026-12-23.** [T12 wrapper and pre-run amendment](../../tools/t12_stage2/amendment.md) at `a36982f7`. Independent review passed. Ten generated CPU tests passed. The rehearsal scheduled 24 runs over 16 replay sessions, made zero measurements and wrote no results. Tests reached the unchanged trainer entry with import substitutes for unavailable PyTorch. This amendment adopts 45 whole-text commits on S7 as a feasibility rule, separate from the phase-B item count. P15-49 still needs authenticated inputs, the measured path, a verified budget and safety approval.
 - **Gap:** 218 of the [open-gap list](open-gaps.md) (added 2026-11-24 by the E2 wrapper agent, P15-52). Follow-up of P15-52, P15-49.
-- **Status:** `todo`.
 - **2026-12-17 (R-103).** 4e875484 includes the frozen T12 v2 trainer adapter, CPU checks and a generated roster dry run. The stage-two amendment remains an unregistered draft. Register it before any T12 run. Input admission, S7 tuning and measured replay remain pending. [Wrapper scope](../../experiments/2026-11-23-e2-self-teaching-t15/t12-stage2-usage.md).
 - **Serves:** research labs.
 - **Depends on:** P15-52 E2 part (done, `83053f3` + `44e64da`); the T15 stage of P15-49; a T12 v2 wrapper; CPU (the run itself is GPU work under P15-49).
@@ -6277,8 +6282,9 @@ Current depth and showcase queue, in order:
 - **Done when:** a pre-registered CPU pilot reports whether the signal is decodable above the control; or numbers say why not.
 
 #### P19-23 Optional: MEG-MASC subset download
+- **2026-12-23.** D-65. The owner approved only OSF ag3kj on D:. The pinned catalogue lists 573 files and 45,616,869,402 bytes. Transfer started. Verify every SHA-256 before closing.
 - **Gap:** 544 of the [open-gap list](open-gaps.md) (added 2026-12-13 by records).
-- **Status:** `todo`. Owner decision.
+- **Status:** `in_progress`.
 - **Priority:** medium.
 - **Depends on:** the owner OK. The 11-subject subset on OSF (`ag3kj`) is about 45.6 GB. The full set is over the 50 GB limit.
 - **Source:** [MEG-MASC](../entities/meg-masc-dataset.md); `references/briefings/2026-12-13-ubm-datasets-for-niche.md`.

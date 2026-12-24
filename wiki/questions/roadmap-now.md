@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 26 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (135 of 177). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 47 in progress, 24 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (133 of 175). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
 
 ## In progress
 
@@ -134,6 +134,7 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P19-01](roadmap-standard.md#p19-01-works-on-a-new-person) | Works on a new person (open gap 519) |
 | [P19-08](roadmap-standard.md#p19-08-label-free-self-teaching-behind-the-update-gate) | Label-free self-teaching behind the update gate (open gap 526) |
+| [P19-23](roadmap-standard.md#p19-23-optional-meg-masc-subset-download) | MEG-MASC subset download and verification (open gap 544) |
 
 ## To do
 
@@ -201,7 +202,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P15-09](roadmap-standard.md#p15-09-new-modality-benchmark-and-reverse-transfer) | F3 'new modality / new user with minutes of data' benchmark + reverse transfer implant -> EMG (E1b) |
-| [P15-53](roadmap-standard.md#p15-53-t12-stage-2-wrapper-for-e2) | T12 stage-2 run wrapper for P15-49 (E2 self-teaching), with a second pre-run amendment before any T12 run (open gap 218) |
 
 ### P17: Daily use: product, people and privacy (after the roadmap)
 
@@ -223,7 +223,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P19-03](roadmap-standard.md#p19-03-teaches-itself) | Teaches itself (open gap 521) |
 | [P19-10](roadmap-standard.md#p19-10-frozen-ubm-front-end-on-spanishbcbl) | Frozen UBM front end on SpanishBCBL (U1) and new-person curve (U2) (open gap 528) |
 | [P19-20](roadmap-standard.md#p19-20-second-person-or-second-dataset-for-the-emg-path) | Second person or second dataset for the EMG path (open gap 541) |
-| [P19-23](roadmap-standard.md#p19-23-optional-meg-masc-subset-download) | Optional: MEG-MASC subset download (owner decision) (open gap 544) |
 
 ### P20: Beyond text (starts at the D-39 checkpoint)
 
@@ -325,7 +324,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | P9-02 | Second maintainer from another employer; steering group |
 | P9-03 | Neutral home application (LF AI & Data, NumFOCUS or similar) |
-| [P9-05](roadmap-standard.md#p9-05-licence-and-patent-decision) | Licence and patent decision |
 | [P9-06](roadmap-standard.md#p9-06-hosted-dco-evidence) | Hosted DCO evidence |
 
 ### P10: Adoption
