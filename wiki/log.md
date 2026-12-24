@@ -2203,3 +2203,19 @@ No closures in this batch. Leave the active comparison, waiting AMD smoke handof
 - Variants (Holm H2, H3): two-level flag; per-person floors from block A (P side).
 - H1: tier-A no-signal leak at T0/T1 upper <= 0.1 %; M3 ratio vs C10 <= 1.10; lost real actions <= D10 + 0.5 pp; false vetoes <= 10 %. Adversarial kinds report only.
 - No fresh set remains: all lines are reuse tests; the cost lines are close to known, the leak line is the new information. Power 0.99; main risk H1b (0.49 if the flag share doubles).
+
+## [2026-12-24] setup | Decoder evidence, T12 replay and Base processor
+
+P15-03. [T12 replay labels](../tools/t12_stage2/labels.py) 89e3c19c. Day and nightly updates now retain both sides of shuffled pairs, with permanent validation exclusions for the Card arm. Ten tests passed. An independent reviewer matched 448 generated day and night selections to E2 with the T12 length rule. Optimizer integration and actual replay remain open.
+
+P15-19. [Precision analysis and prefix control](../tools/decoder_usefulness/README.md) fb6c615d. The frozen primary whole-prompt guard committed on zero of 459 calibration prompts. None of 71 eligible cutoffs can meet any of the four precision targets on that block. This retrospective null does not cover other policies. Independent review and 12 tests passed. Authenticated reruns of the personal, update and hallucination checks remain open.
+
+P19-10. [Base release](../tools/ubm_meg/base-source.md) 6fa07355. The private configuration and weights matched the upstream hashes in two independent checks. [Processor](../tools/ubm_meg/base.py) 3c495566 requests one MNE worker before building the two extractors. Independent review and eight generated tests passed. Measure actual thread use and peak memory under a fresh reservation before committing to the pilot. No model was loaded.
+
+P14-14. [Prefix cost analysis](../tools/t12_speed/README.md) 4ca7154e. On the 400-trial evaluation, dropping single-word prefixes caps speed at 3.914 WPM even without reading and correction costs, below the 4.114 modeled gaze reference. Independent review and four tests passed. The stronger decoder used the other 480 track trials for calibration. A new track-compatible fit and both neural input controls remain necessary for an 880-trial entry.
+
+P15-69. [Full-schedule plan](../tools/blank_bias/plan.md) 08678e90. The draft fixes 30 validation-only pairs over five seeds and two learning rates, with one attempt per condition. The generated schedule and six summary groups passed. Isolate the validation loader, review the execution worker and register before queue admission. No fits or outcome measurements.
+
+P4-47. The public metadata endpoint redirected to an unavailable service. No new authoritative CSV unit evidence was found. Keep the original scale and the [documented limitation](../docs/signal-processing.md). Resume when P4-56 supplies evidence.
+
+Review corrections distinguished original and sorted T12 WER, fresh decoding and score reuse, and the free versus paid reading thresholds. No new completions. Memory fell below the admission floor for a new compute job. Continue light work alongside the running CPU comparison. The AMD handoff stays separate.

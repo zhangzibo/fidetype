@@ -6,9 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-24 02:39 PST, head `a0542e2d`)
+## Where we are (2026-12-24 11:06 PST, head `08678e90`)
 
-**Engineering.** [Work list](wiki/progress/engineering-2026-12-24.md) covers 41 rows. M2-12 finished at b001d989. Forty remain. Five reviewed components advanced in this batch, with no new training. See [the log](wiki/log.md) for commits and limits. Keep the comparison running. Next small batch pairs P15-19 and P14-14 to check which stronger decoder outputs qualify for use and safe-speed measurements. Preserve the rank runner's exact checkout.
+**Engineering.** The owner asked for small batches through all 40 remaining rows of the [work list](wiki/progress/engineering-2026-12-24.md) after M2-12. A local Codex follow-up checks every 30 minutes. Verify actual claims and capacity on each turn. Five items advanced, none closed. See [the log](wiki/log.md). Next, finish the T12 optimizer connection and isolate the P15-69 validation loader against the reviewed plan. Verify the Base processor under a CPU claim only when there is enough RAM. Keep the rank runner checkout intact.
 
 **Shared resources.** The [CPU reservation tool](tools/session/claims.py) at 335758e5 rejects unknown memory and expired attachments. The running comparison predates reservations. One thread is now attached to the sequential launcher (PID 50612, CPU claim d5ad49bc). P14-24 task b909055f expires on Dec 27 around 00:25 PST. Verify and renew before expiry if still required. The [GPU queue](tools/gpu_queue/README.md) is separate. D-66 still covers only the AMD smoke check after both comparisons.
 
@@ -50,7 +50,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Decoder comparison.** P14-24 has three reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. [M4-12](wiki/questions/word-penalty-m412.md) ee09de6e passed its historical reference. Edit 8 changed 28 of 173 decidable metrics beyond the registered threshold. The guarded free-generation shuffled control deteriorated from 0/300 to 2/300.
 
-**CPU comparison.** M4-12 resumed on Dec 23 around 16:05 PST after two memory stops. The sequential launcher started M4-13 around 01:47 PST Dec 24. The M4-13 edit-12 rescoring stage was active at 02:34 PST. Do not launch a duplicate. Preserve the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md), checkpoints, runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages. Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`.
+**CPU comparison.** M4-12 resumed on Dec 23 around 16:05 PST after two memory stops. The sequential launcher started M4-13 around 01:47 PST Dec 24. The M4-13 edit-8 D0_free stage was active at 11:00 PST. Do not launch a duplicate. Preserve the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md), checkpoints, runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages. Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`.
 
 **Typing timing.** P14-128. The [timing report](tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged. P4-56 still needs evidence of the KT CSV unit.
 
@@ -185,8 +185,8 @@ From `wiki/progress/tracker.json` (`tasks`, 983 items, 2026-12-24):
 | Status | Count |
 |---|---|
 | done | 811 |
-| in_progress | 51 |
-| todo | 17 |
+| in_progress | 52 |
+| todo | 16 |
 | parked | 28 |
 | externally_blocked | 76 |
 

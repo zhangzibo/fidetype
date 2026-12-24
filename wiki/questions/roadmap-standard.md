@@ -1611,6 +1611,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** `hd-emg` is checked on at least one public high-density EMG recording (false-flag rate, effect of the common average); results recorded; the docs cite them.
 
 #### P4-47 KT-sEMG unit: confirm mV
+- **2026-12-24.** The public metadata endpoint redirected to an unavailable service. No new authoritative CSV unit evidence was found. Keep the original scale and the [documented limitation](../../docs/signal-processing.md). Resume when P4-56 supplies evidence.
 - **R-112 parent scope.** Reconcile the confirmed unit with the loader and documentation and test the scale. Do not assume mV. Outside evidence: [P4-56](#p4-56-kt-csv-export-unit-evidence).
 - **R-111 (6c7fbbbf).** Verified acquisition gain and scale against full methods and the hardware report. Neither establishes the CSV export unit. No rescaling.
 - **Gap:** 432 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
@@ -3558,8 +3559,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Update (2026-11-19, P11-09):** emg2qwerty part done: declared-subset entries `emg2qwerty__p11-01-crt-subset8__guard` / `__always-commit` (8 track-test sessions; the decoder sees only the EMG; key-code writer `fidetype.adapters.emg2qwerty.tokens_to_codes` / `merge_to_key_ctc`; v0.2 scorer with both controls): key error rate 0.179 [0.145, 0.214], guard vacuous ([results](../../experiments/2026-11-19-p11-09-emg-trust/results.md)). Left: kt-semg, and the `reference (oracle timing)` mark on the board.
 
 #### P14-14 T12 safe WPM above the no-BCI reference
+- **2026-12-24.** [Prefix cost analysis](../../tools/t12_speed/README.md) 4ca7154e. On the 400-trial evaluation, dropping single-word prefixes caps speed at 3.914 WPM even without reading and correction costs, below the 4.114 modeled gaze reference. Independent review and four tests passed. The stronger decoder used the other 480 track trials for calibration. A new track-compatible fit and both neural input controls remain necessary for an 880-trial entry.
 - **Gap:** 29 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P14-10.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **2026-12-17 (R-103).** Reviewed arithmetic at afbe2db0 puts the current whole-sentence ceiling at 3.590386 WPM even with perfect selection at no cost. Beating 4.003056 WPM requires at least 6.561% of reference words in exactly correct top choices. The current share is 5.762%. The stronger decoder entry with certification status and both controls is still missing. [T12 speed bound](../../experiments/2026-12-17-input-controls/t12-speed-bound.md).
 - **Depends on:** M4-13 (stronger T15 recipe to port), P15-19 (usefulness on stronger decoders), P6-06.
 - **Source:** Commit `5133e04` (P6-02: only b2t24-t12 certifies commits; safe WPM 0.48 vs no-BCI 4.00; 17 commits, 9 wrong; decoder CER 0.30).
@@ -4750,6 +4752,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Result (2026-11-16, done):** `GuardedUpdateLoop` safe by construction (evidence gate default, null refusal on every update, champion / challenger, chained `config_id`); the three Done-when tests exist and run in CI. [Gated re-run](../../experiments/2026-11-16-f1-e2-selfimprove-pilot/results-gated.md): S5 passes (null commits 2/640 frozen, 0/640 feedback-p0.9; original 281 / 319), S1-S4 pass, but 89-100 % of commits are still wrong and the sign test has no power on top-1 exact loss. Hooks and ledger ([results](../../experiments/2026-11-16-p15-02-hooks/results.md)): `TrustGuardUpdater` swaps a `TrustGuard` config only on an accepted update (`commit_p` raised to the session threshold), `OnlinePolicyUpdater` swaps the `OnlineTrustPolicy` policy and floor; ledger entry kind `update` (proposed / accepted / rejected, hash-linked, `config_id` chain checked by `verify`). T12 replay smoke: 15 proposals, 13 accepted, 2 negative controls rejected with the guard unchanged, ledger verifies. Open for P15-03: a decoder strong enough to test the challenger gate on real data.
 
 #### P15-03 E2 full runs on T12 and T15
+- **2026-12-24.** [T12 replay labels](../../tools/t12_stage2/labels.py) 89e3c19c. Day and nightly updates now retain both sides of shuffled pairs, with permanent validation exclusions for the Card arm. Ten tests passed. An independent reviewer matched 448 generated day and night selections to E2 with the T12 length rule. Optimizer integration and actual replay remain open.
 - **2026-12-24.** [T12 tuning](../../tools/t12_stage2/s7.py) a0542e2d. Added initialization, word calibration, the commit floor and paired learning-rate selection through the update gate. Independent review and 22 generated tests passed after isolating the word route and accepting trainer lengths. Real day fitting, nightly updates, verified inputs and the registered replay remain open.
 - **December 12 batch.** Four checks passed for the T12 wrapper, including its write-free generated dry run. It selects S0–S6 for base, S7 for tuning, S8–S23 for replay and S19–S23 for the primary analysis. Input admission, S7 tuning and word decoding, nightly updates, short-session rules, amendment registration and run approval precede measured T12 replay.
 - **Goal:** the F1 evidence on real multi-session data.
@@ -4888,6 +4891,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** Every new pilot and replay stores per-item outputs of its null controls (uniform, shuffled, swapped where used) next to the real-signal outputs, in the local derived-data folder. The pre-registration template or the P15 rules say so, and the next P15 replay (P15-03 or later) does it, so later work does not need proxies.
 
 #### P15-19 Show usefulness on stronger decoders (P5-01, P15-02, P5-02, P15-06)
+- **2026-12-24.** [Precision analysis and prefix control](../../tools/decoder_usefulness/README.md) fb6c615d. The frozen primary whole-prompt guard committed on zero of 459 calibration prompts. None of 71 eligible cutoffs can meet any of the four precision targets on that block. This retrospective null does not cover other policies. Independent review and 12 tests passed. Authenticated reruns of the personal, update and hallucination checks remain open.
 - **Adapter review, 2026-12-12.** The four reviewed adapters passed 87 generated CPU cases: 29 M4-13 personal, 19 P11 personal, 23 P11 precision and 16 P11 hallucination-bound. The final two counts replace the initial 17 and 9. M4-13 discloses the 16/701 tuning overlap. P11 personal checks prefix control provenance and frame boundaries. Precision reconciles wrong commits and agreement and enforces whole prompts of at least three keys. The bound adapter checks the split against the independent owner roster and verifies shuffled-window receipts. P15-19 remains in progress. Measured reruns still require admitted decoder outputs, independent control provenance and reporting a useful operating point or a stated null for each outstanding method. This batch adds no registration or measured evidence.
 - **Gap:** 14 of the [open-gap list](open-gaps.md). Follow-up of P5-01, P15-02, P5-02, P15-06.
 - **Status:** `in_progress` (2026-11-18). M4-13 evidence ([summary](m4-13-trust-reruns.md)): P5-02 useful at precision 0.5 (104 commits, precision 0.837); P15-02 loop (P15-03a) useful with the oracle user (28-29 phase-C commits, precision 0.89-0.90) but the gate fails with partial feedback (P15-13); P15-06 non-vacuous on T15 (36 commits, 34 right) but costly (24 % of the right commits kept). Still needed: P5-01 on M4-13 and all four on the P11 decoders.
@@ -5298,6 +5302,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** pre-registered P runs with C2 at {3, 12, 24}, 3+ seeds, and a time-ordered source / target split.
 
 #### P15-69 S1 blank-bias ablation at full schedules
+- **2026-12-24.** [Full-schedule plan](../../tools/blank_bias/plan.md) 08678e90. The draft fixes 30 validation-only pairs over five seeds and two learning rates, with one attempt per condition. The generated schedule and six summary groups passed. Isolate the validation loader, review the execution worker and register before queue admission. No fits or outcome measurements.
 - **Gap:** 262 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
 - **Status:** `in_progress`.
 - **R-109 (2026-12-17)** `c3077f72`. bias-summary validates 60 records and reports paired trained rates and validation CER. Generated checks only. Five-seed full-schedule runs and evaluation remain pending.
@@ -6194,6 +6199,7 @@ Current depth and showcase queue, in order:
 - **Done when:** on real Gaddy recordings, recorded signal -> decoder -> guard -> text is measured end to end on the published split: WER, precision of committed words and the language-model-only share; or numbers say why not. One speaker only: no cross-person claim.
 
 #### P19-10 Frozen UBM front end on SpanishBCBL
+- **2026-12-24.** [Base release](../../tools/ubm_meg/base-source.md) 6fa07355. The private configuration and weights matched the upstream hashes in two independent checks. [Processor](../../tools/ubm_meg/base.py) 3c495566 requests one MNE worker before building the two extractors. Independent review and eight generated tests passed. Measure actual thread use and peak memory under a fresh reservation before committing to the pilot. No model was loaded.
 - **2026-12-24.** [UBM protocol draft and adapters](../../tools/ubm_meg/protocol.md) 9c409353. Independent review and 42 generated checks passed, including raw jitter, UBM context overlap and split counts across 19 people. Prior audit DONE confirmed. The default cache had xtiny but no Base pair. Verify Base, run training-only CPU sizing, then review and freeze the study before GPU scheduling.
 - **Gap:** 528 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-02 (also informs P19-01).
 - **Status:** `in_progress`.
