@@ -2321,3 +2321,9 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 
 ## [2026-12-24] lint | F7.2.12 run.log participant numbers redacted
 - 67 public-dataset participant numbers in stage names replaced by _p* (records PC3 in F7.2.12 freeze.json; F7.2.13 pin note N5). Verdicts unchanged. No other firewall run.log has participant numbers.
+
+## [2026-12-24] setup | F7.2.14 prereg: the Z02 raise in E2
+- Card F7.2.14 frozen (experiments/2026-12-30-firewall-e2-z02/, master 2026123000). Closes the stress-card gap: E2 read the host tier only.
+- Fix E2Z: every E2 tier (own route, offer, menu text) comes from the effective tier; a raised T3 offer takes the T3 path; triggers and lambda_alt unchanged.
+- Tests: (1) stress N0-N4 incl. Z01/Z02 on E2Z with gates G-EQ, G-RP, G-Z and gap witness G-W; (2) F7.2.10 frame, Holm H1 E2Z faster (power 0.71), H2 K2 harm <= +0.5 pp, H3 M3 <= 1.10. Report rows on raise firing and cost.
+- Agent cap 6,000 new prompts / 3 h. Reused data only.

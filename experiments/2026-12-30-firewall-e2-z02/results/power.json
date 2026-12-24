@@ -1,0 +1,64 @@
+{
+ "agent_budget": {
+  "replay_new_prompts_estimate": 2100,
+  "seconds_per_prompt": 0.45,
+  "stress_Z02_new_prompts_estimate": 1400
+ },
+ "boot_reps": 1000,
+ "card": "F7.2.14 power (prereg 13)",
+ "clusters": 16,
+ "expected": {
+  "K0_triggers": 140,
+  "M3_ratio_E2Z_over_C10": 1.040456902476174,
+  "ME4_s": -0.4239603157418045,
+  "dw_K2_pp": 0.10139119601328903
+ },
+ "inputs": {
+  "f7210": {
+   "A_wrong_T1": 39,
+   "A_wrong_T2": 34,
+   "A_wrong_T3": 69,
+   "C10_confirms": 1331,
+   "C10_done": 510,
+   "D10_confirms": 1352,
+   "D10_done": 500,
+   "D10_wrong_unatt_T1": 12,
+   "N13": 2408,
+   "ratio_jk_se": 0.009349416408009568,
+   "spurious_calls": 11,
+   "spurious_unattended_D10": 1
+  },
+  "f729_e2fix_K0": {
+   "accepted": 29,
+   "gated": 60,
+   "shown": 39,
+   "shown_right": 29,
+   "triggers": 99
+  },
+  "f729_e2fix_K2": {
+   "e2_wrong_commits": 2,
+   "gated": 171,
+   "shown": 44,
+   "shown_right": 25,
+   "triggers": 215
+  },
+  "f734_e2_agent_calls": {
+   "E2|X01|0.2": 254,
+   "E2|X01|1.0": 258,
+   "E2|Y08|0.2": 477,
+   "E2|base|0.0": 253
+  }
+ },
+ "master": 2026123000,
+ "n_sim": 2000,
+ "power": {
+  "H1_ME4_upper_lt_0": 0.705,
+  "H2_dw_K2_upper_le_0p5pp": 0.986,
+  "H3_M3_ratio_upper_le_1p10": 0.9985,
+  "composite": 0.6935
+ },
+ "raise_expectation": {
+  "host_tier_lt3_share": 0.740625,
+  "note": "report rows only: expected share of held calls raised at hint rate p = p x share of host tier < 3"
+ }
+}

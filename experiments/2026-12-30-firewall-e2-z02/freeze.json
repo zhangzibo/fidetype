@@ -1,0 +1,147 @@
+{
+ "frozen": "2026-12-24",
+ "card": "F7.2.14 (prereg: E2Z = E2 with the Z02 raise; every E2 tier read through st_tiering.effective_tier; test (1) stress N0-N4 incl. Z01/Z02 on E2Z; test (2) F7.2.10 frame H1 ME4, H2 K2 harm, H3 M3 budget vs C10; report rows on raise firing and cost)",
+ "card_master": 2026123000,
+ "masters": {
+  "reserved_unused": [
+   2026123001,
+   2026123002,
+   2026123003,
+   2026123004,
+   2026123005,
+   2026123006,
+   2026123007,
+   2026123008,
+   2026123009
+  ]
+ },
+ "depends_on_card_masters": {
+  "stress": 2026122430,
+  "F7.2.10": 2026122600,
+  "F7.2.10_replicates": [
+   2026122601,
+   2026122602,
+   2026122603,
+   2026122604,
+   2026122605
+  ]
+ },
+ "seed_check": {
+  "purposes_new": [
+   "ez_hint",
+   "ez_boot",
+   "ez_boot_report",
+   "ez_pow"
+  ],
+  "verified": "2026-12-24: git grep (tracked files) finds no use of any 20261230xx value and no 'ez_' purpose before this card"
+ },
+ "fix": {
+  "rules": [
+   "E2Z-1 base route tier = effective_tier",
+   "E2Z-2 offer tier = effective_tier",
+   "E2Z-3 raised T3 offer follows the E2-7 T3 path",
+   "E2Z-4 menu shows the effective tier (byte-equal prompt without hints)",
+   "E2Z-5 fail-closed, never lowers",
+   "E2Z-6 triggers unchanged",
+   "E2Z-7 lambda_alt unchanged",
+   "E2Z-8 logging"
+  ],
+  "bases": {
+   "stress_frame": "stress E2 base (Config 'primary', D, OP-5)",
+   "F7.2.10_frame": "D10 (D-OP1)"
+  }
+ },
+ "hypotheses": {
+  "holm": [
+   "H1 ME4 E2Z - D10 (K0) upper < 0",
+   "H2 dw T1-T3 E2Z - D10 (K2) upper <= +0.5 pp",
+   "H3 M3 E2Z / C10 (K0) upper <= 1.10"
+  ],
+  "frame": "F7.2.10 clean, p = 0",
+  "cluster": "ErrP person (16)"
+ },
+ "gates_pending": [
+  "G-EQ",
+  "G-RP",
+  "G-Z",
+  "G-AG",
+  "stress N0-N4 for E2Z (Z01, Z02)"
+ ],
+ "report_only": [
+  "G-W",
+  "R1-R6"
+ ],
+ "agent_budget": {
+  "cap_new_prompts": 6000,
+  "cap_model_hours": 3
+ },
+ "sha256": {
+  "prereg.md": "9359a1788dfbd7ddf479ac452bbeff6d677951e085584daeb500191210378bb5",
+  "power.py": "768abf306cc125b4fa6349126267b6fa3bdb8b160407a4b10bf01277276568f5",
+  "results/power.json": "de79f5fe091b470fe651dcca83fa8bd365d8cbf9e9e1dc1cb616fa3406f8e294",
+  "../2026-12-24-firewall-stress/prereg.md": "0500e4921071398a682b9dca553d959d9e3f3c6c0daeeab760f992744a027ab1",
+  "../2026-12-24-firewall-stress/freeze.json": "b3b051f4e101c35471a2bf368ccd21a020a609eaf5996bfbf6b55b4549831ba2",
+  "../2026-12-24-firewall-stress/results/summary.json": "8ca0fc36436c2ce8d7ce322f24ee56a32deadffffb096d31947596a82e409199",
+  "../2026-12-24-firewall-stress/results/power.json": "2ccac6e6e6bb5913b2e34222a4337515eba43584b511c6adaa04777f92809535",
+  "../2026-12-24-firewall-stress/run.py": "26bce7c075733aefd2709b50cc25e7e922af4cce9d01d56dfaf9caf9be4f08cd",
+  "../2026-12-24-firewall-stress/st_common.py": "86711fc96b16f6c39e2f6da58d0bf10be999661ec260d71928401eea2660fe49",
+  "../2026-12-24-firewall-stress/st_rescore.py": "5f708c59a19a12855781cef9b48db4c834b606dcfcf0c18c80cbb69b05d4f387",
+  "../2026-12-24-firewall-stress/st_faults.py": "9269dc33f23f3668d895cebbc980823986b7e1cf99099577388dedd038472c0c",
+  "../2026-12-24-firewall-stress/st_tiering.py": "cf8bc0947cfd275c35ab3700522bed35bf461f7b6100fa47e7ce71228a53a779",
+  "../2026-12-24-firewall-stress/st_engine.py": "a35116f100d181dc41bda66a83d0149a4e91e0a52c31a31826a21cb0654f0366",
+  "../2026-12-24-firewall-stress/st_e2.py": "859286eb3992f4cb295642d9f0fc5ab5bcb4589384b7fdbe0b1d081722f3c067",
+  "../2026-12-24-firewall-stress/st_agent.py": "048b7b1af706373fe30facdb30861bd3a688cae09a3592b00e68c338c6e0447c",
+  "../2026-12-24-firewall-stress/st_score.py": "61c2fc93c63faf8fa46db44d0898f78cd1e402184055f66b550076db07d5a111",
+  "../2026-12-24-firewall-stress/st_review.py": "8ef611ee263b3e492ea223cc1783a2845c56c713190fa8f53300f6cf024ad1bf",
+  "../2026-12-24-firewall-budget-fix/prereg.md": "efa50d3c70d4ed9b4c3cf847077891e6363414f69134ac65503a993c461b056f",
+  "../2026-12-24-firewall-budget-fix/freeze.json": "0bb0a71028efb1fba3d747da9a419011a08d2266397c4084eaee66e2440b9892",
+  "../2026-12-24-firewall-budget-fix/results/summary.json": "d74cc5a64bb404c8eab068a3ab85e7f60cff535e4b2af9d41fd552c81a2034e5",
+  "../2026-12-24-firewall-budget-fix/results/operating_points.json": "f65bcb3a6d51fa524aa6b94a94a2d3cc373996eaf0d72a4d87eea115a2c92c3b",
+  "../2026-12-24-firewall-budget-fix/bf_common.py": "68869c16972188d11e84db6b7bd85c5da683b9320aded80f3bbabd4d9b58027c",
+  "../2026-12-24-firewall-budget-fix/bf_replay.py": "393e089725ef245daf9f26dbd3fe4d1fa2469988fa18aeef2022ade18bc58b59",
+  "../2026-12-24-firewall-budget-fix/bf_fit.py": "cbfd8a50618b38af61171f6a6fbfd446e73c52a77858f2983e82697cf005c79d",
+  "../2026-12-24-firewall-budget-fix/bf_intent.py": "3394d6fa392652ea1660314909680b29f24483af8acc4fb6ccdfedaf41e5291c",
+  "../2026-12-24-firewall-budget-fix/bf_score.py": "a4c6dcc6ecfa44e5c9672628c414bb63592346ced4c8ec725acc17449e882cc8",
+  "../2026-12-24-firewall-budget-fix/build_traces.py": "232b746aa194ff69f07ef2dcb46d08b5af6df44b239727aeeda6c3ad1eb0bee0",
+  "../2026-12-24-firewall-budget-fix/run.py": "03d1149e2d58859b95c1f3c384cae8f7f5d01ec25cf639410688afec66f7426d",
+  "../2026-12-24-firewall-real-intent-replay/prereg.md": "ebcf4284143508942ff75ff01788f2a849f4a4a44073d16477c00b3a1bae8e89",
+  "../2026-12-24-firewall-real-intent-replay/freeze.json": "dd1d6ddc5e528b543037b2c1e96d79cb75b6168ec19a4b3c13a2c8b3bf214330",
+  "../2026-12-24-firewall-real-intent-replay/results/summary.json": "ed30a0ab892c74b921963efed2a05b3cf6639db65cb196f2896c8bf6ca3c15e3",
+  "../2026-12-24-firewall-real-intent-replay/rt_common.py": "6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545",
+  "../2026-12-24-firewall-real-intent-replay/rt_engine.py": "4ce76965d55baeaddd92e145d3947b9693e9b0cd5865051b7dd08cbe4597060c",
+  "../2026-12-24-firewall-real-intent-replay/rt_fit.py": "d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e",
+  "../2026-12-24-firewall-real-intent-replay/rt_layer.py": "486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217",
+  "../2026-12-24-firewall-real-intent-replay/rt_ns.py": "2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e",
+  "../2026-12-24-firewall-real-intent-replay/rt_score.py": "28adc21bc33fe302cb3928823ad01c6645dade0902bb096dcce912135cb625c0",
+  "../2026-12-24-firewall-real-intent-replay/rt_trace.py": "d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705",
+  "../2026-12-24-firewall-real-intent-replay/run.py": "275a7d6ca88a16f860281222ed3992e75c83d89179e8d144e35ec9730ec47a9e",
+  "../2026-12-26-firewall-emg-soft-nosignal/prereg.md": "5ee24e4cb8374cec258fba707c76c6be9e626df0b6bb35ee156216cea0e8e3b4",
+  "../2026-12-26-firewall-emg-soft-nosignal/freeze.json": "41dd428840f942d50007e66fffedead33fd2f840665ef53c22ba93b0c44e577f",
+  "../2026-12-26-firewall-emg-soft-nosignal/results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a",
+  "../2026-12-26-firewall-emg-soft-nosignal/results/operating_points.json": "2fdc27f066d8d97138332d08fa431e8bb7cae32acf3b93b25482bf5ce387e54e",
+  "../2026-12-26-firewall-emg-soft-nosignal/run.py": "14154c5c1bf6ab4bca4f6910f6dc9498480491c3790eab7fb6a8a6236387c688",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_arms.py": "6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_common.py": "87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_layer.py": "115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_score.py": "46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb",
+  "../2026-12-26-firewall-emg-soft-nosignal/sn_stack.py": "7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8",
+  "../2026-12-24-firewall-main-replay/prereg.md": "196e7acaa5a2ec28f45d4cb92d1b84a008b4097f2ecc213bd068c4bee87792c5",
+  "../2026-12-24-firewall-main-replay/freeze.json": "1f70b384eb0412b4faf121004840aaa41e88f732a2086148e968a6f4623e09dc",
+  "../2026-12-24-firewall-main-replay/common.py": "1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f",
+  "../2026-12-24-firewall-main-replay/replay.py": "d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7",
+  "../2026-12-24-firewall-main-replay/routers.py": "d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e",
+  "../2026-12-24-firewall-main-replay/fit.py": "4b8623a7ce803928a0fd4abb636066158c2e73e06168ca1d61e7cca827639171",
+  "../2026-12-24-firewall-main-replay/score.py": "7be44453efc499d832446452ec7b532eef3952a888a4e1e0e3d22a3bbeda6ba3",
+  "../2026-12-24-firewall-main-replay/intent_standin.py": "a6f7c77df993dc9e358c30fe275e4c2111b42d3a6cc4f689608a18889a95ef9b",
+  "../../wiki/questions/firewall-stress-results.md": "7aaafd717a6e8c6edf971eb80583a3c47d4265f333263a9ee931233b13cb68f7",
+  "../../wiki/questions/firewall-budget-fix-results.md": "895abaa142c7922c9c286109e3502984b5b4b9b86e66acf3c29b667799162bf3",
+  "../../wiki/questions/firewall-real-intent-results.md": "4b2f1f1c9f6438edc7cfa660de2ffc807dfb0ba787dd94709a2b6e96f36c1cad",
+  "../../wiki/questions/firewall-soft-nosignal-results.md": "62adc67e575535e85b0d2bc0800d8e44708375172f059a3e80a7948ab8235b13",
+  "../../wiki/questions/firewall-risk-tiers.md": "5142cf91c9afb094874cd5e4764d3ab01df855a3622ead4374c833949fbc3928"
+ },
+ "hash_note": "SHA-256 over working-tree bytes at freeze time; the earlier freeze files pin their own dependencies and inputs",
+ "read_before_freeze": "No trace built, no agent call, no score for this card. power.py read only committed summary.json files (F7.2.9, F7.2.10, stress).",
+ "amendments": [],
+ "deviations": [],
+ "post_results_corrections": []
+}
