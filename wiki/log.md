@@ -2267,3 +2267,9 @@ P15-03. The [T12 optimizer](../tools/t12_stage2/optimizer.py) at 61a26ae5 connec
 ## [2026-12-24] ingest | Three fresh CC BY 4.0 EMG datasets downloaded
 - EMG-EPN-107 (Zenodo, md5 match), Ozdemir 2022 raw .mat (40 files, Mendeley SHA-256 match) and GRABMyoFlow (PhysioNet SHA256SUMS match) saved under D:/bci-data/raw/, not extracted. Photos and participant-info files never opened.
 - New entity pages emg-epn-107.md and ozdemir-semg-2022.md; grabmyo.md gains a GRABMyoFlow section. EMG-EPN-107 overlap with EMG-EPN-612: probably disjoint, low-medium confidence.
+
+## [2026-12-24] setup | Paired MEG scores and T12 challenger selection
+
+P19-10. The [paired MEG scorer](../tools/ubm_meg/score.py) at 6bf4b70e requires both studies, all four arms, both heads and decoders, and the five adaptation budgets. Nine generated tests passed. An independent reviewer reproduced all 128 means and intervals with 10,000 shared draws of 19 people. The scores were synthetic. The real comparisons still require authorized measurements.
+
+P15-03. The [phase-B gate](../tools/t12_stage2/gate.py) at 1653d2af compares day versions on the 45 check items. It retains rejection, unknown feedback and null evidence and can recalibrate the champion. All 22 focused tests passed. An independent reviewer matched the pinned E2 decisions and the control random generator state across all 24 registered configurations on generated inputs. Phase-C feedback, recovery, clock verification, admission and actual replay remain open.
