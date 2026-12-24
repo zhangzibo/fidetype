@@ -158,7 +158,23 @@
    ]
   }
  ],
- "deviations": [],
+ "deviations": [
+  {
+   "id": "D1",
+   "date": "2026-12-24",
+   "before_rescore": true,
+   "stop": "The real run finished both frames (stress: 1,262 live model calls; replay: 516 live calls, peak RAM 2.03 GB, G-EQ 0 differences, G-I true; AG5 ran). The parent then stopped before summary.json with 'privacy check failed at $.gates.G-AG.prompt_keys'. No summary.json was written.",
+   "cause": "The S3 G-AG field held the count of checked prompt keys under the key name 'prompt_keys', which the summary privacy check forbids (the key lists themselves were never in the summary).",
+   "fix": "G-AG in the summary keeps counts and booleans only: n_keys_checked, n_missing_from_t8_cache, n_parse_failures, n_parse_rule_violations, stress_live_exact, pass_. The prompt keys stay in <bci-data>/derived/ (frame_*.pkl). The frame-reuse check now requires equal bytes of every ez_*.py frame module and allows a changed run.py only when a dated deviation names the earlier run.py hash (run_py_reuse); the run.py change touches the parent's aggregation (g_ag, frame_reusable) only, never a child function.",
+   "run_py_reuse": {
+    "from": "fcb6ec3557d150fbee1944c1a4422ce0059e2f7b8431b2104bd88798e2d5ad12",
+    "to": "86cc1fb1a7a2bcd71d2d7b893ba8cb7147f5786b66c5432d95cf2db122c11eeb"
+   },
+   "frame_modules_unchanged": true,
+   "outcome_seen": "none: results/run.log and stdout.log hold no H, R, Holm or verdict value (the parent logs the verdict only after summary.json is written; the children log gate booleans, counts and timings only). Checked before this rescore.",
+   "rescore": "re-score from the cached frame_stress.pkl and frame_replay.pkl; no new live model call (the parent makes none); outputs write-once to results/summary.json, log results/run_1.log"
+  }
+ ],
  "post_results_corrections": [],
  "inputs": {
   "stress_faulted_G0": {
@@ -339,6 +355,12 @@
    "test_sha256": "70b8659615df121842f8fab4a46b2e3076ce2b1f141b75dc42f3a3c39125ed11",
    "review_fixes": "2026-12-24 pre-run review: S1 stress G-RP compares 's' and 'checks' (clean condition only); S2 ZBoot seeds gen('ez_boot', M) / gen('ez_boot_report', M), key (); S3 G-AG = every collected E2/E2Z prompt key in the t8 caches after the run + 0 AG4 parse-rule violations; S4 N1 moved to notes. Nits: prop_t3_read field (G-Z offer commits), nc_check with slot and called counts, AG5 live calls count against the cap, LIMIT_S 3 h, code-hash check before a frame_*.pkl is reused, '# E2Z' mark on the offer rec.update line, comment on the N0 literals.",
    "dry_recheck": "dry 2 (after the review fixes, stub agent, 197 s): stress G-EQ, G-RP (s and checks) and G-Z pass over 402 configurations; uncached prompts 1,262 + 514, union 1,776 (unchanged); replay layers 5 of 5, C10/D10 K0/K2 counts, G-EQ and G-I pass."
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "process_slip": "The D1 rescore ran without a CPU claim. The 1-thread, 2 GB claim was refused (9.9 GB free; below the 8.4 GB floor after the request), and the command did not stop on the refusal. The rescore is an aggregation of under 1 s with no model call. The live-run launch claim 1ba0502d had already ended (released) before the rescore; task claim c75f0290 was released after the results page.",
+   "frame_pkls_before_D1": "opened only to read code_sha256, live_calls and len(prompt_keys); no outcome field read"
   }
  ]
 }

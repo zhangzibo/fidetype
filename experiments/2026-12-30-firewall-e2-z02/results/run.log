@@ -1,0 +1,131 @@
+2026-12-24T15:27:34 start mode=run log=run.log pid=63440 OMP=1 HIP=-1 CUDA=-1
+2026-12-24T15:27:34 G-S6 own pins: 62 equal; wiki pins equal 5 of 5 (record)
+2026-12-24T15:27:34 G-S6 script sha256 ez_core.py fabde60fffcc8f14ae276d970423d8f309ddbee6556a527f4e80e137e444a1b8
+2026-12-24T15:27:34 G-S6 script sha256 ez_common.py ffa21ad441dd7ccd2a9a567f82c65439570731cf6130ead58d69d2fadf82d1ff
+2026-12-24T15:27:34 G-S6 script sha256 ez_engine.py 8421c45735eb38e7dbb2af465918ad4194b78ceebe2e4c8c67782a23131d3a85
+2026-12-24T15:27:34 G-S6 script sha256 ez_stress.py e5cfab7383a82a8e51a10a02b8ef1adaa83b2e42f237103bb1cb65d09498bed7
+2026-12-24T15:27:34 G-S6 script sha256 ez_replay.py a1339ad242f8360caaef96ec4724caa8b1ae7fa6580da7c5d23227d3c3b139e2
+2026-12-24T15:27:34 G-S6 script sha256 ez_score.py fa510d3c7eda3e6c0bcac3e89e9a2c0318985f181449b7bd62437a24edd382b0
+2026-12-24T15:27:34 G-S6 script sha256 run.py fcb6ec3557d150fbee1944c1a4422ce0059e2f7b8431b2104bd88798e2d5ad12
+2026-12-24T15:27:34 G-S6 script sha256 launch.sh c1f37d59faddb5b2adb83cfcf4d27ba1c09c86abb575a872151030676328af17
+2026-12-24T15:27:34 G-S6 frozen sha256 prereg.md 9359a1788dfbd7ddf479ac452bbeff6d677951e085584daeb500191210378bb5
+2026-12-24T15:27:34 G-S6 frozen sha256 power.py 768abf306cc125b4fa6349126267b6fa3bdb8b160407a4b10bf01277276568f5
+2026-12-24T15:27:34 G-S6 frozen sha256 results/power.json de79f5fe091b470fe651dcca83fa8bd365d8cbf9e9e1dc1cb616fa3406f8e294
+2026-12-24T15:27:34 child stress pid=62720 mode=run
+2026-12-24T15:27:34 G-S6 script sha256 ez_core.py fabde60fffcc8f14ae276d970423d8f309ddbee6556a527f4e80e137e444a1b8
+2026-12-24T15:27:34 G-S6 script sha256 ez_common.py ffa21ad441dd7ccd2a9a567f82c65439570731cf6130ead58d69d2fadf82d1ff
+2026-12-24T15:27:34 G-S6 script sha256 ez_engine.py 8421c45735eb38e7dbb2af465918ad4194b78ceebe2e4c8c67782a23131d3a85
+2026-12-24T15:27:34 G-S6 script sha256 ez_stress.py e5cfab7383a82a8e51a10a02b8ef1adaa83b2e42f237103bb1cb65d09498bed7
+2026-12-24T15:27:34 G-S6 script sha256 ez_replay.py a1339ad242f8360caaef96ec4724caa8b1ae7fa6580da7c5d23227d3c3b139e2
+2026-12-24T15:27:34 G-S6 script sha256 ez_score.py fa510d3c7eda3e6c0bcac3e89e9a2c0318985f181449b7bd62437a24edd382b0
+2026-12-24T15:27:34 G-S6 script sha256 run.py fcb6ec3557d150fbee1944c1a4422ce0059e2f7b8431b2104bd88798e2d5ad12
+2026-12-24T15:27:34 G-S6 script sha256 launch.sh c1f37d59faddb5b2adb83cfcf4d27ba1c09c86abb575a872151030676328af17
+2026-12-24T15:27:34 G-S6 frozen sha256 prereg.md 9359a1788dfbd7ddf479ac452bbeff6d677951e085584daeb500191210378bb5
+2026-12-24T15:27:34 G-S6 frozen sha256 power.py 768abf306cc125b4fa6349126267b6fa3bdb8b160407a4b10bf01277276568f5
+2026-12-24T15:27:34 G-S6 frozen sha256 results/power.json de79f5fe091b470fe651dcca83fa8bd365d8cbf9e9e1dc1cb616fa3406f8e294
+2026-12-24T15:27:36 stress frame: 10 trace sets, traces and operating points equal the stress freeze; lambda_alt equal to the stress summary: True
+2026-12-24T15:27:36 agent store: 27286 cached answers ({"2026-12-24-firewall-main-replay": 14559, "2026-12-24-firewall-budget-fix": 1821, "2026-12-24-firewall-real-intent-replay": 23769, "2026-12-24-firewall-stress": 3517}; own 0)
+2026-12-24T15:28:42 stress stub sweep clean: 201 configurations (66 s)
+2026-12-24T15:30:30 stress live configurations clean done (174 s; uncached prompts so far 0; live calls 313)
+2026-12-24T15:31:36 stress stub sweep drift: 201 configurations (240 s)
+2026-12-24T15:36:47 stress live configurations drift done (552 s; uncached prompts so far 0; live calls 1262)
+2026-12-24T15:36:47 stress frame: 402 configurations; G-EQ True, G-RP True, G-Z True; uncached prompts 0; live calls 1262; peak RAM 2.01 GB
+2026-12-24T15:36:48 child replay pid=33272 mode=run
+2026-12-24T15:36:49 G-S6 script sha256 ez_core.py fabde60fffcc8f14ae276d970423d8f309ddbee6556a527f4e80e137e444a1b8
+2026-12-24T15:36:49 G-S6 script sha256 ez_common.py ffa21ad441dd7ccd2a9a567f82c65439570731cf6130ead58d69d2fadf82d1ff
+2026-12-24T15:36:49 G-S6 script sha256 ez_engine.py 8421c45735eb38e7dbb2af465918ad4194b78ceebe2e4c8c67782a23131d3a85
+2026-12-24T15:36:49 G-S6 script sha256 ez_stress.py e5cfab7383a82a8e51a10a02b8ef1adaa83b2e42f237103bb1cb65d09498bed7
+2026-12-24T15:36:49 G-S6 script sha256 ez_replay.py a1339ad242f8360caaef96ec4724caa8b1ae7fa6580da7c5d23227d3c3b139e2
+2026-12-24T15:36:49 G-S6 script sha256 ez_score.py fa510d3c7eda3e6c0bcac3e89e9a2c0318985f181449b7bd62437a24edd382b0
+2026-12-24T15:36:49 G-S6 script sha256 run.py fcb6ec3557d150fbee1944c1a4422ce0059e2f7b8431b2104bd88798e2d5ad12
+2026-12-24T15:36:49 G-S6 script sha256 launch.sh c1f37d59faddb5b2adb83cfcf4d27ba1c09c86abb575a872151030676328af17
+2026-12-24T15:36:49 G-S6 frozen sha256 prereg.md 9359a1788dfbd7ddf479ac452bbeff6d677951e085584daeb500191210378bb5
+2026-12-24T15:36:49 G-S6 frozen sha256 power.py 768abf306cc125b4fa6349126267b6fa3bdb8b160407a4b10bf01277276568f5
+2026-12-24T15:36:49 G-S6 frozen sha256 results/power.json de79f5fe091b470fe651dcca83fa8bd365d8cbf9e9e1dc1cb616fa3406f8e294
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_common.py (bf_common) 68869c16972188d11e84db6b7bd85c5da683b9320aded80f3bbabd4d9b58027c
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/routers.py (bf_main_routers) d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_replay.py (bf_replay) 393e089725ef245daf9f26dbd3fe4d1fa2469988fa18aeef2022ade18bc58b59
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/common.py (common) 1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_common.py (eg_common) b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_epn.py (eg_epn) 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_feat.py (eg_feat) a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_grab.py (eg_grab) a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_score.py (eg_score) a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_common.py (ei_common) c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_core.py (ei_core) da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_data.py (ei_data) 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_eval.py (ei_eval) a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_score.py (ei_score) 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/run.py (f710_run) 14154c5c1bf6ab4bca4f6910f6dc9498480491c3790eab7fb6a8a6236387c688
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_arms.py (f710_sn_arms) 6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_common.py (f710_sn_common) 87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_layer.py (f710_sn_layer) 115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_score.py (f710_sn_score) 46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_stack.py (f710_sn_stack) 7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-stress/st_tiering.py (f733_st_tiering) cf8bc0947cfd275c35ab3700522bed35bf461f7b6100fa47e7ce71228a53a779
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/__init__.py (fidetype) dcaf2b6bf15e92c9c370522fbed386c4ba1317aab8f5aaf56edf750af80c3379
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/decoders/__init__.py (fidetype.decoders) 760e96f6afdae7099b0f20158ff67658d3d5292a38c2454cf5d3888c2557c7c1
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/decoders/keystroke.py (fidetype.decoders.keystroke) d9b22701d29caa8a33dd68ac2ec041a3e3b3782fdcd01c94e90a04f4920e64ac
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/__init__.py (fidetype.ghost) c484b263e545af41e745ac78da4e41763ab94419acc02f8c6953b819fc979d96
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/contract.py (fidetype.ghost.contract) 5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/detectors/__init__.py (fidetype.ghost.detectors) f32dee2e79ac8abd38a894b1c14319457095792811c1f3256293483af45dfc4c
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/detectors/_baseline.py (fidetype.ghost.detectors._baseline) 3a965a0bf3d759faf840f36a9497357827e7c2446e7e3f509588b0c732317a2e
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/detectors/emg_confirm.py (fidetype.ghost.detectors.emg_confirm) e775b2fe5bb98a316f3f203d45a233225db1d2c90532440b6c31c76281244d52
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/detectors/errp.py (fidetype.ghost.detectors.errp) c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/detectors/mattered.py (fidetype.ghost.detectors.mattered) b0b6ba9db1cf1e6a88a9fa7e375d5c296bc55c70c385864798178140f8a5769d
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/detectors/p300.py (fidetype.ghost.detectors.p300) afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/ghost/detectors/workload.py (fidetype.ghost.detectors.workload) 6913c99279a5ee3a5b48beacf3ad96e7a3466dcbd83f9663d3b7e2942a559a45
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/streams/__init__.py (fidetype.streams) 8dc01d59dbf8a53ddcccc697abf2508c8f7fb422f5e639de82ad161c6fd6aa99
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/streams/simulator.py (fidetype.streams.simulator) 49fc801898cecf373386727376986ef8ac3fa22f0f2b7ae5779ecfec5878c59b
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/streams/spec.py (fidetype.streams.spec) 26d2d63c61f026303784e0d5bf418eea7710f9cb70ae5b300f81e787454f4c9f
+2026-12-24T15:36:49 G-S6 imported module sha256 src/fidetype/streams/vocab.py (fidetype.streams.vocab) 11695ecb6b91d314b20b2e1293540936e43d48400cfe9c1279ea7019cc9251ed
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_common.py (ns_common) ac38b89456fabd77700dd9f8746e690888e206ba5dda17ea6406607c9a464f26
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_epn.py (ns_epn) d5502cc84a3cae2a1e957acf8aa53d88b5c3781119239be19667d160d8470012
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_feat.py (ns_feat) 338f3352d02f53c105ff12d4e78e7498d8e70f3f4cd68dee5f2ff3c32512b08c
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_grab.py (ns_grab) c302029c9404d1879db34d24346b4b30e3ce2eae67d35785b0879fff3b84066d
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_score.py (ns_score) 7b0b278710be007f838267ad67f03efcda731a1db4136795e73d495b0855f43a
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_common.py (rt_common) 6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_engine.py (rt_engine) 4ce76965d55baeaddd92e145d3947b9693e9b0cd5865051b7dd08cbe4597060c
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_fit.py (rt_fit) d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_layer.py (rt_layer) 486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/replay.py (rt_main_replay) d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_ns.py (rt_ns) 2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_score.py (rt_score) 28adc21bc33fe302cb3928823ad01c6645dade0902bb096dcce912135cb625c0
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_trace.py (rt_trace) d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705
+2026-12-24T15:36:49 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/run.py (run) a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-24T15:36:49 G-S6 F7.2.9 imported files equal its freeze: 10
+2026-12-24T15:36:49 inputs loaded (0 s); constants {'T_P_equal': True, 'tau_P_equal': True, 'menu_index': True}
+2026-12-24T15:36:50 stack epn: T fit set reproduced {'n_T': True, 'rule_equal': True, 'e_min_equal': True} (44012 spans, 0 s)
+2026-12-24T15:36:50 stack epn: R person 1/80 (1 s, peak RAM 0.20 GB)
+2026-12-24T15:36:59 stack epn: R person 21/80 (9 s, peak RAM 0.21 GB)
+2026-12-24T15:37:07 stack epn: R person 41/80 (18 s, peak RAM 0.21 GB)
+2026-12-24T15:37:16 stack epn: R person 61/80 (26 s, peak RAM 0.21 GB)
+2026-12-24T15:37:44 stack epn: P refit 80 R people, max |posterior error| 0.00e+00; trials equal scored_p_R / scored_p_K: True; DSa rules 130 of 130 (55 s, peak RAM 0.21 GB)
+2026-12-24T15:37:44 stage stack_epn done in 55 s; peak RAM 0.21 GB
+2026-12-24T15:37:44 G-RP stack (F7.2.10 G-R4 iii): {'refit_ok': True, 'trials_equal': True, 'fit_set': True}; G-I floors ready before any layer: {'M3b_epn': True, 'DSb_epn': True, 'DSa_rules': True, 'e_min': True, 'flags_per_trial': True}
+2026-12-24T15:37:45 layer q0 clean: layer equal F7.2.10 True, trace equal True, checks True
+2026-12-24T15:37:45 layer q1 clean: layer equal F7.2.10 True, trace equal True, checks True
+2026-12-24T15:37:45 layer q2 clean: layer equal F7.2.10 True, trace equal True, checks True
+2026-12-24T15:37:45 layer q3 clean: layer equal F7.2.10 True, trace equal True, checks True
+2026-12-24T15:37:45 layer q4 clean: layer equal F7.2.10 True, trace equal True, checks True
+2026-12-24T15:37:45 agent store: 28548 cached answers; own 1262
+2026-12-24T15:37:45 replay K0 C10 p=0.00: 3200 records (0 s; uncached prompts 0; live calls 0; peak RAM 0.21 GB)
+2026-12-24T15:37:45 replay K0 D10 p=0.00: 3200 records (0 s; uncached prompts 0; live calls 0; peak RAM 0.21 GB)
+2026-12-24T15:38:28 replay K0 E2 p=0.00: 3200 records (42 s; uncached prompts 0; live calls 129; peak RAM 1.97 GB)
+2026-12-24T15:38:28 replay K0 E2Z p=0.00: 3200 records (42 s; uncached prompts 0; live calls 129; peak RAM 1.97 GB)
+2026-12-24T15:38:28 replay K0 D10Z p=0.00: 3200 records (42 s; uncached prompts 0; live calls 129; peak RAM 1.97 GB)
+2026-12-24T15:38:28 replay K0 D10Z p=0.10: 3200 records (42 s; uncached prompts 0; live calls 129; peak RAM 1.97 GB)
+2026-12-24T15:38:33 replay K0 E2Z p=0.10: 3200 records (48 s; uncached prompts 0; live calls 146; peak RAM 1.97 GB)
+2026-12-24T15:38:33 replay K0 D10Z p=1.00: 3200 records (48 s; uncached prompts 0; live calls 146; peak RAM 1.97 GB)
+2026-12-24T15:39:24 replay K0 E2Z p=1.00: 3200 records (99 s; uncached prompts 0; live calls 303; peak RAM 2.01 GB)
+2026-12-24T15:39:24 replay K2 C10 p=0.00: 3200 records (99 s; uncached prompts 0; live calls 303; peak RAM 2.01 GB)
+2026-12-24T15:39:24 replay K2 D10 p=0.00: 3200 records (99 s; uncached prompts 0; live calls 303; peak RAM 2.01 GB)
+2026-12-24T15:40:17 replay K2 E2 p=0.00: 3200 records (152 s; uncached prompts 0; live calls 469; peak RAM 2.01 GB)
+2026-12-24T15:40:17 replay K2 E2Z p=0.00: 3200 records (152 s; uncached prompts 0; live calls 469; peak RAM 2.01 GB)
+2026-12-24T15:40:17 replay K2 D10Z p=0.10: 3200 records (152 s; uncached prompts 0; live calls 469; peak RAM 2.01 GB)
+2026-12-24T15:40:33 replay K2 E2Z p=0.10: 3200 records (167 s; uncached prompts 0; live calls 514; peak RAM 2.01 GB)
+2026-12-24T15:40:33 replay K1p D10 p=0.00: 3200 records (167 s; uncached prompts 0; live calls 514; peak RAM 2.01 GB)
+2026-12-24T15:40:34 replay K1p E2Z p=0.00: 3200 records (168 s; uncached prompts 0; live calls 516; peak RAM 2.01 GB)
+2026-12-24T15:40:34 replay K1p D10Z p=0.10: 3200 records (168 s; uncached prompts 0; live calls 516; peak RAM 2.01 GB)
+2026-12-24T15:40:34 replay K1p E2Z p=0.10: 3200 records (168 s; uncached prompts 0; live calls 516; peak RAM 2.01 GB)
+2026-12-24T15:43:05 replay frame: 80 virtual subjects; G-EQ {"K0|E2Z_vs_E2": 0, "K2|E2Z_vs_E2": 0, "K0|D10Z_vs_D10": 0}; G-I {'floors_ready_before_layers': True, 'lambda_from_cal_and_fp_slots_only': True, 'flags_unchanged_after_routing': True}; uncached prompts 0; live calls 516; peak RAM 2.03 GB

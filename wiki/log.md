@@ -2327,3 +2327,9 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - Fix E2Z: every E2 tier (own route, offer, menu text) comes from the effective tier; a raised T3 offer takes the T3 path; triggers and lambda_alt unchanged.
 - Tests: (1) stress N0-N4 incl. Z01/Z02 on E2Z with gates G-EQ, G-RP, G-Z and gap witness G-W; (2) F7.2.10 frame, Holm H1 E2Z faster (power 0.71), H2 K2 harm <= +0.5 pp, H3 M3 <= 1.10. Report rows on raise firing and cost.
 - Agent cap 6,000 new prompts / 3 h. Reused data only.
+
+## [2026-12-24] query | F7.2.14 Z02 raise in E2: results
+- Live run (1,778 new agent answers); the summary step stopped at the privacy check (a count key named prompt_keys). D1: keys renamed to counts only, rescore from the cached frames with 0 model calls; no outcome field read before D1. Process slip N2: the sub-second rescore ran without a CPU claim.
+- Gap closes: every Z02 decision at T3 (0 exceptions), stress N0-N4 incl. Z01/Z02 pass, 0 leaks in 79,026 no-signal inputs.
+- H2 and H3 pass (K2 harm upper +0.37 pp; M3 upper 1.054). H1 (E2 faster) not shown: -0.39 s, upper 0.000, p 0.062; E2Z equals E2 without hints, so this is E2 itself. Contradiction with F7.2.9 (-0.51 s, pass at power 0.05) noted: not replicated, not refuted. E2Z stays a report arm.
+- Independent reviews (pre-run and post-results): no blockers.

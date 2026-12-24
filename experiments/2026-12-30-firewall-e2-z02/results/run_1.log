@@ -1,0 +1,18 @@
+2026-12-24T15:45:13 start mode=run log=run_1.log pid=58848 OMP=1 HIP=-1 CUDA=-1
+2026-12-24T15:45:13 G-S6 own pins: 62 equal; wiki pins equal 5 of 5 (record)
+2026-12-24T15:45:13 G-S6 script sha256 ez_core.py fabde60fffcc8f14ae276d970423d8f309ddbee6556a527f4e80e137e444a1b8
+2026-12-24T15:45:13 G-S6 script sha256 ez_common.py ffa21ad441dd7ccd2a9a567f82c65439570731cf6130ead58d69d2fadf82d1ff
+2026-12-24T15:45:13 G-S6 script sha256 ez_engine.py 8421c45735eb38e7dbb2af465918ad4194b78ceebe2e4c8c67782a23131d3a85
+2026-12-24T15:45:13 G-S6 script sha256 ez_stress.py e5cfab7383a82a8e51a10a02b8ef1adaa83b2e42f237103bb1cb65d09498bed7
+2026-12-24T15:45:13 G-S6 script sha256 ez_replay.py a1339ad242f8360caaef96ec4724caa8b1ae7fa6580da7c5d23227d3c3b139e2
+2026-12-24T15:45:13 G-S6 script sha256 ez_score.py fa510d3c7eda3e6c0bcac3e89e9a2c0318985f181449b7bd62437a24edd382b0
+2026-12-24T15:45:13 G-S6 script sha256 run.py 86cc1fb1a7a2bcd71d2d7b893ba8cb7147f5786b66c5432d95cf2db122c11eeb
+2026-12-24T15:45:13 G-S6 script sha256 launch.sh c1f37d59faddb5b2adb83cfcf4d27ba1c09c86abb575a872151030676328af17
+2026-12-24T15:45:13 G-S6 frozen sha256 prereg.md 9359a1788dfbd7ddf479ac452bbeff6d677951e085584daeb500191210378bb5
+2026-12-24T15:45:13 G-S6 frozen sha256 power.py 768abf306cc125b4fa6349126267b6fa3bdb8b160407a4b10bf01277276568f5
+2026-12-24T15:45:13 G-S6 frozen sha256 results/power.json de79f5fe091b470fe651dcca83fa8bd365d8cbf9e9e1dc1cb616fa3406f8e294
+2026-12-24T15:45:13 reuse frame stress (frame_stress.pkl; frame code hashes equal; run.py changed by a recorded deviation)
+2026-12-24T15:45:13 reuse frame replay (frame_replay.pkl; frame code hashes equal; run.py changed by a recorded deviation)
+2026-12-24T15:45:13 summary.json written sha256 4fe84f710b6b7ef5888c0679d1db89bc6eb66330f21996580fba1174bfe6e93d; privacy check pass
+2026-12-24T15:45:13 verdict: {"gap_closes": true, "H_read": true, "H": {"H1": {"est": -0.3923076923076923, "lo": -0.7248322147651006, "hi": 0.0, "pass_95": false, "holm_reject": false}, "H2": {"est": 0.0020764119601328905, "lo": 0.0008284918376413639, "hi": 0.0037313432835820895, "pass_95": true, "holm_reject": true}, "H3": {"est": 1.0318393080405104, "lo": 1.0081205002562847, "hi": 1.0535118452243049, "pass_95": true, "holm_reject": true}}, "keeps_e2_usable": false}
+2026-12-24T15:45:13 done in 0 s

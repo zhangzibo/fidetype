@@ -59,6 +59,20 @@ def code_hashes() -> dict:
     return {f: C.sha256_file(C.HERE / f) for f in C.OWN if (C.HERE / f).exists()}
 
 
+def frame_reusable(saved: dict) -> bool:
+    """A frame_*.pkl is reused only if every frame module (ez_*.py) has the bytes it was written with. run.py may
+    differ only by a dated deviation that names the earlier run.py hash (freeze.json deviations, 'run_py_reuse':
+    the change touches the parent's aggregation only, never a child function)."""
+    now = code_hashes()
+    frame = [f for f in now if f.startswith("ez_")]
+    if any(saved.get(f) != now[f] for f in frame):
+        return False
+    if saved.get("run.py") == now.get("run.py"):
+        return True
+    ok = {d.get("run_py_reuse", {}).get("from") for d in C.freeze().get("deviations", [])}
+    return saved.get("run.py") in ok
+
+
 def g_ag(st: dict, rp: dict, mode: str) -> dict:
     """G-AG (prereg 3): every E2 / E2Z prompt key collected in the live runs of both frames is in the 8-thread
     caches after the run (the earlier caches plus this card's own), and every parse failure is an abstain
@@ -69,8 +83,8 @@ def g_ag(st: dict, rp: dict, mode: str) -> dict:
     keys = set(st["prompt_keys"]) | set(rp["prompt_keys"])
     missing = sum(1 for k in keys if k not in cache)
     pf = {f: st["parse_rule"][f] + rp["parse_rule"][f] for f in ("parse_failures", "violations")}
-    return dict(prompt_keys=len(keys), missing_from_t8_cache=int(missing), parse_failures=pf["parse_failures"],
-                parse_rule_violations=pf["violations"], stress_live_exact=bool(st["gates"]["exact_live"]),
+    return dict(n_keys_checked=len(keys), n_missing_from_t8_cache=int(missing), n_parse_failures=pf["parse_failures"],
+                n_parse_rule_violations=pf["violations"], stress_live_exact=bool(st["gates"]["exact_live"]),
                 pass_=bool(mode == "run" and st["gates"]["exact_live"] and len(keys) > 0 and missing == 0
                            and pf["violations"] == 0))
 
@@ -203,11 +217,12 @@ def parent(mode: str) -> None:
     spent = 0.0
     for frame in ("stress", "replay"):
         pk = d / f"frame_{frame}.pkl"
-        if mode == "run" and pk.exists() and C.load(pk).get("code_sha256") != code_hashes():
+        if mode == "run" and pk.exists() and not frame_reusable(C.load(pk).get("code_sha256", {})):
             C.log(f"frame {frame}: {pk.name} was written by other code (hash differs); the frame runs again")
             pk.unlink()
         if mode == "run" and pk.exists():
-            C.log(f"reuse frame {frame} ({pk.name}; code hashes equal)")
+            C.log(f"reuse frame {frame} ({pk.name}; frame code hashes equal; run.py "
+                  f"{'equal' if C.load(pk)['code_sha256'].get('run.py') == code_hashes().get('run.py') else 'changed by a recorded deviation'})")
         else:
             if pk.exists():
                 pk.unlink()
