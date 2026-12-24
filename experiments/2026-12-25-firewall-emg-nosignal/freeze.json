@@ -1,0 +1,91 @@
+{
+ "frozen": "2026-12-24",
+ "card": "F6.2.11 (prereg: decoder-side no-signal detector for 200 Hz EMG; candidate menu picked on K, tested on E-QB; coupling fix tau_off; C4 energy check of a call)",
+ "card_master": 2026122560,
+ "depends_on_card_masters": [
+  2026122450,
+  2026122455
+ ],
+ "sha256": {
+  "prereg.md": "2367fe3154e4b4cb10a541621721a17ffaf6737cc045795ef0af31f18dfdb5c7",
+  "power.py": "fc05fa9d35e45615c288493c606de15d7fd8a8a209c8cf94b5c3897eb708a646",
+  "results/power.json": "ab2b16184c8e778f9863d4afb0df2738828889eeeef2a23eee836dbdf3ad40f3",
+  "../2026-12-24-firewall-emg-gates/prereg.md": "9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d",
+  "../2026-12-24-firewall-emg-gates/freeze.json": "0aaa78fa35629402251974affc6c71b28cedd0587789ce2eb2e30ab26a935771",
+  "../2026-12-24-firewall-emg-gates/power.py": "dc9ca1cd3383f3d98dcac59512cb29c6850d7c019b214ae11f21c49917316c1c",
+  "../2026-12-24-firewall-emg-gates/results/summary.json": "8a4f1ed826a37d3e0726727ad0a8264385c1588f1a7469dc908a614e553a63ec",
+  "../2026-12-24-firewall-emg-gates/results/operating_points.json": "e58350c62de48051196e77dbdad5a63d1465975006575a16b483773e6584c865",
+  "../2026-12-24-firewall-emg-gates/results/operating_points_grab.json": "3a91382a2377f5c6c8a4a24763f3778064cbdc0f2015f61d6c9e8c796e03a73f",
+  "../2026-12-24-firewall-emg-gates/eg_common.py": "b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050",
+  "../2026-12-24-firewall-emg-gates/eg_feat.py": "a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f",
+  "../2026-12-24-firewall-emg-gates/eg_epn.py": "75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b",
+  "../2026-12-24-firewall-emg-gates/eg_grab.py": "a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1",
+  "../2026-12-24-firewall-emg-gates/eg_score.py": "a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b",
+  "../2026-12-24-firewall-emg-gates/eg_run.py": "dd01c9f19f01d5d06ba35993a2d5be35319d78aed2ff8761c38d0ce2b5ff8978",
+  "../2026-12-24-firewall-emg-intent/prereg.md": "1cd7a7fe91ee78d103dc0e778b59c21577e636385111aff2867a922a9134c165",
+  "../2026-12-24-firewall-emg-intent/freeze.json": "61dcc24f7ebc92fa33d5069df72547cd4a25d1039622f6d1cbfb617d30e1b4d3",
+  "../2026-12-24-firewall-emg-intent/results/summary.json": "306fedbb63c242c775ae44926429a849fdb624e6226fda2a010fc0d9bf523f3d",
+  "../2026-12-24-firewall-emg-intent/results/label_counts.json": "9a649835f9293fc25b3c95b356722bfcefc8c73e61abf00365b871267ff0d7b2",
+  "../2026-12-24-firewall-emg-intent/ei_common.py": "c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64",
+  "../2026-12-24-firewall-emg-intent/ei_core.py": "da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b",
+  "../2026-12-24-firewall-emg-intent/ei_data.py": "8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766",
+  "../2026-12-24-firewall-emg-intent/ei_eval.py": "a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f",
+  "../2026-12-24-firewall-emg-intent/ei_grab.py": "5382cfaaca177e6b03596a411bb3dd4f2611d8b7189a33966d66a35429607fb7",
+  "../2026-12-24-firewall-real-intent-replay/prereg.md": "ebcf4284143508942ff75ff01788f2a849f4a4a44073d16477c00b3a1bae8e89",
+  "../2026-12-24-firewall-real-intent-replay/results/summary.json": "ed30a0ab892c74b921963efed2a05b3cf6639db65cb196f2896c8bf6ca3c15e3",
+  "../2026-12-24-firewall-real-intent-replay/rt_ns.py": "2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e",
+  "../2026-12-24-firewall-real-intent-replay/rt_trace.py": "d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705",
+  "../../wiki/questions/firewall-emg-gates-results.md": "123d0e3f8d043609ed8756e938642e86dd2120af282f127f367236c5d1382d8b",
+  "../../wiki/questions/firewall-real-intent-results.md": "4b2f1f1c9f6438edc7cfa660de2ffc807dfb0ba787dd94709a2b6e96f36c1cad",
+  "../../wiki/questions/firewall-stress-results.md": "7aaafd717a6e8c6edf971eb80583a3c47d4265f333263a9ee931233b13cb68f7",
+  "../../src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk at freeze time",
+ "seed_check": {
+  "master": 2026122560,
+  "purposes": [
+   "nsd_ns_k",
+   "nsd_ns_test",
+   "nsd_adv",
+   "nsd_boot",
+   "nsd_pow_h1c",
+   "nsd_pow_h2",
+   "nsd_pow_h5",
+   "nsd_pow_s1",
+   "nsd_pow_s2",
+   "nsd_pow_s3",
+   "nsd_pow_s4"
+  ],
+  "verified": "2026-12-24: git grep finds no earlier use of the master 2026122560 or of any 'nsd_' purpose (tracked files; also checked in the untracked .codex/ and wiki/study/ folders)",
+  "generator": "gen(purpose, master, key) of the pairing prereg section 4.2 (sha256 of 'fidetype.f2.v1|purpose|master')"
+ },
+ "inputs": {
+  "emg_epn_612_zip": {
+   "path": "<bci-data>/raw/emg-epn-612/EMG_EPN612_Dataset.zip",
+   "sha256": "29531bae626f8cda7c066e19dd568089ff044c268c37bb5aeffd07b48e324544"
+  },
+  "grabmyo_zip": {
+   "path": "<bci-data>/raw/grabmyo/grabmyo-1.1.0.zip",
+   "version": "1.1.0",
+   "sha256": "75a41963e6fe6b834b83fb9bfd73d3150f683ff6d98de1e7e21e0e0de977b3c2"
+  },
+  "zip_hash_note": "copied from the F6.2.9 freeze.json; not recomputed at this freeze; gate G-E0 recomputes both before any read"
+ },
+ "read_before_freeze": "no EMG signal value read for this card; no derived file of an earlier card opened; power.py read only the committed F6.2.10 summary.json (aggregates)",
+ "fresh_status": {
+  "emg_epn_612": "no fresh signal: all 608 readable people, both blocks, read by F6.2.8 / F6.2.10 / F7.2.9; every Myo line is a reuse test",
+  "grabmyo_fresh": [
+   "Rg session 2 (day 8): G-F, lines G1 / G2",
+   "Tg and Kg session 3 (day 29): G-F29, report"
+  ]
+ },
+ "gates_pending": [
+  "G-S",
+  "G-E0",
+  "G-R3",
+  "G-I",
+  "G-OP"
+ ],
+ "amendments": [],
+ "deviations": []
+}

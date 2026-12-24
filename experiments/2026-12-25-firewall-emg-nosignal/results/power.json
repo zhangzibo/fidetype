@@ -1,0 +1,391 @@
+{
+ "F6210_reference": {
+  "note": "Rest-as-active base 85 / 6,992 (X, tau V0 coupled). The coupling fix (tau_off) raises tau toward the F6.2.8 value 0.99505 (F6.2.10 results page), so the H2 base is between 1.22 % and 1.44 %.",
+  "x_eqb_block_share": 0.0037437603993344427,
+  "x_high_conf_share_of_calls": 0.7812304963374175,
+  "x_rest_flagged_implausible_share": 0.629433638443936
+ },
+ "H1c_total_cost": [
+  {
+   "block_share": 0.003,
+   "kappa": 10.0,
+   "median_lower": -0.0038486842105263154,
+   "p_corr_blocked": 0.8,
+   "p_pass": 1.0,
+   "tau_cost": 0.0
+  },
+  {
+   "block_share": 0.005,
+   "kappa": 10.0,
+   "median_lower": -0.005756990131578947,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.98,
+   "tau_cost": 0.0
+  },
+  {
+   "block_share": 0.0075,
+   "kappa": 10.0,
+   "median_lower": -0.008520970394736843,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.7825,
+   "tau_cost": 0.0
+  },
+  {
+   "block_share": 0.01,
+   "kappa": 10.0,
+   "median_lower": -0.010822779605263157,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.335,
+   "tau_cost": 0.0
+  },
+  {
+   "block_share": 0.003,
+   "kappa": 10.0,
+   "median_lower": -0.00602014802631579,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.9925,
+   "tau_cost": 0.002
+  },
+  {
+   "block_share": 0.005,
+   "kappa": 10.0,
+   "median_lower": -0.008110197368421054,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.87,
+   "tau_cost": 0.002
+  },
+  {
+   "block_share": 0.0075,
+   "kappa": 10.0,
+   "median_lower": -0.010493832236842107,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.4125,
+   "tau_cost": 0.002
+  },
+  {
+   "block_share": 0.01,
+   "kappa": 10.0,
+   "median_lower": -0.012960937500000002,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.0675,
+   "tau_cost": 0.002
+  }
+ ],
+ "H2_rest_as_active": [
+  {
+   "kappa": 5.0,
+   "mean": 0.01,
+   "median_upper": 0.014947439931350113,
+   "p_pass": 0.89
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.01,
+   "median_upper": 0.01330091533180778,
+   "p_pass": 0.9975
+  },
+  {
+   "kappa": 5.0,
+   "mean": 0.0122,
+   "median_upper": 0.017877574370709384,
+   "p_pass": 0.6825
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.0122,
+   "median_upper": 0.015732265446224258,
+   "p_pass": 0.965
+  },
+  {
+   "kappa": 5.0,
+   "mean": 0.0144,
+   "median_upper": 0.020165903890160184,
+   "p_pass": 0.465
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.0144,
+   "median_upper": 0.018449656750572082,
+   "p_pass": 0.7275
+  },
+  {
+   "kappa": 5.0,
+   "mean": 0.016,
+   "median_upper": 0.022384510869565215,
+   "p_pass": 0.2825
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.016,
+   "median_upper": 0.02030892448512586,
+   "p_pass": 0.4475
+  }
+ ],
+ "H3_zero_call_strictness": {
+  "1323": {
+   "cp_upper_0": 0.0027843850620590483,
+   "p_zero_calls": {
+    "0.0001": 0.87607233658821,
+    "0.001": 0.2661588570956837,
+    "1e-05": 0.9868570664946339,
+    "1e-06": 0.9986778741180162,
+    "3e-05": 0.9610867578545808
+   }
+  },
+  "14900": {
+   "cp_upper_0": 0.0002475451579295724,
+   "p_zero_calls": {
+    "0.0001": 0.22535586478270836,
+    "0.001": 3.355633853388522e-07,
+    "1e-05": 0.8615684730265118,
+    "1e-06": 0.9852104483825019,
+    "3e-05": 0.6395396200617508
+   }
+  },
+  "38000": {
+   "cp_upper_0": 9.707106340767025e-05,
+   "p_zero_calls": {
+    "0.0001": 0.022366521529958622,
+    "0.001": 3.0800132678646566e-17,
+    "1e-05": 0.6838601098694331,
+    "1e-06": 0.9627129225985896,
+    "3e-05": 0.31981355284872104
+   }
+  },
+  "44992": {
+   "cp_upper_0": 8.198631386097925e-05,
+   "p_zero_calls": {
+    "0.0001": 0.011115386325967124,
+    "0.001": 2.821280475704689e-20,
+    "1e-05": 0.6376777293846762,
+    "1e-06": 0.9560051083360043,
+    "3e-05": 0.2592972357817597
+   }
+  },
+  "45600": {
+   "cp_upper_0": 8.089320722493903e-05,
+   "p_zero_calls": {
+    "0.0001": 0.010459673706903155,
+    "0.001": 1.535546967936664e-20,
+    "1e-05": 0.6338123919963292,
+    "1e-06": 0.9554240336042005,
+    "3e-05": 0.2546104572604155
+   }
+  },
+  "7500": {
+   "cp_upper_0": 0.0004917296552072394,
+   "p_zero_calls": {
+    "0.0001": 0.47234883814649387,
+    "0.001": 0.0005510128092099902,
+    "1e-05": 0.9277431384228081,
+    "1e-06": 0.9925280510969416,
+    "3e-05": 0.7985135237179384
+   }
+  },
+  "784": {
+   "cp_upper_0": 0.004694151256866041,
+   "p_zero_calls": {
+    "0.0001": 0.9245908901151801,
+    "0.001": 0.45639698752564273,
+    "1e-05": 0.9921906137480236,
+    "1e-06": 0.9992163068559851,
+    "3e-05": 0.9767540947789259
+   }
+  }
+ },
+ "H3b_tier_b_max_calls_at_1e-3": {
+  "44992": {
+   "cp_upper_at_max": 0.0009778553322311737,
+   "cp_upper_next": 0.0010039081985597944,
+   "max_calls": 31
+  },
+  "45600": {
+   "cp_upper_at_max": 0.000990524690086291,
+   "cp_upper_next": 0.0010161729765277127,
+   "max_calls": 32
+  }
+ },
+ "H5_block_share_X_EQB": [
+  {
+   "block_share": 0.005,
+   "kappa": 10.0,
+   "median_upper": 0.00755089618731869,
+   "n_per_person": 127,
+   "p_pass": 1.0
+  },
+  {
+   "block_share": 0.01,
+   "kappa": 10.0,
+   "median_upper": 0.013300676025694156,
+   "n_per_person": 127,
+   "p_pass": 1.0
+  },
+  {
+   "block_share": 0.0125,
+   "kappa": 10.0,
+   "median_upper": 0.01653867074181517,
+   "n_per_person": 127,
+   "p_pass": 0.89
+  },
+  {
+   "block_share": 0.015,
+   "kappa": 10.0,
+   "median_upper": 0.019426673228346455,
+   "n_per_person": 127,
+   "p_pass": 0.505
+  }
+ ],
+ "S1_y07_energy_check": [
+  {
+   "base_rate": 0.009497224283278103,
+   "kappa": 5.0,
+   "median_base_calls": 66.0,
+   "p_pass_holm_worst": 0.0175,
+   "p_pass_unadjusted": 0.03,
+   "removed_share": 0.2
+  },
+  {
+   "base_rate": 0.009497224283278103,
+   "kappa": 5.0,
+   "median_base_calls": 64.5,
+   "p_pass_holm_worst": 0.42,
+   "p_pass_unadjusted": 0.5425,
+   "removed_share": 0.3
+  },
+  {
+   "base_rate": 0.009497224283278103,
+   "kappa": 5.0,
+   "median_base_calls": 66.0,
+   "p_pass_holm_worst": 0.895,
+   "p_pass_unadjusted": 0.9225,
+   "removed_share": 0.4
+  },
+  {
+   "base_rate": 0.009497224283278103,
+   "kappa": 5.0,
+   "median_base_calls": 66.0,
+   "p_pass_holm_worst": 0.995,
+   "p_pass_unadjusted": 0.995,
+   "removed_share": 0.5
+  },
+  {
+   "base_rate": 0.009497224283278103,
+   "kappa": 5.0,
+   "median_base_calls": 65.0,
+   "p_pass_holm_worst": 0.9975,
+   "p_pass_unadjusted": 1.0,
+   "removed_share": 0.6
+  }
+ ],
+ "S2_rest_compliance": [
+  {
+   "kappa": 5.0,
+   "mean": 0.005,
+   "p_pass_holm_worst": 0.7075
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.005,
+   "p_pass_holm_worst": 0.9475
+  },
+  {
+   "kappa": 5.0,
+   "mean": 0.007,
+   "p_pass_holm_worst": 0.35
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.007,
+   "p_pass_holm_worst": 0.5
+  },
+  {
+   "kappa": 5.0,
+   "mean": 0.009,
+   "p_pass_holm_worst": 0.1025
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.009,
+   "p_pass_holm_worst": 0.125
+  }
+ ],
+ "S3_P_cost": [
+  {
+   "block_share": 0.005,
+   "p_corr_blocked": 0.93,
+   "p_pass_holm_worst": 0.8975
+  },
+  {
+   "block_share": 0.0075,
+   "p_corr_blocked": 0.93,
+   "p_pass_holm_worst": 0.4475
+  },
+  {
+   "block_share": 0.01,
+   "p_corr_blocked": 0.93,
+   "p_pass_holm_worst": 0.1125
+  }
+ ],
+ "S4_P_block_share": [
+  {
+   "block_share": 0.005,
+   "n_per_person": 125,
+   "p_pass_holm_worst": 1.0
+  },
+  {
+   "block_share": 0.0075,
+   "n_per_person": 125,
+   "p_pass_holm_worst": 0.975
+  },
+  {
+   "block_share": 0.01,
+   "n_per_person": 125,
+   "p_pass_holm_worst": 0.725
+  },
+  {
+   "block_share": 0.0125,
+   "n_per_person": 125,
+   "p_pass_holm_worst": 0.285
+  }
+ ],
+ "alpha_r": 0.01,
+ "card": "F6.2.11 power",
+ "constants": {
+  "eqb_blk_k": 144,
+  "eqb_blk_n": 38464,
+  "eqb_blk_p_n": 37994,
+  "k_blk_n": 12660,
+  "p_acc": 0.9321862348178137,
+  "p_act_n": 15808,
+  "p_ra_k": 43,
+  "p_ra_n": 3648,
+  "tau_x_v0": 0.9936224547043663,
+  "x_acc_v0": 0.6903289473684211,
+  "x_calls": 30443,
+  "x_high": 23783,
+  "x_ra_k": 85,
+  "x_ra_n": 6992,
+  "x_rest_implausible": 4401
+ },
+ "constants_check": {
+  "all_equal": true,
+  "source": "experiments/2026-12-24-firewall-emg-gates/results/summary.json"
+ },
+ "fa_per_hour": {
+  "0.005": {
+   "all_rest_60": 0.3,
+   "rest_share_20pct": 0.06
+  },
+  "0.01": {
+   "all_rest_60": 0.6,
+   "rest_share_20pct": 0.12
+  },
+  "0.02": {
+   "all_rest_60": 1.2,
+   "rest_share_20pct": 0.24
+  }
+ },
+ "master": 2026122560,
+ "n_boot": 1000,
+ "n_sim": 400
+}
