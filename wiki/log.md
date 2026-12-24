@@ -1994,3 +1994,13 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Pools: clean = Iwane S2 half A (calibration) / half B (test), 5 runs each by seed; drift = S2 / S3 (≥ 20° errors + correct). Cross-person defined, built after F5.4.3. Pool minimum: clean 51 errors / 127 correct; drift 70 / 261. N = 40 slots per virtual subject fits ρ = 5, 10 and 20 %.
 - Counts match the [entity page](entities/iwane-2023-errp-multisession.md): S2 6,400 / 1,915; S3 6,400 / 1,976 (1,392 ≥ 20°, 584 at 3–17°).
 - Roadmap: F2.2.2 marked `done`. Index row added.
+
+## [2026-12-23] ingest | Benchmark resume queued after the two memory stops
+
+- P14-24. The owner requested continuation after `57f08093`. All four checkpoint checksums matched. Available RAM was 5.12 GiB at 15:49 PST. The temporary CPU launcher waits for sustained capacity. No new benchmark result.
+- Independent review passed on launcher SHA-256 prefix `56ce5426ff8e`. Twelve generated simulations passed after correcting the test fixture for a successor failure. One M4-12 launch and one conditional M4-13 launch are permitted. See [operator instructions](../HANDOFF.md). No changes to the registered methods or input files.
+
+## [2026-12-23] ingest | Check prompt timing and benchmark status
+
+- P14-24 resumed at about 16:05 PST with all four part checksums verified. M4-12 was scoring at 16:23. M4-13 still requires a successful comparison and fresh capacity. No new verdict.
+- P14-128. Commit `b2cd6575` adds local aggregate timing reports. Independent review caught missing entries and impossible timestamp precision. Both fixes passed re-review and 39 generated checks. A device measurement is still needed. P4-56 still lacks CSV unit evidence after checking the DOI record and paper.
