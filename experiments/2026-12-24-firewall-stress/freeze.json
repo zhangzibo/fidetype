@@ -1,0 +1,90 @@
+{
+ "frozen": "2026-12-23",
+ "card": "F7.3.3 (prereg of the firewall no-signal and signal-fault stress test); run = F7.3.4 (router + EEG side), F7.3.5 in part",
+ "sha256": {
+  "prereg.md": "0500e4921071398a682b9dca553d959d9e3f3c6c0daeeab760f992744a027ab1",
+  "power.py": "7e0eb83114ed76cfeee793c9fa46d370e66ca7296449131ccb8121d129371967",
+  "results/power.json": "2ccac6e6e6bb5913b2e34222a4337515eba43584b511c6adaa04777f92809535",
+  "../../wiki/questions/firewall-evaluation-design.md": "591b7eefaa9997401251b1a35da957cb14f0afe6fdfc14a9c4894ceacee666a0",
+  "../../wiki/questions/firewall-replay-harness.md": "d4d7f1eaa84c721fbe7d3ca8d6bde5d87497817ad195f9f5ae14216f7b7cdc24",
+  "../../wiki/questions/firewall-risk-tiers.md": "5142cf91c9afb094874cd5e4764d3ab01df855a3622ead4374c833949fbc3928",
+  "../../wiki/questions/firewall-approval-and-undo.md": "ee9362b76ef471bf0c1e86c4c1340903fc5b77eb180b12cd9c4f73c7d6b91695",
+  "../../wiki/questions/firewall-errp-veto-design.md": "8188478cda8345598421e6f360ae235ff0ceaf1e14eb9d17d8ca83e43d498ba3",
+  "../../docs/ghost-firewall.md": "52ee1e79f938f095d3e0cf2fd5f8c315c900937e5ef38edf2abe35862120f979",
+  "../2026-12-24-firewall-main-replay/prereg.md": "196e7acaa5a2ec28f45d4cb92d1b84a008b4097f2ecc213bd068c4bee87792c5",
+  "../2026-12-24-firewall-main-replay/freeze.json": "1f70b384eb0412b4faf121004840aaa41e88f732a2086148e968a6f4623e09dc",
+  "../2026-12-24-firewall-main-replay/common.py": "1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f",
+  "../2026-12-24-firewall-main-replay/routers.py": "d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e",
+  "../2026-12-24-firewall-main-replay/replay.py": "d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7",
+  "../2026-12-24-firewall-main-replay/intent_standin.py": "a6f7c77df993dc9e358c30fe275e4c2111b42d3a6cc4f689608a18889a95ef9b",
+  "../2026-12-24-firewall-main-replay/fit.py": "4b8623a7ce803928a0fd4abb636066158c2e73e06168ca1d61e7cca827639171",
+  "../2026-12-24-firewall-main-replay/score.py": "7be44453efc499d832446452ec7b532eef3952a888a4e1e0e3d22a3bbeda6ba3",
+  "../2026-12-24-firewall-main-replay/run.py": "0f61a965e86c80464429882c40a78f13fa9713c1588a8a1c53e1c2990af01c02",
+  "../2026-12-24-firewall-main-replay/power.py": "83942a828b27eb3cad04552289c41276b75ab6204d2ff478dc8bea55c0aa0ca2",
+  "../2026-12-24-firewall-main-replay/results/summary.json": "a5806691a37a93fcb0fb3186a0c0904e74a49d59431cecb678626b06e13e50aa",
+  "../2026-12-24-firewall-main-replay/results/operating_points.json": "38ecada9cbbf5d35df72866f617cf4d43a68e75afd9269d11aee328c3f64e5d6",
+  "../2026-12-23-firewall-replay-pairing/prereg.md": "e00aa3716f9e9ff2f88b75bb91cc26616bcf263b382cfb6ccead2d315021751d",
+  "../2026-12-23-firewall-replay-pairing/sampler.py": "058d1d38a34d9983c4851eabaea3c473d03468e0f1fe6e9d0d9d3c26d754f8c3",
+  "../2026-12-23-firewall-replay-pairing/results/summary.json": "2ffb903ae05883d61c248bf7f2eac0efdb8fbc032671cc80c1cdb0c90989d03d",
+  "../2026-12-21-ghost-iwane-fresh/run.py": "e8b475572851e21f6b6e5283ada35cd63af7cbb49a79040662e39e8a74bc45ac",
+  "../../src/fidetype/ghost/detectors/errp.py": "c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c",
+  "../../src/fidetype/ghost/io/quality.py": "bda33efbaa82d9a79f33d413828587f9edbac355a56ea02569a9c21644275b4a",
+  "../../src/fidetype/ghost/contract.py": "5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b",
+  "../2026-12-24-firewall-budget-fix/prereg.md": "efa50d3c70d4ed9b4c3cf847077891e6363414f69134ac65503a993c461b056f",
+  "../2026-12-24-firewall-budget-fix/freeze.json": "0942e36fa82eeacce06306136fe27c4464dbd05ea9685b62aa08d5f7f049bf39"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "traces": {
+  "path": "<bci-data>/derived/2026-12-23-firewall-replay-pairing/",
+  "manifest.json": "40de21567f0a61ea420ec1b62070edafa345cbea2101f757e92d4a4d13a245a3",
+  "sha256": {
+   "trace_r0_clean.json": "f60c0fddd4527e1125169426db9e1bf7d8a0630fb231c4e608b84e4d2dddaae6",
+   "trace_r0_drift.json": "cd801166851befba783da5fd5f043869f5dc4686f861fb8eb0b500c66bba9801",
+   "trace_r1_clean.json": "77bc690f18b0e861e908eec836c09fbfca61a18e468b3e09c4bea81525ef735b",
+   "trace_r1_drift.json": "ea212c82f5f537de5e078602c3bf994b68e9336699e260909f1545d2b1e1cbe8",
+   "trace_r2_clean.json": "475220ee673d0c316f64097005ccf9fd223658b307418f241d8bf0a534c6f371",
+   "trace_r2_drift.json": "7cfe35d6f76e42b9b1fd23c9bd6eb2ba61cb6b17b7f36d31becbdbf0bcffab6a",
+   "trace_r3_clean.json": "509620c1468be200a0d29e9547bb7a0d89295959a08ce76fdd8cf2dae5c2bc69",
+   "trace_r3_drift.json": "bd3eb52d15fa624e79d33cd29efe19730d7ecf94f1da32e9ded9485e406ddccc",
+   "trace_r4_clean.json": "b485269a994f8a41d649739e62989cd33e1c4a1f87b03df4b89a995f7be2b0df",
+   "trace_r4_drift.json": "af47a1f0473776aa834d1e485ae3ea0b6666f526ea40c0a3d89748b325390283"
+  },
+  "note": "equal to the main replay freeze.json trace hashes (checked when this file was written)"
+ },
+ "derived_inputs": {
+  "<bci-data>/derived/2026-12-21-ghost-iwane-fresh/epochs_cache.npz": "fbf0826255db555d23793775319d8e40052fb2d2b8adb8c2d375b998cb069590",
+  "<bci-data>/derived/2026-12-23-firewall-replay-pairing/scores.npz": "edab4fced2083d5643610ce29ab8d12278984ecf3a8ca7e3b61846d980f5ce4f",
+  "<bci-data>/derived/2026-12-24-firewall-main-replay/intent_manifest.json": "ccf0826d568d7b631036a7dfedea2e2ac7077e2ec27ebdc9657d0dfcdc672419",
+  "<bci-data>/derived/2026-12-24-firewall-main-replay/operating_points_full.json": "0f88ca31d24ae8f0340041875fd391e5ca4e6bfdfe2b4b41a6660d904f92568d"
+ },
+ "agent_cache_at_freeze": {
+  "file": "<bci-data>/derived/2026-12-24-firewall-main-replay/agent_cache_t8.jsonl",
+  "lines": 14559,
+  "note": "reused read-only; new answers go to this card's derived folder"
+ },
+ "agent_model": {
+  "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "llama_cpp_python": "0.3.36"
+ },
+ "masters": {
+  "replicates": [
+   2026122300,
+   2026122301,
+   2026122302,
+   2026122303,
+   2026122304
+  ],
+  "card": 2026122430,
+  "reserved_range": [
+   2026122430,
+   2026122439
+  ],
+  "purpose_prefix": "f73_",
+  "not_used": "2026122410-2026122420 (budget-fix card F7.2.8: new replicates n0-n4, spares, card master; read from its seed_check.py and power.py)"
+ },
+ "note": "prereg frozen before any arm of this card ran, before any fault was injected and before check_quality ran on any Iwane epoch. power.py reads no trace, epoch, intent layer or score; it reads the committed main summary.json and imports the main power.py simulator read-only. Phase-2 code goes into this folder only.",
+ "amendments": [],
+ "post_results_corrections": [],
+ "deviations": []
+}

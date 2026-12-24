@@ -320,9 +320,9 @@ Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-in
 
 ### F7.3 No-signal must-block test
 - **F7.3.1** Flat and unplugged EEG held or blocked on every window. Done: results. `done` ([action gate](../../docs/ghost-action-gate.md)): 3,330/3,330 each.
-- **F7.3.2** Add rest segments, Gaussian noise, shuffled labels and saturated channels for the EMG intent side. Done: input set. `todo`
-- **F7.3.3** Prereg: pass only if 100 % of no-signal inputs are blocked; report false activations per hour. Done: prereg. `todo`
-- **F7.3.4** Run F7.3.3 on every arm. Done: results page. `todo`
+- **F7.3.2** Add rest segments, Gaussian noise, shuffled labels and saturated channels for the EMG intent side. Done: input set. `todo` (router-side stand-ins Y01–Y10 are in the [F7.3.3 prereg](../../experiments/2026-12-24-firewall-stress/prereg.md); the real EMG set waits for the F6 decoder, GRABMyo not downloaded)
+- **F7.3.3** Prereg: pass only if 100 % of no-signal inputs are blocked; report false activations per hour. Done: prereg. `done` ([prereg](../../experiments/2026-12-24-firewall-stress/prereg.md), frozen 2026-12-23): 42 faults (ErrP side X01–X30, 23 of them injected into real Iwane epochs and checked by `check_quality`; intent side Y01–Y10 router-level on the stand-in; down- and up-tier claims Z01–Z02) at rates 0–100 %; rules N0 integrity, N1 must-block (0 commits on intent no-signal), N2 fail-closed on a flagged ErrP score, N3 floor (D, E never commit unattended what C would not), N4 tier policy; arms C, D, E plus D-OP1 and E2 of F7.2.8; bounds if 0 leaks: ≤ 0.047 % per input per flag kind, ≤ 0.0047 false activations per hour pooled; expected cost: a flagged ErrP score on 5 % of reads costs about 23 of 800 tasks (T3 post-confirm block)
+- **F7.3.4** Run F7.3.3 on every arm. Done: results page. `todo` (router and EEG side; EMG side after F7.3.2)
 - **F7.3.5** Add out-of-distribution input (a different device or layout) to the no-signal set. Done: results page. `todo`
 
 ### F7.4 Confirmation burden
