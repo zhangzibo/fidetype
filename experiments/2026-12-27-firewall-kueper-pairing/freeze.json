@@ -153,6 +153,51 @@
   "G-S5"
  ],
  "amendments": [],
- "deviations": [],
+ "deviations": [
+  {
+   "id": "N1",
+   "date": "2026-12-24",
+   "kind": "process note (smoke run before the real run; no prereg rule changed)",
+   "code_sha256": {
+    "kp_core.py": "301ad011dd65d24697b3f47fa8a0568d611cca36139fef7fbba2b777bba06d0e",
+    "kp_common.py": "177e9cf159e3a6e3a53683b5c70bcb58fb4963dd0730f9cbee5c4b5cbac1aab0",
+    "kp_errp.py": "b29237fa06f4c75b399cad0a5184f776440c2fc7877c446d953d52b05ebb4985",
+    "kp_score.py": "f6213fb9aa40738cbe5b1d71489db0b7a29f8437873b17777715962ed45590db",
+    "run.py": "926cdbbc9a92e64d9f7566c707e34dc7764bb11d5921f53b57454fefbc772567",
+    "launch.sh": "4fbdf560e635421b7e5a0e5ff2a263b693f26618d9d60e9ec894f2dd5a423d58",
+    "README.md": "9ccb3afc3672daef3e60780bc24ae44b890c7aa122f9ce69c094605e698b20d7",
+    "../../tests/test_firewall_kueper_pairing.py": "fa75247f7d91007ca5e39e7f1ecabf404188dbef967e1471edbcee8587315ae3"
+   },
+   "tests": "tests/test_firewall_kueper_pairing.py: 12 synthetic tests pass (no data read); tests/test_firewall_emg_soft_nosignal.py: 10 pass",
+   "smoke_command": "OMP_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python.exe -I experiments/2026-12-27-firewall-kueper-pairing/run.py --smoke (CPU claim, 1 thread, 2.1 GB; released after)",
+   "smoke_scope": [
+    "replicate q0 only (master 2026122701); EMG stack with the DSa / P refit part on 2 R people and 1 K person (the q0 pairing), as the F7.2.10 smoke",
+    "G-S6: 40 card pins, 122 F7.2.10 / F7.2.9 / F6.2.11 pins (16 wiki pins equal, record), 4 Kueper input hashes (EEG.zip, kueper_cache.npz, per_trial_X_IK.npz, kueper_meta.json), F7.2.9 import check (10 files) and F7.2.10 check_pins (45 + 77): all equal",
+    "G-R6 (ii) in full (not reduced): X-IK refit on the 16 Iwane people (5,120 fit and 1,280 cal epochs), 2,400 Kueper epochs / 480 errors scored; max |dp| = 0 and max |ds| = 0 against per_trial_X_IK.npz in the same order; mean per-person AUC equals 0.8372 at 4 decimals; a second independent fit is bitwise equal; scores do not change when the Kueper labels and set numbers are permuted",
+    "G-KP counts: 8 people x 10 main sets x (6 errors, 24 correct), all epochs valid",
+    "G-R6 (iii): P refit max |posterior error| 0 on the 2 smoke R people; T fit set, M3b rule and e_min reproduced; trials equal",
+    "G-R6 (i) smoke part: the F7.2.10 q0 clean layer and trace bytes equal the F7.2.10 manifest. The count part (5 replicates, C10 / D10 / DS confirms, done tasks, w T1-T3, undo counts, H1b est) runs only in the real run",
+    "layer q0 (this card's master): IC1-IC4 pass; Iwane twin trace G2, G3, G8', R0 pass; G-KP builder checks (G2, G3, G8', R0, member, no test ref in a calibration set, 3 whole calibration sets, 7-set test pool, pairing, main sets only) pass; short reserves 0 on both sides",
+    "G-I computed checks: floors ready before the layers; lambda refit on the layer with test slots stripped equals the fit (both sides); lambda_e of every Kueper v recomputed from the cache rows of its 3 calibration sets equals the fit (op1, op5); lambda0 / lambda1 equal on both sides; Kueper trace bytes deterministic; flag, floor, pool and trace hashes unchanged after G-OP and before / after the no-signal pass; X-IK label-free",
+    "real slots on 2 virtual subjects (80 slots, 64 called), arms A, C10, D10, DS, DH (Kueper) and A, C10, D10, DS (twin), K0 and K2: G-NC, G-SF, G-S4 pass; G-TW (A and C10 equal across sides after the person remap) pass",
+    "no-signal: NS7 and NS15 on 3 slots of 1 virtual subject, both sides: G-NC 0 failing batches, G-SF 0",
+    "scoring code path ran on these arrays (8-cluster bootstrap, H1-H4, Holm, report rows); only key names were printed; privacy check of the score dict passes"
+   ],
+   "smoke_printed": "checks, shapes, hashes and timings only; no H value, rate or count of a ruled quantity was printed or read",
+   "smoke_outputs": "<bci-data>/derived/2026-12-27-firewall-kueper-pairing/smoke/ only (smoke.log, stdout.log, xik.pkl, stack_epn.pkl, layers/, operating_points_smoke.json); nothing in results/",
+   "timing": "smoke 18-26 s wall clock (X-IK stage 12-14 s); run 4: 20 s",
+   "ram": "peak working set 1.56 GB (set by the 1.2 GB Iwane epoch cache read in the X-IK stage); claim = max(2 GB, 1.56 + 0.5 GB) = 2.06 GB, rounded up to 2.1 GB (launch.sh default)",
+   "implementation_notes": [
+    "launch.sh claims 1 thread, 2.1 GB and 4 h (prereg 13 names 3 h and 2 GB). The 3 h stop rule is unchanged and is checked in every stage; the extra hour is claim margin only, as in F7.2.10. Refusals are retried every 15 min until 2026-12-31 23:59 UTC",
+    "R7 spares (prereg 5): if a primary draw stops a replicate, the next spare master (2026122706 ...) replaces that replicate's master for the layer and both traces; the master used is in the manifest. No spare was needed in the smoke run",
+    "X-IK: F5.4.3 fits the same detector once per Kueper test person (8 identical training sets, all 16 Iwane people); this card fits it once. G-R6 (ii) shows the scores equal per_trial_X_IK.npz exactly",
+    "H1d worst case: a tier-A no-signal input at T0 / T1 with a called slot whose error reserve is none (so its primary epoch is missing) and that the ErrP undid counts as an unattended commit (kp_core.leak_wc)",
+    "Earlier modules load by path under unique names (f710_sn_*, f710_run, f543_run); the bare sn_* names are aliases of the same objects; no earlier run.py is registered as run"
+   ],
+   "smoke_runs": "4 smoke runs on 2026-12-24, all with the same checks. Runs 1-3 were made while the code was finished (report rows, spare-master rule, then the review fixes spare_used and the EMG layer hash line). Before each later run the smoke folder was removed, so only the outputs of run 4 (code hashes above) remain. Every run printed only checks, shapes, hashes and timings, and every check passed in every run.",
+   "label_free_note": "The X-IK label-free check is structural: score_rows never receives the labels or the set numbers, so the permuted-label scores are equal by construction. It guards against a later code change, and it is not evidence about the data.",
+   "review_fixes": "2026-12-24 pre-run review: summary.json layers/<r> holds master and spare_used; the log gives the EMG layer sha256 once per replicate, read by both sides; README states the gate and S5 read order for H1 and H2-H4 and the STOP RULE amendment step before a resume."
+  }
+ ],
  "post_results_corrections": []
 }
