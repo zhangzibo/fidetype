@@ -2190,3 +2190,10 @@ No closures in this batch. Leave the active comparison, waiting AMD smoke handof
 - Menu of 10 detector candidates (one-sided f2/f4 floors, envelope and raw temporal floors over a 2 s context, one-class score, union), picked on K only, tested on E-QB; coupling fix tau_off; energy check of a call for Y07.
 - Reuse stated: no fresh Myo signal on disk (all 608 readable EMG-EPN-612 people read before); fresh signal only on GRABMyo day 8 (G1/G2) and day 29 (report).
 - Lines H1c, H2, H3, H3b, H4, H5; Holm F-X and F-P; adversarial surrogates NS13-NS16 report only. Power thin on H1c; S2 expected underpowered.
+
+## [2026-12-24] query | Firewall F6.2.12: EMG no-signal detector results
+- Ran the F6.2.11 prereg (CPU, 1 thread, 5,436 s, peak RAM 1.36 GB). Gates and the bitwise F6.2.10 reproduction pass. No menu candidate met the K pick rule; the pre-stated fallback picked M3b (temporal floors, q 0.5 %).
+- H3 passes: 0 calls on every pre-stated tier-A no-signal kind, including time-shuffled EMG, under X and P (reused signal, new draws). H2, H3b, H4 pass.
+- H1c (-1.17 pp, lower -1.40) and H5 (real block 2.74 %) fail, so composite N is not reached. Holm F-X / F-P: none shown. Y07 stays open (C4 removes 2 of 27).
+- tau_off cuts E-Q rest calls 86 -> 53 vs the coupled-tau row. GRABMyo day 8 (fresh): G1 passes, G2 fails (5.9 %). Adversarial surrogates that keep cross-channel structure still leak (report only).
+- Independent post-results review: no blockers; wording fixes applied. Records N1-N6 in freeze.json.

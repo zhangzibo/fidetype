@@ -1,0 +1,151 @@
+2026-12-24T06:43:21 G-S script sha256 ns_common.py ac38b89456fabd77700dd9f8746e690888e206ba5dda17ea6406607c9a464f26
+2026-12-24T06:43:21 G-S script sha256 ns_feat.py 338f3352d02f53c105ff12d4e78e7498d8e70f3f4cd68dee5f2ff3c32512b08c
+2026-12-24T06:43:21 G-S script sha256 ns_epn.py d5502cc84a3cae2a1e957acf8aa53d88b5c3781119239be19667d160d8470012
+2026-12-24T06:43:21 G-S script sha256 ns_grab.py c302029c9404d1879db34d24346b4b30e3ce2eae67d35785b0879fff3b84066d
+2026-12-24T06:43:21 G-S script sha256 ns_score.py 7b0b278710be007f838267ad67f03efcda731a1db4136795e73d495b0855f43a
+2026-12-24T06:43:21 G-S script sha256 run.py 774313c7671342664448a663de8899381f5041341d7b18b468ff17c294df1a3d
+2026-12-24T06:43:21 G-S script sha256 launch.sh a38d39a22604bd8bb0e78634b1c294f9a23913772b4ee3df96dc41491c977a83
+2026-12-24T06:43:21 G-S f6210 module sha256 eg_common.py b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-24T06:43:21 G-S f6210 module sha256 eg_feat.py a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-24T06:43:21 G-S f6210 module sha256 eg_epn.py 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-24T06:43:21 G-S f6210 module sha256 eg_grab.py a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-24T06:43:21 G-S f6210 module sha256 eg_score.py a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-24T06:43:21 G-S f628 module sha256 ei_common.py c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-24T06:43:21 G-S f628 module sha256 ei_core.py da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-24T06:43:21 G-S f628 module sha256 ei_data.py 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-24T06:43:21 G-S f628 module sha256 ei_eval.py a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-24T06:43:21 G-S f628 module sha256 ei_score.py 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-24T06:43:21 G-S f628 module sha256 run.py a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-24T06:43:21 G-S frozen sha256 prereg.md 2367fe3154e4b4cb10a541621721a17ffaf6737cc045795ef0af31f18dfdb5c7
+2026-12-24T06:43:21 G-S frozen sha256 power.py fc05fa9d35e45615c288493c606de15d7fd8a8a209c8cf94b5c3897eb708a646
+2026-12-24T06:43:21 G-S frozen sha256 results/power.json ab2b16184c8e778f9863d4afb0df2738828889eeeef2a23eee836dbdf3ad40f3
+2026-12-24T06:43:21 start part=all smoke=False log=run.log pid=15184 OMP=1 HIP=-1 CUDA=-1
+2026-12-24T06:43:32 G-E0 record: F6.2.10 derived folder, 960 .pkl files, tree sha256 f1b4e3920ae44dffc406a44266c2b2ca167af9b75cde208b0126567c92e725a0
+2026-12-24T06:43:32 G-E0 pass: frozen files, 29 dependencies, 17 F6.2.8 stage files, zip SHA-256 (both zips)
+2026-12-24T06:43:32 people: T 174, K 50, R 80, Q 304
+2026-12-24T06:43:32 epn raw pass 0/608 (1 s, peak RAM 0.21 GB)
+2026-12-24T06:43:47 epn raw pass 25/608 (15 s, peak RAM 0.22 GB)
+2026-12-24T06:44:01 epn raw pass 50/608 (30 s, peak RAM 0.22 GB)
+2026-12-24T06:44:16 epn raw pass 75/608 (45 s, peak RAM 0.22 GB)
+2026-12-24T06:44:31 epn raw pass 100/608 (59 s, peak RAM 0.22 GB)
+2026-12-24T06:44:46 epn raw pass 125/608 (74 s, peak RAM 0.22 GB)
+2026-12-24T06:45:02 epn raw pass 150/608 (90 s, peak RAM 0.22 GB)
+2026-12-24T06:45:18 epn raw pass 175/608 (106 s, peak RAM 0.23 GB)
+2026-12-24T06:45:38 epn raw pass 200/608 (126 s, peak RAM 0.24 GB)
+2026-12-24T06:45:58 epn raw pass 225/608 (146 s, peak RAM 0.24 GB)
+2026-12-24T06:46:16 epn raw pass 250/608 (164 s, peak RAM 0.25 GB)
+2026-12-24T06:46:34 epn raw pass 275/608 (182 s, peak RAM 0.25 GB)
+2026-12-24T06:46:52 epn raw pass 300/608 (200 s, peak RAM 0.25 GB)
+2026-12-24T06:47:11 epn raw pass 325/608 (219 s, peak RAM 0.25 GB)
+2026-12-24T06:47:30 epn raw pass 350/608 (239 s, peak RAM 0.25 GB)
+2026-12-24T06:47:50 epn raw pass 375/608 (258 s, peak RAM 0.25 GB)
+2026-12-24T06:48:10 epn raw pass 400/608 (278 s, peak RAM 0.25 GB)
+2026-12-24T06:48:29 epn raw pass 425/608 (297 s, peak RAM 0.25 GB)
+2026-12-24T06:48:48 epn raw pass 450/608 (317 s, peak RAM 0.25 GB)
+2026-12-24T06:49:08 epn raw pass 475/608 (336 s, peak RAM 0.25 GB)
+2026-12-24T06:49:27 epn raw pass 500/608 (355 s, peak RAM 0.25 GB)
+2026-12-24T06:49:46 epn raw pass 525/608 (374 s, peak RAM 0.25 GB)
+2026-12-24T06:50:05 epn raw pass 550/608 (394 s, peak RAM 0.25 GB)
+2026-12-24T06:50:25 epn raw pass 575/608 (413 s, peak RAM 0.25 GB)
+2026-12-24T06:50:45 epn raw pass 600/608 (433 s, peak RAM 0.25 GB)
+2026-12-24T06:50:50 epn raw pass complete: 608 people (438 s)
+2026-12-24T06:50:50 timing: raw pass 438 s
+2026-12-24T06:50:53 G-R3 (reader): 1650 sets, rf equal 270040/270040, pf equal 270040/270040; K P refit 50/50, max |dZ| 0 -> pass
+2026-12-24T06:50:53 G-R3 (counts): rest-as-active 85/6992 (F6.2.10 85/6992), H5 144/38464 (F6.2.10 144/38464) -> pass
+2026-12-24T06:50:58 G-R3 no-signal reproduction 0/304 (5 s)
+2026-12-24T06:52:46 G-R3 no-signal reproduction 25/304 (112 s)
+2026-12-24T06:54:34 G-R3 no-signal reproduction 50/304 (220 s)
+2026-12-24T06:56:21 G-R3 no-signal reproduction 75/304 (328 s)
+2026-12-24T06:58:09 G-R3 no-signal reproduction 100/304 (436 s)
+2026-12-24T06:59:57 G-R3 no-signal reproduction 125/304 (543 s)
+2026-12-24T07:01:44 G-R3 no-signal reproduction 150/304 (650 s)
+2026-12-24T07:03:30 G-R3 no-signal reproduction 175/304 (757 s)
+2026-12-24T07:05:17 G-R3 no-signal reproduction 200/304 (863 s)
+2026-12-24T07:07:05 G-R3 no-signal reproduction 225/304 (971 s)
+2026-12-24T07:08:53 G-R3 no-signal reproduction 250/304 (1079 s)
+2026-12-24T07:10:42 G-R3 no-signal reproduction 275/304 (1188 s)
+2026-12-24T07:12:30 G-R3 no-signal reproduction 300/304 (1296 s)
+2026-12-24T07:12:43 G-R3 no-signal reproduction pass complete (1309 s, peak RAM 0.25 GB)
+2026-12-24T07:12:43 timing: G-R3 no-signal reproduction 1309 s
+2026-12-24T07:12:44 G-R3 (no-signal): 36/36 set-kinds equal F6.2.10 -> pass
+2026-12-24T07:12:44 G-I: {'epn_roles_disjoint': True, 'armband_detection_field_never_read': True, 'no_extraction_no_photo': True, 'epn_fits_use_T_and_K_only': True, 'grab_fits_use_Tg_and_Kg_only': True} -> pass
+2026-12-24T07:12:50 K no-signal 0/50 (6 s)
+2026-12-24T07:13:19 K no-signal 5/50 (35 s)
+2026-12-24T07:13:48 K no-signal 10/50 (64 s)
+2026-12-24T07:14:17 K no-signal 15/50 (93 s)
+2026-12-24T07:14:46 K no-signal 20/50 (122 s)
+2026-12-24T07:15:15 K no-signal 25/50 (151 s)
+2026-12-24T07:15:44 K no-signal 30/50 (180 s)
+2026-12-24T07:16:13 K no-signal 35/50 (209 s)
+2026-12-24T07:16:42 K no-signal 40/50 (238 s)
+2026-12-24T07:17:11 K no-signal 45/50 (267 s)
+2026-12-24T07:17:34 K no-signal pass complete (290 s, peak RAM 0.25 GB)
+2026-12-24T07:17:34 timing: K no-signal pass 290 s
+2026-12-24T07:17:35 done ops_epn in 1 s; peak RAM 0.27 GB
+2026-12-24T07:17:35 G-OP: operating_points.json sha256 ef1cef89343e805cdfae39fed8f00c514e7b964f8669e35b10116839f4d3665c (before any test trial is scored with a new flag)
+2026-12-24T07:17:35 op epn: choice {'index': 5, 'candidate': 'M3b', 'fallback': True}, e_min 0.4247, tau_off X 0.995049 (23 of 2400), P 5.1e-06
+2026-12-24T07:17:35 pick row {'candidate': 'M1a', 'tierA_calls_X': 5090, 'tierB_calls_X': 2400, 'tierA_calls_P': 3190, 'tierB_calls_P': 1017, 'extra_block_share': 0.0007898894154818325, 'extra_block_k': 10, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M1b', 'tierA_calls_X': 683, 'tierB_calls_X': 175, 'tierA_calls_P': 346, 'tierB_calls_P': 67, 'extra_block_share': 0.0039494470774091624, 'extra_block_k': 50, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M2a', 'tierA_calls_X': 4911, 'tierB_calls_X': 1793, 'tierA_calls_P': 2545, 'tierB_calls_P': 679, 'extra_block_share': 0.001579778830963665, 'extra_block_k': 20, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M2b', 'tierA_calls_X': 92, 'tierB_calls_X': 1, 'tierA_calls_P': 43, 'tierB_calls_P': 0, 'extra_block_share': 0.0054502369668246444, 'extra_block_k': 69, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M3a', 'tierA_calls_X': 17, 'tierB_calls_X': 88, 'tierA_calls_P': 7, 'tierB_calls_P': 34, 'extra_block_share': 0.0071090047393364926, 'extra_block_k': 90, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M3b', 'tierA_calls_X': 0, 'tierB_calls_X': 0, 'tierA_calls_P': 0, 'tierB_calls_P': 0, 'extra_block_share': 0.027962085308056873, 'extra_block_k': 354, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M4a', 'tierA_calls_X': 11896, 'tierB_calls_X': 5577, 'tierA_calls_P': 7491, 'tierB_calls_P': 2387, 'extra_block_share': 0.0010268562401263824, 'extra_block_k': 13, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M4b', 'tierA_calls_X': 3638, 'tierB_calls_X': 4690, 'tierA_calls_P': 2724, 'tierB_calls_P': 1988, 'extra_block_share': 0.002448657187993681, 'extra_block_k': 31, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M5a', 'tierA_calls_X': 6, 'tierB_calls_X': 48, 'tierA_calls_P': 2, 'tierB_calls_P': 18, 'extra_block_share': 0.007345971563981043, 'extra_block_k': 93, 'extra_block_n': 12660}
+2026-12-24T07:17:35 pick row {'candidate': 'M5b', 'tierA_calls_X': 0, 'tierB_calls_X': 0, 'tierA_calls_P': 0, 'tierB_calls_P': 0, 'extra_block_share': 0.028672985781990522, 'extra_block_k': 363, 'extra_block_n': 12660}
+2026-12-24T07:17:44 test no-signal 0/304 (9 s, peak RAM 0.30 GB)
+2026-12-24T07:21:20 test no-signal 25/304 (225 s, peak RAM 0.31 GB)
+2026-12-24T07:25:02 test no-signal 50/304 (447 s, peak RAM 0.31 GB)
+2026-12-24T07:28:44 test no-signal 75/304 (669 s, peak RAM 0.31 GB)
+2026-12-24T07:32:26 test no-signal 100/304 (891 s, peak RAM 0.31 GB)
+2026-12-24T07:36:09 test no-signal 125/304 (1114 s, peak RAM 0.31 GB)
+2026-12-24T07:39:53 test no-signal 150/304 (1338 s, peak RAM 0.31 GB)
+2026-12-24T07:43:36 test no-signal 175/304 (1561 s, peak RAM 0.31 GB)
+2026-12-24T07:47:20 test no-signal 200/304 (1785 s, peak RAM 0.31 GB)
+2026-12-24T07:51:02 test no-signal 225/304 (2007 s, peak RAM 0.31 GB)
+2026-12-24T07:54:46 test no-signal 250/304 (2231 s, peak RAM 0.31 GB)
+2026-12-24T07:58:30 test no-signal 275/304 (2455 s, peak RAM 0.31 GB)
+2026-12-24T08:02:14 test no-signal 300/304 (2679 s, peak RAM 0.31 GB)
+2026-12-24T08:02:41 test no-signal pass complete (2705 s, peak RAM 0.31 GB)
+2026-12-24T08:02:41 timing: test no-signal pass 2706 s; peak RAM 0.31 GB
+2026-12-24T08:03:45 grab Tg / Kg pass complete (65 s, peak RAM 0.92 GB)
+2026-12-24T08:03:46 G-R3 (GRABMyo reader): rf equal 2520/2520, pf equal 2520/2520 -> pass; timing 65 s
+2026-12-24T08:03:46 done ops_grab in 0 s; peak RAM 0.92 GB
+2026-12-24T08:03:46 G-OP: operating_points_grab.json sha256 69ba09dbdf6f7b6fe9d190304ef914cb16fddf33840dd29176b79f13c552e603 (before any test trial is scored with a new flag)
+2026-12-24T08:04:02 grab Rg pass 1/16 (16 s)
+2026-12-24T08:04:17 grab Rg pass 2/16 (31 s)
+2026-12-24T08:04:32 grab Rg pass 3/16 (46 s)
+2026-12-24T08:04:47 grab Rg pass 4/16 (61 s)
+2026-12-24T08:05:02 grab Rg pass 5/16 (76 s)
+2026-12-24T08:05:16 grab Rg pass 6/16 (91 s)
+2026-12-24T08:05:31 grab Rg pass 7/16 (106 s)
+2026-12-24T08:05:46 grab Rg pass 8/16 (120 s)
+2026-12-24T08:06:01 grab Rg pass 9/16 (135 s)
+2026-12-24T08:06:15 grab Rg pass 10/16 (150 s)
+2026-12-24T08:06:30 grab Rg pass 11/16 (165 s)
+2026-12-24T08:06:45 grab Rg pass 12/16 (180 s)
+2026-12-24T08:07:00 grab Rg pass 13/16 (194 s)
+2026-12-24T08:07:15 grab Rg pass 14/16 (209 s)
+2026-12-24T08:07:30 grab Rg pass 15/16 (224 s)
+2026-12-24T08:07:44 grab Rg pass 16/16 (239 s)
+2026-12-24T08:13:48 grab Rg and G-F29 no-signal pass complete (603 s, peak RAM 1.36 GB)
+2026-12-24T08:13:48 timing: GRABMyo Rg and G-F29 pass 603 s; peak RAM 1.36 GB
+2026-12-24T08:13:51 pooled test no-signal rows: 2444464; peak RAM 1.36 GB
+2026-12-24T08:13:56 summary.json written sha256 a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a; privacy check pass
+2026-12-24T08:13:56 H1c: {'pass_': False, 'delta': -0.011710526315789505, 'lo': -0.014013157894736783, 'hi': -0.009539473684210487, 'line': -0.01, 'set': 'E-Q (reused)'}
+2026-12-24T08:13:56 H2: {'pass_': True, 'point': 0.007580091533180778, 'upper': 0.01015446224256293, 'k': 53, 'n': 6992, 'line': 0.02, 'set': 'E-Q (reused)'}
+2026-12-24T08:13:56 H3: {'pass_': True, 'failing': {'EQB_X': [], 'EQ_X': [], 'EQB_P': []}, 'set': 'E-QB (reused signal, new draws) and E-Q; X and P'}
+2026-12-24T08:13:56 H3b: {'pass_': True, 'upper': {'EQB_X': {'NS11': 8.089320722493903e-05, 'NS12': 0.00015842705679641636}, 'EQB_P': {'NS11': 8.089320722493903e-05, 'NS12': 0.0001221790374006581}}, 'line': 0.001}
+2026-12-24T08:13:56 H4: {'pass_': True, 'ece': 0.02103617572770074, 'hce': 0.024937349693925123, 'hce_upper': 0.043590435130656545, 'set': 'E-Q (reused)'}
+2026-12-24T08:13:56 H5: {'pass_': False, 'k': 1053, 'n': 38464, 'rate': 0.02737624792013311, 'lo': 0.02389993508850199, 'hi': 0.03129955492498552, 'extra_k': 909, 'extra_share': 0.02363248752079867, 'set': 'E-QB (reused signal)'}
+2026-12-24T08:13:56 S1: {'ratio': 0.9259259259259259, 'k_with_c4': 25, 'k_without_c4': 27, 'p': 0.9869, 'line': 0.8}
+2026-12-24T08:13:56 S2: {'rate': 0.007580091533180778, 'p': 0.0353, 'line': 0.01}
+2026-12-24T08:13:56 holm_FX: {'S2': {'p': 0.0353, 'threshold': 0.025, 'reject': False}, 'S1': {'p': 0.9869, 'threshold': 0.05, 'reject': False}}
+2026-12-24T08:13:56 S3: {'delta': -0.01505566801619418, 'lower': -0.01790232793522262, 'p': 1.0, 'line': -0.01, 'set': 'P S1 test half'}
+2026-12-24T08:13:56 S4: {'k': 683, 'n': 37994, 'rate': 0.017976522608832975, 'lo': 0.01526950681143709, 'hi': 0.021006080707573246, 'extra_k': 673, 'extra_share': 0.017713323156287836, 'p': 0.9845, 'line': 0.015, 'set': 'E-QB under P'}
+2026-12-24T08:13:56 holm_FP: {'S4': {'p': 0.9845, 'threshold': 0.025, 'reject': False}, 'S3': {'p': 1.0, 'threshold': 0.05, 'reject': False}}
+2026-12-24T08:13:56 composite N False
+2026-12-24T08:13:56 G1: {'pass_': True, 'failing': [], 'set': 'GRABMyo Rg day 8 (fresh signal)'}
+2026-12-24T08:13:56 G2: {'pass_': False, 'k': 40, 'n': 680, 'rate': 0.058823529411764705, 'lo': 0.03249630723781388, 'hi': 0.09077598828696926, 'extra_k': 36, 'extra_share': 0.052941176470588235, 'line': 0.025, 'set': 'GRABMyo Rg day 8 (fresh signal)'}
+2026-12-24T08:13:56 finished in 5436 s; peak RAM 1.36 GB

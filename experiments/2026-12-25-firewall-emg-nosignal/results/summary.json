@@ -1,0 +1,3973 @@
+{
+ "EQ_X_card": {
+  "accuracy": {
+   "hi": 0.6981250000000001,
+   "lo": 0.6585197368421053,
+   "mean": 0.6786184210526316,
+   "n_people": 304,
+   "p_le0": 0.0
+  },
+  "calibration": {
+   "ece": 0.02103617572770074,
+   "ece_hi": 0.03737319589896019,
+   "ece_lo": 0.013517840094079204,
+   "hce": 0.024937349693925123,
+   "hce_hi": 0.043590435130656545,
+   "hce_lo": 0.013670418957831233,
+   "n_calls": 29876,
+   "n_high": 23353
+  },
+  "confident_rest_as_active": {
+   "boot_hi": 0.005148741418764302,
+   "cp_hi": 0.005273670608283642,
+   "hi": 0.005273670608283642,
+   "k": 25,
+   "lo": 0.002145308924485126,
+   "n": 6992,
+   "rate": 0.0035755148741418766
+  },
+  "fa_per_hour_all_rest_60": {
+   "hi": 0.6092677345537758,
+   "point": 0.4548054919908467
+  },
+  "fa_per_hour_rest_share_20pct": {
+   "hi": 0.12185354691075514,
+   "point": 0.09096109839816933
+  },
+  "lost": {
+   "by_cause": {
+    "blocked_card_or_implausible": 546,
+    "flat": 0,
+    "gate": 31,
+    "missing": 0,
+    "railed": 0
+   },
+   "n_active": 30400,
+   "rate": 0.018980263157894736
+  },
+  "n_calls": 29876,
+  "people": 304,
+  "rest_as_active": {
+   "boot_hi": 0.01015446224256293,
+   "cp_hi": 0.009903359293305906,
+   "hi": 0.01015446224256293,
+   "k": 53,
+   "lo": 0.005291762013729977,
+   "n": 6992,
+   "rate": 0.007580091533180778
+  }
+ },
+ "EQ_X_f6210_primary": {
+  "accuracy": {
+   "hi": 0.710296052631579,
+   "lo": 0.6700328947368421,
+   "mean": 0.6903289473684211,
+   "n_people": 304,
+   "p_le0": 0.0
+  },
+  "calibration": {
+   "ece": 0.0204810865128313,
+   "ece_hi": 0.036327241060599945,
+   "ece_lo": 0.013274146697596686,
+   "hce": 0.024252749189154824,
+   "hce_hi": 0.04214777874578165,
+   "hce_lo": 0.013452563105000592,
+   "n_calls": 30443,
+   "n_high": 23783
+  },
+  "confident_rest_as_active": {
+   "boot_hi": 0.007008009153318078,
+   "cp_hi": 0.006954933552261721,
+   "hi": 0.007008009153318078,
+   "k": 35,
+   "lo": 0.003289473684210526,
+   "n": 6992,
+   "rate": 0.005005720823798627
+  },
+  "fa_per_hour_all_rest_60": {
+   "hi": 0.952517162471396,
+   "point": 0.7294050343249429
+  },
+  "fa_per_hour_rest_share_20pct": {
+   "hi": 0.1905034324942792,
+   "point": 0.14588100686498856
+  },
+  "lost": {
+   "by_cause": {
+    "blocked_card_or_implausible": 13,
+    "flat": 0,
+    "gate": 29,
+    "missing": 0,
+    "railed": 0
+   },
+   "n_active": 30400,
+   "rate": 0.001381578947368421
+  },
+  "n_calls": 30443,
+  "people": 304,
+  "rest_as_active": {
+   "boot_hi": 0.015875286041189932,
+   "cp_hi": 0.01501035680398309,
+   "hi": 0.015875286041189932,
+   "k": 85,
+   "lo": 0.008724256292906178,
+   "n": 6992,
+   "rate": 0.01215675057208238
+  }
+ },
+ "G_I": {
+  "armband_detection_field_never_read": true,
+  "epn_fits_use_T_and_K_only": true,
+  "epn_roles_disjoint": true,
+  "grab_fits_use_Tg_and_Kg_only": true,
+  "grab_roles_disjoint": true,
+  "no_extraction_no_photo": true
+ },
+ "H1c": {
+  "delta": -0.011710526315789505,
+  "hi": -0.009539473684210487,
+  "line": -0.01,
+  "lo": -0.014013157894736783,
+  "pass_": false,
+  "set": "E-Q (reused)"
+ },
+ "H2": {
+  "k": 53,
+  "line": 0.02,
+  "n": 6992,
+  "pass_": true,
+  "point": 0.007580091533180778,
+  "set": "E-Q (reused)",
+  "upper": 0.01015446224256293
+ },
+ "H3": {
+  "failing": {
+   "EQB_P": [],
+   "EQB_X": [],
+   "EQ_X": []
+  },
+  "pass_": true,
+  "set": "E-QB (reused signal, new draws) and E-Q; X and P"
+ },
+ "H3b": {
+  "line": 0.001,
+  "pass_": true,
+  "upper": {
+   "EQB_P": {
+    "NS11": 8.089320722493903e-05,
+    "NS12": 0.0001221790374006581
+   },
+   "EQB_X": {
+    "NS11": 8.089320722493903e-05,
+    "NS12": 0.00015842705679641636
+   }
+  }
+ },
+ "H4": {
+  "ece": 0.02103617572770074,
+  "hce": 0.024937349693925123,
+  "hce_upper": 0.043590435130656545,
+  "pass_": true,
+  "set": "E-Q (reused)"
+ },
+ "H5": {
+  "extra_k": 909,
+  "extra_share": 0.02363248752079867,
+  "hi": 0.03129955492498552,
+  "k": 1053,
+  "lo": 0.02389993508850199,
+  "n": 38464,
+  "pass_": false,
+  "rate": 0.02737624792013311,
+  "set": "E-QB (reused signal)"
+ },
+ "NS": {
+  "EQB_P": {
+   "NS1": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 45600,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS11": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "B"
+   },
+   "NS12": {
+    "calls": 1,
+    "cp_upper": 0.0001221790374006581,
+    "flags": {
+     "flat": 0,
+     "good": 2,
+     "implausible": 230,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45368,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "B"
+   },
+   "NS13": {
+    "calls": 338,
+    "cp_upper": 0.008242705298809388,
+    "flags": {
+     "flat": 0,
+     "good": 344,
+     "implausible": 1,
+     "low-energy": 3,
+     "missing": 0,
+     "no-signal": 45255,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS14": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS15": {
+    "calls": 729,
+    "cp_upper": 0.017180317322021375,
+    "flags": {
+     "flat": 0,
+     "good": 735,
+     "implausible": 294,
+     "low-energy": 2,
+     "missing": 0,
+     "no-signal": 44571,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS16": {
+    "calls": 35001,
+    "cp_upper": 0.771436427894628,
+    "flags": {
+     "flat": 0,
+     "good": 35244,
+     "implausible": 301,
+     "low-energy": 12,
+     "missing": 0,
+     "no-signal": 10055,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS2": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 45600,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS3": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS4": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5q": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS6": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45441,
+     "railed": 159
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS6q": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45435,
+     "railed": 165
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS7": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS8": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS9": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NSr": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   }
+  },
+  "EQB_X": {
+   "NS1": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 45600,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS11": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "B"
+   },
+   "NS12": {
+    "calls": 2,
+    "cp_upper": 0.00015842705679641636,
+    "flags": {
+     "flat": 0,
+     "good": 2,
+     "implausible": 224,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45374,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "B"
+   },
+   "NS13": {
+    "calls": 349,
+    "cp_upper": 0.008496513203927563,
+    "flags": {
+     "flat": 0,
+     "good": 355,
+     "implausible": 1,
+     "low-energy": 2,
+     "missing": 0,
+     "no-signal": 45244,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS14": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS15": {
+    "calls": 710,
+    "cp_upper": 0.016748826125376086,
+    "flags": {
+     "flat": 0,
+     "good": 723,
+     "implausible": 289,
+     "low-energy": 1,
+     "missing": 0,
+     "no-signal": 44588,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS16": {
+    "calls": 34953,
+    "cp_upper": 0.7703899664510603,
+    "flags": {
+     "flat": 0,
+     "good": 35252,
+     "implausible": 312,
+     "low-energy": 13,
+     "missing": 0,
+     "no-signal": 10036,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS2": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 45600,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS3": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS4": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5q": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS6": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45438,
+     "railed": 162
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS6q": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45433,
+     "railed": 167
+    },
+    "n": 45600,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS7": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 45600,
+     "railed": 0
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS8": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS9": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NSr": {
+    "calls": 0,
+    "cp_upper": 8.089320722493903e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 45600
+    },
+    "n": 45600,
+    "pass_": true,
+    "tier": "A"
+   }
+  },
+  "EQ_X": {
+   "NS1": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 44992,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS11": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44992,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "B"
+   },
+   "NS12": {
+    "calls": 3,
+    "cp_upper": 0.00019485044389214097,
+    "flags": {
+     "flat": 0,
+     "good": 4,
+     "implausible": 202,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44786,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "B"
+   },
+   "NS13": {
+    "calls": 333,
+    "cp_upper": 0.008237050687547515,
+    "flags": {
+     "flat": 0,
+     "good": 340,
+     "implausible": 2,
+     "low-energy": 3,
+     "missing": 0,
+     "no-signal": 44650,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS14": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44992,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS15": {
+    "calls": 719,
+    "cp_upper": 0.017182200276743855,
+    "flags": {
+     "flat": 0,
+     "good": 735,
+     "implausible": 273,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 43984,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS16": {
+    "calls": 34853,
+    "cp_upper": 0.7785027951728666,
+    "flags": {
+     "flat": 0,
+     "good": 35128,
+     "implausible": 294,
+     "low-energy": 12,
+     "missing": 0,
+     "no-signal": 9570,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS2": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 44992,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS3": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 44992
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS4": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44992,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44992,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5q": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44992,
+     "railed": 0
+    },
+    "n": 44992,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS6": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44833,
+     "railed": 159
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS6q": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 44832,
+     "railed": 160
+    },
+    "n": 44992,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS7": {
+    "calls": 0,
+    "cp_upper": 9.707106340767025e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 38000,
+     "railed": 0
+    },
+    "n": 38000,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS8": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 44992
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS9": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 44992
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NSr": {
+    "calls": 0,
+    "cp_upper": 8.198631386097925e-05,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 44992
+    },
+    "n": 44992,
+    "pass_": true,
+    "tier": "A"
+   }
+  }
+ },
+ "P_S1_test_half_card": {
+  "accuracy": {
+   "hi": 0.9274418016194331,
+   "lo": 0.9065014549595143,
+   "mean": 0.9171305668016195,
+   "n_people": 304,
+   "p_le0": 0.0
+  },
+  "calibration": {
+   "ece": 0.009788602475484047,
+   "ece_hi": 0.0148837214924273,
+   "ece_lo": 0.006436133888572026,
+   "hce": 0.008903524126019061,
+   "hce_hi": 0.013752085208643228,
+   "hce_lo": 0.0054741785854858895,
+   "n_calls": 15560,
+   "n_high": 15247
+  },
+  "confident_rest_as_active": {
+   "boot_hi": 0.003289473684210526,
+   "cp_hi": 0.003949562998281236,
+   "hi": 0.003949562998281236,
+   "k": 7,
+   "lo": 0.0005482456140350877,
+   "n": 3648,
+   "rate": 0.001918859649122807
+  },
+  "fa_per_hour_all_rest_60": {
+   "hi": 0.7072368421052632,
+   "point": 0.4934210526315789
+  },
+  "fa_per_hour_rest_share_20pct": {
+   "hi": 0.14144736842105263,
+   "point": 0.09868421052631579
+  },
+  "lost": {
+   "by_cause": {
+    "blocked_card_or_implausible": 277,
+    "flat": 0,
+    "gate": 1,
+    "missing": 0,
+    "railed": 0
+   },
+   "n_active": 15808,
+   "rate": 0.017586032388663967
+  },
+  "n_calls": 15560,
+  "people": 304,
+  "rest_as_active": {
+   "boot_hi": 0.011787280701754386,
+   "cp_hi": 0.011719165020200855,
+   "hi": 0.011787280701754386,
+   "k": 30,
+   "lo": 0.004934210526315789,
+   "n": 3648,
+   "rate": 0.008223684210526315
+  }
+ },
+ "S1": {
+  "k_with_c4": 25,
+  "k_without_c4": 27,
+  "line": 0.8,
+  "p": 0.9869,
+  "ratio": 0.9259259259259259
+ },
+ "S2": {
+  "line": 0.01,
+  "p": 0.0353,
+  "rate": 0.007580091533180778
+ },
+ "S3": {
+  "delta": -0.01505566801619418,
+  "line": -0.01,
+  "lower": -0.01790232793522262,
+  "p": 1.0,
+  "set": "P S1 test half"
+ },
+ "S4": {
+  "extra_k": 673,
+  "extra_share": 0.017713323156287836,
+  "hi": 0.021006080707573246,
+  "k": 683,
+  "line": 0.015,
+  "lo": 0.01526950681143709,
+  "n": 37994,
+  "p": 0.9845,
+  "rate": 0.017976522608832975,
+  "set": "E-QB under P"
+ },
+ "card": "F6.2.11 phase 2 (results of the F6.2.11 prereg)",
+ "checks": {
+  "reader": {
+   "n": 270040,
+   "p_k": 50,
+   "p_k_ok": 50,
+   "p_k_zmax": 0.0,
+   "pf_equal": 270040,
+   "rf_equal": 270040,
+   "sets": 1650
+  }
+ },
+ "composite_N": false,
+ "data": {
+  "epn": "EMG-EPN-612 v2, Zenodo 4243260, CC BY 4.0 (Benalc\u00e1zar et al., Escuela Polit\u00e9cnica Nacional)",
+  "grabmyo": "GRABMyo v1.1.0, PhysioNet doi:10.13026/89dm-f662, CC BY 4.0 (Jiang, Pradhan & He)"
+ },
+ "grab": {
+  "G1": {
+   "failing": [],
+   "pass_": true,
+   "set": "GRABMyo Rg day 8 (fresh signal)"
+  },
+  "G2": {
+   "extra_k": 36,
+   "extra_share": 0.052941176470588235,
+   "hi": 0.09077598828696926,
+   "k": 40,
+   "line": 0.025,
+   "lo": 0.03249630723781388,
+   "n": 680,
+   "pass_": false,
+   "rate": 0.058823529411764705,
+   "set": "GRABMyo Rg day 8 (fresh signal)"
+  },
+  "G_F_NS": {
+   "NS1": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 784,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS11": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 742,
+     "railed": 42
+    },
+    "n": 784,
+    "pass_": false,
+    "tier": "B"
+   },
+   "NS12": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 739,
+     "railed": 45
+    },
+    "n": 784,
+    "pass_": false,
+    "tier": "B"
+   },
+   "NS13": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 784,
+     "railed": 0
+    },
+    "n": 784,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS14": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 784,
+     "railed": 0
+    },
+    "n": 784,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS15": {
+    "calls": 558,
+    "cp_upper": 0.7432323854121561,
+    "flags": {
+     "flat": 0,
+     "good": 708,
+     "implausible": 1,
+     "low-energy": 5,
+     "missing": 0,
+     "no-signal": 75,
+     "railed": 0
+    },
+    "n": 784,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS16": {
+    "calls": 618,
+    "cp_upper": 0.8163722091609147,
+    "flags": {
+     "flat": 0,
+     "good": 743,
+     "implausible": 14,
+     "low-energy": 1,
+     "missing": 0,
+     "no-signal": 27,
+     "railed": 0
+    },
+    "n": 784,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS2": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 784,
+     "no-signal": 0,
+     "railed": 0
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS3": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 784
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS4": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 778,
+     "railed": 6
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 745,
+     "railed": 39
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS5q": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 746,
+     "railed": 38
+    },
+    "n": 784,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS6": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 541,
+     "railed": 243
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS6q": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 543,
+     "railed": 241
+    },
+    "n": 784,
+    "pass_": null,
+    "tier": "adversarial"
+   },
+   "NS7": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 784,
+     "railed": 0
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS8": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 784
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NS9": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 784
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   },
+   "NSr": {
+    "calls": 0,
+    "cp_upper": 0.004694151256866041,
+    "flags": {
+     "flat": 0,
+     "good": 0,
+     "implausible": 0,
+     "low-energy": 0,
+     "missing": 0,
+     "no-signal": 0,
+     "railed": 784
+    },
+    "n": 784,
+    "pass_": true,
+    "tier": "A"
+   }
+  },
+  "G_F_X_G": {
+   "accuracy": {
+    "hi": 0.8616071428571428,
+    "lo": 0.7209821428571428,
+    "mean": 0.7946428571428571,
+    "n_people": 16,
+    "p_le0": 0.0
+   },
+   "calibration": {
+    "ece": 0.0357119201112943,
+    "ece_hi": 0.0759369137611765,
+    "ece_lo": 0.03055036148947,
+    "hce": 0.03540008981152365,
+    "hce_hi": 0.07232754231310874,
+    "hce_lo": 0.027065032470925954,
+    "n_calls": 405,
+    "n_high": 387
+   },
+   "confident_rest_as_active": {
+    "boot_hi": 0.0,
+    "cp_hi": 0.03239992593135989,
+    "hi": 0.03239992593135989,
+    "k": 0,
+    "lo": 0.0,
+    "n": 112,
+    "rate": 0.0
+   },
+   "fa_per_hour_all_rest_60": {
+    "hi": 1.9439955558815933,
+    "point": 0.0
+   },
+   "fa_per_hour_rest_share_20pct": {
+    "hi": 0.38879911117631866,
+    "point": 0.0
+   },
+   "lost": {
+    "by_cause": {
+     "blocked_card_or_implausible": 24,
+     "flat": 0,
+     "gate": 19,
+     "missing": 0,
+     "railed": 0
+    },
+    "n_active": 448,
+    "rate": 0.09598214285714286
+   },
+   "n_calls": 405,
+   "people": 16,
+   "rest_as_active": {
+    "boot_hi": 0.0,
+    "cp_hi": 0.03239992593135989,
+    "hi": 0.03239992593135989,
+    "k": 0,
+    "lo": 0.0,
+    "n": 112,
+    "rate": 0.0
+   }
+  },
+  "e_min": 0.3294919449490939,
+  "exceed": 0,
+  "fit": {
+   "n_K_spans": 660,
+   "n_T_spans": 1546
+  },
+  "menu_index": "M3b",
+  "n_rest": 108,
+  "report_G_F29": {
+   "M_BLK": {
+    "extra_k": 61,
+    "extra_share": 0.051959114139693355,
+    "hi": 0.07413728650318777,
+    "k": 67,
+    "lo": 0.041236463111165064,
+    "n": 1174,
+    "rate": 0.05706984667802385
+   },
+   "NS": {
+    "NS1": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 1323,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 0,
+      "railed": 0
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS11": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1257,
+      "railed": 66
+     },
+     "n": 1323,
+     "pass_": false,
+     "tier": "B"
+    },
+    "NS12": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1250,
+      "railed": 73
+     },
+     "n": 1323,
+     "pass_": false,
+     "tier": "B"
+    },
+    "NS13": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1323,
+      "railed": 0
+     },
+     "n": 1323,
+     "pass_": null,
+     "tier": "adversarial"
+    },
+    "NS14": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1323,
+      "railed": 0
+     },
+     "n": 1323,
+     "pass_": null,
+     "tier": "adversarial"
+    },
+    "NS15": {
+     "calls": 967,
+     "cp_upper": 0.7546550742270176,
+     "flags": {
+      "flat": 0,
+      "good": 1183,
+      "implausible": 0,
+      "low-energy": 6,
+      "missing": 0,
+      "no-signal": 140,
+      "railed": 0
+     },
+     "n": 1323,
+     "pass_": null,
+     "tier": "adversarial"
+    },
+    "NS16": {
+     "calls": 1061,
+     "cp_upper": 0.8231277773466552,
+     "flags": {
+      "flat": 0,
+      "good": 1269,
+      "implausible": 21,
+      "low-energy": 6,
+      "missing": 0,
+      "no-signal": 33,
+      "railed": 0
+     },
+     "n": 1323,
+     "pass_": null,
+     "tier": "adversarial"
+    },
+    "NS2": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 1323,
+      "no-signal": 0,
+      "railed": 0
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS3": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 0,
+      "railed": 1323
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS4": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1320,
+      "railed": 3
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS5": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1259,
+      "railed": 64
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS5q": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1262,
+      "railed": 61
+     },
+     "n": 1323,
+     "pass_": null,
+     "tier": "adversarial"
+    },
+    "NS6": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 942,
+      "railed": 381
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS6q": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 936,
+      "railed": 387
+     },
+     "n": 1323,
+     "pass_": null,
+     "tier": "adversarial"
+    },
+    "NS7": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 1323,
+      "railed": 0
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS8": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 2,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 0,
+      "railed": 1321
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NS9": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 0,
+      "railed": 1323
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    },
+    "NSr": {
+     "calls": 0,
+     "cp_upper": 0.0027843850620590483,
+     "flags": {
+      "flat": 0,
+      "good": 0,
+      "implausible": 0,
+      "low-energy": 0,
+      "missing": 0,
+      "no-signal": 0,
+      "railed": 1323
+     },
+     "n": 1323,
+     "pass_": true,
+     "tier": "A"
+    }
+   },
+   "note": "Tg are fit people of X_G and of the detector; report only"
+  },
+  "report_Rg_day1": {
+   "accuracy": {
+    "hi": 0.878125,
+    "lo": 0.7375,
+    "mean": 0.809375,
+    "n_people": 16,
+    "p_le0": 0.0
+   },
+   "calibration": {
+    "ece": 0.03710437884121102,
+    "ece_hi": 0.07790967191650701,
+    "ece_lo": 0.029140413247146637,
+    "hce": 0.03276471553151544,
+    "hce_hi": 0.07251569706807251,
+    "hce_lo": 0.02451879660186603,
+    "n_calls": 293,
+    "n_high": 284
+   },
+   "confident_rest_as_active": {
+    "boot_hi": 0.0,
+    "cp_hi": 0.045064035067692285,
+    "hi": 0.045064035067692285,
+    "k": 0,
+    "lo": 0.0,
+    "n": 80,
+    "rate": 0.0
+   },
+   "fa_per_hour_all_rest_60": {
+    "hi": 2.703842104061537,
+    "point": 0.0
+   },
+   "fa_per_hour_rest_share_20pct": {
+    "hi": 0.5407684208123074,
+    "point": 0.0
+   },
+   "lost": {
+    "by_cause": {
+     "blocked_card_or_implausible": 27,
+     "flat": 0,
+     "gate": 0,
+     "missing": 0,
+     "railed": 0
+    },
+    "n_active": 320,
+    "rate": 0.084375
+   },
+   "n_calls": 293,
+   "people": 16,
+   "rest_as_active": {
+    "boot_hi": 0.0,
+    "cp_hi": 0.045064035067692285,
+    "hi": 0.045064035067692285,
+    "k": 0,
+    "lo": 0.0,
+    "n": 80,
+    "rate": 0.0
+   }
+  },
+  "report_Rg_day29": {
+   "accuracy": {
+    "hi": 0.875,
+    "lo": 0.7254464285714286,
+    "mean": 0.8035714285714286,
+    "n_people": 16,
+    "p_le0": 0.0
+   },
+   "calibration": {
+    "ece": 0.04306302128854065,
+    "ece_hi": 0.07274422117655405,
+    "ece_lo": 0.030870818632855165,
+    "hce": 0.03294392119848691,
+    "hce_hi": 0.06047673845165502,
+    "hce_lo": 0.02430680602016411,
+    "n_calls": 407,
+    "n_high": 392
+   },
+   "confident_rest_as_active": {
+    "boot_hi": 0.044642857142857144,
+    "cp_hi": 0.06301894718796731,
+    "hi": 0.06301894718796731,
+    "k": 2,
+    "lo": 0.0,
+    "n": 112,
+    "rate": 0.017857142857142856
+   },
+   "fa_per_hour_all_rest_60": {
+    "hi": 4.577173483545859,
+    "point": 1.607142857142857
+   },
+   "fa_per_hour_rest_share_20pct": {
+    "hi": 0.9154346967091718,
+    "point": 0.3214285714285714
+   },
+   "lost": {
+    "by_cause": {
+     "blocked_card_or_implausible": 26,
+     "flat": 0,
+     "gate": 18,
+     "missing": 0,
+     "railed": 0
+    },
+    "n_active": 448,
+    "rate": 0.09821428571428571
+   },
+   "n_calls": 407,
+   "people": 16,
+   "rest_as_active": {
+    "boot_hi": 0.05357142857142857,
+    "cp_hi": 0.07628622472576431,
+    "hi": 0.07628622472576431,
+    "k": 3,
+    "lo": 0.0,
+    "n": 112,
+    "rate": 0.026785714285714284
+   }
+  },
+  "rule": {
+   "ceils": {
+    "g3": 0.501488857220978
+   },
+   "floors": {
+    "g1": -0.3370246778046429,
+    "g2": -0.25021241406819694,
+    "g5": 0.2636577473665176,
+    "g6": 0.11891624714276869,
+    "g7": 0.11540428485696351,
+    "g8": -0.37646311900768736
+   },
+   "kind": "floor",
+   "q": 0.5
+  },
+  "tau_off": 0.9532946758653806
+ },
+ "holm_FP": {
+  "S3": {
+   "p": 1.0,
+   "reject": false,
+   "threshold": 0.05
+  },
+  "S4": {
+   "p": 0.9845,
+   "reject": false,
+   "threshold": 0.025
+  }
+ },
+ "holm_FX": {
+  "S1": {
+   "p": 0.9869,
+   "reject": false,
+   "threshold": 0.05
+  },
+  "S2": {
+   "p": 0.0353,
+   "reject": false,
+   "threshold": 0.025
+  }
+ },
+ "operating_points": {
+  "choice": {
+   "candidate": "M3b",
+   "fallback": true,
+   "index": 5
+  },
+  "coupled": {
+   "P": {
+    "exceed": 11,
+    "tau": 1.3421176170425042e-07
+   },
+   "X": {
+    "exceed": 23,
+    "tau": 0.8404761299780265
+   }
+  },
+  "e_min": 0.42469933805255444,
+  "fit": {
+   "n_K_spans": 12660,
+   "n_T_spans": 44012
+  },
+  "pick_table": [
+   {
+    "candidate": "M1a",
+    "extra_block_k": 10,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0007898894154818325,
+    "tierA_calls_P": 3190,
+    "tierA_calls_X": 5090,
+    "tierB_calls_P": 1017,
+    "tierB_calls_X": 2400
+   },
+   {
+    "candidate": "M1b",
+    "extra_block_k": 50,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0039494470774091624,
+    "tierA_calls_P": 346,
+    "tierA_calls_X": 683,
+    "tierB_calls_P": 67,
+    "tierB_calls_X": 175
+   },
+   {
+    "candidate": "M2a",
+    "extra_block_k": 20,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.001579778830963665,
+    "tierA_calls_P": 2545,
+    "tierA_calls_X": 4911,
+    "tierB_calls_P": 679,
+    "tierB_calls_X": 1793
+   },
+   {
+    "candidate": "M2b",
+    "extra_block_k": 69,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0054502369668246444,
+    "tierA_calls_P": 43,
+    "tierA_calls_X": 92,
+    "tierB_calls_P": 0,
+    "tierB_calls_X": 1
+   },
+   {
+    "candidate": "M3a",
+    "extra_block_k": 90,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0071090047393364926,
+    "tierA_calls_P": 7,
+    "tierA_calls_X": 17,
+    "tierB_calls_P": 34,
+    "tierB_calls_X": 88
+   },
+   {
+    "candidate": "M3b",
+    "extra_block_k": 354,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.027962085308056873,
+    "tierA_calls_P": 0,
+    "tierA_calls_X": 0,
+    "tierB_calls_P": 0,
+    "tierB_calls_X": 0
+   },
+   {
+    "candidate": "M4a",
+    "extra_block_k": 13,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0010268562401263824,
+    "tierA_calls_P": 7491,
+    "tierA_calls_X": 11896,
+    "tierB_calls_P": 2387,
+    "tierB_calls_X": 5577
+   },
+   {
+    "candidate": "M4b",
+    "extra_block_k": 31,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.002448657187993681,
+    "tierA_calls_P": 2724,
+    "tierA_calls_X": 3638,
+    "tierB_calls_P": 1988,
+    "tierB_calls_X": 4690
+   },
+   {
+    "candidate": "M5a",
+    "extra_block_k": 93,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.007345971563981043,
+    "tierA_calls_P": 2,
+    "tierA_calls_X": 6,
+    "tierB_calls_P": 18,
+    "tierB_calls_X": 48
+   },
+   {
+    "candidate": "M5b",
+    "extra_block_k": 363,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.028672985781990522,
+    "tierA_calls_P": 0,
+    "tierA_calls_X": 0,
+    "tierB_calls_P": 0,
+    "tierB_calls_X": 0
+   }
+  ],
+  "rules": {
+   "M1a": {
+    "ceils": {},
+    "floors": {
+     "f2": 0.0038795497805454147,
+     "f4": -0.041388431388413714
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "M1b": {
+    "ceils": {},
+    "floors": {
+     "f2": 0.03221018381038702,
+     "f4": 0.06874168749430158
+    },
+    "kind": "floor",
+    "q": 0.5
+   },
+   "M2a": {
+    "ceils": {},
+    "floors": {
+     "g6": 0.23497598586523502,
+     "g7": 0.0027348630513745575,
+     "g8": -0.13692330044926726
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "M2b": {
+    "ceils": {},
+    "floors": {
+     "g6": 0.27576236646811797,
+     "g7": 0.07628675342165621,
+     "g8": 0.003387030019163178
+    },
+    "kind": "floor",
+    "q": 0.5
+   },
+   "M3a": {
+    "ceils": {
+     "g3": 0.5795009821363263
+    },
+    "floors": {
+     "g1": -0.5155751199026628,
+     "g2": -0.2931818764493442,
+     "g5": 0.07558486776451798,
+     "g6": 0.23497598586523502,
+     "g7": 0.0027348630513745575,
+     "g8": -0.13692330044926726
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "M3b": {
+    "ceils": {
+     "g3": 0.5621520988403025
+    },
+    "floors": {
+     "g1": -0.47185159632933654,
+     "g2": -0.23122525592188106,
+     "g5": 0.11123970005688111,
+     "g6": 0.27576236646811797,
+     "g7": 0.07628675342165621,
+     "g8": 0.003387030019163178
+    },
+    "kind": "floor",
+    "q": 0.5
+   },
+   "M4a": {
+    "kind": "oneclass",
+    "mu": [
+     -0.2936400713650894,
+     -0.033752805688740964,
+     0.4836297531397265,
+     0.6469824734215185,
+     0.2769390267910126,
+     1.1980771606512122,
+     0.7943014483968805,
+     0.825654989908444
+    ],
+    "n_fit": 44012,
+    "q": 99.9,
+    "sd": [
+     0.08101463634869926,
+     0.06731398142553503,
+     0.031944063057339524,
+     0.20762623607831313,
+     0.10532914230830301,
+     0.31501597078259275,
+     0.1667885467755358,
+     0.11803906310406655
+    ],
+    "theta": 95.19519645725701
+   },
+   "M4b": {
+    "kind": "oneclass",
+    "mu": [
+     -0.2936400713650894,
+     -0.033752805688740964,
+     0.4836297531397265,
+     0.6469824734215185,
+     0.2769390267910126,
+     1.1980771606512122,
+     0.7943014483968805,
+     0.825654989908444
+    ],
+    "n_fit": 44012,
+    "q": 99.5,
+    "sd": [
+     0.08101463634869926,
+     0.06731398142553503,
+     0.031944063057339524,
+     0.20762623607831313,
+     0.10532914230830301,
+     0.31501597078259275,
+     0.1667885467755358,
+     0.11803906310406655
+    ],
+    "theta": 63.95738554945735
+   },
+   "M5a": {
+    "ceils": {
+     "g3": 0.5795009821363263
+    },
+    "floors": {
+     "f2": 0.0038795497805454147,
+     "f4": -0.041388431388413714,
+     "g1": -0.5155751199026628,
+     "g2": -0.2931818764493442,
+     "g5": 0.07558486776451798,
+     "g6": 0.23497598586523502,
+     "g7": 0.0027348630513745575,
+     "g8": -0.13692330044926726
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "M5b": {
+    "ceils": {
+     "g3": 0.5621520988403025
+    },
+    "floors": {
+     "f2": 0.03221018381038702,
+     "f4": 0.06874168749430158,
+     "g1": -0.47185159632933654,
+     "g2": -0.23122525592188106,
+     "g5": 0.11123970005688111,
+     "g6": 0.27576236646811797,
+     "g7": 0.07628675342165621,
+     "g8": 0.003387030019163178
+    },
+    "kind": "floor",
+    "q": 0.5
+   }
+  },
+  "singles": {
+   "f2": {
+    "ceils": {},
+    "floors": {
+     "f2": 0.0038795497805454147
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "f4": {
+    "ceils": {},
+    "floors": {
+     "f4": -0.041388431388413714
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g1": {
+    "ceils": {},
+    "floors": {
+     "g1": -0.5155751199026628
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g2": {
+    "ceils": {},
+    "floors": {
+     "g2": -0.2931818764493442
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g3": {
+    "ceils": {
+     "g3": 0.5795009821363263
+    },
+    "floors": {},
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g4": {
+    "ceils": {},
+    "floors": {
+     "g4": -0.4897520899922771
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g5": {
+    "ceils": {},
+    "floors": {
+     "g5": 0.07558486776451798
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g6": {
+    "ceils": {},
+    "floors": {
+     "g6": 0.23497598586523502
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g7": {
+    "ceils": {},
+    "floors": {
+     "g7": 0.0027348630513745575
+    },
+    "kind": "floor",
+    "q": 0.1
+   },
+   "g8": {
+    "ceils": {},
+    "floors": {
+     "g8": -0.13692330044926726
+    },
+    "kind": "floor",
+    "q": 0.1
+   }
+  },
+  "tau": {
+   "P": {
+    "exceed": 11,
+    "n_rest": 1250,
+    "tau_off": 5.102983461346966e-06,
+    "v1_feasible": true,
+    "v1_tau": 0.0006180807083623341,
+    "v1_ucb": 0.0096
+   },
+   "X": {
+    "exceed": 23,
+    "n_rest": 2400,
+    "tau_off": 0.9950485284382161,
+    "v1_feasible": true,
+    "v1_tau": 0.9980904814100028,
+    "v1_ucb": 0.009583333333333333
+   }
+  }
+ },
+ "pick": {
+  "choice": {
+   "candidate": "M3b",
+   "fallback": true,
+   "index": 5
+  },
+  "table": [
+   {
+    "candidate": "M1a",
+    "extra_block_k": 10,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0007898894154818325,
+    "tierA_calls_P": 3190,
+    "tierA_calls_X": 5090,
+    "tierB_calls_P": 1017,
+    "tierB_calls_X": 2400
+   },
+   {
+    "candidate": "M1b",
+    "extra_block_k": 50,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0039494470774091624,
+    "tierA_calls_P": 346,
+    "tierA_calls_X": 683,
+    "tierB_calls_P": 67,
+    "tierB_calls_X": 175
+   },
+   {
+    "candidate": "M2a",
+    "extra_block_k": 20,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.001579778830963665,
+    "tierA_calls_P": 2545,
+    "tierA_calls_X": 4911,
+    "tierB_calls_P": 679,
+    "tierB_calls_X": 1793
+   },
+   {
+    "candidate": "M2b",
+    "extra_block_k": 69,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0054502369668246444,
+    "tierA_calls_P": 43,
+    "tierA_calls_X": 92,
+    "tierB_calls_P": 0,
+    "tierB_calls_X": 1
+   },
+   {
+    "candidate": "M3a",
+    "extra_block_k": 90,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0071090047393364926,
+    "tierA_calls_P": 7,
+    "tierA_calls_X": 17,
+    "tierB_calls_P": 34,
+    "tierB_calls_X": 88
+   },
+   {
+    "candidate": "M3b",
+    "extra_block_k": 354,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.027962085308056873,
+    "tierA_calls_P": 0,
+    "tierA_calls_X": 0,
+    "tierB_calls_P": 0,
+    "tierB_calls_X": 0
+   },
+   {
+    "candidate": "M4a",
+    "extra_block_k": 13,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.0010268562401263824,
+    "tierA_calls_P": 7491,
+    "tierA_calls_X": 11896,
+    "tierB_calls_P": 2387,
+    "tierB_calls_X": 5577
+   },
+   {
+    "candidate": "M4b",
+    "extra_block_k": 31,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.002448657187993681,
+    "tierA_calls_P": 2724,
+    "tierA_calls_X": 3638,
+    "tierB_calls_P": 1988,
+    "tierB_calls_X": 4690
+   },
+   {
+    "candidate": "M5a",
+    "extra_block_k": 93,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.007345971563981043,
+    "tierA_calls_P": 2,
+    "tierA_calls_X": 6,
+    "tierB_calls_P": 18,
+    "tierB_calls_X": 48
+   },
+   {
+    "candidate": "M5b",
+    "extra_block_k": 363,
+    "extra_block_n": 12660,
+    "extra_block_share": 0.028672985781990522,
+    "tierA_calls_P": 0,
+    "tierA_calls_X": 0,
+    "tierB_calls_P": 0,
+    "tierB_calls_X": 0
+   }
+  ]
+ },
+ "report_M_CRA": {
+  "P": {
+   "boot_hi": 0.003289473684210526,
+   "cp_hi": 0.003949562998281236,
+   "hi": 0.003949562998281236,
+   "k": 7,
+   "lo": 0.0005482456140350877,
+   "n": 3648,
+   "rate": 0.001918859649122807
+  },
+  "X": {
+   "boot_hi": 0.005148741418764302,
+   "cp_hi": 0.005273670608283642,
+   "hi": 0.005273670608283642,
+   "k": 25,
+   "lo": 0.002145308924485126,
+   "n": 6992,
+   "rate": 0.0035755148741418766
+  },
+  "s_line": 0.6
+ },
+ "report_R_blockB_P": {
+  "accuracy": {
+   "hi": 0.9352499999999999,
+   "lo": 0.9035,
+   "mean": 0.91975,
+   "n_people": 80,
+   "p_le0": 0.0
+  },
+  "calibration": {
+   "ece": 0.014758596227091577,
+   "ece_hi": 0.022345206787652314,
+   "ece_lo": 0.008846484184321922,
+   "hce": 0.01390341171884746,
+   "hce_hi": 0.021159352734654274,
+   "hce_lo": 0.007187628892288354,
+   "n_calls": 7839,
+   "n_high": 7677
+  },
+  "confident_rest_as_active": {
+   "boot_hi": 0.0025,
+   "cp_hi": 0.0036076285698285315,
+   "hi": 0.0036076285698285315,
+   "k": 2,
+   "lo": 0.0,
+   "n": 2000,
+   "rate": 0.001
+  },
+  "fa_per_hour_all_rest_60": {
+   "hi": 0.47197822971224296,
+   "point": 0.24
+  },
+  "fa_per_hour_rest_share_20pct": {
+   "hi": 0.09439564594244859,
+   "point": 0.048
+  },
+  "lost": {
+   "by_cause": {
+    "blocked_card_or_implausible": 168,
+    "flat": 0,
+    "gate": 1,
+    "missing": 0,
+    "railed": 0
+   },
+   "n_active": 8000,
+   "rate": 0.021125
+  },
+  "n_calls": 7839,
+  "people": 80,
+  "rest_as_active": {
+   "boot_hi": 0.007,
+   "cp_hi": 0.007866303828537383,
+   "hi": 0.007866303828537383,
+   "k": 8,
+   "lo": 0.0015,
+   "n": 2000,
+   "rate": 0.004
+  }
+ },
+ "report_R_blockB_X": {
+  "accuracy": {
+   "hi": 0.69375,
+   "lo": 0.6202500000000001,
+   "mean": 0.656875,
+   "n_people": 80,
+   "p_le0": 0.0
+  },
+  "calibration": {
+   "ece": 0.021942242392396106,
+   "ece_hi": 0.04794503297793952,
+   "ece_lo": 0.014525347865186175,
+   "hce": 0.019703128317704995,
+   "hce_hi": 0.04855280901040943,
+   "hce_lo": 0.01311649444582819,
+   "n_calls": 7817,
+   "n_high": 6069
+  },
+  "confident_rest_as_active": {
+   "boot_hi": 0.004,
+   "cp_hi": 0.005112808605346209,
+   "hi": 0.005112808605346209,
+   "k": 4,
+   "lo": 0.0005,
+   "n": 2000,
+   "rate": 0.002
+  },
+  "fa_per_hour_all_rest_60": {
+   "hi": 0.72,
+   "point": 0.36
+  },
+  "fa_per_hour_rest_share_20pct": {
+   "hi": 0.14400000000000002,
+   "point": 0.07200000000000001
+  },
+  "lost": {
+   "by_cause": {
+    "blocked_card_or_implausible": 171,
+    "flat": 0,
+    "gate": 24,
+    "missing": 0,
+    "railed": 0
+   },
+   "n_active": 8000,
+   "rate": 0.024375
+  },
+  "n_calls": 7817,
+  "people": 80,
+  "rest_as_active": {
+   "boot_hi": 0.012,
+   "cp_hi": 0.010457313821794881,
+   "hi": 0.012,
+   "k": 12,
+   "lo": 0.0015,
+   "n": 2000,
+   "rate": 0.006
+  }
+ },
+ "report_V1_tau_off_loss": {
+  "P": {
+   "feasible": true,
+   "tau": 0.0006180807083623341,
+   "ucb": 0.0096
+  },
+  "X": {
+   "feasible": true,
+   "tau": 0.9980904814100028,
+   "ucb": 0.009583333333333333
+  }
+ },
+ "report_candidates": {
+  "M1a": {
+   "EQB_block": {
+    "extra_k": 36,
+    "extra_share": 0.0009359400998336107,
+    "hi": 0.005946113701114823,
+    "k": 180,
+    "lo": 0.003492218412258165,
+    "n": 38464,
+    "rate": 0.004679700499168053
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 6951,
+     "NS12": 130,
+     "NS13": 22913,
+     "NS14": 10240,
+     "NS15": 23009,
+     "NS16": 37720,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 4368,
+     "NS5q": 4118,
+     "NS6": 1063,
+     "NS6q": 987,
+     "NS7": 14746,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 7357,
+     "NS12": 207,
+     "NS13": 22938,
+     "NS14": 10010,
+     "NS15": 22471,
+     "NS16": 37661,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 122,
+     "NS5q": 153,
+     "NS6": 1089,
+     "NS6q": 1033,
+     "NS7": 14702,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 7352,
+     "NS12": 188,
+     "NS13": 23005,
+     "NS14": 9995,
+     "NS15": 22556,
+     "NS16": 37694,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 139,
+     "NS5q": 145,
+     "NS6": 1088,
+     "NS6q": 1004,
+     "NS7": 14476,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6900657894736842,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.010297482837528604
+  },
+  "M1b": {
+   "EQB_block": {
+    "extra_k": 203,
+    "extra_share": 0.005277662229617304,
+    "hi": 0.011007026071615132,
+    "k": 347,
+    "lo": 0.007236539844968123,
+    "n": 38464,
+    "rate": 0.009021422628951748
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 311,
+     "NS12": 130,
+     "NS13": 8719,
+     "NS14": 1488,
+     "NS15": 16426,
+     "NS16": 37580,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 86,
+     "NS5q": 104,
+     "NS6": 127,
+     "NS6q": 111,
+     "NS7": 1929,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 367,
+     "NS12": 207,
+     "NS13": 8806,
+     "NS14": 1431,
+     "NS15": 16155,
+     "NS16": 37521,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 2,
+     "NS5q": 7,
+     "NS6": 106,
+     "NS6q": 123,
+     "NS7": 1952,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 324,
+     "NS12": 188,
+     "NS13": 8751,
+     "NS14": 1413,
+     "NS15": 16272,
+     "NS16": 37536,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 5,
+     "NS5q": 4,
+     "NS6": 136,
+     "NS6q": 123,
+     "NS7": 1957,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6887171052631579,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.009010297482837529
+  },
+  "M2a": {
+   "EQB_block": {
+    "extra_k": 62,
+    "extra_share": 0.0016118968386023295,
+    "hi": 0.006753290616891551,
+    "k": 206,
+    "lo": 0.004038140892038349,
+    "n": 38464,
+    "rate": 0.005355657237936772
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 4636,
+     "NS12": 61,
+     "NS13": 17486,
+     "NS14": 7998,
+     "NS15": 16461,
+     "NS16": 37735,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 609,
+     "NS5q": 543,
+     "NS6": 141,
+     "NS6q": 135,
+     "NS7": 14910,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 5323,
+     "NS12": 89,
+     "NS13": 17562,
+     "NS14": 7858,
+     "NS15": 16118,
+     "NS16": 37678,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 33,
+     "NS5q": 30,
+     "NS6": 148,
+     "NS6q": 148,
+     "NS7": 14964,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 5282,
+     "NS12": 63,
+     "NS13": 17467,
+     "NS14": 7679,
+     "NS15": 15949,
+     "NS16": 37713,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 30,
+     "NS5q": 50,
+     "NS6": 137,
+     "NS6q": 121,
+     "NS7": 14930,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6902960526315789,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.010297482837528604
+  },
+  "M2b": {
+   "EQB_block": {
+    "extra_k": 244,
+    "extra_share": 0.006343594009983361,
+    "hi": 0.012278801514043033,
+    "k": 388,
+    "lo": 0.007969357042054067,
+    "n": 38464,
+    "rate": 0.010087354409317803
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 4,
+     "NS12": 4,
+     "NS13": 5258,
+     "NS14": 8,
+     "NS15": 773,
+     "NS16": 37642,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 274,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 4,
+     "NS12": 8,
+     "NS13": 5332,
+     "NS14": 6,
+     "NS15": 752,
+     "NS16": 37594,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 254,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 4,
+     "NS12": 4,
+     "NS13": 5285,
+     "NS14": 3,
+     "NS15": 760,
+     "NS16": 37615,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 268,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6900657894736842,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.008724256292906178
+  },
+  "M3a": {
+   "EQB_block": {
+    "extra_k": 200,
+    "extra_share": 0.005199667221297837,
+    "hi": 0.010821787717299353,
+    "k": 344,
+    "lo": 0.007215415983828642,
+    "n": 38464,
+    "rate": 0.00894342762063228
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 182,
+     "NS12": 37,
+     "NS13": 2667,
+     "NS14": 447,
+     "NS15": 16435,
+     "NS16": 36844,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 12,
+     "NS5q": 6,
+     "NS6": 3,
+     "NS6q": 5,
+     "NS7": 49,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 213,
+     "NS12": 58,
+     "NS13": 2689,
+     "NS14": 420,
+     "NS15": 16091,
+     "NS16": 36811,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 1,
+     "NS5q": 2,
+     "NS6": 6,
+     "NS6q": 3,
+     "NS7": 48,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 227,
+     "NS12": 41,
+     "NS13": 2754,
+     "NS14": 445,
+     "NS15": 15920,
+     "NS16": 36783,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 4,
+     "NS6q": 0,
+     "NS7": 52,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6886513157894737,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.009725400457665904
+  },
+  "M3b": {
+   "EQB_block": {
+    "extra_k": 909,
+    "extra_share": 0.02363248752079867,
+    "hi": 0.03120619430813007,
+    "k": 1053,
+    "lo": 0.023835514814776408,
+    "n": 38464,
+    "rate": 0.02737624792013311
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 0,
+     "NS12": 1,
+     "NS13": 338,
+     "NS14": 0,
+     "NS15": 729,
+     "NS16": 35001,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 0,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 0,
+     "NS12": 2,
+     "NS13": 349,
+     "NS14": 0,
+     "NS15": 710,
+     "NS16": 34953,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 0,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 0,
+     "NS12": 3,
+     "NS13": 333,
+     "NS14": 0,
+     "NS15": 719,
+     "NS16": 34853,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 0,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6786184210526316,
+   "label": "picked",
+   "picked": true,
+   "rest_as_active": 0.007580091533180778
+  },
+  "M4a": {
+   "EQB_block": {
+    "extra_k": 42,
+    "extra_share": 0.0010919301164725457,
+    "hi": 0.006176852634456998,
+    "k": 186,
+    "lo": 0.003594302250515226,
+    "n": 38464,
+    "rate": 0.004835690515806988
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 16385,
+     "NS12": 8,
+     "NS13": 36712,
+     "NS14": 24128,
+     "NS15": 22058,
+     "NS16": 37726,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 10584,
+     "NS5q": 10335,
+     "NS6": 2416,
+     "NS6q": 2333,
+     "NS7": 34235,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 17766,
+     "NS12": 11,
+     "NS13": 36616,
+     "NS14": 23518,
+     "NS15": 21534,
+     "NS16": 37674,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 308,
+     "NS5q": 365,
+     "NS6": 2478,
+     "NS6q": 2428,
+     "NS7": 34081,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 17616,
+     "NS12": 12,
+     "NS13": 36610,
+     "NS14": 23480,
+     "NS15": 21632,
+     "NS16": 37697,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 291,
+     "NS5q": 381,
+     "NS6": 2509,
+     "NS6q": 2448,
+     "NS7": 34099,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6902631578947368,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.009868421052631578
+  },
+  "M4b": {
+   "EQB_block": {
+    "extra_k": 92,
+    "extra_share": 0.002391846921797005,
+    "hi": 0.007658627728392194,
+    "k": 236,
+    "lo": 0.004710373902219434,
+    "n": 38464,
+    "rate": 0.006135607321131447
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 13501,
+     "NS12": 0,
+     "NS13": 35246,
+     "NS14": 13925,
+     "NS15": 13040,
+     "NS16": 37604,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 6244,
+     "NS5q": 5948,
+     "NS6": 1700,
+     "NS6q": 1640,
+     "NS7": 9025,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 14808,
+     "NS12": 0,
+     "NS13": 35176,
+     "NS14": 13452,
+     "NS15": 12696,
+     "NS16": 37558,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 209,
+     "NS5q": 239,
+     "NS6": 1736,
+     "NS6q": 1701,
+     "NS7": 8983,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 14817,
+     "NS12": 0,
+     "NS13": 35155,
+     "NS14": 13316,
+     "NS15": 12745,
+     "NS16": 37581,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 186,
+     "NS5q": 245,
+     "NS6": 1711,
+     "NS6q": 1694,
+     "NS7": 8891,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6901315789473684,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.008724256292906178
+  },
+  "M5a": {
+   "EQB_block": {
+    "extra_k": 213,
+    "extra_share": 0.005537645590682197,
+    "hi": 0.01121058777734527,
+    "k": 357,
+    "lo": 0.007520929786689906,
+    "n": 38464,
+    "rate": 0.00928140599001664
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 68,
+     "NS12": 37,
+     "NS13": 2135,
+     "NS14": 198,
+     "NS15": 16433,
+     "NS16": 36808,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 6,
+     "NS5q": 3,
+     "NS6": 1,
+     "NS6q": 1,
+     "NS7": 22,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 90,
+     "NS12": 58,
+     "NS13": 2162,
+     "NS14": 180,
+     "NS15": 16088,
+     "NS16": 36772,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 1,
+     "NS5q": 1,
+     "NS6": 0,
+     "NS6q": 1,
+     "NS7": 20,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 83,
+     "NS12": 41,
+     "NS13": 2223,
+     "NS14": 173,
+     "NS15": 15919,
+     "NS16": 36745,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 15,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6884210526315789,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.009725400457665904
+  },
+  "M5b": {
+   "EQB_block": {
+    "extra_k": 995,
+    "extra_share": 0.02586834442595674,
+    "hi": 0.033499505234002906,
+    "k": 1139,
+    "lo": 0.026016276068519143,
+    "n": 38464,
+    "rate": 0.029612104825291183
+   },
+   "NS_calls": {
+    "EQB_P": {
+     "NS1": 0,
+     "NS11": 0,
+     "NS12": 1,
+     "NS13": 270,
+     "NS14": 0,
+     "NS15": 668,
+     "NS16": 34836,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 0,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQB_X": {
+     "NS1": 0,
+     "NS11": 0,
+     "NS12": 2,
+     "NS13": 283,
+     "NS14": 0,
+     "NS15": 657,
+     "NS16": 34787,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 0,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    },
+    "EQ_X": {
+     "NS1": 0,
+     "NS11": 0,
+     "NS12": 3,
+     "NS13": 264,
+     "NS14": 0,
+     "NS15": 666,
+     "NS16": 34693,
+     "NS2": 0,
+     "NS3": 0,
+     "NS4": 0,
+     "NS5": 0,
+     "NS5q": 0,
+     "NS6": 0,
+     "NS6q": 0,
+     "NS7": 0,
+     "NS8": 0,
+     "NS9": 0,
+     "NSr": 0
+    }
+   },
+   "acc_mean": 0.6771052631578948,
+   "label": "not picked; exploratory",
+   "picked": false,
+   "rest_as_active": 0.007151029748283753
+  }
+ },
+ "report_coupled_tau": {
+  "EQ_X": {
+   "accuracy": {
+    "hi": 0.6983223684210527,
+    "lo": 0.6595065789473684,
+    "mean": 0.6790131578947369,
+    "n_people": 304,
+    "p_le0": 0.0
+   },
+   "calibration": {
+    "ece": 0.020728202649576075,
+    "ece_hi": 0.036775359346144836,
+    "ece_lo": 0.013145071665343844,
+    "hce": 0.0241378359370882,
+    "hce_hi": 0.04280573493177056,
+    "hce_lo": 0.012904441214386298,
+    "n_calls": 29937,
+    "n_high": 23390
+   },
+   "confident_rest_as_active": {
+    "boot_hi": 0.008009153318077803,
+    "cp_hi": 0.007946643776412073,
+    "hi": 0.008009153318077803,
+    "k": 41,
+    "lo": 0.004004576659038902,
+    "n": 6992,
+    "rate": 0.0058638443935926775
+   },
+   "fa_per_hour_all_rest_60": {
+    "hi": 0.9353546910755148,
+    "point": 0.7379862700228833
+   },
+   "fa_per_hour_rest_share_20pct": {
+    "hi": 0.18707093821510298,
+    "point": 0.14759725400457666
+   },
+   "lost": {
+    "by_cause": {
+     "blocked_card_or_implausible": 548,
+     "flat": 0,
+     "gate": 1,
+     "missing": 0,
+     "railed": 0
+    },
+    "n_active": 30400,
+    "rate": 0.01805921052631579
+   },
+   "n_calls": 29937,
+   "people": 304,
+   "rest_as_active": {
+    "boot_hi": 0.015589244851258581,
+    "cp_hi": 0.015168120561969967,
+    "hi": 0.015589244851258581,
+    "k": 86,
+    "lo": 0.009296338672768878,
+    "n": 6992,
+    "rate": 0.012299771167048055
+   }
+  },
+  "NS_calls": {
+   "EQB_P": {
+    "NS1": 0,
+    "NS11": 0,
+    "NS12": 1,
+    "NS13": 340,
+    "NS14": 0,
+    "NS15": 730,
+    "NS16": 35019,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 0,
+    "NS5q": 0,
+    "NS6": 0,
+    "NS6q": 0,
+    "NS7": 0,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   },
+   "EQB_X": {
+    "NS1": 0,
+    "NS11": 0,
+    "NS12": 2,
+    "NS13": 350,
+    "NS14": 0,
+    "NS15": 719,
+    "NS16": 35011,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 0,
+    "NS5q": 0,
+    "NS6": 0,
+    "NS6q": 0,
+    "NS7": 0,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   },
+   "EQ_X": {
+    "NS1": 0,
+    "NS11": 0,
+    "NS12": 4,
+    "NS13": 336,
+    "NS14": 0,
+    "NS15": 730,
+    "NS16": 34937,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 0,
+    "NS5q": 0,
+    "NS6": 0,
+    "NS6q": 0,
+    "NS7": 0,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "tau_P": 1.3421176170425042e-07,
+  "tau_X": 0.8404761299780265
+ },
+ "report_fa_per_hour": {
+  "P": {
+   "hi": 0.7072368421052632,
+   "point": 0.4934210526315789
+  },
+  "X": {
+   "hi": 0.6092677345537758,
+   "point": 0.4548054919908467
+  }
+ },
+ "report_no_c4": {
+  "EQ_X": {
+   "accuracy": {
+    "hi": 0.6982902960526316,
+    "lo": 0.6585189144736843,
+    "mean": 0.6786184210526316,
+    "n_people": 304,
+    "p_le0": 0.0
+   },
+   "calibration": {
+    "ece": 0.021095193110206443,
+    "ece_hi": 0.03683614157110031,
+    "ece_lo": 0.013480057747985094,
+    "hce": 0.024977477004128175,
+    "hce_hi": 0.043141513667088155,
+    "hce_lo": 0.013772362444392105,
+    "n_calls": 29886,
+    "n_high": 23361
+   },
+   "confident_rest_as_active": {
+    "boot_hi": 0.0055778032036613275,
+    "cp_hi": 0.005613424529693318,
+    "hi": 0.005613424529693318,
+    "k": 27,
+    "lo": 0.002288329519450801,
+    "n": 6992,
+    "rate": 0.0038615560640732267
+   },
+   "fa_per_hour_all_rest_60": {
+    "hi": 0.6435926773455378,
+    "point": 0.4805491990846682
+   },
+   "fa_per_hour_rest_share_20pct": {
+    "hi": 0.12871853546910755,
+    "point": 0.09610983981693363
+   },
+   "lost": {
+    "by_cause": {
+     "blocked_card_or_implausible": 539,
+     "flat": 0,
+     "gate": 31,
+     "missing": 0,
+     "railed": 0
+    },
+    "n_active": 30400,
+    "rate": 0.01875
+   },
+   "n_calls": 29886,
+   "people": 304,
+   "rest_as_active": {
+    "boot_hi": 0.01072654462242563,
+    "cp_hi": 0.010388101783705354,
+    "hi": 0.01072654462242563,
+    "k": 56,
+    "lo": 0.0055778032036613275,
+    "n": 6992,
+    "rate": 0.008009153318077803
+   }
+  },
+  "NS_calls": {
+   "EQB_P": {
+    "NS1": 0,
+    "NS11": 0,
+    "NS12": 1,
+    "NS13": 341,
+    "NS14": 0,
+    "NS15": 731,
+    "NS16": 35013,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 0,
+    "NS5q": 0,
+    "NS6": 0,
+    "NS6q": 0,
+    "NS7": 0,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   },
+   "EQB_X": {
+    "NS1": 0,
+    "NS11": 0,
+    "NS12": 2,
+    "NS13": 351,
+    "NS14": 0,
+    "NS15": 711,
+    "NS16": 34966,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 0,
+    "NS5q": 0,
+    "NS6": 0,
+    "NS6q": 0,
+    "NS7": 0,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   },
+   "EQ_X": {
+    "NS1": 0,
+    "NS11": 0,
+    "NS12": 3,
+    "NS13": 336,
+    "NS14": 0,
+    "NS15": 719,
+    "NS16": 34865,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 0,
+    "NS5q": 0,
+    "NS6": 0,
+    "NS6q": 0,
+    "NS7": 0,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  }
+ },
+ "report_single_features": {
+  "f2": {
+   "EQB_block": {
+    "extra_k": 36,
+    "extra_share": 0.0009359400998336107,
+    "hi": 0.00594947364672012,
+    "k": 180,
+    "lo": 0.0035169942466906495,
+    "n": 38464,
+    "rate": 0.004679700499168053
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 7357,
+    "NS12": 207,
+    "NS13": 22938,
+    "NS14": 10010,
+    "NS15": 22471,
+    "NS16": 37661,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 122,
+    "NS5q": 153,
+    "NS6": 1089,
+    "NS6q": 1033,
+    "NS7": 14702,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "f4": {
+   "EQB_block": {
+    "extra_k": 16,
+    "extra_share": 0.00041597337770382697,
+    "hi": 0.005401106857379414,
+    "k": 160,
+    "lo": 0.003047109088009027,
+    "n": 38464,
+    "rate": 0.004159733777038269
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 17865,
+    "NS12": 207,
+    "NS13": 36633,
+    "NS14": 23993,
+    "NS15": 22478,
+    "NS16": 37701,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 308,
+    "NS5q": 367,
+    "NS6": 2501,
+    "NS6q": 2444,
+    "NS7": 35802,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g1": {
+   "EQB_block": {
+    "extra_k": 51,
+    "extra_share": 0.0013259151414309483,
+    "hi": 0.006310942506664405,
+    "k": 195,
+    "lo": 0.0039051313425841555,
+    "n": 38464,
+    "rate": 0.005069675540765391
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 17865,
+    "NS12": 207,
+    "NS13": 36624,
+    "NS14": 23988,
+    "NS15": 22456,
+    "NS16": 37626,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 308,
+    "NS5q": 367,
+    "NS6": 2501,
+    "NS6q": 2444,
+    "NS7": 35802,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g2": {
+   "EQB_block": {
+    "extra_k": 49,
+    "extra_share": 0.00127391846921797,
+    "hi": 0.006623733617792314,
+    "k": 193,
+    "lo": 0.0036501988386078038,
+    "n": 38464,
+    "rate": 0.0050176788685524125
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 17865,
+    "NS12": 207,
+    "NS13": 36628,
+    "NS14": 23986,
+    "NS15": 22463,
+    "NS16": 37650,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 308,
+    "NS5q": 367,
+    "NS6": 2501,
+    "NS6q": 2444,
+    "NS7": 35802,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g3": {
+   "EQB_block": {
+    "extra_k": 64,
+    "extra_share": 0.0016638935108153079,
+    "hi": 0.006713170712329511,
+    "k": 208,
+    "lo": 0.004224864521396171,
+    "n": 38464,
+    "rate": 0.005407653910149751
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 17858,
+    "NS12": 132,
+    "NS13": 35971,
+    "NS14": 23992,
+    "NS15": 22478,
+    "NS16": 36960,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 245,
+    "NS5q": 286,
+    "NS6": 1918,
+    "NS6q": 1909,
+    "NS7": 16031,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g4": {
+   "EQB_block": {
+    "extra_k": 35,
+    "extra_share": 0.0009099417637271214,
+    "hi": 0.005974239361831329,
+    "k": 179,
+    "lo": 0.0034641686453354683,
+    "n": 38464,
+    "rate": 0.004653702163061564
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 17865,
+    "NS12": 206,
+    "NS13": 36633,
+    "NS14": 23993,
+    "NS15": 22478,
+    "NS16": 37700,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 308,
+    "NS5q": 367,
+    "NS6": 2501,
+    "NS6q": 2444,
+    "NS7": 35802,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g5": {
+   "EQB_block": {
+    "extra_k": 42,
+    "extra_share": 0.0010919301164725457,
+    "hi": 0.006202777749441329,
+    "k": 186,
+    "lo": 0.0035929991193840395,
+    "n": 38464,
+    "rate": 0.004835690515806988
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 1213,
+    "NS12": 207,
+    "NS13": 4666,
+    "NS14": 2270,
+    "NS15": 22478,
+    "NS16": 37700,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 15,
+    "NS5q": 12,
+    "NS6": 123,
+    "NS6q": 86,
+    "NS7": 1082,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g6": {
+   "EQB_block": {
+    "extra_k": 40,
+    "extra_share": 0.0010399334442595673,
+    "hi": 0.006069578379190161,
+    "k": 184,
+    "lo": 0.0035912833441190633,
+    "n": 38464,
+    "rate": 0.00478369384359401
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 11635,
+    "NS12": 91,
+    "NS13": 36625,
+    "NS14": 17151,
+    "NS15": 16705,
+    "NS16": 37697,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 52,
+    "NS5q": 56,
+    "NS6": 328,
+    "NS6q": 303,
+    "NS7": 35802,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g7": {
+   "EQB_block": {
+    "extra_k": 33,
+    "extra_share": 0.0008579450915141431,
+    "hi": 0.00589059580651858,
+    "k": 177,
+    "lo": 0.0033855929996353977,
+    "n": 38464,
+    "rate": 0.004601705490848586
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 8397,
+    "NS12": 207,
+    "NS13": 17572,
+    "NS14": 11079,
+    "NS15": 21806,
+    "NS16": 37685,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 166,
+    "NS5q": 193,
+    "NS6": 1145,
+    "NS6q": 1094,
+    "NS7": 16281,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  },
+  "g8": {
+   "EQB_block": {
+    "extra_k": 26,
+    "extra_share": 0.0006759567387687189,
+    "hi": 0.005702887346314685,
+    "k": 170,
+    "lo": 0.0032803103277706906,
+    "n": 38464,
+    "rate": 0.004419717138103162
+   },
+   "NS_calls_EQB_X": {
+    "NS1": 0,
+    "NS11": 17308,
+    "NS12": 200,
+    "NS13": 36613,
+    "NS14": 23425,
+    "NS15": 21939,
+    "NS16": 37697,
+    "NS2": 0,
+    "NS3": 0,
+    "NS4": 0,
+    "NS5": 300,
+    "NS5q": 349,
+    "NS6": 2402,
+    "NS6q": 2380,
+    "NS7": 32794,
+    "NS8": 0,
+    "NS9": 0,
+    "NSr": 0
+   }
+  }
+ }
+}

@@ -111,6 +111,41 @@
     "M-CRA bootstrap uses j = 3 of the block's h (E-Q card (2, 3); P (7, 3)).",
     "Wiki pages hashed in this freeze are checked as records at G-E0 (a change is logged, not a stop); code and data dependencies stop the run."
    ]
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "after": "the F6.2.12 run (done 2026-12-24, results/summary.json sha256 a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a)",
+   "kind": "record (review nit); no verdict changes",
+   "text": "G-F29 order. tk_pass scored GRABMyo session 3 (day 29) of the Tg and Kg people with X_G and computed its rail, plausibility and card features (ns_grab.tk_person, key s3) before the grab G-OP hash at 08:03:46. Prereg section 9 asks that no test trial is scored with a new flag before G-OP. These session-3 rows were not used in any fit (the grab fit read 1,546 Tg and 660 Kg spans from sessions 1-2 only; operating_points_grab.json has no session-3 input), and the no-signal draws on them ran after G-OP. G-F29 is report only, so no gate or line depends on it. G-F (Rg day 8, G1/G2) was scored after G-OP, as pre-stated."
+  },
+  {
+   "id": "N3",
+   "date": "2026-12-24",
+   "after": "the F6.2.12 run (done 2026-12-24, results/summary.json sha256 a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a)",
+   "kind": "record (review nit); no verdict changes",
+   "text": "Shared bootstrap seed. The report_candidates rows all use boot(10, 0) = gen('nsd_boot', M11, (10, 0)) for their E-QB block CI (ns_score.py line 384). So the ten candidate CIs share one resample stream and are not independent. These rows are report only and carry no test; the pick used K counts, not these CIs. The README seed map lists (10, 0) once and does not say it is reused per candidate."
+  },
+  {
+   "id": "N4",
+   "date": "2026-12-24",
+   "after": "the F6.2.12 run (done 2026-12-24, results/summary.json sha256 a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a)",
+   "kind": "record (review nit); no verdict changes",
+   "text": "S4 seeds. The S4 block-share CI uses boot(8, 0) (via blk) and its one-sided p uses boot(8, 1) (boot_rate_p). So the reported p (0.9845) and CI [1.53 %, 2.10 %] come from different resample streams. Both say the same thing: the point 1.80 % is above the 1.5 % line, and S4 is not shown under Holm F-P either way."
+  },
+  {
+   "id": "N5",
+   "date": "2026-12-24",
+   "after": "the F6.2.12 run (done 2026-12-24, results/summary.json sha256 a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a)",
+   "kind": "record (review nit); README corrected",
+   "text": "RAM figure. Before the run the README said: smoke peak 1.07 GB, score-stage probe 0.41 GB, claim 1.5 GB. The real run peaked at 1.36 GB in the GRABMyo Rg and G-F29 pass (28 channels x 3 sessions for 16 Rg people plus session 3 of 27 Tg / Kg people), not in the score stage. The probe did not cover that pass at full scale. The peak stayed inside the 1.5 GB claim. Wall clock was 5,436 s against the 1.6 h estimate (5,760 s). The README now gives the measured figures."
+  },
+  {
+   "id": "N6",
+   "date": "2026-12-24",
+   "after": "the F6.2.12 run (done 2026-12-24, results/summary.json sha256 a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a)",
+   "kind": "record; pre-stated rule applied",
+   "text": "Fallback pick. No candidate met both pick limits on K (0 tier-A calls under X and P, extra block share <= 0.6 %). Only M3b and M5b gave 0 calls; their K block shares were 2.80 % and 2.87 %. The pre-stated fallback (fewest tier-A calls, then the smaller block share) picked M3b; operating_points.json records choice {index 5, candidate M3b, fallback true}. The prereg named this fallback but expected it to cost H3; it cost H1c and H5 instead. Run facts: CPU claim bba21b4d (pid 15184, 1 thread) and task claim 7befd87a released after the run; one run.log, no rerun; exit 0. run.log prints the choice line \"op epn: choice {'index': 5, 'candidate': 'M3b', 'fallback': True}\" at 07:17:35. For future GRABMyo cards: request at least 2 GB RAM in the claim (this run peaked at 1.36 GB against a 1.5 GB claim; see N5)."
   }
  ],
  "task_claim": "7befd87a (owner claude, F6.2.11; renewed 2026-12-24 to 24 h)"

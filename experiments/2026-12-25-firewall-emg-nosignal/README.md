@@ -33,7 +33,7 @@ CPU only, one thread. The launcher follows the shared-claims rule (AGENTS.md): c
 
     bash experiments/2026-12-25-firewall-emg-nosignal/launch.sh 1.5
 
-RAM: the smoke run peaked at 1.07 GB (GRABMyo reader, 28 channels × 3 sessions). A synthetic scale-up of the score stage (the smoke person's rows pooled 304 times; no new data read) peaked at 0.41 GB. The claim asks 1.5 GB. Wall clock from the smoke timings: about 1.6 h; the claim asks 4 h.
+RAM: the smoke run peaked at 1.07 GB (GRABMyo reader, 28 channels × 3 sessions). A synthetic scale-up of the score stage (the smoke person's rows pooled 304 times; no new data read) peaked at 0.41 GB. The claim asks 1.5 GB. Wall clock from the smoke timings: about 1.6 h; the claim asks 4 h. Measured in the real run (2026-12-24): peak RAM 1.36 GB, in the GRABMyo Rg and G-F29 pass, not the score stage; wall clock 5,436 s (freeze.json N5).
 
 | Action | Command |
 |---|---|
