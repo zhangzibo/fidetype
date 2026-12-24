@@ -2134,3 +2134,15 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P2-20 at 840b02a1 and P2-22 at edb956a7. Review caught a late admission check, an overbroad error label and a nonfinite gradient hidden by a maximum. Fixed and rechecked. 22 graph and 18 bf16 checks passed on CPU doubles. No hardware result.
 - P11-02 at 48a93b8f. 99 generated MEG checks passed. Known key times required. No real typing evaluation. Review caught duplicate session directories, head-transform drift and inconsistent alignment counts. Fixed and rechecked.
 - At 00:38 PST on Dec 24 the M4-12 edit-8 D0 stage was active with 7.5 GiB available. The next heavy job must wait for fresh memory admission. The dashboard shows 810 of 879 countable tasks done, 48 in progress and 21 to do.
+
+## [2026-12-24] setup | M4-12 comparison and four real input checks
+
+Three of four comparisons complete. [M4-12 report](questions/word-penalty-m412.md) at ee09de6e. Independent review matched 184 metrics and 128 controls. Of 173 decidable changes, 28 crossed the registered threshold. Eleven were undefined. The D1 grounded free-generation shuffle control went from 0/300 to 2/300, the only pass to fail. M4-13 began automatically after successful handoff.
+
+The [bounded AMD controller](../tools/amd_measure/README.md) at 90702b06 passed 64 generated CPU tests and 27 subtests plus an independent Windows handoff. Both unapproved proposals matched 2,034 training items in 45 sessions (1,812,584,864 bytes). Wait for the CPU handoff, verified AMD smoke and separate queue approval.
+
+The [validation audit](../tools/validation_noise/audit.md) at fc1b2bf1 passed 37 generated tests. Independent review froze 45 original M4-13 session archives for merge comparison. All 722 validation trials passed, 162,111 frames per track, 2,166 matrices across clean, 0.05 and 0.10 inputs. This checks merge and replay integrity only. No guard performance, held-out scoring or cards. Independent signal pins remain missing for M4-12 and the trust pool.
+
+The [MEG preflight](../tools/meg_personalization/cohort.md) at 424499f9 verified 315 inventory entries. Of 34 required blocks, 30 passed every metadata check. One missing preprocessing record and three trial-count mismatches prevent all four comparisons. Retain the fixed cohort and eight calibration sentences. Resolve provenance and obtain a trusted manifest before fitting.
+
+Review corrections covered interpreter paths, supervisor ancestry, runtime compatibility, upstream part binding, model and producer metadata, complete MEG inventory, metadata boundaries and deterministic tests. No GPU dispatch or new item closure.

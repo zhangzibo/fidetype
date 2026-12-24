@@ -10,7 +10,7 @@ updated: 2026-12-24
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 48 in progress, 21 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 173). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-24T00:40:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 48 in progress, 21 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 173). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-24T01:53:46-08:00.
 
 ## In progress
 
