@@ -6,13 +6,13 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-24 11:06 PST, head `08678e90`)
+## Where we are (2026-12-24 11:30 PST, head `ecdd08a2`)
 
-**Engineering.** The owner asked for small batches through all 40 remaining rows of the [work list](wiki/progress/engineering-2026-12-24.md) after M2-12. A local Codex follow-up checks every 30 minutes. Verify actual claims and capacity on each turn. Five items advanced, none closed. See [the log](wiki/log.md). Next, finish the T12 optimizer connection and isolate the P15-69 validation loader against the reviewed plan. Verify the Base processor under a CPU claim only when there is enough RAM. Keep the rank runner checkout intact.
+**Engineering.** Of the 40 rows selected after M2-12, P14-24 is complete and 39 remain. A local Codex follow-up checks every 30 minutes. See the [work list](wiki/progress/engineering-2026-12-24.md) and [log](wiki/log.md). Next, connect the T12 optimizer to the reviewed label stream and S7 tuning. The P15-69 [validation loader](tools/blank_bias/loader.py) is reviewed at 6cfb256b. Keep its validation export separate and obtain independent pins before use. Preserve the rank runner checkout.
 
-**Shared resources.** The [CPU reservation tool](tools/session/claims.py) at 335758e5 rejects unknown memory and expired attachments. The running comparison predates reservations. One thread is now attached to the sequential launcher (PID 50612, CPU claim d5ad49bc). P14-24 task b909055f expires on Dec 27 around 00:25 PST. Verify and renew before expiry if still required. The [GPU queue](tools/gpu_queue/README.md) is separate. D-66 still covers only the AMD smoke check after both comparisons.
+**Shared resources.** Check [CPU and task claims](tools/session/claims.py) before work. Claude has a separate run. No active Codex benchmark or GPU handoff. Keep the [queue](tools/gpu_queue/README.md) unchanged. A Base processor construction check succeeded without signals or weights, but independent verification was refused for insufficient unreserved RAM. No performance measurement.
 
-**AMD proposals.** [Probe controller](tools/amd_measure/README.md) 90702b06. Both proposals hashed identical training inputs. Neither was inserted or approved. Keep the shared queue unchanged until the one-shot handoff finishes and its result is independently verified.
+**AMD proposals.** [Probe controller](tools/amd_measure/README.md) 90702b06. Both proposals hashed identical training inputs. Neither was inserted or approved. The hardware check remains outstanding.
 
 **Validation and MEG.** [Validation replay](tools/validation_noise/audit.md) fc1b2bf1 verified 2,166 M4-13 input matrices. No guard verdict. M4-12 and the trust pool lack independent signal pins. [MEG preflight](tools/meg_personalization/cohort.md) 424499f9 found four blocks with unresolved provenance. No fitting.
 
@@ -26,7 +26,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **MEG-MASC.** P19-23 closed. [Verified inventory](wiki/entities/meg-masc-dataset.md#approved-subset). All 573 files matched their SHA-256 values, 45,616,869,402 bytes in total. Approval covers only the root node. No raw files in git.
 
-**AMD check.** D-66, P2-18. Masked waiting process 24964. GPU not started. Requires both CPU comparison receipts and normal M4-13 exit. From repo root with CPU masks set `$sm=Join-Path $env:TEMP 'ft-smoke-p218-92bdb1e1'`. Check `Get-ChildItem $sm` and `Get-Content "$sm\launcher.err" -Tail 2`. Stop with `.venv\Scripts\python.exe -I -B "$sm\handoff.py" cancel`. No automatic retry or direct launch. The one-shot queue uses the shared state, resource checks and guards. The unapproved P15-62 stays untouched. Wait limit 36 h, smoke cap 300 s. If stopped, inspect state and receipts before considering any new attempt. Require `attempt-finished` and `.venv\Scripts\python.exe -I -B "$sm\handoff.py" verify` and then update compute-setup before closing.
+**AMD check.** P2-18 remains open. The D-66 operator stopped before GPU launch. Preserve the private attempt and logs under the temp folder ft-smoke-p218-92bdb1e1. No automatic retry. The read-only process check detected other Python processes. Do not kill workers or relax checks. Review any new attempt separately after the conflict clears. See [compute setup](wiki/questions/compute-setup.md).
 
 **Scoring.** P13-35 closed. [Manual fixture check](tools/benchmark/live-fixture.md) at `f8c3bca5` and `aa9097b2`. The [hosted verifier](https://github.com/zhangzibo/fidetype/actions/runs/51504561249) passed for [PR 6](https://github.com/zhangzibo/fidetype/pull/6#issuecomment-8019596347). Validation 51500606461 supplied artifact 17733357026. Gate, private fetch, score, leak check, cleanup and report passed in [51501712330](https://github.com/zhangzibo/fidetype/actions/runs/51501712330). The fixed control withheld all 172 units. Both signal controls failed as expected. Closed without merge. Retain the manual label and use a new PR each time. Separate P9-06 DCO check failed to start on the public repository. No policy change.
 
@@ -48,15 +48,9 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Streaming.** P4-24 closed. [New results](experiments/2026-12-22-lsl-receiver/results.md) at `e7092446`. All three routes agreed on every trial and all 816 completed without faults. Earlier failures remain unexplained. The change is limited to the experiment caller.
 
-**Decoder comparison.** P14-24 has three reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. [M4-12](wiki/questions/word-penalty-m412.md) ee09de6e passed its historical reference. Edit 8 changed 28 of 173 decidable metrics beyond the registered threshold. The guarded free-generation shuffled control deteriorated from 0/300 to 2/300.
-
-**CPU comparison.** M4-12 resumed on Dec 23 around 16:05 PST after two memory stops. The sequential launcher started M4-13 around 01:47 PST Dec 24. The M4-13 edit-8 D0_free stage was active at 11:00 PST. Do not launch a duplicate. Preserve the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md), checkpoints, runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages. Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`.
+**Decoder comparison.** P14-24 completed at ecdd08a2. All four comparisons passed independent review. [Precision and updates](experiments/2026-12-22-edit8-followup/results.md) retain the initial failed reference and the registered correction. [M4-12](wiki/questions/word-penalty-m412.md) had a new shuffle failure. [M4-13](wiki/questions/word-penalty-m413.md) had 46 qualifying changes in 226 metrics. No default changed. Preserve receipts. Both launchers exited.
 
 **Typing timing.** P14-128. The [timing report](tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged. P4-56 still needs evidence of the KT CSV unit.
-
-**Launcher.** The owner requested continuation. At 15:49 PST on 2026-12-23, 5.12 GiB was available. The local launcher was armed once under `$env:TEMP\ft-edit8-575bc71d-88a5-4a3d-a63a-014f4c838722` (PID 62072 at launch). Read `state.txt` there and check the runner status above. M4-12 completed and the handoff succeeded. Require five samples 15 seconds apart with at least 8.5 GiB or 25% free RAM, whichever is higher, and 2 GiB free disk. The extra margin covers the planned 4.5 GiB working set above the 4 GiB stop floor. Each admission wait expires after 36 hours. M4-13 required a successful M4-12 exit, its completed comparison, unchanged sources and fresh capacity. No retries. Independent review of launcher SHA-256 prefix `56ce5426ff8e` and 12 generated simulations passed.
-
-**Cancel or inspect.** To cancel, create an empty `STOP` file in the launcher folder. For an active family also run the command above with `stop` in place of `status`. Verify both states. Do not start a duplicate. After any new failure, inspect the checkpoints before a separately approved manual `run m4-12` or `run m4-13`.
 
 **Input holds.** The [T15 verifier](experiments/2026-12-23-t15-verification/README.md) at `e114f5d6` checks independently supplied records and both guards. Neither P5-25 nor P5-26 has authenticated historical inputs. No real replay is authorized by the verifier. The T12 result stands. P11-24 needs unused paired sessions. The [inventory](experiments/2026-12-22-emg-margin-holdout/README.md) at `9626bddc` accounted for every session.
 
@@ -132,7 +126,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 | P19-19 | Done (`3dca8a82`, [results](experiments/2026-12-18-p19-19-front-end/results.md)). H1 passes (H PER 0.3648 against 0.3861). Control C1 fails for 3 of 6 runs. The next step is parked. |
 | Main CI | [Tests passed](https://github.com/zhangzibo/fidetype/actions/runs/50767384504) at `2103b9a9`. The [later run](https://github.com/zhangzibo/fidetype/actions/runs/50783119931) at `02f5f82e` hit a browser handshake timeout. See P18-10 for the macOS profile launch timeout as well. |
 | GPU | Idle. |
-| Long-running jobs | P3-11 ended on Dec 21 at 16:02 PST. The timing controls finished. The later M4-13 comparison now holds a CPU reservation. [Results and commands](wiki/progress/collector-soak-2026-12-21.md) at `cc6560a0`. |
+| Long-running jobs | P3-11 ended on Dec 21 at 16:02 PST. The timing controls finished. The later M4-13 comparison completed on Dec 24. [Results and commands](wiki/progress/collector-soak-2026-12-21.md) at `cc6560a0`. |
 
 **Collector endurance check.** Independent review passed. The registered Windows CPU run completed 8,640 pairs in one epoch. All 17,280 decisions matched across both outputs. Added p95 latency was 14.613 ms. Peak working set was 60.488 MiB. Keep the private evidence.
 
@@ -184,8 +178,8 @@ From `wiki/progress/tracker.json` (`tasks`, 983 items, 2026-12-24):
 
 | Status | Count |
 |---|---|
-| done | 811 |
-| in_progress | 52 |
+| done | 812 |
+| in_progress | 51 |
 | todo | 16 |
 | parked | 28 |
 | externally_blocked | 76 |

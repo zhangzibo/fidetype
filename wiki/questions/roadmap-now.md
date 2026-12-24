@@ -10,7 +10,7 @@ updated: 2026-12-24
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 52 in progress, 16 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 172). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-24T11:06:43-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 51 in progress, 16 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (130 of 171). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-24T11:30:07-08:00.
 
 ## In progress
 
@@ -99,7 +99,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P14-01](roadmap-standard.md#p14-01-pretrained-decoders-one-line-load-and-decode) | Pretrained decoders + one-line load and decode, NTS out (T15 + Willett CC0, Toronto/KT-sEMG CC BY; emg2qwerty research-only opt-in weights) |
 | [P14-12](roadmap-standard.md#p14-12-willett-hw-word-lm-for-exact-sentence-commits-and-full-test-coverage) | Willett-hw: word LM for exact-sentence commits and full test coverage |
 | [P14-14](roadmap-standard.md#p14-14-t12-safe-wpm-above-the-no-bci-reference) | T12 safe WPM above the no-BCI reference |
-| [P14-24](roadmap-standard.md#p14-24-f2-and-m4-13-trust-rerun-rows-with-word-decoder-edit-penalty-8) | F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8 |
 | [P14-27](roadmap-standard.md#p14-27-cost-of-causal-smoothing-on-t15-and-the-decoder-accuracy-target) | Cost of causal smoothing on T15 and the decoder accuracy target (gap 70) |
 | [P14-37](roadmap-standard.md#p14-37-packaged-installer-for-end-users) | Packaged installer for end users (gap 115) |
 | [P14-128](roadmap-standard.md#p14-128-accept-audit-measure-the-05-s-link-margin-on-hardware) | Accept audit: measure the 0.5 s link margin on hardware (open gap 437) |

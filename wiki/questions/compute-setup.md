@@ -3,7 +3,7 @@ title: Compute setup (GPU training on Windows with ROCm)
 type: question
 tags: [compute, rocm, gpu, latency, cpu-isolation, parallel]
 sources: []
-updated: 2026-12-16
+updated: 2026-12-24
 ---
 
 # Compute setup: GPU training on Windows with ROCm
@@ -91,6 +91,9 @@ An earlier run in the same venv gave 14.30 ms (9.6 TFLOPS) fp32, 2.66 ms (51.7 T
 > **Our take:** The first step took about 1 s here, not 4.9 s. The likely cause is a warm file cache: the kernel files were read shortly before. Expect a few seconds in a cold process.
 
 ### BatchNorm on Windows ROCm (2026-12-15)
+
+**2026-12-24.** Both CPU comparisons finished, but the one-shot operator stopped before the hardware test. No GPU launch or GPU result was recorded. A later read-only check refused admission because other Python processes were present. The original stop message did not identify the failed check. Preserve the admission rules and the failed attempt.
+
 
 On 2026-11-27 the [A1 run](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md)
 stopped on its first forward pass. MIOpen could not compile a BatchNorm kernel

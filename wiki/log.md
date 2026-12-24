@@ -2219,3 +2219,17 @@ P15-69. [Full-schedule plan](../tools/blank_bias/plan.md) 08678e90. The draft fi
 P4-47. The public metadata endpoint redirected to an unavailable service. No new authoritative CSV unit evidence was found. Keep the original scale and the [documented limitation](../docs/signal-processing.md). Resume when P4-56 supplies evidence.
 
 Review corrections distinguished original and sorted T12 WER, fresh decoding and score reuse, and the free versus paid reading thresholds. No new completions. Memory fell below the admission floor for a new compute job. Continue light work alongside the running CPU comparison. The AMD handoff stays separate.
+
+## [2026-12-24] result | Complete the word penalty comparisons
+
+P14-24. Closed at ecdd08a2. All four registered comparisons passed independent review, including the historical sign-test correction. [M4-13](questions/word-penalty-m413.md) had 46 qualifying changes in 226, with four persistent unsupported-swap failures and no control verdict changes. [M4-12](questions/word-penalty-m412.md) had one new shuffle failure. Dated notes are on the [trust](questions/m4-13-trust-reruns.md), [F2](questions/frontier-e3-hallucination.md) and [speed](questions/frontier-safe-wpm.md) pages. Historical verdicts stand.
+
+P2-18. D-66 stopped before GPU authorization. Both CPU comparisons finished. An independent check found no launch record. A separate read-only check reproduced the other-Python-worker refusal. The precise original stop reason was not logged. Preserve the one-shot attempt. No hardware result or automatic retry.
+
+P15-69. [Validation loader](../tools/blank_bias/loader.py) 6cfb256b checks the isolated export before array access. Independent review verified the frozen F3 store across all three budgets. Thirty generated checks passed including four training controls. No measured validation scores yet. Independent export pins, worker, registration and resource admission remain open.
+
+P14-14. CI run 51649769767 lacked the historical objects for the T12 cost comparison. At 7d4fddfe the tools job checks out full history. Thirty-six focused T12 speed and replay checks passed locally with every assertion intact. This does not establish the full-track speed result.
+
+P19-10. The offline Base processor constructed on CPU using the pinned public config. MNE requested one worker at 200 Hz and both Torch pools reported one thread. Observed eight OS threads and a 547.5 MiB process peak at construction. Independent rerun deferred by RAM admission. No weights, recordings, preprocessing or model performance measured. This is not a pilot result.
+
+The M4-13 process finished at about 11:20 PST after 34,364 seconds. Independent review verified three receipts, 2,595 historical aggregate fields, 226 comparison metrics, 166 control rows and 52 descriptive rows. Bootstrap widths were checked against receipts and implementation without a trial-level recomputation. No changes to policy defaults or prior results.

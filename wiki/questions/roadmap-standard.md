@@ -487,6 +487,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** `.gitattributes` has `*.sh text eol=lf`, the script is renormalised, and a check shows LF bytes in a fresh checkout.
 
 #### P2-18 MIOpen BatchNorm kernel on gfx1101
+- **2026-12-24.** D-66 stopped before GPU authorization. Both CPU comparisons finished. An independent check found no launch record. A separate read-only check reproduced the other-Python-worker refusal. The precise original stop reason was not logged. Preserve the one-shot attempt. No hardware result or automatic retry.
 - **2026-12-23.** D-66. One AMD smoke check is armed after successful completion of both P14-24 CPU comparisons, subject to shared queue and resource checks. No hardware result yet.
 - **Gap:** 249 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P16-07, M0-14.
 - **Status:** `in_progress` 2026-12-16 ([6b9fc4d2](../questions/compute-setup.md)). Toronto now restores the MIOpen setting after training. Both BatchNorm trainers are covered. The gfx1101 hardware smoke remains pending. Earlier record. (2026-12-15). The 6eff744a mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
@@ -3559,6 +3560,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Update (2026-11-19, P11-09):** emg2qwerty part done: declared-subset entries `emg2qwerty__p11-01-crt-subset8__guard` / `__always-commit` (8 track-test sessions; the decoder sees only the EMG; key-code writer `fidetype.adapters.emg2qwerty.tokens_to_codes` / `merge_to_key_ctc`; v0.2 scorer with both controls): key error rate 0.179 [0.145, 0.214], guard vacuous ([results](../../experiments/2026-11-19-p11-09-emg-trust/results.md)). Left: kt-semg, and the `reference (oracle timing)` mark on the board.
 
 #### P14-14 T12 safe WPM above the no-BCI reference
+- **2026-12-24.** CI run 51649769767 lacked the historical objects for the T12 cost comparison. At 7d4fddfe the tools job checks out full history. Thirty-six focused T12 speed and replay checks passed locally with every assertion intact. This does not establish the full-track speed result.
 - **2026-12-24.** [Prefix cost analysis](../../tools/t12_speed/README.md) 4ca7154e. On the 400-trial evaluation, dropping single-word prefixes caps speed at 3.914 WPM even without reading and correction costs, below the 4.114 modeled gaze reference. Independent review and four tests passed. The stronger decoder used the other 480 track trials for calibration. A new track-compatible fit and both neural input controls remain necessary for an 880-trial entry.
 - **Gap:** 29 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P14-10.
 - **Status:** `in_progress`.
@@ -3634,6 +3636,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a T15 entry with our causal decoder reports a certified safe WPM above the no-BCI reference on all 701 `val_eval` trials (or a full-coverage track entry), with both controls passing; or a result states with numbers which commit rate and error among commits that needs and why the current decoder and guard do not reach it.
 
 #### P14-24 F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8
+- **Status:** `done` (2026-12-24, ecdd08a2). All four registered comparisons passed independent review, including the historical sign-test correction. [M4-13](word-penalty-m413.md) had 46 qualifying changes in 226, with four persistent unsupported-swap failures and no control verdict changes. [M4-12](word-penalty-m412.md) had one new shuffle failure. Dated notes are on the [trust](m4-13-trust-reruns.md), [F2](frontier-e3-hallucination.md) and [speed](frontier-safe-wpm.md) pages. Historical verdicts stand.
 - **2026-12-24.** Three of four comparisons complete. [M4-12 report](word-penalty-m412.md) at ee09de6e. Independent review matched 184 metrics and 128 controls. Of 173 decidable changes, 28 crossed the registered threshold. Eleven were undefined. The D1 grounded free-generation shuffle control went from 0/300 to 2/300, the only pass to fail. M4-13 began automatically after successful handoff.
 - **2026-12-23.** The owner requested continuation. Four part checksums passed. After sustained memory admission the one-time launcher resumed M4-12 at about 16:05 PST. The edit-12 B0 rescore was active at 16:23. M4-13 requires successful completion and fresh admission. No new verdict.
 - **2026-12-23.** M4-12 stopped after 3,559 seconds at m4-12-12-p5-B0_rescore with low available memory. Four part files remain (prep, ground, A0_ngram and A1_ngram_G). The waiter stopped without starting M4-13. No new verdict or automatic retry. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. A second low-memory stop after 2,777 seconds at the same step ended the resumed run at about 15:46 PST. The M4-13 waiter exited without launching. Preserve the checkpoint files. Review memory demand before another manual start.
@@ -3642,7 +3645,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **2026-12-23.** The default policy failed the updates reference. The corrected offline comparison at 4c182294 started at 01:19 PST with a fresh private root. Use updates_sign.py status or updates_sign.py stop for this run alone. Precision passed. The language model families still await RAM admission.
 - **2026-12-23.** Precision passed independent review at 0d8952ef. Three changes met the effect rule. The updates family started at 00:28 PST. Both language model families remain pending.
 - **2026-12-23.** The [comparison protocol](../../experiments/2026-12-22-edit8-followup/plan.md) at f81a525d and scheduling amendment e98d3e49 passed independent review. The individual precision run began at 00:15 PST after the receiver comparison ended.
-- **2026-12-22.** **Status:** `in_progress`. Preparing separate edit-12 reference checks and conditional edit-8 comparisons. Use only validation references for the eligible keys. Keep every historical result intact.
+- **2026-12-22.** **Status then:** `in_progress`. Preparing separate edit-12 reference checks and conditional edit-8 comparisons. Use only validation references for the eligible keys. Keep every historical result intact.
 - **Gap:** 62 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P14-21). Follow-up of P14-21.
 - **Prior status:** `todo`.
 - **Depends on:** P14-21 (done). CPU; the LLM arms need more than 1.5 GB RAM (about 2.5-4.5 GB).
@@ -5302,6 +5305,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** pre-registered P runs with C2 at {3, 12, 24}, 3+ seeds, and a time-ordered source / target split.
 
 #### P15-69 S1 blank-bias ablation at full schedules
+- **2026-12-24.** [Validation loader](../../tools/blank_bias/loader.py) 6cfb256b checks the isolated export before array access. Independent review verified the frozen F3 store across all three budgets. Thirty generated checks passed including four training controls. No measured validation scores yet. Independent export pins, worker, registration and resource admission remain open.
 - **2026-12-24.** [Full-schedule plan](../../tools/blank_bias/plan.md) 08678e90. The draft fixes 30 validation-only pairs over five seeds and two learning rates, with one attempt per condition. The generated schedule and six summary groups passed. Isolate the validation loader, review the execution worker and register before queue admission. No fits or outcome measurements.
 - **Gap:** 262 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
 - **Status:** `in_progress`.
@@ -6199,6 +6203,7 @@ Current depth and showcase queue, in order:
 - **Done when:** on real Gaddy recordings, recorded signal -> decoder -> guard -> text is measured end to end on the published split: WER, precision of committed words and the language-model-only share; or numbers say why not. One speaker only: no cross-person claim.
 
 #### P19-10 Frozen UBM front end on SpanishBCBL
+- **2026-12-24.** The offline Base processor constructed on CPU using the pinned public config. MNE requested one worker at 200 Hz and both Torch pools reported one thread. Observed eight OS threads and a 547.5 MiB process peak at construction. Independent rerun deferred by RAM admission. No weights, recordings, preprocessing or model performance measured. This is not a pilot result.
 - **2026-12-24.** [Base release](../../tools/ubm_meg/base-source.md) 6fa07355. The private configuration and weights matched the upstream hashes in two independent checks. [Processor](../../tools/ubm_meg/base.py) 3c495566 requests one MNE worker before building the two extractors. Independent review and eight generated tests passed. Measure actual thread use and peak memory under a fresh reservation before committing to the pilot. No model was loaded.
 - **2026-12-24.** [UBM protocol draft and adapters](../../tools/ubm_meg/protocol.md) 9c409353. Independent review and 42 generated checks passed, including raw jitter, UBM context overlap and split counts across 19 people. Prior audit DONE confirmed. The default cache had xtiny but no Base pair. Verify Base, run training-only CPU sizing, then review and freeze the study before GPU scheduling.
 - **Gap:** 528 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-02 (also informs P19-01).
