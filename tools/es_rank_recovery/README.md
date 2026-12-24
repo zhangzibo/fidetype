@@ -1,0 +1,67 @@
+# P13-24 · Attempt 002 recovery review
+
+**Hold.** The S stage ended on 2026-12-17 at 16:32:01 PST. The supervisor
+confirmed termination of its owned job. The initiating guard is unresolved.
+A separate runner byte mismatch now blocks recovery.
+
+## Evidence
+
+- The attempt claim matches the pin inventory. The three Python wrapper
+  digests match it. The worker start marker matches the admission handshake.
+  The last heartbeat and cleanup list the same three processes. There is no
+  recorded worker failure, stage return, acknowledgement or clean exit.
+  No worker result or checkpoint content was read for this review.
+- The private monitor at lines 15–16 raises `SystemExit(77)` for any failed
+  assertion. Lines 366–368 discard its code and traceback. The recorded
+  `SystemExit None` ends with the Windows error attribute. It does not tell
+  us which assertion failed. The supervisor caught its own exception before
+  recording a launcher exit. The [runner's STOP branch](../../experiments/2026-12-16-es-rank/run.py#L450)
+  executes in another process.
+- No stop request or resource-stop message appears. In isolated generated
+  checks of the monitor's guard, RAM, peak memory and deadline failures
+  logged a resource stop. Timing ownership, a registered job and the disk
+  floor each reproduced the unlabelled exit (lines 215–225). The priority
+  check at line 284 also uses the same assertion. These are indistinguishable
+  possibilities. The logs cannot identify an offending process or a cause.
+- The registered runner at `b9530874` has LF in Git. On 2026-12-24 its
+  working copy had CRLF and a modification time after the stop. Converting
+  CRLF to LF **in memory** reproduces the pinned SHA-256 exactly. The
+  verifier normalizes line endings for the Git comparison but uses raw
+  bytes for the inventory and verification keys (lines 47–63). The runner
+  also checks [raw-byte stamps](../../experiments/2026-12-16-es-rank/run.py#L394).
+  A clean Git diff can therefore coexist with a resume refusal. The current
+  mismatch does not explain the earlier mid-stage interruption.
+
+## Read-only check
+
+From the checkout root use an isolated CPU shell. The first command after
+the masks uses only generated fixtures. The second checks the R-100 supervisor
+metadata and runner bytes. It never imports the private wrapper, reads stage
+logs or opens trial files.
+
+```powershell
+$env:HIP_VISIBLE_DEVICES='-1'; $env:CUDA_VISIBLE_DEVICES='-1'
+$env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
+.venv\Scripts\python.exe -I -B tools/es_rank_recovery/test_es_rank_recovery.py
+.venv\Scripts\python.exe -I -B tools/es_rank_recovery/diagnose.py
+```
+
+Exit 1 means runner drift. Exit 2 means the evidence needs review. Exit 0
+confirms only the observed shutdown pattern and exact runner pin.
+
+## Before any separately approved attempt
+
+1. Preserve both claims, the original wrapper, scratch, environment and all
+   evidence. Do not synthesize a receipt or change the pins. No clean exit
+   exists for receipt recovery.
+2. With separate authorization, prepare an isolated checkout with the
+   registered runner's exact LF bytes. Confirm its raw digest against the
+   original inventory. Leave the frozen working copy unchanged.
+3. Require an independent check of the full inventory and existing groups
+   under the original verifier. The [R-102 record](../../docs/archive/handoff-2026-12-08-to-2026-12-19.md#L117)
+   reports 155 validated S groups. This review did not revalidate them.
+4. Coordinate exclusive CPU availability, recheck the timing and resource
+   guards, and obtain explicit approval before attempt 003. Only then use
+   the reviewed recovery procedure and a fresh attempt claim. Follow the
+   [registered plan](../../experiments/2026-12-16-es-rank/plan.md) for any
+   partial group. No rank conclusion is available.
