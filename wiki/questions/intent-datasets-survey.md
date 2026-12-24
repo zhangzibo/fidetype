@@ -3,7 +3,7 @@ title: Public datasets for intent and control (survey 2026-11-13)
 type: question
 tags: [dataset, licence, intent, control, cursor, emg, eeg, ecog, implant, survey, p12]
 sources: [toronto-semg-typing]
-updated: 2026-11-13
+updated: 2026-12-23
 ---
 
 # Public datasets for intent and control (P12-06)
@@ -71,17 +71,40 @@ BNCI rule of thumb (from the BNCI list): the 2014-2015 sets are mostly CC BY-NC-
 | Dataset | Modality | Task | Participants | Size | Licence (verified) | Intent | Control |
 |---|---|---|---|---|---|---|---|
 | [GRABMyo](https://physionet.org/content/grabmyo/1.1.0/) | sEMG forearm + wrist | 16 hand / finger gestures + rest | 43 | 9.4 GB | CC BY 4.0 | 3 | 0 |
+| [GRABMyoFlow](https://physionet.org/content/grabmyo-flow/1.0.0/) (added 2026-12-23, F6.1.2) | sEMG wrist only | Same 16 gestures + rest; dynamic A → B transitions | 20 new (63 with GRABMyo) | 4.4 GB | CC BY 4.0 (PhysioNet page) | 3 | 0 |
+| [EMG-EPN-612](https://zenodo.org/records/4243260) (added 2026-12-23) | Myo 8 ch | 5 gestures + relaxed | 612 | 5.7 GB | CC BY 4.0 (Zenodo API) | 3 | 0 |
 | [Hyser HD-sEMG](https://physionet.org/content/hd-semg/2.0.0/) | HD-sEMG | 34 gestures; finger force tracking | 20 | 142.8 GB | ODC-By 1.0 | 3 | 1 |
 | [Meta generic neuromotor interface](https://github.com/facebookresearch/generic-neuromotor-interface) | Wrist sEMG | Discrete gestures (~64 h), handwriting (~141 h), wrist angle with cursor-to-target stages (~77 h; likely 1D) | 100 per task | not stated | CC BY-NC 4.0 **[NC]** | 3 | 2 |
 | [Meta emg2qwerty](https://github.com/facebookresearch/emg2qwerty) | Wrist sEMG | Touch typing, keylogger labels | 108 | not stated | README: CC-BY-NC-4.0; LICENSE file: CC BY-NC-SA 4.0 **[NC]** | 2 | 0 |
 | [Meta emg2pose](https://github.com/facebookresearch/emg2pose) | Wrist sEMG + mocap | Hand pose regression | 193 | 431 GiB (mini ~600 MiB) | CC-BY-NC-SA-4.0 **[NC][SA]** | 0 | 1 |
-| [Ninapro DB1-DB10](https://ninapro.hevs.ch/) | sEMG (+ glove, IMU) | 6-52 movement classes per DB | 10-77 per DB | not stated | **[NO LICENCE]** ("cite the article") | 3 | 1 |
+| [Ninapro DB1-DB10](https://ninapro.hevs.ch/) | sEMG (+ glove, IMU) | 6-52 movement classes per DB | 10-77 per DB | not stated | **[NO LICENCE]** ("cite the article"); the [DB5 Zenodo copy](https://zenodo.org/records/1000116) is CC BY-ND 4.0 **[ND]** (2026-12-23) | 3 | 1 |
 | [Côté-Allard Myo armband](https://github.com/UlysseCoteAllard/MyoArmbandDataset) | Myo 8 ch | 7 classes incl. neutral | 22 + 18 | not stated | GPL-3.0 (repo licence) | 3 | 0 |
 | [CSL-HDEMG](https://www.uni-bremen.de/en/csl/research/motion-recognition) | HD-sEMG | Finger motions (27 in the paper) | not stated | over 2 GB | **[NO LICENCE]** ("cite this paper") | 3 | 0 |
-| putEMG ([paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6720505/)) | sEMG 24 ch | 7 gestures + idle | 44 | not stated | CC BY-NC 4.0 **[NC]** (from the paper; host page TLS error, not read) | 3 | 0 |
-| CapgMyo | HD-sEMG 128 ch | 8 gestures + finger movements | 23 | unknown | **not verified** (host site down) | 3 | 0 |
+| putEMG ([paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6720505/)) | sEMG 24 ch | 7 gestures + idle | 44 | not stated | CC BY-NC 4.0 **[NC]** (paper; [putemg_examples README](https://github.com/biolab-put/putemg_examples) "License notes", 2026-12-23; host page TLS error) | 3 | 0 |
+| CapgMyo ([DB-a on figshare](https://figshare.com/articles/Data_from_Gesture_Recognition_by_Instantaneous_Surface_EMG_Images_CapgMyo-DBa/7210397)) | HD-sEMG 128 ch | 8 gestures + finger movements | 23 | DB-a 1.41 GB | **[NO LICENCE]** (figshare API `license` empty, 2026-12-23; "cite the paper") | 3 | 0 |
 
 > **Contradiction:** the [2026-11-10 survey](public-datasets.md) and the emg2qwerty README give CC BY-NC 4.0. The emg2qwerty `LICENSE` file is CC BY-NC-SA 4.0. Both are non-commercial. Treat it as the stricter CC BY-NC-SA 4.0 until Meta clarifies.
+
+## F6.1.3 licence table for the firewall intent side (2026-12-23)
+
+Read on the primary host page, API or `LICENSE` file on 2026-12-23. "Derived tracks" means: may we publish replay tracks built from the data (decoder posteriors per trial, with attribution)? This is our reading of the licence text, not legal advice.
+
+| Source | Licence (exact) | Access | Commercial use | Share-alike | Derived tracks | People | Classes | Sessions (drift) | Role |
+|---|---|---|---|---|---|---|---|---|---|
+| [GRABMyo v1.1.0](../entities/grabmyo.md) | CC BY 4.0 International | open | yes | no | yes, with attribution | 43 | 16 + rest | 3: day 1, 8, 29 | **primary** (commercial-safe) |
+| GRABMyoFlow v1.0.0 | CC BY 4.0 International | open | yes | no | yes | 20 (63 total) | 16 + rest | 3 within days | extension of primary |
+| [EMG-EPN-612](../entities/emg-epn-612.md) | CC BY 4.0 | open | yes | no | yes | 612 | 5 + relaxed | 1 | **backup** (clean, cross-person) |
+| Hyser HD-sEMG v2.0.0 | ODC-By 1.0 | open | yes | no | yes | 20 | 34 (rest class not documented) | 2 days | drift backup; PR subset 37.1 GB, total 142.8 GB |
+| UCI EMG Data for Gestures (481) | CC BY 4.0 | open | yes | no | yes | 36 | 6 + rest | 2 series | small; local copy in `D:/bci-data/raw/g4-emg-transfer/` |
+| Generic neuromotor (Meta) | CC BY-NC 4.0 (repo `LICENSE`; paper says BY-NC-SA) | open | **no** | paper: yes | research only | 100 | 9 gestures | not checked | **research-only** comparison |
+| emg2qwerty (Meta) | CC BY-NC-SA 4.0 (`LICENSE`; README says CC-BY-NC-4.0) | open | **no** | yes | research only, SA | 108 | typing | many | not a menu task |
+| emg2pose (Meta) | CC BY-NC-SA 4.0 (`LICENSE`); UmeTrack part CC BY-NC 4.0 | open | **no** | yes | research only, SA | 193 | pose regression | not checked | not a menu task |
+| putEMG | CC BY-NC 4.0 | open | **no** | no | research only | 44 | 7 + idle | 2 (paper; interval not verified) | research only |
+| Ninapro DB1–DB10 | none on host ("cite the article"); DB5 Zenodo copy CC BY-ND 4.0 | open | unclear / ND | – | **no** (ND) | 10–77 | 6–52 | DB6: 5 days | avoid |
+| CapgMyo | none (figshare `license` empty) | open | unclear | – | unclear | 23 | 8 | not checked | avoid |
+| CSL-HDEMG | none ("cite this paper") | open | unclear | – | unclear | not stated | finger motions | not checked | avoid |
+
+Decision (F6.1.4): **commercial-safe** = GRABMyo v1.1.0 (drift) with EMG-EPN-612 as backup (clean, cross-person). **Research-only** = generic neuromotor discrete gestures. See the [GRABMyo page](../entities/grabmyo.md#fit-for-the-firewall-replay) for the menu mapping, the conditions and the trial-count limit.
 
 ## Recommendations
 Rule: CC0 / CC BY (or ODC-By, also attribution only), under 5 GB, verified licence.

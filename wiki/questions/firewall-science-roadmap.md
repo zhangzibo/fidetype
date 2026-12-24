@@ -280,9 +280,9 @@ Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-in
 
 ### F6.1 Licence-clean data
 - **F6.1.1** Record GRABMyo licence and fit. Done: survey row. `done` ([intent datasets survey](intent-datasets-survey.md)): CC BY 4.0, 43 people, rest class.
-- **F6.1.2** Read the GRABMyoFlow licence on PhysioNet. Done: one row in the survey. `todo`
-- **F6.1.3** Write the licence table for every intent source: commercial use, share-alike, redistribution of derived replay tracks. Done: table. `todo`
-- **F6.1.4** Pick one commercial-safe intent source and one research-only source. Done: decision note. `todo`
+- **F6.1.2** Read the GRABMyoFlow licence on PhysioNet. Done: one row in the survey. `done` ([survey](intent-datasets-survey.md#emg-forearm-and-wrist)): CC BY 4.0, 20 new people, wrist only, 4.4 GB.
+- **F6.1.3** Write the licence table for every intent source: commercial use, share-alike, redistribution of derived replay tracks. Done: table. `done` ([licence table](intent-datasets-survey.md#f613-licence-table-for-the-firewall-intent-side-2026-12-23)): 12 sources.
+- **F6.1.4** Pick one commercial-safe intent source and one research-only source. Done: decision note. `done` ([GRABMyo](../entities/grabmyo.md), backup [EMG-EPN-612](../entities/emg-epn-612.md)): commercial-safe GRABMyo v1.1.0 (day 1 → day 29 drift); research-only generic neuromotor. Open: 15 clean test trials per person < N = 40; not downloaded (9.4 GB).
 
 ### F6.2 Decoder and confidence
 - **F6.2.1** No-signal gate for the EMG text guard. Done: results page. `done` ([P11-12](../../experiments/2026-11-20-p11-12-emg-nosignal-gate/results.md))
