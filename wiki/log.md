@@ -2279,3 +2279,9 @@ P15-03. The [phase-B gate](../tools/t12_stage2/gate.py) at 1653d2af compares day
 - H1 passes, narrowly and fragile (DS, Kueper side; firewall-fresh, detector-reused): M3 ratio 1.048, wrong T1-T3 -0.25 pp (upper -0.082 pp, p 0.046; rests on 6 caught calls; a jackknife-t interval would cross 0), false vetoes 2.0 %, 0 of 25,590 no-signal inputs unattended.
 - Holm: H4 cost transfer passes; H2 D10 alone not shown (p 0.046 > 0.025); H3 gain transfer not shown (upper +0.455 pp > +0.228 pp; veto hits 6/28 vs 12/28 for the Iwane twin). Detector, paradigm, lab, device and people are confounded.
 - Independent post-results review: no blockers; wording fixes applied.
+
+## [2026-12-24] setup | F7.2.12 prereg: frozen soft no-signal firewall on fresh EMG people
+- New card experiments/2026-12-28-firewall-fresh-emg/ (prereg, power.py, power.json, freeze.json; master 2026122800). Headers only read before the freeze (recorded with script hashes).
+- Ruled set GRABMyoFlow (20 fresh people, 2 kHz wrist); ErrP side Iwane reused; prior decoder and thresholds refit on reused GRABMyo Tg/Kg wrist channels by the frozen rules.
+- H1: leak <= 0.1 %, M3 ratio <= 1.10, loss <= D10 + 0.5 pp, false vetoes <= 10 %; Holm H2 rest-as-active <= 2 %. Report rows: sample-rate row (2,048 / 512 / 204.8 Hz), Ozdemir label-free rows.
+- EMG-EPN-107 blocked: RAR5, no decoder installed. Ozdemir has no gesture labels (report only). Power: composite 0.93 at a 2 % flag share, 0.09 at 5.8 %.

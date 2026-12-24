@@ -1,0 +1,153 @@
+{
+ "H1_composite": {
+  "0.01": 0.9869129461688554,
+  "0.02": 0.9314778011559662,
+  "0.04": 0.5053562417742503,
+  "0.0583": 0.09097242250088333,
+  "0.08": 0.0016758374806989846
+ },
+ "H1a": {
+  "n_inputs": 23808,
+  "note": "EMG-person bootstrap upper is 0 when k = 0, so the CP upper decides at small k",
+  "pass_iff_k_le": 14,
+  "rows": {
+   "1/45,600 (NS12-like)": {
+    "expected_k": 0.5221052631578947,
+    "power": 1.0
+   },
+   "10 x M3a": {
+    "expected_k": 33.41473684210526,
+    "power": 0.0089
+   },
+   "30 x M3a": {
+    "expected_k": 100.24421052631578,
+    "power": 0.0
+   },
+   "64/456,000 (M3a near miss)": {
+    "expected_k": 3.341473684210526,
+    "power": 0.99995
+   },
+   "zero (as GRABMyo, X_G no tier-A call)": {
+    "expected_k": 0.0,
+    "power": 1.0
+   }
+  },
+  "zero_count_upper": 0.0001549308503914272
+ },
+ "H1b": {
+  "by_se": {
+   "se_x1.0": {
+    "rows": {
+     "0.01": {
+      "expected_ratio": 1.0414462063414651,
+      "power": 0.9999920346554666
+     },
+     "0.02": {
+      "expected_ratio": 1.0517575549191034,
+      "power": 0.9993370497003097
+     },
+     "0.04": {
+      "expected_ratio": 1.07238025207438,
+      "power": 0.8413742061397705
+     },
+     "0.0583": {
+      "expected_ratio": 1.0912500199714579,
+      "power": 0.15334215109112426
+     },
+     "0.08": {
+      "expected_ratio": 1.113625646384933,
+      "power": 0.00031280348518373846
+     }
+    },
+    "se": 0.009330725637080962
+   },
+   "se_x1.5": {
+    "rows": {
+     "0.01": {
+      "expected_ratio": 1.0414462063414651,
+      "power": 0.9869129461688554
+     },
+     "0.02": {
+      "expected_ratio": 1.0517575549191034,
+      "power": 0.9314778011559662
+     },
+     "0.04": {
+      "expected_ratio": 1.07238025207438,
+      "power": 0.5053562417742503
+     },
+     "0.0583": {
+      "expected_ratio": 1.0912500199714579,
+      "power": 0.09097242250088333
+     },
+     "0.08": {
+      "expected_ratio": 1.113625646384933,
+      "power": 0.0016758374806989846
+     }
+    },
+    "se": 0.013996088455621444
+   }
+  },
+  "kappa": 1.0,
+  "model": "ratio = r0 (1 + kappa f)",
+  "note": "se_x1.5: EMG-person bootstrap with 20 people assumed 1.5 x the ErrP-person SE",
+  "r0": 1.0311348577638269,
+  "se_errp": 0.009330725637080962,
+  "sfr_f7210_clean": 0.01796875,
+  "sfr_f7210_drift": 0.05827505827505827
+ },
+ "H1c": {
+  "expected_pp": 0.0,
+  "note": "structural under K0: a soft-confirmed right call is approved",
+  "power": 1.0
+ },
+ "H1d": {
+  "expected": 0.01738122827346466,
+  "power": 1.0,
+  "se": 0.004243527472144252
+ },
+ "H2": {
+  "n_no_action_slots": 640,
+  "note": "slot counts reuse each rest trial about 2.3 x; the EMG-person bootstrap may be the binding upper",
+  "pass_iff_k_le_cp": 5,
+  "rows": {
+   "F7.2.10 drift A rate": {
+    "expected_k": 17.142857142857142,
+    "power": 0.00685,
+    "rate": 0.026785714285714284
+   },
+   "F7.2.10 drift DS rate": {
+    "expected_k": 3.428571428571429,
+    "power": 0.8503,
+    "rate": 0.005357142857142857
+   },
+   "x2": {
+    "expected_k": 6.857142857142858,
+    "power": 0.35545,
+    "rate": 0.010714285714285714
+   },
+   "x3": {
+    "expected_k": 10.285714285714285,
+    "power": 0.0925,
+    "rate": 0.01607142857142857
+   }
+  }
+ },
+ "card": "F7.2.12 power (before the freeze)",
+ "counts": {
+  "active_slots": 2560,
+  "flow_headers": 7140,
+  "flow_people": 20,
+  "no_action_slots": 640,
+  "ozdemir": {
+   "cal_segments": 25,
+   "people": 40,
+   "seconds": 640.0,
+   "test_segments": 102
+  },
+  "slot_reuse_active": 2.2857142857142856,
+  "slot_reuse_rest": 2.2857142857142856,
+  "test_active_per_person": 56,
+  "test_rest_per_person": 14
+ },
+ "master": 2026122800
+}
