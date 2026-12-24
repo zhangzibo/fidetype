@@ -6,7 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 19:57 PST, head `aa9097b2`)
+## Where we are (2026-12-23 20:32 PST, head `22920be2`)
+
+**Local typing replay.** P17-06 at `22920be2` adds [decoder learning](tools/on_device_learning/decoder.md). P5-34 at `ed8a7cc3` adds [offer calibration](tools/kt_offer_evidence/calibration.md). Both passed independent review on generated data. Real evidence remains open for both. Preserve the KT reserved split. No proposal or ranking change.
 
 **Owner decisions.** [D-64 to D-67](wiki/questions/decision-queue.md#decided). P9-05 closed. Apache-2.0 remains in place, with no additional patent commitment. P15-53 closed at `a36982f7`. The [T12 plan](tools/t12_stage2/amendment.md) registers the 45-commit S7 feasibility screen before replay. No training approved. P1-15 draft passed technical review for discussion. The founder decides whether to open the proposal-only PR. No submission yet. Check [proposal 5](https://github.com/zhangzibo/fidetype/issues/5) for objections after Dec 24 at 23:31:47 PST before any ranking change.
 
@@ -36,7 +38,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Decoder comparison.** P14-24 has two reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. The owner approved both outstanding CPU comparisons. M4-12 started at 13:46 PST on 2026-12-23 with 8.957 GiB free. Low available memory stopped it after 3,559 seconds. The original waiter stopped too. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. The resumed run stopped again after 2,777 seconds at the same step around 15:46 PST. Available RAM fell below the registered limit. No exact peak was recorded. Preserve the four verified checkpoints. See the one-time launch below. Keep the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`. Preserve the runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages.
 
-**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 19:56 PST the edit-12 D0 free stage was active with 8.07 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
+**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 20:32 PST the edit-12 D0 free stage was active with 9.08 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
 
 **Typing timing.** P14-128. The [timing report](tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged. P4-56 still needs evidence of the KT CSV unit.
 

@@ -2073,3 +2073,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - F7.2.8: budget fixes on new draws (same 16 Iwane ErrP people; synthetic intent). Gates pass. H1 D-OP1 ratio 1.041 [1.028, 1.057], Δw vs C -0.91 pp, vs D +0.17 pp, false vetoes 1.8 %; D fails again (1.110). Holm: H2 D-fp 0.835, H3 D-OP1+fp 0.788, H4 E2 -0.44 s per trigger, H5 passes by the 0.5 pp non-inferiority margin only (real K2 harm +0.29 pp [+0.12, +0.46]).
 - E2 is usable because the gate filters a near-chance proposer (the local model answered "1" on 1,740 of 1,821 prompts; ungated proposals right 30 %). K1p +0.66 pp (+5.3 pp without the gate); drift K3 +0.53 pp. Independent review: no blockers; deviations D1-D2; rescore changed no number.
 - Disk: deleted three fully extracted archives no code reads (AttLapse, Iwane, eegmmidb; 51 GB).
+
+## [2026-12-23] query | Offline decoder learning and offer filtering
+
+- P17-06, 22920be2. With generated windows the SDK accepted a useful key decoder and kept it after the next corrections were reversed. The two-session example produced 39 commits over 40 evaluation keys with zero wrong commits. The descriptive 95% upper endpoint was 8.81%. This does not demonstrate a 5% bound. The 17 generated checks and independent review passed.
+- P5-34, ed8a7cc3. Generated replay held back one of four offers. Three retained missed the four required. All 41 generated checks and ten independent probes passed. No authentic calibration, held-out evaluation or manifest change. Both roadmap items stay open.
+- At 20:32 PST main tests were queued. M4-12 was active and the AMD check was waiting. The transfer had verified 411 of 573 files. Proposal 5 had no replies at the earlier check. No public action on the EEG draft.
