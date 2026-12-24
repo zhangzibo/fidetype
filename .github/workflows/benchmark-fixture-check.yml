@@ -1,0 +1,55 @@
+name: benchmark-fixture-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open same-repository fixture PR number
+        type: string
+        required: true
+      validation:
+        description: Validation run ID shown as run-id in the score job's artifact download
+        type: string
+        required: true
+      scoring:
+        description: Scoring run ID linked from the bot comment
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      HIP_VISIBLE_DEVICES: '-1'
+      CUDA_VISIBLE_DEVICES: '-1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - name: Require main
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install only the Linux NumPy wheel pinned in the project lock
+        run: |
+          echo 'numpy==2.5.4 --hash=sha256:fbde6962867ee75b48b0ee29b2b9372ec5d617799dbaf38e82dc0596f2f7738a' |
+            python -I -B -m pip install --no-deps --only-binary=:all: --require-hashes -r /dev/stdin
+      - name: Verify the fixed submission, download, scorer and public report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          VALIDATION: ${{ inputs.validation }}
+          SCORING: ${{ inputs.scoring }}
+        run: python -I -B tools/benchmark/verify_live_fixture.py "$PR" "$VALIDATION" "$SCORING"
