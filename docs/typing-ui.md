@@ -289,6 +289,16 @@ For local acquisition in Python, use the same monotonic clock for the session an
 
 An abstention or an offer with a `sure` link also uses up the check item, because it is the answer of the decoder to the sentence. **Clear** and **Pause** drop a waiting check item, because you can type something else in that time.
 
+**Inspect saved check timing.** This demo assumes an existing, complete typing feedback JSONL file with generated entries. With Fidetype installed, run the [timing tool](../tools/typing/check_timing.py) from the root of a source checkout. Use only a trusted local file. Keep it private because it can contain typed text. The tool prints only aggregates and cannot read managed feedback stores.
+
+```sh
+python -I -B tools/typing/check_timing.py demo.feedback.jsonl
+```
+
+The report counts each `(page_session, entry)` once across revisions. It counts decisions, attached checks, `sure` and `uncertain` links, and checks with missing leads (`missing_lead`). For `lead_ms`, it pools signed leads from both link states and skips nulls. It reports the minimum, maximum and nearest-rank p50 and p95 (rank `ceil(p × n)` from 1, with `p` equal to 0.50 or 0.95). All four values are `null` if no leads remain.
+
+The page saves segment start minus prompt time rounded to 0.1 ms. A recorded lead can still have an `uncertain` link. The tool preserves that link even if rounding puts the lead at the cutoff. This demo cannot measure actual screen delay or clock offsets and gives no evidence for changing the 0.5 s margin.
+
 **What the audit computes** (`fidetype.typing_ui.accept_audit`):
 
 | Value | Meaning |
