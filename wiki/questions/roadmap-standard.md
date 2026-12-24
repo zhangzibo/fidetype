@@ -1688,6 +1688,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** per-user results (calibrated or not, commits, wrong commits) for each participant, and the number of items per user that a per-user guarantee needs; or the docs keep the warning with these numbers.
 
 #### P4-56 KT CSV export unit evidence
+- **2026-12-23.** The [DataCite record](https://api.datacite.org/dois/10.7910/DVN/AV6XIR) lists sampling rate and channels. The [paper](https://arxiv.org/pdf/2109.10743#page=3) describes acquisition and a keystroke logger. Neither establishes the CSV voltage unit. No scaling change.
 - **Gap:** 555 of the [open-gap list](open-gaps.md). Parent: P4-47.
 - **Status:** `externally_blocked` (R-112, 2026-12-17).
 - **Done when:** An author response, paper or export code establishes the CSV unit. Acquisition gain alone is insufficient.
@@ -3602,6 +3603,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a T15 entry with our causal decoder reports a certified safe WPM above the no-BCI reference on all 701 `val_eval` trials (or a full-coverage track entry), with both controls passing; or a result states with numbers which commit rate and error among commits that needs and why the current decoder and guard do not reach it.
 
 #### P14-24 F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8
+- **2026-12-23.** The owner requested continuation. Four part checksums passed. After sustained memory admission the one-time launcher resumed M4-12 at about 16:05 PST. The edit-12 B0 rescore was active at 16:23. M4-13 requires successful completion and fresh admission. No new verdict.
 - **2026-12-23.** M4-12 stopped after 3,559 seconds at m4-12-12-p5-B0_rescore with low available memory. Four part files remain (prep, ground, A0_ngram and A1_ngram_G). The waiter stopped without starting M4-13. No new verdict or automatic retry. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. A second low-memory stop after 2,777 seconds at the same step ended the resumed run at about 15:46 PST. The M4-13 waiter exited without launching. Preserve the checkpoint files. Review memory demand before another manual start.
 - **2026-12-23.** M4-12 started at 13:46 PST with 8.957 GiB available. The owner approved both remaining CPU comparisons. A one-time waiter requires M4-12 to finish successfully, then checks memory and source stability for M4-13. The registered reference checks and limits still apply. No new verdict yet.
 - **2026-12-23.** Two of four families are complete. Precision passed review at 0d8952ef. The historical sign-test comparison passed review at 858729d6 under amendment 4c182294. Both M4-12 and M4-13 language model comparisons await memory. The required 8 GiB was unavailable in 25 samples over 12 minutes (6.864 to 7.603 GiB free). Neither language model run started. Use run.py run m4-12 and then run.py run m4-13 one at a time once the RAM check passes. Keep the original update reference failure separate.
@@ -4503,8 +4505,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the page detects or refuses a replayed LSL stream (or marks its check links uncertain), with a test.
 
 #### P14-128 Accept audit: measure the 0.5 s link margin on hardware
+- **2026-12-23.** The [timing report](../../tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged.
 - **Gap:** 437 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** medium.
 - **Serves:** end users; safety.
 - **Depends on:** P14-110; a real LSL or BrainFlow device; CPU.

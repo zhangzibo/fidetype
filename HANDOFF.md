@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 15:47 PST, head `86e84fee`)
+## Where we are (2026-12-23 16:23 PST, head `b2cd6575`)
 
 **Existing roadmap only.** The owner deferred the brain-to-agent firewall for this lane. Do not include the separate session's edits. P14-02 closed for D-60. The release at `ada39b4c` verified five files for the two hosted models. The README check passed with generated inputs. P14-01 and P14-30 need clean-machine evidence and remaining hosted weights. See the [EEG metadata draft](wiki/proposals/0014-eeg-channel-labels.md) for P1-15 and D-63. The [hosted Rust check](wiki/progress/rc5-scope.md) verified v0.2.0. P1-01 remains open.
 
@@ -24,9 +24,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Streaming.** P4-24 closed. [New results](experiments/2026-12-22-lsl-receiver/results.md) at `e7092446`. All three routes agreed on every trial and all 816 completed without faults. Earlier failures remain unexplained. The change is limited to the experiment caller.
 
-**Decoder comparison.** P14-24 has two reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. The owner approved both outstanding CPU comparisons. M4-12 started at 13:46 PST on 2026-12-23 with 8.957 GiB free. Low available memory stopped it after 3,559 seconds. The original waiter stopped too. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. The resumed run stopped again after 2,777 seconds at the same step around 15:46 PST. Available RAM fell below the registered limit. Neither comparison is active. Preserve all checkpoints and review peak memory before any further manual start. No automatic retry. Keep the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`. Preserve the runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages.
+**Decoder comparison.** P14-24 has two reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. The owner approved both outstanding CPU comparisons. M4-12 started at 13:46 PST on 2026-12-23 with 8.957 GiB free. Low available memory stopped it after 3,559 seconds. The original waiter stopped too. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. The resumed run stopped again after 2,777 seconds at the same step around 15:46 PST. Available RAM fell below the registered limit. No exact peak was recorded. Preserve the four verified checkpoints. See the one-time launch below. Keep the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`. Preserve the runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages.
 
-**Successor stopped.** The waiter exited without launching M4-13. No waiter is armed. Local operator folder `$env:TEMP\ft-edit8-a53480d4-7a8e-4174-95f4-133d0ce34acc`. Read `state.txt` for the handoff. Require at least 8 GiB free RAM and 2 GiB disk plus sustained capacity. Use the runner's `stop` in place of `status` for an active family. Check both states again. No automatic retries. After interruption, inspect the last stage and checkpoints before any approved manual resume with `run m4-12` or `run m4-13` in place of `status`. Never launch a duplicate.
+**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 16:23 the B0 rescore was active with 7.21 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
+
+**Typing timing.** P14-128. The [timing report](tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged. P4-56 still needs evidence of the KT CSV unit.
+
+**Launcher.** The owner requested continuation. At 15:49 PST on 2026-12-23, 5.12 GiB was available. The local launcher was armed once under `$env:TEMP\ft-edit8-575bc71d-88a5-4a3d-a63a-014f4c838722` (PID 62072 at launch). Read `state.txt` there and check the runner status above. While waiting, the runner still shows its previous stop. Require five samples 15 seconds apart with at least 8.5 GiB or 25% free RAM, whichever is higher, and 2 GiB free disk. The extra margin covers the planned 4.5 GiB working set above the 4 GiB stop floor. Each admission wait expires after 36 hours. M4-13 requires a successful M4-12 exit, its completed comparison, unchanged sources and fresh capacity. No retries. Independent review of launcher SHA-256 prefix `56ce5426ff8e` and 12 generated simulations passed.
+
+**Cancel or inspect.** To cancel, create an empty `STOP` file in the launcher folder. For an active family also run the command above with `stop` in place of `status`. Verify both states. Do not start a duplicate. After any new failure, inspect the checkpoints before a separately approved manual `run m4-12` or `run m4-13`.
 
 **Input holds.** The [T15 verifier](experiments/2026-12-23-t15-verification/README.md) at `e114f5d6` checks independently supplied records and both guards. Neither P5-25 nor P5-26 has authenticated historical inputs. No real replay is authorized by the verifier. The T12 result stands. P11-24 needs unused paired sessions. The [inventory](experiments/2026-12-22-emg-margin-holdout/README.md) at `9626bddc` accounted for every session.
 
@@ -155,8 +161,8 @@ From `wiki/progress/tracker.json` (`tasks`, 983 items, 2026-12-23):
 | Status | Count |
 |---|---|
 | done | 805 |
-| in_progress | 44 |
-| todo | 29 |
+| in_progress | 45 |
+| todo | 28 |
 | parked | 28 |
 | externally_blocked | 77 |
 
