@@ -6,7 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 16:23 PST, head `b2cd6575`)
+## Where we are (2026-12-23 19:04 PST, head `36e7978c`)
+
+**Precision result.** P5-20 closed on the [completed precision comparison](experiments/2026-12-22-edit8-followup/results.md#precision) at `0d8952ef`. At target 0.80 the edit-8 guard committed 64/701 sentences and got 59 right. Both null controls passed. See the [scope and calibration overlap](wiki/questions/roadmap-standard.md#p5-20-certified-precision-at-a-useful-target-08-or-more). P11-02 still needs MEG fine-tuning.
 
 **Existing roadmap only.** The owner deferred the brain-to-agent firewall for this lane. Do not include the separate session's edits. P14-02 closed for D-60. The release at `ada39b4c` verified five files for the two hosted models. The README check passed with generated inputs. P14-01 and P14-30 need clean-machine evidence and remaining hosted weights. See the [EEG metadata draft](wiki/proposals/0014-eeg-channel-labels.md) for P1-15 and D-63. The [hosted Rust check](wiki/progress/rc5-scope.md) verified v0.2.0. P1-01 remains open.
 
@@ -26,7 +28,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Decoder comparison.** P14-24 has two reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. The owner approved both outstanding CPU comparisons. M4-12 started at 13:46 PST on 2026-12-23 with 8.957 GiB free. Low available memory stopped it after 3,559 seconds. The original waiter stopped too. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. The resumed run stopped again after 2,777 seconds at the same step around 15:46 PST. Available RAM fell below the registered limit. No exact peak was recorded. Preserve the four verified checkpoints. See the one-time launch below. Keep the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`. Preserve the runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages.
 
-**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 16:23 the B0 rescore was active with 7.21 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
+**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 19:04 PST the edit-12 C0 rewrite was active with 8.14 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
 
 **Typing timing.** P14-128. The [timing report](tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged. P4-56 still needs evidence of the KT CSV unit.
 
@@ -80,7 +82,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Agent control.** P21-24 met its offline criterion. [Local Qwen comparison](docs/ghost-agent-replay.md) (`ec0f9b56`, `3ca57f0d`) used identical decisions with advice and enforcement. False invocations fell from 35 to 9 of 54. Both completed nine permitted requests. With false alarms included the firewall completed 9/18 legitimate requests versus 12/18 with advice. [Host approval](docs/ghost-firewall.md#try-independent-approval) (`7a8c457b`, `1106640d`) is opt-in. The dedicated Windows console has mock tests only. No human, EMG or live safety evidence. P12-09 and P20-04 remain separate. All 203 focused tests and independent reviews passed. The local CPU replay ended. No GPU request.
 
-**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 805/878. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 806/878. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
 **Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 
@@ -160,9 +162,9 @@ From `wiki/progress/tracker.json` (`tasks`, 983 items, 2026-12-23):
 
 | Status | Count |
 |---|---|
-| done | 805 |
-| in_progress | 45 |
-| todo | 28 |
+| done | 806 |
+| in_progress | 46 |
+| todo | 26 |
 | parked | 28 |
 | externally_blocked | 77 |
 

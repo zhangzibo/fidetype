@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 45 in progress, 28 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (135 of 178). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T16:23:45-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 26 to do, 77 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (135 of 177). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
 
 ## In progress
 
@@ -75,6 +75,12 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P8-12](roadmap-standard.md#p8-12-remove-local-absolute-paths-from-tracked-files) | Remove local absolute paths from tracked files (open gap 457) |
+
+### P11: Research track
+
+| ID | Title |
+|---|---|
+| [P11-02](roadmap-standard.md#p11-02-cross-subject-pretraining-and-per-user-fine-tuning) | Cross-subject pretraining (MEG, EMG) + per-user fine-tune |
 
 ### P13: Public benchmark hub
 
@@ -164,12 +170,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P2-22](roadmap-standard.md#p2-22-bf16-out-of-memory-error-in-the-speed-bench) | bf16 autocast: diagnose the out-of-memory error in the speed bench |
 | [P2-48](roadmap-standard.md#p2-48-tighten-main-branch-protection-remove-admin-bypass-block-force-push-and-deletion) | Tighten main-branch protection (remove admin bypass, block force-push and deletion) (open gap 334) |
 
-### P5: Trust layer, product grade
-
-| ID | Title |
-|---|---|
-| [P5-20](roadmap-standard.md#p5-20-certified-precision-at-a-useful-target-08-or-more) | Certified precision at a useful target (0.8 or more) |
-
 ### P6: Public benchmark + leaderboard
 
 | ID | Title |
@@ -180,7 +180,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| P11-02 | Cross-subject pretraining (MEG, EMG) + per-user fine-tune |
 | [P11-06](roadmap-standard.md#p11-06-licence-clean-causal-convctc-on-kt-semg-and-toronto) | Licence-clean causal ConvCTC on KT-sEMG + Toronto (product-usable EMG decoder) (gap 86) |
 
 ### P13: Public benchmark hub

@@ -1825,7 +1825,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-20 Certified precision at a useful target (0.8 or more)
 - **Gap:** 58 of the [open-gap list](open-gaps.md) (added 2026-11-18 by the M4-13 reruns). Follow-up of P5-08.
-- **Status:** `todo`.
+- **Status:** `done` for the benchmark criterion. Reviewed 2026-12-23. [Plan](../../experiments/2026-12-22-edit8-followup/plan.md#four-comparisons) `f81a525d` specified all four precision targets before the run. [Results](../../experiments/2026-12-22-edit8-followup/results.md#precision) `0d8952ef`.
+- **Calibration.** The [edit-8 adapter](../../experiments/2026-12-22-edit8-followup/recipes.py#L69-L78) ran the [public calibration API](../../experiments/2026-11-16-p5-02-precision/run.py#L134-L158) on 722 T15 sentences. At target 0.80 it selected `commit_p=0.67`. The 271-item Learn then Test subset had 32 commits with three errors. The one-sided 90% precision lower bound was 0.803011 at delta 0.10. The exact binomial lower tail for three or fewer errors in 32 trials with error probability 0.20 is 0.093093.
+- **Evaluation.** The guard committed 64/701 held-out sentences (9.13%), above the required 20 commits. It got 59/64 right (92.19%). Error among commits was 5/64 (7.81%), below 20%. Uniform and shuffled controls each produced 0/300 commits. Edit 12 at 0.80 and both settings at 0.90 and 0.95 produced no commits.
+- **Scope.** This measures one participant on previously studied data. [Retuning T2a](../../experiments/2026-11-17-p14-15-retune/results.md#L29-L34) removed the 16 evaluation trials from tuning but retained 16 calibration trials. M4-13 checkpoint selection also used the calibration split. The result establishes the API outcome on this split. Calibration reuse limits any independent statistical guarantee. No deployment or replication claim.
 - **Depends on:** P11-01 decoders, or a per-word commit, or more calibration items.
 - **Source:** [P5-02 rerun on M4-13](../../experiments/2026-11-17-p5-02-precision-m4-13/results.md): target 0.5 is certified (104 commits), but 0.8, 0.9 and 0.95 are infeasible. The LTT part has 271 items; 0.8 is feasible in 42 of 1000 resampling draws. Held-out precision at commit_p 0.8 is 0.855 on 69 commits, so the limit is the sample size as much as the decoder.
 - **Done when:** on held-out data of at least one public set, `calibrate(target_precision=0.8)` (or higher) certifies a threshold with at least 20 held-out commits, the held-out error among commits is at or below 1 - target, and the null controls pass. The plan is written before the run. If no decoder or commit unit gives this, the result says so with numbers.
@@ -2723,6 +2726,10 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 
 ### Item status (added 2026-11-19)
 - **P11-01** `done` (2026-11-19, emg2qwerty part; [results](../../experiments/2026-11-16-p11-01-emg-decoder/results.md)): our own causal CTC decoder, greedy, no LM, our 8-user split. Personalised test CER 15.09 % (mean over 8 users; S1 <= 20 % pass), generic 53.52 % (S2 pass), 8 of 8 users better (S3), time-shuffled 0.986 (C1), 2,445 / 2,445 NTS streams `trust-ready` (N1), median emission delay 70 ms (L1). Stretch S1+ (<= 11.28 %) **failed**. The licence-clean KT-sEMG + Toronto part of the title moves to the new item P11-06 (gap 86); nothing is dropped.
+
+#### P11-02 Cross-subject pretraining and per-user fine-tuning
+- **Status:** `in_progress` (2026-12-23). EMG evidence at 5771deae covers eight held-out users. Mean character error fell from 53.52% to 15.09% after personal fine-tuning. The MEG result at 41065c3d used pooled training. Separate per-user MEG fine-tuning remains open. See [EMG](../../experiments/2026-11-16-p11-01-emg-decoder/results.md#L40-L43) and [MEG](../../experiments/2026-11-11-m1-09-async-full/results.md#L21).
+- **Done when:** Cross-subject pretraining followed by per-user fine-tuning has results for both MEG and EMG.
 
 #### P11-06 Licence-clean causal ConvCTC on KT-sEMG and Toronto
 - **Gap:** 86 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P11-01). Follow-up of P11-01.

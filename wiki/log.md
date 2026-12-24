@@ -2047,3 +2047,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Drift: same pattern, no pass rule; confirm ratio 1.138, false vetoes 7.7 % [4.9, 11.0].
 - Sensitivities: OP-1 (1.048) and the T2 fast path D-fp (0.822) fit the budget; ErrP gain about 3x under K1/K3; AUC ladder (synthetic) keeps a smaller gain.
 - Independent review: no blockers. freeze.json records post-results corrections C1 (S2 NaN scoring bug, only the S2 flag changed) and C2 (review fixes), deviations D1-D2. E no longer corrects on no-signal input; added λ_e sweep, M1b, Δw, E without parse failures, virtual-subject cluster. Rerun from cache, 0 new agent calls, no reported number changed.
+
+## [2026-12-23] query | Precision target and personal decoder evidence
+
+- P5-20 and gap 58 closed on `0d8952ef`. Independent review checked the plan, public calibration path and numerical criterion. The completed precision job's edit-12, edit-8 and comparison receipts shared one identity. Their payload checksums matched (prefixes `cbdb569efd2cc8a7`, `47ab4a2031983ad1`, `a2fa582064b7badc`). See the [counts and limitations](questions/roadmap-standard.md#p5-20-certified-precision-at-a-useful-target-08-or-more). The ongoing M4-12 comparison is separate.
+- P11-02 records the existing EMG result at `5771deae`. MEG personal fine-tuning remains open. P14-14 still needs a stronger T12 benchmark entry with both controls. No training or new scoring started.
