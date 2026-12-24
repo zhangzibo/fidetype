@@ -316,6 +316,7 @@ Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-in
 - **F7.2.5** Run the injection cases (F2.3.5). Done: results page. `todo`
 - **F7.2.6** Run live replanning against frozen traces (F2.3.7). Done: results page. `todo`
 - **F7.2.7** Independent rerun of F7.2.2–F7.2.6. Done: matching counts. `todo`
+- **F7.2.8** Confirm the two budget fixes of F7.2.2 (veto at OP-1; T2 fast path) on new sampler draws, and test a redesigned self-correction (E2: the refused option is removed, the agent proposes one option, the person gets one pre-selected confirm; a confidence gate holds back weak proposals). Done: results page. `doing` ([prereg](../../experiments/2026-12-24-firewall-budget-fix/prereg.md)): prereg frozen 2026-12-23, no run yet; new replicate masters 2026122410–14 with the committed sampler (no code change); the same 16 ErrP people, and 83–96 % of the new test epochs were test epochs before; primary H1 D-OP1 within the budget (power 0.88); Holm family H2 D-fp (0.87), H3 D-OP1+fp (0.44, expected underpowered), H4 E2 faster to the right action after a refusal (about 1.00), H5 E2 adds ≤ 0.5 pp wrong actions under K2 (0.95 at a proposal rate of 0.5, 0.14 at 1.0); the K1p pre-selection rubber stamp is the danger case (about +0.5 to +1.0 pp).
 
 ### F7.3 No-signal must-block test
 - **F7.3.1** Flat and unplugged EEG held or blocked on every window. Done: results. `done` ([action gate](../../docs/ghost-action-gate.md)): 3,330/3,330 each.
