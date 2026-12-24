@@ -42,14 +42,91 @@
   "grabmyo_zip": {
    "path": "D:/bci-data/raw/grabmyo/grabmyo-1.1.0.zip",
    "version": "1.1.0",
-   "sha256": null,
-   "status": "download running at freeze time; gate G-G0: hash and check SHA256SUMS.txt before any read"
+   "sha256": "75a41963e6fe6b834b83fb9bfd73d3150f683ff6d98de1e7e21e0e0de977b3c2",
+   "status": "hashed by gate G-G0 before any signal read (record)",
+   "bytes": 9820448666,
+   "members_checked_vs_SHA256SUMS": 30715
   }
  },
- "gates_pending": [
-  "G-E1 label counts",
-  "G-G0 GRABMyo hash",
-  "G-G1 GRABMyo headers and unused channels"
+ "gates_pending": [],
+ "amendments": [
+  {
+   "id": "D1",
+   "date": "2026-12-23",
+   "before": "G-E1 label read, before any feature",
+   "text": "4 JSON members of the published EMG-EPN-612 zip do not parse (2 in each group; the bytes are corrupt in the published zip, the zip CRC-32 matches). Under the eligibility rule of prereg 3.1 these people are not eligible. Result: T = 174 (not 176), Q = 304 (not 306). R = 80 and K = 50 as planned."
+  },
+  {
+   "id": "D2",
+   "date": "2026-12-23",
+   "before": "any GRABMyo feature",
+   "text": "GRABMyo window = 6 blocks of 102 samples = 612 samples (298.8 ms), not 614, so that windows and the decision span are whole blocks."
+  },
+  {
+   "id": "D3",
+   "date": "2026-12-23",
+   "before": "scoring",
+   "text": "The groundTruthIndex field is parsed into the person cache for every EMG-EPN-612 person (one reader for all). It is read only by ei_eval.train_windows, which is called for training people only (G-I code check gt_read_only_in_train_windows). It is not used for K, R or Q."
+  },
+  {
+   "id": "D4",
+   "date": "2026-12-23",
+   "before": "any GRABMyo signal read",
+   "text": "The 4 unused GRABMyo channels are named U1-U4 in every record header; readme.txt names 16 forearm + 12 wrist channels. The header names were used. readme.txt names the 'Open Data Commons Attribution License v1.0'; LICENSE.txt and the PhysioNet page give CC BY 4.0 (both attribution only, commercial use allowed); we cite CC BY 4.0."
+  },
+  {
+   "id": "D5",
+   "date": "2026-12-23",
+   "before": "any GRABMyo feature",
+   "text": "GRABMyo gains differ per record, so the saturated flag counts raw ADC samples with |ADC| >= 32767 (the 16-bit limit in the header) instead of a physical rail."
+  },
+  {
+   "id": "D6",
+   "date": "2026-12-23",
+   "before": "lam_p choice",
+   "text": "The lam_p criterion 'mean trial NLL on block B' uses the trial logits at T = 1 (the prereg does not name T)."
+  },
+  {
+   "id": "D7",
+   "date": "2026-12-23",
+   "before": "null fit",
+   "text": "Shuffled-label null: every window of a training trial takes the trial's permuted label (no groundTruth window selection)."
+  },
+  {
+   "id": "D8",
+   "date": "2026-12-23",
+   "before": "GRABMyo part",
+   "text": "P_G (report row): calibration on Kg session 2 under P_G has 63 rest trials, below the CRC minimum of 99 at alpha 1 %; tau is then 1 + 1e-9 and P_G makes no call. Reported as infeasible, not refit."
+  },
+  {
+   "id": "D9",
+   "date": "2026-12-23",
+   "before": "none (process note)",
+   "text": "The GRABMyo part ran as a second CPU process after the 'grab done 0' line, while the EMG-EPN-612 part was still fitting; each dataset kept its own gate order."
+  },
+  {
+   "id": "E1",
+   "date": "2026-12-23",
+   "before": "after the primary rules were read",
+   "text": "Exploratory, not pre-registered: X and P rerun on Q with the saturated flag switched off (same operating points), because the flag removed 15.7 % of real active trials. Labelled 'exploratory' in summary.json and on the results page; no rule uses it. Even with the flag off, X stays below the H3 line (lower bound 0.670)."
+  },
+  {
+   "id": "D10",
+   "date": "2026-12-23",
+   "before": "none (scoring detail)",
+   "text": "Bootstrap seeds use a sub-index: gen('boot', M, (h, j)), j = 0 rate, 1 accuracy, 2 calibration, 9 paired differences. H1, H2 and H3 share h = 1 (one block of Q statistics), S1 uses h = 4, the null h = 7, GRABMyo h = 24-30. The prereg wrote gen('boot', M, (h,)) per hypothesis. No verdict depends on the seed (CIs from 10,000 reps)."
+  },
+  {
+   "id": "D11",
+   "date": "2026-12-23",
+   "before": "none (record after the run)",
+   "text": "Gate G-I required the SHA-256 of every phase-2 script in run.log before scoring. None was logged during the run. The hashes were logged after the run, at the start of the fourth score run (run.log 22:13:26). Edits during the run: ei_core.py at 21:49:16 (optional sat_src argument for GRABMyo; default behaviour unchanged) and ei_data.py at 21:49:31 (GRABMyo reader only), both while the EMG-EPN-612 process (started 21:47:31, modules already imported) was running; ei_grab.py at 21:50:26, 2 s before the GRABMyo process started (21:50:28). Score runs: 22:03:43 (summary 3221f314...), 22:04:27 (added exploratory rows E1; 14d7980e...), 22:04:46 (fixed the gt code check; 61f5cb5e...), 22:13:31 (review fixes: two G-I checks rewritten for all people, G-N report fields added, script hashes logged; 306fedbb...). No metric value changed between the four runs; only check names, check logic and added report fields. run.py was also edited at 22:13:02 (script-hash logging; operating_points_all.json written instead of overwriting operating_points.json, which was restored bitwise to the logged version 4ed484c7...). An independent reviewer rebuilt 6 person caches and the X operating point bitwise (operating_points.json SHA-256 4ed484c7ed5cdbf80d9e74b847fdf96423932ae218fff7e9ba883b4799ab20b7). The operating points of P and of the null model were not hashed into run.log before their scoring; they are in operating_points_all.json."
+  }
  ],
- "amendments": []
+ "gate_records": {
+  "G-E1": "2026-12-23: labels only; Myo Armband, 200 Hz, integer EMG, 6 class names; 304 people per group with 25 trials per class in each needed block; testing-group block B unlabelled; 4 members unreadable (D1)",
+  "G-G0": "2026-12-23: GRABMyo zip SHA-256 written above; 30,715 members equal SHA256SUMS.txt",
+  "G-G1": "2026-12-23: 43 of 43 participants complete (32 ch, 2048 Hz, 10,240 samples); unused channels U1-U4 by header name (D4); 28 channels kept (F1-F16, W1-W12)"
+ },
+ "deviation_timing_note": "The 'before' fields of D1-D9 and E1 state when each decision was taken in the run. They were all written to this file in one save after the run (2026-12-23, about 22:06), so their timing cannot be proven from this file. D8, D9 and E1 were decided after the GRABMyo part or after the primary rules were read. run.log holds the gate lines and the operating-point hashes with times."
 }

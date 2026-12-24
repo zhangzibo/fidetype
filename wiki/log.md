@@ -2113,3 +2113,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P11-06 at c0c39d8c. Cold review found precision loss in extreme CTC alignments, invalid duration labels and training iterators exhausted after one step. Fixed and rechecked. All 67 generated CPU tests passed. The integration reviewer checked 318 packet boundaries. All eight generated score streams passed SDK format checks. No claim about real typing accuracy or deployment.
 - P4-19 still needs a real GUI marker file. The Zenodo archive describes a different format. P4-56 still needs a source for voltage units. No recordings accessed.
 - At 21:37 PST M4-12 was active. M4-13 and the AMD check were waiting. The dashboard shows 810 of 879 countable tasks done. No item closed.
+
+## [2026-12-23] query | F6.2.8 firewall EMG intent decoder: results
+- Ran the frozen F6.2.7 prereg on EMG-EPN-612 v2 and GRABMyo v1.1.0 (both CC BY 4.0), CPU only, about 15 min. Gates pass; G-I passes except script hashes, logged after the run (D11). Deviations D1-D11, exploratory E1. Independent review: no leakage blocker; bitwise reproduction of 6 caches and the X operating point; no metric changed after fixes.
+- Cross-person decoder X: H1 pass (rest-as-active 1.37 % [1.00, 1.80]; about +30 % over the CRC target at every α, so the guarantee does not carry across groups; passes because the line is 2α); H2 pass (ECE 0.015, HCE 0.018); H3 fails (top-1 0.564; the saturated flag on 8-bit Myo clipping explains most, not all, of the gap); composite not reached.
+- Holm: S1 personal calibration +21.3 pp (P 0.774, meets all H lines; the real-intent replay uses P; P's operating point is fragile); S3 day-29 ECE 0.041 pass; S2 day-29 rest gate not shown.
+- No-signal set: zeros, NaN, rail, 1x noise blocked; 3x noise 1.2 %, 10x noise 90 %, time-shuffled 99 % called (pre-stated risk). Next: clipping-aware saturation rule, cross-channel plausibility gate, then F7.2.9 replay with P.

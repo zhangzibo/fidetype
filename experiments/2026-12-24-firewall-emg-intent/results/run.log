@@ -1,0 +1,141 @@
+2026-12-23T21:47:31 start part=epn pid=16364 OMP=1 HIP=-1 CUDA=-1
+2026-12-23T21:47:34 G-E0 pass: zip SHA-256 equals freeze.json
+2026-12-23T21:47:34 G-E1 pass: Myo, 200 Hz, int values, 6 class names, training block B labelled; unreadable members 4 (deviation D1)
+2026-12-23T21:47:34 done splits_epn in 0 s
+2026-12-23T21:47:34 splits: R 80, K 50, T 174, Q 304
+2026-12-23T21:47:35 epn cache 0/608 (0 s)
+2026-12-23T21:47:51 epn cache 50/608 (17 s)
+2026-12-23T21:48:08 epn cache 100/608 (34 s)
+2026-12-23T21:48:26 epn cache 150/608 (51 s)
+2026-12-23T21:48:43 epn cache 200/608 (69 s)
+2026-12-23T21:49:00 epn cache 250/608 (86 s)
+2026-12-23T21:49:18 epn cache 300/608 (104 s)
+2026-12-23T21:49:32 epn cache 350/608 (117 s)
+2026-12-23T21:49:45 epn cache 400/608 (131 s)
+2026-12-23T21:49:59 epn cache 450/608 (145 s)
+2026-12-23T21:50:13 epn cache 500/608 (159 s)
+2026-12-23T21:50:28 epn cache 550/608 (173 s)
+2026-12-23T21:50:28 start part=grab pid=37396 OMP=1 HIP=-1 CUDA=-1
+2026-12-23T21:50:42 epn cache 600/608 (188 s)
+2026-12-23T21:50:44 epn cache complete: 608 people
+2026-12-23T21:50:46 training windows 1094376 (X)
+2026-12-23T21:51:03 G-G0 pass: zip SHA-256 75a41963e6fe6b834b83fb9bfd73d3150f683ff6d98de1e7e21e0e0de977b3c2; 30715 members equal SHA256SUMS.txt
+2026-12-23T21:51:03 done grab_g0 in 35 s
+2026-12-23T21:51:04 G-G1 pass: 43 of 43 participants complete (32 ch, 2048 Hz, 10,240 samples); unused channels by header name ['U1', 'U2', 'U3', 'U4']; 28 channels kept
+2026-12-23T21:51:04 done grab_g1 in 1 s
+2026-12-23T21:51:04 done splits_grab in 0 s
+2026-12-23T21:51:04 grab splits: Rg 16, Kg 9, Tg 18
+2026-12-23T21:51:05 grab cache 1/43
+2026-12-23T21:51:06 grab cache 2/43
+2026-12-23T21:51:07 grab cache 3/43
+2026-12-23T21:51:08 grab cache 4/43
+2026-12-23T21:51:09 grab cache 5/43
+2026-12-23T21:51:10 grab cache 6/43
+2026-12-23T21:51:11 grab cache 7/43
+2026-12-23T21:51:12 grab cache 8/43
+2026-12-23T21:51:13 grab cache 9/43
+2026-12-23T21:51:15 grab cache 10/43
+2026-12-23T21:51:16 grab cache 11/43
+2026-12-23T21:51:17 grab cache 12/43
+2026-12-23T21:51:18 grab cache 13/43
+2026-12-23T21:51:19 grab cache 14/43
+2026-12-23T21:51:20 grab cache 15/43
+2026-12-23T21:51:21 grab cache 16/43
+2026-12-23T21:51:22 grab cache 17/43
+2026-12-23T21:51:23 grab cache 18/43
+2026-12-23T21:51:24 grab cache 19/43
+2026-12-23T21:51:25 grab cache 20/43
+2026-12-23T21:51:26 grab cache 21/43
+2026-12-23T21:51:27 grab cache 22/43
+2026-12-23T21:51:28 grab cache 23/43
+2026-12-23T21:51:29 grab cache 24/43
+2026-12-23T21:51:30 grab cache 25/43
+2026-12-23T21:51:31 grab cache 26/43
+2026-12-23T21:51:32 grab cache 27/43
+2026-12-23T21:51:34 grab cache 28/43
+2026-12-23T21:51:35 grab cache 29/43
+2026-12-23T21:51:36 grab cache 30/43
+2026-12-23T21:51:37 grab cache 31/43
+2026-12-23T21:51:38 grab cache 32/43
+2026-12-23T21:51:39 grab cache 33/43
+2026-12-23T21:51:40 grab cache 34/43
+2026-12-23T21:51:41 grab cache 35/43
+2026-12-23T21:51:42 grab cache 36/43
+2026-12-23T21:51:44 grab cache 37/43
+2026-12-23T21:51:45 grab cache 38/43
+2026-12-23T21:51:46 grab cache 39/43
+2026-12-23T21:51:47 grab cache 40/43
+2026-12-23T21:51:48 grab cache 41/43
+2026-12-23T21:51:49 grab cache 42/43
+2026-12-23T21:51:50 grab cache 43/43
+2026-12-23T21:52:22 grab cv lam 0.0001: 0.5576
+2026-12-23T21:52:41 grab cv lam 0.001: 0.5369
+2026-12-23T21:52:54 grab cv lam 0.01: 0.6304
+2026-12-23T21:53:03 grab cv lam 0.1: 0.9294
+2026-12-23T21:53:10 done model_xg in 80 s
+2026-12-23T21:53:10 done scored_xg_K in 0 s
+2026-12-23T21:53:10 done op_xg in 0 s
+2026-12-23T21:53:10 op X_G: T 1.174, tau 0.9533 (0 of 108), z_hi 0.2043
+2026-12-23T21:53:10 operating_points_grab.json sha256 394de09799b7b04aa4b5929ff71635a65ef7a4ef37d2c84f1905f496771fd0df (before any Rg score)
+2026-12-23T21:53:11 done scored_xg_R in 1 s
+2026-12-23T21:53:12 done lam_p_grab in 1 s
+2026-12-23T21:53:12 done scored_pg_K in 0 s
+2026-12-23T21:53:12 done op_pg in 0 s
+2026-12-23T21:53:12 done scored_pg_R in 0 s
+2026-12-23T21:53:12 finished
+2026-12-23T21:53:31 cv lam 0.0001: 1.1714
+2026-12-23T21:55:01 cv lam 0.001: 1.1852
+2026-12-23T21:55:46 cv lam 0.01: 1.2006
+2026-12-23T21:56:04 cv lam 0.1: 1.2485
+2026-12-23T21:56:52 done model_x in 369 s
+2026-12-23T21:56:54 done scored_x_K in 2 s
+2026-12-23T21:56:55 done op_x in 0 s
+2026-12-23T21:56:55 op X: T 0.538, tau 0.9950 (23 of 2400 above), z_hi 0.6850
+2026-12-23T21:56:55 operating_points.json sha256 4ed484c7ed5cdbf80d9e74b847fdf96423932ae218fff7e9ba883b4799ab20b7 (before any Q/R score)
+2026-12-23T21:57:01 done scored_x_Q in 6 s
+2026-12-23T21:57:04 done scored_x_R in 3 s
+2026-12-23T21:57:05 training windows 4902558 (null)
+2026-12-23T21:57:05 reuse model_x
+2026-12-23T21:58:42 done model_null in 98 s
+2026-12-23T21:58:43 done scored_null_K in 1 s
+2026-12-23T21:58:44 done op_null in 0 s
+2026-12-23T21:58:47 done scored_null_Q in 4 s
+2026-12-23T21:58:49 lam_p 0.1: block-B trial NLL 0.5225
+2026-12-23T21:58:51 lam_p 1.0: block-B trial NLL 0.7520
+2026-12-23T21:58:53 lam_p 10.0: block-B trial NLL 0.8065
+2026-12-23T21:58:56 lam_p 100.0: block-B trial NLL 0.8127
+2026-12-23T21:58:56 done lam_p in 8 s
+2026-12-23T21:58:58 done scored_p_K in 2 s
+2026-12-23T21:58:58 done op_p in 0 s
+2026-12-23T21:59:04 done scored_p_Q in 6 s
+2026-12-23T21:59:07 done scored_p_R in 3 s
+2026-12-23T21:59:08 done op_x_sens in 0 s
+2026-12-23T21:59:08 no-signal set 0/304
+2026-12-23T21:59:38 no-signal set 50/304
+2026-12-23T22:00:08 no-signal set 100/304
+2026-12-23T22:00:38 no-signal set 150/304
+2026-12-23T22:01:08 no-signal set 200/304
+2026-12-23T22:01:39 no-signal set 250/304
+2026-12-23T22:02:10 no-signal set 300/304
+2026-12-23T22:02:12 done no_signal in 184 s
+2026-12-23T22:02:12 finished
+2026-12-23T22:03:41 start part=score pid=19576 OMP=1 HIP=-1 CUDA=-1
+2026-12-23T22:03:43 summary.json written sha256 3221f3141c75af3ffb659727634f6e40755c61610da0900accd4773aa4563691; privacy check pass
+2026-12-23T22:03:43 finished
+2026-12-23T22:04:24 start part=score pid=50304 OMP=1 HIP=-1 CUDA=-1
+2026-12-23T22:04:27 summary.json written sha256 14d7980e95c7b138b8f198b436937731ef45a7bd3482897846a57411906a2ecf; privacy check pass
+2026-12-23T22:04:27 finished
+2026-12-23T22:04:43 start part=score pid=46208 OMP=1 HIP=-1 CUDA=-1
+2026-12-23T22:04:46 summary.json written sha256 61f5cb5ec8bec0912a9f8ab396665297bb8be5f325a243e1b571bc4141ae1cf4; privacy check pass
+2026-12-23T22:04:46 finished
+2026-12-23T22:13:26 script sha256 ei_common.py c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-23T22:13:26 script sha256 ei_core.py da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-23T22:13:26 script sha256 ei_data.py 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-23T22:13:26 script sha256 ei_eval.py a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-23T22:13:26 script sha256 ei_grab.py 5382cfaaca177e6b03596a411bb3dd4f2611d8b7189a33966d66a35429607fb7
+2026-12-23T22:13:26 script sha256 ei_score.py 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-23T22:13:26 script sha256 label_counts.py f65605d775fc7c50e62bb82b1528344d0aba5e115ff969d870c63c01fb03278e
+2026-12-23T22:13:26 script sha256 run.py a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-23T22:13:26 start part=score pid=16448 OMP=1 HIP=-1 CUDA=-1
+2026-12-23T22:13:31 summary.json written sha256 306fedbb63c242c775ae44926429a849fdb624e6226fda2a010fc0d9bf523f3d; privacy check pass
+2026-12-23T22:13:31 finished

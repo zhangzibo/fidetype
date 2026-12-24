@@ -1,0 +1,69 @@
+{
+ "blocks": {
+  "testingJSON/testingSamples": {
+   "people_25_per_class": 0,
+   "people_with_unlabelled": 304,
+   "trials": 45600,
+   "trials_with_gt": 0
+  },
+  "testingJSON/trainingSamples": {
+   "people_25_per_class": 304,
+   "people_with_unlabelled": 0,
+   "trials": 45600,
+   "trials_with_gt": 38000
+  },
+  "trainingJSON/testingSamples": {
+   "people_25_per_class": 304,
+   "people_with_unlabelled": 0,
+   "trials": 45600,
+   "trials_with_gt": 38000
+  },
+  "trainingJSON/trainingSamples": {
+   "people_25_per_class": 304,
+   "people_with_unlabelled": 0,
+   "trials": 45600,
+   "trials_with_gt": 38000
+  }
+ },
+ "card": "F6.2.8 gate G-E1",
+ "devices": {
+  "Myo Armband": 608
+ },
+ "label_names": {
+  "None": 45600,
+  "fist": 22800,
+  "noGesture": 22800,
+  "open": 22800,
+  "pinch": 22800,
+  "waveIn": 22800,
+  "waveOut": 22800
+ },
+ "n_unreadable": 4,
+ "sample_key_sets": {
+  "testingSamples: accelerometer,emg,gestureName,groundTruth,groundTruthIndex,gyroscope,myoDetection,quaternion,startPointforGestureExecution": 38000,
+  "testingSamples: accelerometer,emg,gestureName,gyroscope,myoDetection,quaternion,startPointforGestureExecution": 7600,
+  "testingSamples: accelerometer,emg,gyroscope,myoDetection,quaternion,startPointforGestureExecution": 45600,
+  "trainingSamples: accelerometer,emg,gestureName,groundTruth,groundTruthIndex,gyroscope,myoDetection,quaternion,startPointforGestureExecution": 76000,
+  "trainingSamples: accelerometer,emg,gestureName,gyroscope,myoDetection,quaternion,startPointforGestureExecution": 15200
+ },
+ "sampling_rates": {
+  "200": 608
+ },
+ "trial_len_bins_50": {
+  "450": 1,
+  "600": 2,
+  "650": 5,
+  "700": 16,
+  "750": 78,
+  "800": 222,
+  "850": 875,
+  "900": 428,
+  "950": 164418,
+  "1000": 16342,
+  "1050": 8,
+  "1100": 5
+ },
+ "value_types": {
+  "int": 182400
+ }
+}
