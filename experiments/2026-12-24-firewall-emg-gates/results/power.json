@@ -1,0 +1,152 @@
+{
+ "H1_ceiling_from_F628_E1": {
+  "e1_lower": 0.6702,
+  "e1_mean": 0.6897,
+  "e1_upper": 0.7095,
+  "gate_lost": 36,
+  "n_active": 30400,
+  "note": "The new rules only remove calls relative to the F6.2.8 E1 row (no saturation flag) at the same operating point. A lower tau can add at most the 36 of 30,400 active trials that the F6.2.8 rest gate lost. So X accuracy <= 0.690 + 0.0012; the H1 lower bound cannot reach 0.70.",
+  "p_pass_H1": "about 0"
+ },
+ "H1r_recovery": [
+  {
+   "block_share": 0.003,
+   "kappa": 10.0,
+   "median_lower": -0.003964226973684211,
+   "p_corr_blocked": 0.8,
+   "p_pass": 1.0
+  },
+  {
+   "block_share": 0.005,
+   "kappa": 10.0,
+   "median_lower": -0.005839226973684211,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.99
+  },
+  {
+   "block_share": 0.0075,
+   "kappa": 10.0,
+   "median_lower": -0.008389802631578947,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.8275
+  },
+  {
+   "block_share": 0.01,
+   "kappa": 10.0,
+   "median_lower": -0.010756578947368419,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.335
+  },
+  {
+   "block_share": 0.0125,
+   "kappa": 10.0,
+   "median_lower": -0.012928453947368423,
+   "p_corr_blocked": 0.8,
+   "p_pass": 0.06
+  }
+ ],
+ "H5_keep_fresh": [
+  {
+   "block_share": 0.005,
+   "kappa": 10.0,
+   "median_upper": 0.007457168311403507,
+   "p_pass": 1.0
+  },
+  {
+   "block_share": 0.01,
+   "kappa": 10.0,
+   "median_upper": 0.013405975877192982,
+   "p_pass": 0.9925
+  },
+  {
+   "block_share": 0.0125,
+   "kappa": 10.0,
+   "median_upper": 0.01655701754385965,
+   "p_pass": 0.8825
+  },
+  {
+   "block_share": 0.015,
+   "kappa": 10.0,
+   "median_upper": 0.019368489583333332,
+   "p_pass": 0.535
+  }
+ ],
+ "S1_v1_compliance": [
+  {
+   "kappa": 5.0,
+   "mean": 0.003,
+   "p_pass_holm_worst": 0.945,
+   "p_pass_unadjusted": 0.975
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.003,
+   "p_pass_holm_worst": 1.0,
+   "p_pass_unadjusted": 1.0
+  },
+  {
+   "kappa": 5.0,
+   "mean": 0.005,
+   "p_pass_holm_worst": 0.6475,
+   "p_pass_unadjusted": 0.7275
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.005,
+   "p_pass_holm_worst": 0.915,
+   "p_pass_unadjusted": 0.9575
+  },
+  {
+   "kappa": 5.0,
+   "mean": 0.007,
+   "p_pass_holm_worst": 0.38,
+   "p_pass_unadjusted": 0.465
+  },
+  {
+   "kappa": 20.0,
+   "mean": 0.007,
+   "p_pass_holm_worst": 0.5425,
+   "p_pass_unadjusted": 0.665
+  }
+ ],
+ "S2_v1_cost": [
+  {
+   "extra_lost": 0.005,
+   "p_pass_holm_worst": 1.0
+  },
+  {
+   "extra_lost": 0.01,
+   "p_pass_holm_worst": 0.9875
+  },
+  {
+   "extra_lost": 0.015,
+   "p_pass_holm_worst": 0.6025
+  }
+ ],
+ "alpha_r": 0.01,
+ "card": "F6.2.9 power",
+ "cp_upper_zero_events": {
+  "38000": 9.707106340767025e-05,
+  "44992": 8.198631386097925e-05,
+  "45600": 8.089320722493903e-05,
+  "672": 0.00547436470313034,
+  "784": 0.004694151256866041
+ },
+ "fa_per_hour": {
+  "0.005": {
+   "all_rest_60": 0.3,
+   "rest_share_20pct": 0.06
+  },
+  "0.01": {
+   "all_rest_60": 0.6,
+   "rest_share_20pct": 0.12
+  },
+  "0.02": {
+   "all_rest_60": 1.2,
+   "rest_share_20pct": 0.24
+  }
+ },
+ "master": 2026122455,
+ "n_boot": 1000,
+ "n_sim": 400
+}

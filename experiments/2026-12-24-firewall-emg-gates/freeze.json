@@ -1,0 +1,85 @@
+{
+ "frozen": "2026-12-23",
+ "card": "F6.2.9 (prereg: input checks of the EMG intent decoder; rail rule, plausibility gate, conservative rest gate V1)",
+ "card_master": 2026122455,
+ "depends_on_card_master": 2026122450,
+ "sha256": {
+  "prereg.md": "9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d",
+  "power.py": "dc9ca1cd3383f3d98dcac59512cb29c6850d7c019b214ae11f21c49917316c1c",
+  "results/power.json": "7ed13ffba14133659a63937c355144f966702255aa42b289703a8fe9ee01997d",
+  "../2026-12-24-firewall-emg-intent/prereg.md": "1cd7a7fe91ee78d103dc0e778b59c21577e636385111aff2867a922a9134c165",
+  "../2026-12-24-firewall-emg-intent/freeze.json": "61dcc24f7ebc92fa33d5069df72547cd4a25d1039622f6d1cbfb617d30e1b4d3",
+  "../2026-12-24-firewall-emg-intent/README.md": "120fb66fd695a57f232df0ceb1992ee031a5d30719024adb8f610905718d3bb8",
+  "../2026-12-24-firewall-emg-intent/ei_common.py": "c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64",
+  "../2026-12-24-firewall-emg-intent/ei_core.py": "da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b",
+  "../2026-12-24-firewall-emg-intent/ei_data.py": "8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766",
+  "../2026-12-24-firewall-emg-intent/ei_eval.py": "a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f",
+  "../2026-12-24-firewall-emg-intent/ei_grab.py": "5382cfaaca177e6b03596a411bb3dd4f2611d8b7189a33966d66a35429607fb7",
+  "../2026-12-24-firewall-emg-intent/ei_score.py": "73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8",
+  "../2026-12-24-firewall-emg-intent/run.py": "a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9",
+  "../2026-12-24-firewall-emg-intent/label_counts.py": "f65605d775fc7c50e62bb82b1528344d0aba5e115ff969d870c63c01fb03278e",
+  "../2026-12-24-firewall-emg-intent/results/summary.json": "306fedbb63c242c775ae44926429a849fdb624e6226fda2a010fc0d9bf523f3d",
+  "../2026-12-24-firewall-emg-intent/results/operating_points.json": "4ed484c7ed5cdbf80d9e74b847fdf96423932ae218fff7e9ba883b4799ab20b7",
+  "../2026-12-24-firewall-emg-intent/results/operating_points_all.json": "8039160ef157c23724cac71246ab0ff9d3e55342bca976c966496cbff95a426d",
+  "../2026-12-24-firewall-emg-intent/results/operating_points_grab.json": "a97129e818f43c097de99c3a8a77199ca743fe99de5079e6a6ba08f6339b5e06",
+  "../2026-12-24-firewall-emg-intent/results/label_counts.json": "9a649835f9293fc25b3c95b356722bfcefc8c73e61abf00365b871267ff0d7b2",
+  "../../wiki/questions/firewall-emg-intent-results.md": "3d3052d65dac32db21989135479fb4274a66152630aad060826ed9736af11ec8",
+  "../../src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5",
+  "../../src/fidetype/decoders/keystroke.py": "d9b22701d29caa8a33dd68ac2ec041a3e3b3782fdcd01c94e90a04f4920e64ac",
+  "../../src/fidetype/ghost/detectors/emg_confirm.py": "e775b2fe5bb98a316f3f203d45a233225db1d2c90532440b6c31c76281244d52"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk at freeze time",
+ "f628_stage_files": {
+  "dir": "D:/bci-data/derived/2026-12-24-firewall-emg-intent/",
+  "read_only": true,
+  "sha256": {
+   "splits_epn.pkl": "128b09db70b044c78328955174194c41b69f6ab1da8514e13393813387983ba1",
+   "splits_grab.pkl": "e1b3871fcdc187adcc1c2759176671aff2098ea72f4bab0b0de385029cb3d69a",
+   "model_x.pkl": "21359b664522f68bb5ec86cdb586f48ecc63988eff8cbd59180414ef84f42e8d",
+   "model_xg.pkl": "720466a92b0dc4706b5a57d09011f29d0790a2ffa45b725142581753ac0cb4e6",
+   "op_x.pkl": "f94973805d073641bb0154ee20492815c145c2f63130831247abf9fffb070c95",
+   "op_p.pkl": "0266ceffbf9789e1cdba563f0ebf2e25c0655ac611215c4b366dae02834a0ac4",
+   "op_xg.pkl": "65f54e9fc2e1eb0d4d5c4ccb53b07891db3cf11b1f089357718dec8ac4ad2c69",
+   "lam_p.pkl": "06bf5844c71bcf6cf70bafe82f9c5dade72dbecb48ee57671a93b2ff8d5fc467",
+   "scored_x_K.pkl": "42aa5e4c6363fa5efcba92591646de68fd2d69c8678e532583d1b8c3427aadac",
+   "scored_x_Q.pkl": "da0092d7c8be69061c8fe0197aa41431ea1fd6823ee87b2dac7862b399b45b81",
+   "scored_x_R.pkl": "d281212bc663ac353163ea18353d5fa477f30cac50771acb00eebd00d29038cb",
+   "scored_p_K.pkl": "f2ffd7dffeb247576c6d2c17cab90c4bb401c30b04b6692040d0c251ddfee1d3",
+   "scored_p_Q.pkl": "d8e726d83fca4f47100b1cbe79226a7808174b190c342640aaa061ece506746a",
+   "scored_p_R.pkl": "e902e4f42bd5063e25aeebdd1854ff55386a009965d3fbdbe8e8b1bafdb86f33",
+   "scored_xg_K.pkl": "9245f180c5862831209bf50206575feb95efa21a45cf10099cf19bdd000cb86d",
+   "scored_xg_R.pkl": "14cbe3afd19f0b066072673bd4d0ec7a3cab549d5bab63039dfa473d9ec59856",
+   "no_signal.pkl": "ede4bf7f60cde3728f81f01d2fbf7486d1fde4d46752b42f21e7b6e8ba3414e3"
+  }
+ },
+ "inputs": {
+  "emg_epn_612_zip": {
+   "path": "D:/bci-data/raw/emg-epn-612/EMG_EPN612_Dataset.zip",
+   "bytes": 5705707254,
+   "sha256": "29531bae626f8cda7c066e19dd568089ff044c268c37bb5aeffd07b48e324544",
+   "md5": "928e1642bc641b329d05e7ab3e19306f",
+   "member_listing_sha256": "7fdfe97bd0b02a182a106a65de7bc8453e1bf46b5cfbcab6adf7a60901038db1"
+  },
+  "grabmyo_zip": {
+   "path": "D:/bci-data/raw/grabmyo/grabmyo-1.1.0.zip",
+   "version": "1.1.0",
+   "bytes": 9820448666,
+   "sha256": "75a41963e6fe6b834b83fb9bfd73d3150f683ff6d98de1e7e21e0e0de977b3c2"
+  },
+  "zip_hash_note": "copied from the F6.2.8 freeze.json; not recomputed at this freeze; gate G-E0 recomputes both before any read",
+  "grabmyoflow_zip": null
+ },
+ "read_before_freeze": "no EMG signal value read for this card; F6.2.8 aggregates and code only; testing-group block B signal never read",
+ "gates_pending": [
+  "G-S",
+  "G-E0",
+  "G-R1",
+  "G-R2",
+  "G-I",
+  "G-OP",
+  "G-F0 (optional, section 9)"
+ ],
+ "amendments": [],
+ "deviations": [],
+ "gate_records": {}
+}
