@@ -30,9 +30,9 @@ Fit: **high** = all "must" rows and both "strong" rows; **med** = all "must" row
 | Dataset | Citation, year | Ch | Rate | People | Sessions | Rest | Licence (exact) | Size | Access | Check | Fit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [Long-term 3DC](https://ieee-dataport.org/open-access/long-term-3dc-dataset) | Côté-Allard et al., IEEE TNSRE 29:546 (2021), [arXiv:1912.09380](https://arxiv.org/abs/1912.09380), DOI 10.21227/f5ne-ya31 | 10 (3DC dry armband) | 1000 Hz | 20 | 3 over 14 days (6 people: 4 over 21 days); each = training + 2 evaluation parts | yes ("neutral", 1 of 11 gestures) | CC BY 4.0 (DataPort licence field) | 777 MB | free IEEE account **[LOGIN]** | host page + paper PDF | **high** |
-| [Ozdemir 4-ch sEMG gestures](https://data.mendeley.com/datasets/ckwc76xr2z/2) | Ozdemir, Kisa, Guren & Akan, *Data in Brief* 41:107921 (2022), DOI 10.17632/ckwc76xr2z.2 | 4 (BIOPAC MP36, Ag/AgCl) | 2000 Hz | 40 | 1 (5 cycles, 30 s rest between cycles) | yes ("rest or neutral state", 1 of 10) | CC BY 4.0 (Mendeley API) | 9.5 GB all formats; raw `.mat` 0.42 GB | open, direct file links | Mendeley API + paper | **med** (1 session, 4 ch) |
+| [Ozdemir 4-ch sEMG gestures](https://data.mendeley.com/datasets/ckwc76xr2z/2) ([entity](../entities/ozdemir-semg-2022.md)) | Ozdemir, Kisa, Guren & Akan, *Data in Brief* 41:107921 (2022), DOI 10.17632/ckwc76xr2z.2 | 4 (BIOPAC MP36, Ag/AgCl) | 2000 Hz | 40 | 1 (5 cycles, 30 s rest between cycles) | yes ("rest or neutral state", 1 of 10) | CC BY 4.0 (Mendeley API) | 9.5 GB all formats; raw `.mat` 0.42 GB | open, direct file links | Mendeley API + paper | **med** (1 session, 4 ch) |
 | putEMG ([paper](https://www.mdpi.com/1424-8220/19/16/3548), [downloader](https://github.com/biolab-put/putemg-downloader)) | Kaczmarek et al., *Sensors* 19(16):3548 (2019) | 24 (3 bands × 8) | 5120 Hz | 44 | 2, at least 1 week apart | yes ("idle", 1 of 8) | CC BY-NC 4.0 **[NC]** (paper; `putemg_examples` README) | not stated (HDF5 + CSV + video; take HDF5 only) | open script; host page TLS error | paper + README | **high** technical, **[NC]** |
-| [EMG-EPN-107](https://zenodo.org/records/19829636) | Benalcázar et al., Zenodo (2026-05-06) | 8 (gForce Pro; Myo also) | 500 Hz (gForce), 200 Hz (Myo) | 107 (54 train, 53 test) | 1 | yes ("relax or no gesture", 1 of 12) | CC BY 4.0 (Zenodo API) | 1.0 GB (`.rar`) | open | Zenodo API | **med** (500 Hz, 1 session; test-group labels hidden) |
+| [EMG-EPN-107](https://zenodo.org/records/19829636) ([entity](../entities/emg-epn-107.md)) | Benalcázar et al., Zenodo (2026-05-06) | 8 (gForce Pro; Myo also) | 500 Hz (gForce), 200 Hz (Myo) | 107 (54 train, 53 test) | 1 | yes ("relax or no gesture", 1 of 12) | CC BY 4.0 (Zenodo API) | 1.0 GB (`.rar`) | open | Zenodo API | **med** (500 Hz, 1 session; test-group labels hidden) |
 | [3DC dataset](https://github.com/UlysseCoteAllard/3DC-Armband) | Côté-Allard et al., *Sensors* 19(12):2811 (2019) | 10 (3DC) + 8 (Myo), worn together | 1000 Hz + 200 Hz | 22 | 2, same day | yes ("neutral", 1 of 11) | AGPL-3.0 (repo `LICENSE`, covers code and `Dataset/` folder) | repo 176 MB | open (GitHub) | GitHub API + papers | **med** (same day only; copyleft) |
 | [Ninapro DB2](https://ninapro.hevs.ch/instructions/DB2.html) | Atzori et al., *Sci Data* 1:140053 (2014) | 12 (Delsys Trigno) | 2000 Hz | 40 | 1 | yes ("rest position"; label coding not on page) | none on host ("cite the article") **[NO LICENCE]** | not stated | open zip per person | host page | **low** (licence) |
 | [Ninapro DB7](https://ninapro.hevs.ch/instructions/DB7.html) | Krasoulis et al. (2017) | 12 (Delsys Trigno IM) | 2000 Hz | 20 intact + 2 amputees | 1 | yes (Ninapro protocol) | **[NO LICENCE]** | not stated | open | host page (rest: secondary) | **low** |
@@ -83,10 +83,13 @@ Runners-up: **EMG-EPN-107** (CC BY 4.0, open, 1.0 GB, 107 fresh people, relax cl
 | FORS-EMG, sEMG-pFMG | no | **yes** (Kaggle) | FORS-EMG unclear |
 | Meta sets | emg2pose yes | no | **yes** (NC) |
 
+## Downloads (2026-12-24)
+The coordinator approved the three open, no-login CC BY 4.0 sets. They are on disk, not extracted, with checksums verified: [EMG-EPN-107](../entities/emg-epn-107.md), [Ozdemir raw MAT](../entities/ozdemir-semg-2022.md) and [GRABMyoFlow](../entities/grabmyo.md#grabmyoflow-local-copy-downloaded-2026-12-24).
+
 ## Open points
 - Long-term 3DC: the DataPort page shows CC BY 4.0, but the [LongTermEMG repo](https://github.com/UlysseCoteAllard/LongTermEMG) has no licence file. The data are on DataPort, so the DataPort licence applies. Check the zip for a licence file after download.
 - Ozdemir: check that the per-person files keep the rest blocks between cycles, not only segmented gestures.
 - putEMG size and the host terms page are not verified (TLS error on `biolab.put.poznan.pl`).
-- EMG-EPN-107: check overlap with EMG-EPN-612 people (same lab). The record does not say.
+- EMG-EPN-107: person overlap with EMG-EPN-612 (same lab) is not stated and cannot be ruled out from the metadata ([entity](../entities/emg-epn-107.md#overlap-with-emg-epn-612)).
 - CapgMyo rate and sessions, CSL-HDEMG counts, FORS-EMG channels and CEMHSEY licence are from secondary sources only.
 - Ninapro DB2 repetitions: the host page says both 10 and 6.

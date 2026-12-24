@@ -3,7 +3,7 @@ title: GRABMyo (forearm and wrist sEMG, 3 days)
 type: entity
 tags: [dataset, emg, gestures, intent, multi-day, drift, cc-by, licence-clean, firewall, f6]
 sources: []
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # GRABMyo
@@ -62,6 +62,27 @@ The paper gives within-session gesture AUC with leave-one-trial-out (6 trials tr
 | Sessions | 3; session 2 up to one day late, session 3 up to three days late (days, not weeks) |
 
 GRABMyoFlow does not give a one-month drift. The page also gives two trial lengths (10 s against 15 s with rest). Check this in the data before use.
+
+### GRABMyoFlow local copy (downloaded 2026-12-24)
+
+| Field | Value |
+|---|---|
+| Raw path | `D:/bci-data/raw/grabmyoflow/grabmyo-flow-1.0.0.zip` (not extracted) |
+| Source URL | `https://physionet.org/content/grabmyo-flow/get-zip/1.0.0/` (redirects to the PhysioNet open S3 bucket) |
+| Size | 4,591,106,365 B (zip); 4,725,931,979 B unpacked |
+| SHA-256 (zip) | `83f5b0f41fb52c71feb52e72c8d6727e2a17d646ba9325b89da7693ef87b5cd4` (`D:/bci-data/raw/grabmyoflow.sha256`) |
+| Host checksums | `D:/bci-data/raw/grabmyoflow.SHA256SUMS.txt` (PhysioNet, 21,497 entries). Each member was hashed in memory against it: **21,492 match, 0 mismatch, 0 missing**. 5 files were not hashed, by rule (2 `.jpg`, 1 `.png`, 1 `.pdf`, `subject-info.csv`). The zip has one more member than the list: `SHA256SUMS.txt` itself. Report: `D:/bci-data/raw/grabmyoflow.verify.log` |
+| Listing | `D:/bci-data/raw/grabmyoflow.listing.tsv` (name, unpacked size). Root folder `grabmyoflow-dataset-extension-1.0.0/` |
+
+Member summary (from the listing only):
+
+| Part | Participant folders | Files | Unpacked | Structure |
+|---|---|---|---|---|
+| `static_extension_WFDB/session1..3/` | 44–63 (20) | 14,280 | 2.35 GB | 17 labels (16 gestures + rest) × 7 trials × (`.dat` + `.hea`) = 238 files per person and session |
+| `dynamic_WFDB/session1..3/` | 1–20 (20) | 7,200 | 2.37 GB | 30 transitions × 2 runs × (`.dat` + `.hea`) = 120 files per person and session |
+| Root | – | 18 | small | `readme.txt`, `LICENSE.txt`, `RECORDS`, `MotionSeq.txt`, `subject-info.csv`, MATLAB and Python readers, gesture images, `DeviceInfo.pdf`, `SHA256SUMS.txt` |
+
+> **Contradiction / open point:** the dynamic part uses person indices 1–20, and the static part uses 44–63. The PhysioNet page says the static people "are mapped to indices 44 to 63" and gives j ∈ {1..20} for the dynamic part. It does not say whether dynamic person j is static person 43 + j, or whether dynamic 1–20 are GRABMyo people 1–20. Do not pool the dynamic part with GRABMyo people 1–20 until `readme.txt` settles this.
 
 ## Fit for the firewall replay
 

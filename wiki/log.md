@@ -2263,3 +2263,7 @@ P19-10. The [U1 decoder bridge](../tools/ubm_meg/decoder.py) at fbfe2d41 passed 
 The pinned public configuration matched. CPU PyTorch 2.16.0 used one thread in each pool. The position extractor shared the MEG extractor. The independent check observed eight OS threads and a 548.4 MiB peak working set during construction. It used bundled sensor geometry only. This does not estimate encoder cost.
 
 P15-03. The [T12 optimizer](../tools/t12_stage2/optimizer.py) at 61a26ae5 connects S7 tuning to the replay fit implementation. Replay uses separate day and nightly versions and the reviewed label stream. Independent review and 32 generated CPU tests passed. On reduced models, the 100-step day and 150-step nightly fits matched the pinned E2 reference exactly. The phase-B gate and phase-C feedback still need integration. Real inputs, training and replay remain unauthorized.
+
+## [2026-12-24] ingest | Three fresh CC BY 4.0 EMG datasets downloaded
+- EMG-EPN-107 (Zenodo, md5 match), Ozdemir 2022 raw .mat (40 files, Mendeley SHA-256 match) and GRABMyoFlow (PhysioNet SHA256SUMS match) saved under D:/bci-data/raw/, not extracted. Photos and participant-info files never opened.
+- New entity pages emg-epn-107.md and ozdemir-semg-2022.md; grabmyo.md gains a GRABMyoFlow section. EMG-EPN-107 overlap with EMG-EPN-612: probably disjoint, low-medium confidence.
