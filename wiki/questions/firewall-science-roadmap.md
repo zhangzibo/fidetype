@@ -309,7 +309,7 @@ Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-in
 - **F7.1.4** Write what each null result means (B equals C: Gorenshtein's null on EMG; D does not beat C at AUC 0.70: the veto needs within-person detectors). Done: table. `done` ([evaluation design, 4](firewall-evaluation-design.md#4-what-each-null-result-means-f714)): 19 rows; AUC ladder (0.70 / 0.80 / native) proposed for F7.2.1.
 
 ### F7.2 Main replay
-- **F7.2.1** Prereg and freeze the main replay (arms, conditions, metrics, seeds). Done: prereg committed. `todo`
+- **F7.2.1** Prereg and freeze the main replay (arms, conditions, metrics, seeds). Done: prereg committed. `done` ([prereg](../../experiments/2026-12-24-firewall-main-replay/prereg.md)): clean + drift, synthetic intent stand-in (traces hold the ErrP side only); λ₁ by CRC at 5 %, B-e not run, K3/K4 and AUC ladder as sensitivities; power: S1, S3 Δw powered, MC D vs C and S2 equivalence underpowered, S3 confirmation budget expected to fail (T3 post-confirm false blocks).
 - **F7.2.2** Run the clean condition. Done: results page. `todo`
 - **F7.2.3** Run cross-session drift (calibrate early, test late). Done: results page. `todo`
 - **F7.2.4** Run cross-person ErrP. Done: results page. `todo`
