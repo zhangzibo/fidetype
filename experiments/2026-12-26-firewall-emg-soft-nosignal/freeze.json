@@ -1,0 +1,128 @@
+{
+ "frozen": "2026-12-24",
+ "card": "F7.2.10 (prereg: soft no-signal flag in the firewall replay; M3b and C4 flags raise T0/T1 calls to a confirm instead of blocking; variants DSb two-level and DSa per-person floors; end to end in the F7.2.9 replay frame)",
+ "card_master": 2026122600,
+ "masters": {
+  "q0": 2026122601,
+  "q1": 2026122602,
+  "q2": 2026122603,
+  "q3": 2026122604,
+  "q4": 2026122605,
+  "spares": [
+   2026122606,
+   2026122607,
+   2026122608,
+   2026122609
+  ]
+ },
+ "depends_on_card_masters": [
+  2026122480,
+  2026122560,
+  2026122455,
+  2026122450
+ ],
+ "seed_check": {
+  "purposes_new": [
+   "sns_ns",
+   "sns_ns_drift",
+   "sns_adv",
+   "sns_boot",
+   "sns_pow"
+  ],
+  "purposes_reused_unchanged": "F7.2.9 builder purposes (rest_slot, option_map, emg_draw, intent_option, menu_order, reserve, errp_error, errp_correct, confirm, tie, f729_*) with this card's replicate masters",
+  "verified": "2026-12-24: git grep (tracked files) finds no use of any 20261226xx value and no 'sns_' purpose before this card"
+ },
+ "sha256": {
+  "prereg.md": "5ee24e4cb8374cec258fba707c76c6be9e626df0b6bb35ee156216cea0e8e3b4",
+  "power.py": "77e07092b08ff125a3227309e874e70a21a898d70f709db0985949117a0f0f79",
+  "results/power.json": "1e65cff815fc0fec4241f99a52fbbc67358c72e3968e388f6f5af686d45ba93e",
+  "../2026-12-24-firewall-real-intent-replay/prereg.md": "ebcf4284143508942ff75ff01788f2a849f4a4a44073d16477c00b3a1bae8e89",
+  "../2026-12-24-firewall-real-intent-replay/freeze.json": "dd1d6ddc5e528b543037b2c1e96d79cb75b6168ec19a4b3c13a2c8b3bf214330",
+  "../2026-12-24-firewall-real-intent-replay/power.py": "f02985a7dc6042e3cc254334314b33480ee2f0c1f69b825ac3e837a21e8c586b",
+  "../2026-12-24-firewall-real-intent-replay/results/summary.json": "ed30a0ab892c74b921963efed2a05b3cf6639db65cb196f2896c8bf6ca3c15e3",
+  "../2026-12-24-firewall-real-intent-replay/results/operating_points.json": "cc7436956309c1349d030752d3390198ee4f2707d1d32a12dbb3deabda9fa671",
+  "../2026-12-24-firewall-real-intent-replay/rt_common.py": "6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545",
+  "../2026-12-24-firewall-real-intent-replay/rt_layer.py": "486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217",
+  "../2026-12-24-firewall-real-intent-replay/rt_trace.py": "d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705",
+  "../2026-12-24-firewall-real-intent-replay/rt_fit.py": "d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e",
+  "../2026-12-24-firewall-real-intent-replay/rt_engine.py": "4ce76965d55baeaddd92e145d3947b9693e9b0cd5865051b7dd08cbe4597060c",
+  "../2026-12-24-firewall-real-intent-replay/rt_score.py": "28adc21bc33fe302cb3928823ad01c6645dade0902bb096dcce912135cb625c0",
+  "../2026-12-24-firewall-real-intent-replay/rt_ns.py": "2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e",
+  "../2026-12-24-firewall-real-intent-replay/run.py": "275a7d6ca88a16f860281222ed3992e75c83d89179e8d144e35ec9730ec47a9e",
+  "../2026-12-25-firewall-emg-nosignal/prereg.md": "2367fe3154e4b4cb10a541621721a17ffaf6737cc045795ef0af31f18dfdb5c7",
+  "../2026-12-25-firewall-emg-nosignal/freeze.json": "428d495ca8d918446702101e5ffd0bbaffd4bad5b68dd172251ae46387223808",
+  "../2026-12-25-firewall-emg-nosignal/power.py": "fc05fa9d35e45615c288493c606de15d7fd8a8a209c8cf94b5c3897eb708a646",
+  "../2026-12-25-firewall-emg-nosignal/results/summary.json": "a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a",
+  "../2026-12-25-firewall-emg-nosignal/results/operating_points.json": "ef1cef89343e805cdfae39fed8f00c514e7b964f8669e35b10116839f4d3665c",
+  "../2026-12-25-firewall-emg-nosignal/results/operating_points_grab.json": "69ba09dbdf6f7b6fe9d190304ef914cb16fddf33840dd29176b79f13c552e603",
+  "../2026-12-25-firewall-emg-nosignal/ns_common.py": "ac38b89456fabd77700dd9f8746e690888e206ba5dda17ea6406607c9a464f26",
+  "../2026-12-25-firewall-emg-nosignal/ns_feat.py": "338f3352d02f53c105ff12d4e78e7498d8e70f3f4cd68dee5f2ff3c32512b08c",
+  "../2026-12-25-firewall-emg-nosignal/ns_epn.py": "d5502cc84a3cae2a1e957acf8aa53d88b5c3781119239be19667d160d8470012",
+  "../2026-12-25-firewall-emg-nosignal/ns_grab.py": "c302029c9404d1879db34d24346b4b30e3ce2eae67d35785b0879fff3b84066d",
+  "../2026-12-25-firewall-emg-nosignal/ns_score.py": "7b0b278710be007f838267ad67f03efcda731a1db4136795e73d495b0855f43a",
+  "../2026-12-25-firewall-emg-nosignal/run.py": "774313c7671342664448a663de8899381f5041341d7b18b468ff17c294df1a3d",
+  "../2026-12-24-firewall-emg-gates/prereg.md": "9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d",
+  "../2026-12-24-firewall-emg-gates/freeze.json": "0aaa78fa35629402251974affc6c71b28cedd0587789ce2eb2e30ab26a935771",
+  "../2026-12-24-firewall-emg-gates/results/summary.json": "8a4f1ed826a37d3e0726727ad0a8264385c1588f1a7469dc908a614e553a63ec",
+  "../2026-12-24-firewall-emg-gates/results/operating_points.json": "e58350c62de48051196e77dbdad5a63d1465975006575a16b483773e6584c865",
+  "../2026-12-24-firewall-emg-gates/results/operating_points_grab.json": "3a91382a2377f5c6c8a4a24763f3778064cbdc0f2015f61d6c9e8c796e03a73f",
+  "../2026-12-24-firewall-emg-gates/eg_common.py": "b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050",
+  "../2026-12-24-firewall-emg-gates/eg_feat.py": "a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f",
+  "../2026-12-24-firewall-emg-gates/eg_epn.py": "75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b",
+  "../2026-12-24-firewall-emg-gates/eg_grab.py": "a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1",
+  "../2026-12-24-firewall-emg-gates/eg_score.py": "a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b",
+  "../2026-12-24-firewall-emg-gates/eg_run.py": "dd01c9f19f01d5d06ba35993a2d5be35319d78aed2ff8761c38d0ce2b5ff8978",
+  "../2026-12-23-firewall-replay-pairing/prereg.md": "e00aa3716f9e9ff2f88b75bb91cc26616bcf263b382cfb6ccead2d315021751d",
+  "../2026-12-23-firewall-replay-pairing/sampler.py": "058d1d38a34d9983c4851eabaea3c473d03468e0f1fe6e9d0d9d3c26d754f8c3",
+  "../../wiki/questions/firewall-emg-nosignal-results.md": "202293ce18d70e8ef11d3d2bd7b8f3564b935852b5863607e85c66bf62ab522c",
+  "../../wiki/questions/firewall-real-intent-results.md": "4b2f1f1c9f6438edc7cfa660de2ffc807dfb0ba787dd94709a2b6e96f36c1cad",
+  "../../wiki/questions/firewall-emg-gates-results.md": "123d0e3f8d043609ed8756e938642e86dd2120af282f127f367236c5d1382d8b",
+  "../../wiki/questions/firewall-replay-harness.md": "d4d7f1eaa84c721fbe7d3ca8d6bde5d87497817ad195f9f5ae14216f7b7cdc24"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk at freeze time; F7.2.9 and F6.2.11 freeze files pin their own dependencies (main replay, budget-fix, F6.2.8 modules and derived files)",
+ "inputs": {
+  "emg_epn_612_zip": {
+   "path": "<bci-data>/raw/emg-epn-612/EMG_EPN612_Dataset.zip",
+   "sha256": "29531bae626f8cda7c066e19dd568089ff044c268c37bb5aeffd07b48e324544"
+  },
+  "grabmyo_zip": {
+   "path": "<bci-data>/raw/grabmyo/grabmyo-1.1.0.zip",
+   "version": "1.1.0",
+   "sha256": "75a41963e6fe6b834b83fb9bfd73d3150f683ff6d98de1e7e21e0e0de977b3c2"
+  },
+  "f628_and_errp_inputs": "as pinned in ../2026-12-24-firewall-real-intent-replay/freeze.json 'inputs' (hashes checked at run start)"
+ },
+ "read_before_freeze": "no signal value and no derived file read for this card; power.py read only the committed F7.2.9 and F6.2.12 summary.json (aggregates)",
+ "fresh_status": {
+  "fresh_sets_remaining": "none",
+  "emg_epn_612": "all readable people and both blocks read by earlier cards; R block B is the replay test set (reused signal; new pairings and new no-signal draws)",
+  "grabmyo": "Rg day 1 / day 29 reused (drift report); Rg day 8 used by F6.2.12 G-F; Tg/Kg day 29 used by F6.2.12 G-F29; no GRABMyo session unread",
+  "iwane_errp": "every pool epoch was a test epoch of an earlier card"
+ },
+ "hypotheses": {
+  "H1": [
+   "H1a NSU DS tier-A pooled upper <= 0.1 %",
+   "H1b M3 DS/C10 upper <= 1.10",
+   "H1c L(DS)-L(D10) upper <= +0.5 pp",
+   "H1d M4 DS upper <= 10 %"
+  ],
+  "holm": [
+   "H2 DSb meets H1a-H1d",
+   "H3 DSa meets H1a-H1d (clean)"
+  ]
+ },
+ "gates_pending": [
+  "G-S6",
+  "G-R4",
+  "G-OP",
+  "G-I",
+  "G-NC",
+  "G-S4",
+  "G-SF",
+  "G-S5"
+ ],
+ "amendments": [],
+ "deviations": [],
+ "post_results_corrections": [],
+ "task_claim": "9f52356d (owner claude, F7.2.10, 48 h)"
+}

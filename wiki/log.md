@@ -2197,3 +2197,9 @@ No closures in this batch. Leave the active comparison, waiting AMD smoke handof
 - H1c (-1.17 pp, lower -1.40) and H5 (real block 2.74 %) fail, so composite N is not reached. Holm F-X / F-P: none shown. Y07 stays open (C4 removes 2 of 27).
 - tau_off cuts E-Q rest calls 86 -> 53 vs the coupled-tau row. GRABMyo day 8 (fresh): G1 passes, G2 fails (5.9 %). Adversarial surrogates that keep cross-channel structure still leak (report only).
 - Independent post-results review: no blockers; wording fixes applied. Records N1-N6 in freeze.json.
+
+## [2026-12-24] setup | Firewall F7.2.10 prereg: soft no-signal flag in the replay
+- Froze experiments/2026-12-26-firewall-emg-soft-nosignal/ (master 2026122600, replicates 2026122601-05). The F6.2.12 M3b / C4 flags become firewall evidence: a flagged T0/T1 call is raised to one confirm instead of being blocked; T2/T3 and unflagged calls follow D-OP1.
+- Variants (Holm H2, H3): two-level flag; per-person floors from block A (P side).
+- H1: tier-A no-signal leak at T0/T1 upper <= 0.1 %; M3 ratio vs C10 <= 1.10; lost real actions <= D10 + 0.5 pp; false vetoes <= 10 %. Adversarial kinds report only.
+- No fresh set remains: all lines are reuse tests; the cost lines are close to known, the leak line is the new information. Power 0.99; main risk H1b (0.49 if the flag share doubles).

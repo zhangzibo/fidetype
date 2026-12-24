@@ -1,0 +1,88 @@
+{
+ "H1_composite_power": 0.9895486295775657,
+ "H1a": {
+  "max_k_passing": 15,
+  "n_inputs": 25590,
+  "scenarios": {
+   "10x M3a": {
+    "expected_k": 17.079151282770997,
+    "power": 0.3782,
+    "rate_per_call": 0.0014035087719298245
+   },
+   "F6.2.12_M3b_EQB_P (0 / 456,000; zero-call upper)": {
+    "expected_k": 0.09861370140042136,
+    "power": 1.0,
+    "rate_per_call": 8.08961520457491e-06
+   },
+   "M3a-like near miss (64 / 456,000)": {
+    "expected_k": 1.7096404327370212,
+    "power": 1.0,
+    "rate_per_call": 0.00014035087719298245
+   },
+   "NS12-like (1 / 45,600)": {
+    "expected_k": 0.26663383569474297,
+    "power": 1.0,
+    "rate_per_call": 2.1929824561403507e-05
+   }
+  },
+  "share_unattended_if_called_unflagged": 0.4753867791842475,
+  "zero_count_cp_upper": 0.00014414277393778136
+ },
+ "H1b": {
+  "K_share_M3b": {
+   "extra_confirms_mean": 33.543,
+   "flag_share": 0.027962085308056873,
+   "power": 0.9229451913754548,
+   "ratio": 1.0664437190964455,
+   "se": 0.009912852568239884
+  },
+  "f_x2": {
+   "extra_confirms_mean": 49.7905,
+   "flag_share": 0.04121875,
+   "power": 0.49310120712712446,
+   "ratio": 1.0789811344382387,
+   "se": 0.010819573622852137
+  },
+  "f_x4": {
+   "extra_confirms_mean": 99.1665,
+   "flag_share": 0.0824375,
+   "power": 0.0006862195188562603,
+   "ratio": 1.1170822219850243,
+   "se": 0.01377130454154005
+  },
+  "primary": {
+   "extra_confirms_mean": 24.6095,
+   "flag_share": 0.020609375,
+   "power": 0.9895486295775657,
+   "ratio": 1.0595501662448732,
+   "se": 0.009473693269977001
+  }
+ },
+ "H1c": {
+  "expected_pp": -0.009630115473988567,
+  "hard_reference_DH_lost_extra_pp": 2.0609375,
+  "power": 1.0,
+  "se_pp": 0.038790534190839825
+ },
+ "H1d": {
+  "expected": 0.020903010033444816,
+  "power": 1.0,
+  "se": 0.00477004946833755
+ },
+ "card": "F7.2.10 power (aggregates only)",
+ "inputs_sha256": {
+  "experiments/2026-12-24-firewall-real-intent-replay/results/summary.json": "ed30a0ab892c74b921963efed2a05b3cf6639db65cb196f2896c8bf6ca3c15e3",
+  "experiments/2026-12-25-firewall-emg-nosignal/results/summary.json": "a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a"
+ },
+ "master": 2026122600,
+ "note": "Composite power = product of the part powers (parts treated as independent; at most the weakest part). Variant (a) has no committed per-person data; its power is not computed. Variant (b) uses the DS values.",
+ "stack": {
+  "active": 2560,
+  "called_active": 2559,
+  "d_op1_confirms": 1348.4838255977497,
+  "flag_share_real_active": 0.020609375,
+  "rs6_ratio": 1.0405601971509286,
+  "rs6_ratio_se": 0.008452023568563664,
+  "unattended_t0_t1_calls": 1216.5147679324893
+ }
+}
