@@ -6,11 +6,11 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-24 11:58 PST, head `6b5ab4fc`)
+## Where we are (2026-12-24 12:13 PST, head `61a26ae5`)
 
-**Engineering.** Of the 40 rows selected after M2-12, P14-24 is complete and 39 remain. A local Codex follow-up checks every 30 minutes. See the [work list](wiki/progress/engineering-2026-12-24.md) and [log](wiki/log.md). Next, connect the T12 optimizer to the reviewed label stream and S7 tuning. The P15-69 [validation loader](tools/blank_bias/loader.py) is reviewed at 6cfb256b. Keep its validation export separate and obtain independent pins before use. Preserve the rank runner checkout.
+**Engineering.** Of the 40 rows selected after M2-12, P14-24 is complete and 39 remain. A local Codex follow-up checks every 30 minutes. See the [work list](wiki/progress/engineering-2026-12-24.md) and [log](wiki/log.md). Next, connect the [T12 optimizer](tools/t12_stage2/optimizer.py) at 61a26ae5 to the phase-B update gate and phase-C feedback on generated inputs only. Do not train on recordings. The P15-69 [validation loader](tools/blank_bias/loader.py) is reviewed at 6cfb256b. Keep its validation export separate and obtain independent pins before use. Preserve the rank runner checkout.
 
-**Shared resources.** Check [CPU and task claims](tools/session/claims.py) before work. Claude has a separate run. No active Codex benchmark or GPU handoff. Keep the [queue](tools/gpu_queue/README.md) unchanged. A Base processor construction check succeeded without signals or weights, but independent verification was refused for insufficient unreserved RAM. No performance measurement.
+**Shared resources.** Check [CPU and task claims](tools/session/claims.py) before work. Claude has a separate run. No active Codex benchmark or GPU handoff. Keep the [queue](tools/gpu_queue/README.md) unchanged. Independent verification confirmed offline Base processor construction. The [U1 bridge](tools/ubm_meg/decoder.py) at fbfe2d41 passed generated SDK checks for four arms. Verify token order and role provenance before a separately admitted sizing pass. No real signals, weights or performance measurement.
 
 **AMD proposals.** [Probe controller](tools/amd_measure/README.md) 90702b06. Both proposals hashed identical training inputs. Neither was inserted or approved. The hardware check remains outstanding.
 

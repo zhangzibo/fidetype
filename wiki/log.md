@@ -2255,3 +2255,11 @@ The initial review caught an overly broad Python parent exemption. Both redirect
 - ErrP recipe frozen: X-IK (one detector on all 16 Iwane people) with a personal lambda_e (OP-1) on 3 of 10 main sets per replicate; the other 7 sets are the test pool.
 - H1 (DS, 8 Kueper clusters): M3 vs C10 <= 1.10, wrong T1-T3 vs C10 < 0, false vetoes <= 10 %, no-signal leak <= 0.1 %. Holm H2-H4: D10 alone, gain and cost transfer vs an Iwane twin.
 - Power: H1 0.71 (main risk the wrong-action line); H3 0.15 (underpowered).
+
+## [2026-12-24] setup | Pooled MEG decoder and T12 updates
+
+P19-10. The [U1 decoder bridge](../tools/ubm_meg/decoder.py) at fbfe2d41 passed independent review and eight generated CPU tests. Both SDK heads ran on raw and pooled features and their timing controls. A separate offline check confirmed Base processor construction at 200 Hz with one MNE worker. Actual signal alignment, training-only sizing, registration and U1/U2 results remain open.
+
+The pinned public configuration matched. CPU PyTorch 2.16.0 used one thread in each pool. The position extractor shared the MEG extractor. The independent check observed eight OS threads and a 548.4 MiB peak working set during construction. It used bundled sensor geometry only. This does not estimate encoder cost.
+
+P15-03. The [T12 optimizer](../tools/t12_stage2/optimizer.py) at 61a26ae5 connects S7 tuning to the replay fit implementation. Replay uses separate day and nightly versions and the reviewed label stream. Independent review and 32 generated CPU tests passed. On reduced models, the 100-step day and 150-step nightly fits matched the pinned E2 reference exactly. The phase-B gate and phase-C feedback still need integration. Real inputs, training and replay remain unauthorized.
