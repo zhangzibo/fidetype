@@ -25,12 +25,13 @@
   "purposes_new": [
    "sns_ns",
    "sns_ns_drift",
-   "sns_adv",
    "sns_boot",
+   "sns_boot_report",
    "sns_pow"
   ],
   "purposes_reused_unchanged": "F7.2.9 builder purposes (rest_slot, option_map, emg_draw, intent_option, menu_order, reserve, errp_error, errp_correct, confirm, tie, f729_*) with this card's replicate masters",
-  "verified": "2026-12-24: git grep (tracked files) finds no use of any 20261226xx value and no 'sns_' purpose before this card"
+  "verified": "2026-12-24: git grep (tracked files) finds no use of any 20261226xx value and no 'sns_' purpose before this card",
+  "correction_2026-12-24": "Pre-run fix: 'sns_adv' was listed at freeze but prereg 5 draws every kind (tier A and adversarial) with 'sns_ns' (drift 'sns_ns_drift'); 'sns_adv' is never used and is removed here. 'sns_boot_report' (2,000-rep report bootstrap, key (c,)) is added; the prereg does not name it. Recorded in N1."
  },
  "sha256": {
   "prereg.md": "5ee24e4cb8374cec258fba707c76c6be9e626df0b6bb35ee156216cea0e8e3b4",
@@ -121,8 +122,108 @@
   "G-SF",
   "G-S5"
  ],
- "amendments": [],
- "deviations": [],
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-24",
+   "before_any_run": true,
+   "text": "H1a Holm p-value. Prereg 8.2 gives each hypothesis the p of F7.2.8 8.3 but does not say how the H1a p combines with the R-CI rule (max of the cluster-bootstrap upper and the Clopper-Pearson upper). The rule fixed here: p(H1a) = max(cluster-bootstrap p, 2 * binom.cdf(k, n, 0.001)), with k unattended T0/T1 commits in n tier-A inputs; the p of H1-H3 is the max of its four parts' p, as prereg 8.2 says.",
+   "reason": "It is conservative: it is never smaller than either p alone. It follows the F7.2.8 8.3 convention of a doubled one-sided p. It agrees with the R-CI rule: a line that fails on the Clopper-Pearson upper also cannot get a small p from the bootstrap alone, which matters when k is 0 and the bootstrap has no spread.",
+   "code": "sn_score.nsu_stat"
+  }
+ ],
+ "deviations": [
+  {
+   "id": "N1",
+   "date": "2026-12-24",
+   "kind": "process note (pre-run; no metric seen)",
+   "text": "Phase-2 code, synthetic tests and launcher written per prereg 5ee24e4c; pre-run review fixes applied the same day. No full run has started. results/ holds power.json only.",
+   "smoke_runs": {
+    "invocations": 3,
+    "scope": "run.py --smoke: replicate q0 only; the full q0 layers (clean and drift, all 16 virtual subjects) were built, traced and fit, and written to <bci-data>/derived/2026-12-26-firewall-emg-soft-nosignal/smoke/layers/; real-slot arms ran on the first 2 virtual subjects; no-signal inputs only for virtual subject 0, kinds NS7 and NS15, first 3 called active slots, routed through every arm under K0 and K2; R/K stack for 2 R people and 1 K person.",
+    "printed": "Only: start line (pid, thread env); G-S6 script/module/pin hashes and counts; constants equal (T_P, tau_P, menu); RS6 input hash check line (80 R people, tau_v0, F6.2.10 flag-code counts of the RS6 inputs, T_P); G-R4 (i), (ii), (iii) booleans; T fit set booleans and its span count (44,012, a prereg number); stack progress with peak RAM; P refit max posterior error (0); DSa rule count; drift stack booleans; G-I booleans; layer and trace sha256 with IC1-IC4 booleans; operating-points sha256; G-NC/G-SF/G-S4 booleans; no-signal batch counts; array lengths of the first 4 no-signal arrays (3 each); score output key names; timings and peak RAM. No arm metric, no H line, no lambda value and no per-person value was printed.",
+    "last_two_runs": "smoke run 2 added the decode-equivalence check (after run 1); smoke run 3 added the source-decode, G-I and operating-points privacy checks; all passed"
+   },
+   "probes": [
+    {
+     "script": "scratchpad/sn/probe.py",
+     "sha256": "5e709919808f55257b4cbfee7263679e3474120243f3797956a959f797ec2151",
+     "what": "timing probe: built and routed q0 virtual subject 0, all 16 kinds, through every arm under K0 and K2, clean and drift; the records were neither printed nor stored; it printed only timings, input counts and peak RAM"
+    },
+    {
+     "script": "scratchpad/sn/probe_gr4.py",
+     "sha256": "56b1fd9eedcab06a5b4a427555afc223f53d39b6e66a53b66f2a24ca7556550a",
+     "what": "G-R4 (i) in full mode (5 replicates); printed its booleans, timing and peak RAM only"
+    },
+    {
+     "script": "scratchpad/sn/keys.py",
+     "sha256": "3be9fdc08af31dd9636eb0bca77b2e70c8fdf810f4d71ef0b029d22c15b01ab3",
+     "what": "key and shape printer of the earlier cards' derived files (keys and array shapes only, no values)"
+    }
+   ],
+   "smoke_checks": {
+    "G_S6": "45 card pins and 77 earlier pins equal; wiki pins 12 of 12 equal (record)",
+    "G_R4_i": "builder bytes equal (1 replicate in smoke; 5 in the full-mode probe); RS6 counts and H1a point equal (probe)",
+    "G_R4_ii": "lost_by_cause, lost_n, rest_as_active and accuracy_mean equal F6.2.12",
+    "G_R4_iii": "P refit max posterior error 0 on 2 R people; trials equal; T fit set n_T, M3b rule and e_min equal",
+    "drift_stack": "Tg fit set n_T, rule and T equal; Rg day-1 / day-29 trials equal scored_xg_R",
+    "G_I": "floors ready before layers; refit without test slots byte-equal; flag hashes equal before and after the no-signal pass",
+    "layers": "IC1-IC4 pass (q0 clean and drift)",
+    "G_NC_G_SF_G_S4": "pass on smoke real slots and no-signal batches",
+    "decode_checks": "first input of each (subject, kind): no-signal decode bitwise equal to ns_epn.evaluate, and clean decode of the source trial equal to the cached slot posterior (max error <= 1e-6)"
+   },
+   "surviving_logs_in_smoke_folder": [
+    "smoke.log (smoke run 1)",
+    "smoke_1.log (smoke run 2)",
+    "smoke_2.log (timing probe; empty, it printed to stdout only)",
+    "smoke_3.log (G-R4 (i) probe; one line)",
+    "smoke_4.log (pin re-check after the first N1 draft; empty)",
+    "smoke_5.log (smoke run 3)",
+    "stdout.txt (smoke run 1 stdout)",
+    "smoke_6.log (pin re-check after the review fixes; empty)"
+   ],
+   "smoke_folder": "<bci-data>/derived/2026-12-26-firewall-emg-soft-nosignal/smoke/ is kept, not deleted. The full run never reads it: out_dir() is the card folder without smoke/, and the smoke run never reuses a no-signal cache (smoke run 3 onward). ns/clean_q0_0.pkl and ns/drift_q0_0.pkl are from smoke run 2 (NS7 and NS15, 3 slots).",
+   "timings": {
+    "smoke_wall_s": 6,
+    "probe_clean_ns_decode_s_per_subject": 1.1,
+    "probe_drift_ns_decode_s_per_subject": 8.5,
+    "G_R4_i_full_s": 2,
+    "estimate_full_run": "about 0.5 h; stop rule 3 h (prereg 11); claim 4 h for margin"
+   },
+   "peak_ram_gb": 0.62,
+   "claimed_ram_gb": 2.0,
+   "claimed_ram_rule": "max(2 GB, peak + 0.5 GB) = 2 GB",
+   "spares": "Spare masters 2026122606-09 are not used by the code. Prereg 4 (via F7.2.9 R7') would use them only if R7 stops a primary draw (expected never: primaries need at most 40 errors, every pool holds at least 48). The code has no spare fallback: an R7 stop in rt_trace raises and stops the run, so a spare draw needs an amendment first.",
+   "tests": "tests/test_firewall_emg_soft_nosignal.py: 10 passed (synthetic only)",
+   "script_sha256": {
+    "sn_common.py": "87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf",
+    "sn_stack.py": "7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8",
+    "sn_layer.py": "115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050",
+    "sn_arms.py": "6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c",
+    "sn_score.py": "46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb",
+    "run.py": "14154c5c1bf6ab4bca4f6910f6dc9498480491c3790eab7fb6a8a6236387c688",
+    "launch.sh": "cd0e66c9650c30e7b37d7f73755730a147c5010fa897c5b7186c1a88bcc8707f",
+    "tests/test_firewall_emg_soft_nosignal.py": "f4e40ce8d12f3d5187813947f9cda87334b0a187d7346314ef78de6c36ba5380"
+   },
+   "phase2_choices": [
+    "Every no-signal kind (tier A and adversarial) is drawn with gen('sns_ns', M, (kind_index, r, v)) as prereg 5 says; drift uses 'sns_ns_drift'. The purpose 'sns_adv' listed in freeze.json is not used.",
+    "Report-row bootstraps (2,000 reps) use the purpose 'sns_boot_report' (key (c,)); the prereg does not name it.",
+    "A no-signal call takes the argmax of the 4 option posteriors; ties go to the first index and are counted (tie flag).",
+    "The primary epoch of a no-signal slot is the slot's error reserve; a second same-class read fails closed (no reserve: blocked, counted in m10).",
+    "Lambda operating points are fit with rt_fit.fit_one on the calibration slots built with the F6.2.10 flag stack (K block B, F6.2.10 flags and tau_off), one set per (replicate, condition).",
+    "The drift condition uses the GRABMyo tau_off 0.9532946758653806 and the GRABMyo M3b rule and e_min from F6.2.12; DSa is not run in drift (no block-A person floors for X_G).",
+    "H1a Holm p = max(cluster-bootstrap p, 2 * binom.cdf(k, n, 0.001)); the H1a pass uses the R-CI upper (max of bootstrap and Clopper-Pearson uppers).",
+    "DSa: a person with no block-A active-like span under P uses the pooled M3b rule; the count is logged and summarised (people_with_own_rule).",
+    "DSb hard floors (q 0.01 %) are computed from the reproduced T fit set (G-R4 (iii) checks n_T, rule and e_min first).",
+    "The drift condition is 'not run' (reported) if the GRABMyo trial-equality check fails; the clean rule lines do not depend on it.",
+    "A hypothesis part with no defined bootstrap p (all-NaN statistic) gets p = 1 and fails.",
+    "G-I is checked, not assumed: floors exist before the layers; a lambda refit on each layer with all test slots removed is byte-equal; flag and floor hashes are stored in operating_points.json at G-OP and asserted before and after the no-signal pass.",
+    "No-signal argmax ties are stored per input (tie field) and reported per arm (ns_argmax_ties).",
+    "The ErrP-person jackknife report row gives, per soft arm and H line, the min and max of the 16 leave-one-out estimates and how many lie beyond the line.",
+    "operating_points.json passes the same privacy key check as summary.json."
+   ]
+  }
+ ],
  "post_results_corrections": [],
  "task_claim": "9f52356d (owner claude, F7.2.10, 48 h)"
 }
