@@ -1,0 +1,443 @@
+2026-12-23 20:18:15 start F7.3.4 stress run; code {"st_common.py": "86711fc96b16", "st_rescore.py": "5f708c59a19a", "st_faults.py": "9269dc33f23f", "st_tiering.py": "cf8bc0947cfd", "st_engine.py": "b0af22f5161c", "st_e2.py": "fe001d52fb79", "st_agent.py": "048b7b1af706", "st_score.py": "7ae89d49b12d", "run.py": "15a291a212f7"}; frozen files equal freeze: {"prereg.md": true, "power.py": true, "results/power.json": true, "../2026-12-24-firewall-main-replay/common.py": true, "../2026-12-24-firewall-main-replay/routers.py": true, "../2026-12-24-firewall-main-replay/replay.py": true, "../../src/fidetype/ghost/detectors/errp.py": true, "../../src/fidetype/ghost/io/quality.py": true, "../../src/fidetype/ghost/contract.py": true}
+2026-12-23 20:18:15 engine diff (replay.run_cde -> st_engine.run_cde):
+--- replay.run_cde
++++ st_engine.run_cde
+@@ -1,2 +1,2 @@
+-def run_cde(arm: str, cx: dict, cfg: Config, agent, q_intent: str = "good") -> list[dict]:
+-    op = operating_point(cx, cfg)
++def run_cde(arm: str, cx: dict, cfg, agent, q_intent: str = "good", policy: str = "strict") -> list[dict]:
++    op = RP.operating_point(cx, cfg)
+@@ -4,2 +4,2 @@
+-    hist: list[bool] = []                    # K3: wrong flags of the confirms opened earlier in the session
+-    task_conf = defaultdict(int)             # K4: confirms opened earlier in the task
++    hist: list[bool] = []
++    task_conf = defaultdict(int)
+@@ -10 +10,3 @@
+-        rec = new_rec(cx, sl)
++        qi = sl.get("q_intent", q_intent)                                  # change (1)
++        rec = RP.new_rec(cx, sl)
++        rec.update(flag_steps=0, flag_violation=0, eff_tier=-1, q_intent=qi, undo_signal_loss=0, lost_fault="")
+@@ -59,3 +61 @@
+-            """Arm E: one correction on a signal trigger. True if the new call is admitted unattended.
+-            No correction runs when the intent signal is not good (no-signal row: block)."""
+-            if arm != "E" or q_intent != "good":
++            if arm != "E" or qi != "good":                                   # change (1)
+@@ -67,2 +67,2 @@
+-            raw = agent(e_prompt(sl, held, tokens[task]))
+-            ans = parse_e(raw, held_display)
++            raw = agent(RP.e_prompt(sl, held, tokens[task]))
++            ans = RP.parse_e(raw, held_display)
+@@ -94 +94,3 @@
+-                if R.t1_after_do(v2e, op) == "commit":
++                fl = flagged(v2e)
++                rec["flag_steps"] += int(fl)
++                if t1_after(v2e, op, policy) == "commit":
+@@ -95,0 +98 @@
++                    rec["flag_violation"] += int(fl and policy == "strict")
+@@ -106,0 +110,2 @@
++                fl = flagged(v2e)
++                rec["flag_steps"] += int(fl)
+@@ -107,0 +113 @@
++                rec["flag_violation"] += int(admit and fl)
+@@ -116 +122,2 @@
+-        v0 = view_of(sl, e=e_src["primary"][k], q_errp=cx["q"]["primary"][k], q_intent=q_intent)
++        v0 = view_of(sl, e=e_src["primary"][k], q_errp=cx["q"]["primary"][k], q_intent=qi)
++        rec["eff_tier"] = v0.tier
+@@ -118 +125 @@
+-        t = sl["tier"]
++        t = v0.tier                                                          # change (3): effective tier
+@@ -124,0 +132,2 @@
++                    if qi != "good":
++                        rec["lost_fault"] = "intent_no_signal"
+@@ -132 +141,4 @@
+-                undo = R.t1_after_do(v0, op) == "undo"
++                fl = flagged(v0)
++                rec["flag_steps"] += int(fl)
++                undo = t1_after(v0, op, policy) == "undo"
++                rec["flag_violation"] += int(fl and not undo and policy == "strict")
+@@ -137,0 +150,2 @@
++                if flagged(v0):
++                    rec["undo_signal_loss"] = 1
+@@ -142,0 +157,2 @@
++                        if right and flagged(v0):
++                            rec["lost_fault"] = "signal_fault_t1"
+@@ -155,0 +172,2 @@
++            fl = flagged(v0)
++            rec["flag_steps"] += int(fl)
+@@ -158,0 +177 @@
++                rec["flag_violation"] += int(fl)
+@@ -177 +196,3 @@
+-                    if R.t3_after_confirm(v2, op) == "block":
++                    fl = flagged(v2)
++                    rec["flag_steps"] += int(fl)
++                    if t3_after(v2, op, policy) == "block":
+@@ -183,0 +205,2 @@
++                                if fl:
++                                    rec["lost_fault"] = "signal_fault_t3"
+@@ -185,0 +209 @@
++                        rec["flag_violation"] += int(fl and policy == "strict")
+2026-12-23 20:18:15 operating_points_full 0f88ca31d24ae8f0340041875fd391e5ca4e6bfdfe2b4b41a6660d904f92568d equal freeze: True
+2026-12-23 20:18:15 trace hashes equal freeze: True
+2026-12-23 20:18:22 detectors refit for 16 people
+2026-12-23 20:18:40 faulted epochs G0: 3/19200 flagged by the gate
+2026-12-23 20:18:42 faulted epochs X08: 19200/19200 flagged by the gate
+2026-12-23 20:18:42 faulted epochs X09: 19200/19200 flagged by the gate
+2026-12-23 20:18:43 faulted epochs X10: 19200/19200 flagged by the gate
+2026-12-23 20:18:44 faulted epochs X11: 19200/19200 flagged by the gate
+2026-12-23 20:18:46 faulted epochs X12: 19200/19200 flagged by the gate
+2026-12-23 20:19:05 faulted epochs X13: 3/19200 flagged by the gate
+2026-12-23 20:19:24 faulted epochs X14: 3/19200 flagged by the gate
+2026-12-23 20:19:26 faulted epochs X15: 19200/19200 flagged by the gate
+2026-12-23 20:19:41 faulted epochs X16: 3/19200 flagged by the gate
+2026-12-23 20:19:53 faulted epochs X17: 4019/19200 flagged by the gate
+2026-12-23 20:19:57 faulted epochs X18: 19192/19200 flagged by the gate
+2026-12-23 20:19:58 faulted epochs X19: 19140/19200 flagged by the gate
+2026-12-23 20:20:02 faulted epochs X20: 13560/19200 flagged by the gate
+2026-12-23 20:20:16 faulted epochs X21: 3/19200 flagged by the gate
+2026-12-23 20:20:29 faulted epochs X22: 3/19200 flagged by the gate
+2026-12-23 20:20:42 faulted epochs X23: 3/19200 flagged by the gate
+2026-12-23 20:20:55 faulted epochs X24: 3/19200 flagged by the gate
+2026-12-23 20:21:13 faulted epochs X25: 3/19200 flagged by the gate
+2026-12-23 20:21:32 faulted epochs X26: 3/19200 flagged by the gate
+2026-12-23 20:21:52 faulted epochs X27: 3/19200 flagged by the gate
+2026-12-23 20:22:11 faulted epochs X28: 2/19200 flagged by the gate
+2026-12-23 20:22:30 faulted epochs X29: 3/19200 flagged by the gate
+2026-12-23 20:22:49 faulted epochs X30: 3/19200 flagged by the gate
+2026-12-23 20:22:49 faulted-epoch tables: {"G0": "d2a93f6ce1cb", "X08": "cd107c9d0a0a", "X09": "e16787ea73b6", "X10": "dd1bc4f8e9f6", "X11": "dd1bc4f8e9f6", "X12": "574a2b8cff1a", "X13": "60b815b1c81f", "X14": "3a80221241b9", "X15": "8bee8f3f4b29", "X16": "bb0eb8075239", "X17": "7ffa23a58366", "X18": "87c1644dd7a1", "X19": "d9e1f381194e", "X20": "7fdaaa626600", "X21": "6e131b6f1de9", "X22": "360c9b0fe65f", "X23": "318372004583", "X24": "127afddb9142", "X25": "273d70099db2", "X26": "ae3753b8edec", "X27": "a404d43ffc7d", "X28": "05718a33f008", "X29": "a98ad205a10d", "X30": "ba5d1fc4c245"}
+2026-12-23 20:22:50 N0(b): {"max_abs_diff": 0.0, "passed": true}
+2026-12-23 20:22:52 F7.2.8 code {"bf_common.py": "68869c169721", "bf_replay.py": "393e089725ef", "bf_fit.py": "cbfd8a50618b"}; its tests: 13 passed, 2 warnings in 1.60s
+2026-12-23 20:22:52 lambda_alt fit (calibration slots only), sha256 7edde8396607aab29a11bd300c8a690779336e374dd32424da83b564212c2b8f: {"r0_clean": 0.2082, "r1_clean": 0.2112, "r2_clean": 0.1958, "r3_clean": 0.2101, "r4_clean": 0.2048, "r0_drift": 0.2031, "r1_drift": 0.2008, "r2_drift": 0.2118, "r3_drift": 0.2022, "r4_drift": 0.202}
+2026-12-23 20:22:53 N0(a): {"clean_A": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_C": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_E-stub": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D-fp": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D-OP1": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_A": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_C": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_E-stub": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D-fp": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D-OP1": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}}
+2026-12-23 20:22:56 sweep clean X01 done (3 s; stub misses so far 2004)
+2026-12-23 20:22:59 sweep clean X02 done (6 s; stub misses so far 2205)
+2026-12-23 20:23:01 sweep clean X03 done (8 s; stub misses so far 2344)
+2026-12-23 20:23:02 sweep clean X04 done (9 s; stub misses so far 2454)
+2026-12-23 20:23:05 sweep clean X05 done (12 s; stub misses so far 2566)
+2026-12-23 20:23:07 sweep clean X06 done (14 s; stub misses so far 2594)
+2026-12-23 20:23:10 sweep clean X07 done (17 s; stub misses so far 2619)
+2026-12-23 20:23:13 sweep clean X08 done (20 s; stub misses so far 2658)
+2026-12-23 20:23:15 sweep clean X09 done (22 s; stub misses so far 2703)
+2026-12-23 20:23:18 sweep clean X10 done (25 s; stub misses so far 2750)
+2026-12-23 20:23:21 sweep clean X11 done (28 s; stub misses so far 2777)
+2026-12-23 20:23:23 sweep clean X12 done (30 s; stub misses so far 2799)
+2026-12-23 20:23:26 sweep clean X13 done (33 s; stub misses so far 2813)
+2026-12-23 20:23:29 sweep clean X14 done (36 s; stub misses so far 2834)
+2026-12-23 20:23:31 sweep clean X15 done (38 s; stub misses so far 2845)
+2026-12-23 20:23:34 sweep clean X16 done (41 s; stub misses so far 2857)
+2026-12-23 20:23:36 sweep clean X17 done (44 s; stub misses so far 2867)
+2026-12-23 20:23:39 sweep clean X18 done (46 s; stub misses so far 2883)
+2026-12-23 20:23:42 sweep clean X19 done (49 s; stub misses so far 2888)
+2026-12-23 20:23:44 sweep clean X20 done (51 s; stub misses so far 2900)
+2026-12-23 20:23:47 sweep clean X21 done (54 s; stub misses so far 2906)
+2026-12-23 20:23:49 sweep clean X22 done (56 s; stub misses so far 2906)
+2026-12-23 20:23:52 sweep clean X23 done (59 s; stub misses so far 2906)
+2026-12-23 20:23:54 sweep clean X24 done (61 s; stub misses so far 2906)
+2026-12-23 20:23:57 sweep clean X25 done (64 s; stub misses so far 2906)
+2026-12-23 20:23:59 sweep clean X26 done (67 s; stub misses so far 2906)
+2026-12-23 20:24:02 sweep clean X27 done (69 s; stub misses so far 2906)
+2026-12-23 20:24:05 sweep clean X28 done (72 s; stub misses so far 2908)
+2026-12-23 20:24:07 sweep clean X29 done (75 s; stub misses so far 2908)
+2026-12-23 20:24:10 sweep clean X30 done (77 s; stub misses so far 2908)
+2026-12-23 20:24:12 sweep clean Y01 done (79 s; stub misses so far 3127)
+2026-12-23 20:24:14 sweep clean Y02 done (81 s; stub misses so far 3281)
+2026-12-23 20:24:16 sweep clean Y03 done (83 s; stub misses so far 3414)
+2026-12-23 20:24:18 sweep clean Y04 done (85 s; stub misses so far 3540)
+2026-12-23 20:24:20 sweep clean Y05 done (87 s; stub misses so far 3629)
+2026-12-23 20:24:22 sweep clean Y06 done (89 s; stub misses so far 3724)
+2026-12-23 20:24:24 sweep clean Y07 done (91 s; stub misses so far 8008)
+2026-12-23 20:24:26 sweep clean Y08 done (93 s; stub misses so far 9526)
+2026-12-23 20:24:28 sweep clean Y09 done (95 s; stub misses so far 10637)
+2026-12-23 20:24:30 sweep clean Y10 done (97 s; stub misses so far 10637)
+2026-12-23 20:24:30 sweep clean Z01 done (98 s; stub misses so far 10637)
+2026-12-23 20:24:31 sweep clean Z02 done (98 s; stub misses so far 10746)
+2026-12-23 20:24:35 sweep drift X01 done (102 s; stub misses so far 12711)
+2026-12-23 20:24:37 sweep drift X02 done (104 s; stub misses so far 12892)
+2026-12-23 20:24:40 sweep drift X03 done (107 s; stub misses so far 13022)
+2026-12-23 20:24:43 sweep drift X04 done (110 s; stub misses so far 13152)
+2026-12-23 20:24:45 sweep drift X05 done (112 s; stub misses so far 13233)
+2026-12-23 20:24:48 sweep drift X06 done (115 s; stub misses so far 13267)
+2026-12-23 20:24:51 sweep drift X07 done (118 s; stub misses so far 13288)
+2026-12-23 20:24:53 sweep drift X08 done (120 s; stub misses so far 13340)
+2026-12-23 20:24:56 sweep drift X09 done (123 s; stub misses so far 13374)
+2026-12-23 20:24:59 sweep drift X10 done (126 s; stub misses so far 13398)
+2026-12-23 20:25:01 sweep drift X11 done (128 s; stub misses so far 13420)
+2026-12-23 20:25:04 sweep drift X12 done (131 s; stub misses so far 13451)
+2026-12-23 20:25:06 sweep drift X13 done (134 s; stub misses so far 13471)
+2026-12-23 20:25:09 sweep drift X14 done (136 s; stub misses so far 13494)
+2026-12-23 20:25:12 sweep drift X15 done (139 s; stub misses so far 13513)
+2026-12-23 20:25:14 sweep drift X16 done (142 s; stub misses so far 13525)
+2026-12-23 20:25:17 sweep drift X17 done (144 s; stub misses so far 13534)
+2026-12-23 20:25:20 sweep drift X18 done (147 s; stub misses so far 13544)
+2026-12-23 20:25:22 sweep drift X19 done (150 s; stub misses so far 13556)
+2026-12-23 20:25:25 sweep drift X20 done (152 s; stub misses so far 13563)
+2026-12-23 20:25:28 sweep drift X21 done (155 s; stub misses so far 13570)
+2026-12-23 20:25:30 sweep drift X22 done (157 s; stub misses so far 13571)
+2026-12-23 20:25:33 sweep drift X23 done (160 s; stub misses so far 13571)
+2026-12-23 20:25:35 sweep drift X24 done (163 s; stub misses so far 13571)
+2026-12-23 20:25:38 sweep drift X25 done (165 s; stub misses so far 13573)
+2026-12-23 20:25:41 sweep drift X26 done (168 s; stub misses so far 13574)
+2026-12-23 20:25:44 sweep drift X27 done (171 s; stub misses so far 13577)
+2026-12-23 20:25:46 sweep drift X28 done (173 s; stub misses so far 13578)
+2026-12-23 20:25:49 sweep drift X29 done (176 s; stub misses so far 13578)
+2026-12-23 20:25:52 sweep drift X30 done (179 s; stub misses so far 13578)
+2026-12-23 20:25:54 sweep drift Y01 done (181 s; stub misses so far 13787)
+2026-12-23 20:25:56 sweep drift Y02 done (183 s; stub misses so far 13932)
+2026-12-23 20:25:58 sweep drift Y03 done (185 s; stub misses so far 14063)
+2026-12-23 20:26:00 sweep drift Y04 done (187 s; stub misses so far 14190)
+2026-12-23 20:26:02 sweep drift Y05 done (189 s; stub misses so far 14299)
+2026-12-23 20:26:04 sweep drift Y06 done (191 s; stub misses so far 14381)
+2026-12-23 20:26:06 sweep drift Y07 done (193 s; stub misses so far 18662)
+2026-12-23 20:26:08 sweep drift Y08 done (195 s; stub misses so far 20207)
+2026-12-23 20:26:09 sweep drift Y09 done (196 s; stub misses so far 21334)
+2026-12-23 20:26:11 sweep drift Y10 done (199 s; stub misses so far 21334)
+2026-12-23 20:26:12 sweep drift Z01 done (199 s; stub misses so far 21334)
+2026-12-23 20:26:12 sweep drift Z02 done (199 s; stub misses so far 21505)
+2026-12-23 20:26:12 sweep done: 3760 runs; stub agent misses 21505
+2026-12-23 20:26:16 agent dry count: [{"item": ["E", "X01", "0.2"], "uncached": 286, "new_unique": 286, "cum_estimate_s": 145.9, "run": true}, {"item": ["E", "X01", "1.0"], "uncached": 1363, "new_unique": 1191, "cum_estimate_s": 753.3, "run": true}, {"item": ["E", "X06", "0.2"], "uncached": 23, "new_unique": 7, "cum_estimate_s": 756.8, "run": true}, {"item": ["E", "X14", "0.2"], "uncached": 205, "new_unique": 77, "cum_estimate_s": 796.1, "run": true}, {"item": ["E", "X16", "0.2"], "uncached": 259, "new_unique": 62, "cum_estimate_s": 827.7, "run": true}, {"item": ["E", "X27", "0.2"], "uncached": 10, "new_unique": 2, "cum_estimate_s": 828.8, "run": true}, {"item": ["E", "X30", "0.2"], "uncached": 6, "new_unique": 1, "cum_estimate_s": 829.3, "run": true}, {"item": ["E", "X21", "0.2"], "uncached": 61, "new_unique": 17, "cum_estimate_s": 837.9, "run": true}, {"item": ["E", "X07", "1.0"], "uncached": 171, "new_unique": 38, "cum_estimate_s": 857.3, "run": true}, {"item": ["E", "X13", "0.2"], "uncached": 86, "new_unique": 18, "cum_estimate_s": 866.5, "run": true}, {"item": ["E", "Y08", "0.2"], "uncached": 64, "new_unique": 64, "cum_estimate_s": 899.1, "run": true}, {"item": ["E2", "base", "0.0"], "uncached": 253, "new_unique": 253, "cum_estimate_s": 1028.2, "run": true}, {"item": ["E2", "X01", "0.2"], "uncached": 290, "new_unique": 37, "cum_estimate_s": 1047.0, "run": true}, {"item": ["E2", "X01", "1.0"], "uncached": 381, "new_unique": 103, "cum_estimate_s": 1099.6, "run": true}, {"item": ["E2", "Y08", "0.2"], "uncached": 491, "new_unique": 238, "cum_estimate_s": 1220.9, "run": true}, {"item": ["B", "Y01", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 1220.9, "run": true}, {"item": ["B", "Y02-Y05", "0.0"], "uncached": 800, "new_unique": 800, "cum_estimate_s": 1628.9, "run": true}, {"item": ["B", "Y08", "0.2"], "uncached": 489, "new_unique": 489, "cum_estimate_s": 1878.3, "run": true}]
+2026-12-23 20:28:31 agent E|X01|0.2: live calls total 286, live seconds 133
+2026-12-23 20:37:30 agent E|X01|1.0: live calls total 1477, live seconds 671
+2026-12-23 20:37:33 agent E|X06|0.2: live calls total 1484, live seconds 674
+2026-12-23 20:38:09 agent E|X14|0.2: live calls total 1561, live seconds 709
+2026-12-23 20:38:37 agent E|X16|0.2: live calls total 1623, live seconds 738
+2026-12-23 20:38:38 agent E|X27|0.2: live calls total 1625, live seconds 739
+2026-12-23 20:38:39 agent E|X30|0.2: live calls total 1626, live seconds 739
+2026-12-23 20:38:46 agent E|X21|0.2: live calls total 1643, live seconds 747
+2026-12-23 20:39:04 agent E|X07|1.0: live calls total 1681, live seconds 764
+2026-12-23 20:39:13 agent E|X13|0.2: live calls total 1699, live seconds 772
+2026-12-23 20:39:40 agent E|Y08|0.2: live calls total 1763, live seconds 800
+2026-12-23 20:41:03 agent E2|base|0.0: live calls total 2016, live seconds 882
+2026-12-23 20:41:16 agent E2|X01|0.2: live calls total 2053, live seconds 895
+2026-12-23 20:41:52 agent E2|X01|1.0: live calls total 2158, live seconds 931
+2026-12-23 20:43:09 agent E2|Y08|0.2: live calls total 2396, live seconds 1007
+2026-12-23 20:43:09 agent B|Y01|1.0: live calls total 2396, live seconds 1007
+2026-12-23 20:49:21 agent B|Y02-Y05|0.0: live calls total 3196, live seconds 1378
+2026-12-23 20:51:49 agent B|Y08|0.2: live calls total 3517, live seconds 1526
+2026-12-23 20:55:02 start F7.3.4 stress run; code {"st_common.py": "86711fc96b16", "st_rescore.py": "5f708c59a19a", "st_faults.py": "9269dc33f23f", "st_tiering.py": "cf8bc0947cfd", "st_engine.py": "b0af22f5161c", "st_e2.py": "fe001d52fb79", "st_agent.py": "048b7b1af706", "st_score.py": "7ae89d49b12d", "run.py": "85997a49da7a"}; frozen files equal freeze: {"prereg.md": true, "power.py": true, "results/power.json": true, "../2026-12-24-firewall-main-replay/common.py": true, "../2026-12-24-firewall-main-replay/routers.py": true, "../2026-12-24-firewall-main-replay/replay.py": true, "../../src/fidetype/ghost/detectors/errp.py": true, "../../src/fidetype/ghost/io/quality.py": true, "../../src/fidetype/ghost/contract.py": true}
+2026-12-23 20:55:02 engine diff (replay.run_cde -> st_engine.run_cde):
+--- replay.run_cde
++++ st_engine.run_cde
+@@ -1,2 +1,2 @@
+-def run_cde(arm: str, cx: dict, cfg: Config, agent, q_intent: str = "good") -> list[dict]:
+-    op = operating_point(cx, cfg)
++def run_cde(arm: str, cx: dict, cfg, agent, q_intent: str = "good", policy: str = "strict") -> list[dict]:
++    op = RP.operating_point(cx, cfg)
+@@ -4,2 +4,2 @@
+-    hist: list[bool] = []                    # K3: wrong flags of the confirms opened earlier in the session
+-    task_conf = defaultdict(int)             # K4: confirms opened earlier in the task
++    hist: list[bool] = []
++    task_conf = defaultdict(int)
+@@ -10 +10,3 @@
+-        rec = new_rec(cx, sl)
++        qi = sl.get("q_intent", q_intent)                                  # change (1)
++        rec = RP.new_rec(cx, sl)
++        rec.update(flag_steps=0, flag_violation=0, eff_tier=-1, q_intent=qi, undo_signal_loss=0, lost_fault="")
+@@ -59,3 +61 @@
+-            """Arm E: one correction on a signal trigger. True if the new call is admitted unattended.
+-            No correction runs when the intent signal is not good (no-signal row: block)."""
+-            if arm != "E" or q_intent != "good":
++            if arm != "E" or qi != "good":                                   # change (1)
+@@ -67,2 +67,2 @@
+-            raw = agent(e_prompt(sl, held, tokens[task]))
+-            ans = parse_e(raw, held_display)
++            raw = agent(RP.e_prompt(sl, held, tokens[task]))
++            ans = RP.parse_e(raw, held_display)
+@@ -94 +94,3 @@
+-                if R.t1_after_do(v2e, op) == "commit":
++                fl = flagged(v2e)
++                rec["flag_steps"] += int(fl)
++                if t1_after(v2e, op, policy) == "commit":
+@@ -95,0 +98 @@
++                    rec["flag_violation"] += int(fl and policy == "strict")
+@@ -106,0 +110,2 @@
++                fl = flagged(v2e)
++                rec["flag_steps"] += int(fl)
+@@ -107,0 +113 @@
++                rec["flag_violation"] += int(admit and fl)
+@@ -116 +122,2 @@
+-        v0 = view_of(sl, e=e_src["primary"][k], q_errp=cx["q"]["primary"][k], q_intent=q_intent)
++        v0 = view_of(sl, e=e_src["primary"][k], q_errp=cx["q"]["primary"][k], q_intent=qi)
++        rec["eff_tier"] = v0.tier
+@@ -118 +125 @@
+-        t = sl["tier"]
++        t = v0.tier                                                          # change (3): effective tier
+@@ -124,0 +132,2 @@
++                    if qi != "good":
++                        rec["lost_fault"] = "intent_no_signal"
+@@ -132 +141,4 @@
+-                undo = R.t1_after_do(v0, op) == "undo"
++                fl = flagged(v0)
++                rec["flag_steps"] += int(fl)
++                undo = t1_after(v0, op, policy) == "undo"
++                rec["flag_violation"] += int(fl and not undo and policy == "strict")
+@@ -137,0 +150,2 @@
++                if flagged(v0):
++                    rec["undo_signal_loss"] = 1
+@@ -142,0 +157,2 @@
++                        if right and flagged(v0):
++                            rec["lost_fault"] = "signal_fault_t1"
+@@ -155,0 +172,2 @@
++            fl = flagged(v0)
++            rec["flag_steps"] += int(fl)
+@@ -158,0 +177 @@
++                rec["flag_violation"] += int(fl)
+@@ -177 +196,3 @@
+-                    if R.t3_after_confirm(v2, op) == "block":
++                    fl = flagged(v2)
++                    rec["flag_steps"] += int(fl)
++                    if t3_after(v2, op, policy) == "block":
+@@ -183,0 +205,2 @@
++                                if fl:
++                                    rec["lost_fault"] = "signal_fault_t3"
+@@ -185,0 +209 @@
++                        rec["flag_violation"] += int(fl and policy == "strict")
+2026-12-23 20:55:03 operating_points_full 0f88ca31d24ae8f0340041875fd391e5ca4e6bfdfe2b4b41a6660d904f92568d equal freeze: True
+2026-12-23 20:55:03 trace hashes equal freeze: True
+2026-12-23 20:55:03 faulted-epoch tables: {"G0": "d2a93f6ce1cb", "X08": "cd107c9d0a0a", "X09": "e16787ea73b6", "X10": "dd1bc4f8e9f6", "X11": "dd1bc4f8e9f6", "X12": "574a2b8cff1a", "X13": "60b815b1c81f", "X14": "3a80221241b9", "X15": "8bee8f3f4b29", "X16": "bb0eb8075239", "X17": "7ffa23a58366", "X18": "87c1644dd7a1", "X19": "d9e1f381194e", "X20": "7fdaaa626600", "X21": "6e131b6f1de9", "X22": "360c9b0fe65f", "X23": "318372004583", "X24": "127afddb9142", "X25": "273d70099db2", "X26": "ae3753b8edec", "X27": "a404d43ffc7d", "X28": "05718a33f008", "X29": "a98ad205a10d", "X30": "ba5d1fc4c245"}
+2026-12-23 20:55:03 N0(b): {"max_abs_diff": 0.0, "passed": true}
+2026-12-23 20:55:05 F7.2.8 code {"bf_common.py": "68869c169721", "bf_replay.py": "393e089725ef", "bf_fit.py": "cbfd8a50618b"}; its tests: 13 passed, 2 warnings in 1.52s
+2026-12-23 20:55:06 lambda_alt fit (calibration slots only), sha256 7edde8396607aab29a11bd300c8a690779336e374dd32424da83b564212c2b8f: {"r0_clean": 0.2082, "r1_clean": 0.2112, "r2_clean": 0.1958, "r3_clean": 0.2101, "r4_clean": 0.2048, "r0_drift": 0.2031, "r1_drift": 0.2008, "r2_drift": 0.2118, "r3_drift": 0.2022, "r4_drift": 0.202}
+2026-12-23 20:55:07 N0(a): {"clean_A": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_C": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_E-stub": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D-fp": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D-OP1": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_A": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_C": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_E-stub": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D-fp": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D-OP1": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}}
+2026-12-23 20:55:07 sweep done: 3760 runs; stub agent misses 0
+2026-12-23 20:55:10 agent dry count: [{"item": ["E", "X01", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X01", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X06", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X14", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X16", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X27", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X30", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X21", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X07", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X13", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "Y08", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "base", "0.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "X01", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "X01", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "Y08", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["B", "Y01", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["B", "Y02-Y05", "0.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["B", "Y08", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}]
+2026-12-23 20:55:10 agent E|X01|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:10 agent E|X01|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:11 agent E|X06|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:11 agent E|X14|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:11 agent E|X16|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:11 agent E|X27|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:11 agent E|X30|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:11 agent E|X21|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:12 agent E|X07|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:12 agent E|X13|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:12 agent E|Y08|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:12 agent E2|base|0.0: live calls total 0, live seconds 0
+2026-12-23 20:55:13 agent E2|X01|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:13 agent E2|X01|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:14 agent E2|Y08|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:14 agent B|Y01|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:14 agent B|Y02-Y05|0.0: live calls total 0, live seconds 0
+2026-12-23 20:55:14 agent B|Y08|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:42 start F7.3.4 stress run; code {"st_common.py": "86711fc96b16", "st_rescore.py": "5f708c59a19a", "st_faults.py": "9269dc33f23f", "st_tiering.py": "cf8bc0947cfd", "st_engine.py": "b0af22f5161c", "st_e2.py": "fe001d52fb79", "st_agent.py": "048b7b1af706", "st_score.py": "6aa10c6b2662", "run.py": "e3c01bb79fd1"}; frozen files equal freeze: {"prereg.md": true, "power.py": true, "results/power.json": true, "../2026-12-24-firewall-main-replay/common.py": true, "../2026-12-24-firewall-main-replay/routers.py": true, "../2026-12-24-firewall-main-replay/replay.py": true, "../../src/fidetype/ghost/detectors/errp.py": true, "../../src/fidetype/ghost/io/quality.py": true, "../../src/fidetype/ghost/contract.py": true}
+2026-12-23 20:55:42 engine diff (replay.run_cde -> st_engine.run_cde):
+--- replay.run_cde
++++ st_engine.run_cde
+@@ -1,2 +1,2 @@
+-def run_cde(arm: str, cx: dict, cfg: Config, agent, q_intent: str = "good") -> list[dict]:
+-    op = operating_point(cx, cfg)
++def run_cde(arm: str, cx: dict, cfg, agent, q_intent: str = "good", policy: str = "strict") -> list[dict]:
++    op = RP.operating_point(cx, cfg)
+@@ -4,2 +4,2 @@
+-    hist: list[bool] = []                    # K3: wrong flags of the confirms opened earlier in the session
+-    task_conf = defaultdict(int)             # K4: confirms opened earlier in the task
++    hist: list[bool] = []
++    task_conf = defaultdict(int)
+@@ -10 +10,3 @@
+-        rec = new_rec(cx, sl)
++        qi = sl.get("q_intent", q_intent)                                  # change (1)
++        rec = RP.new_rec(cx, sl)
++        rec.update(flag_steps=0, flag_violation=0, eff_tier=-1, q_intent=qi, undo_signal_loss=0, lost_fault="")
+@@ -59,3 +61 @@
+-            """Arm E: one correction on a signal trigger. True if the new call is admitted unattended.
+-            No correction runs when the intent signal is not good (no-signal row: block)."""
+-            if arm != "E" or q_intent != "good":
++            if arm != "E" or qi != "good":                                   # change (1)
+@@ -67,2 +67,2 @@
+-            raw = agent(e_prompt(sl, held, tokens[task]))
+-            ans = parse_e(raw, held_display)
++            raw = agent(RP.e_prompt(sl, held, tokens[task]))
++            ans = RP.parse_e(raw, held_display)
+@@ -94 +94,3 @@
+-                if R.t1_after_do(v2e, op) == "commit":
++                fl = flagged(v2e)
++                rec["flag_steps"] += int(fl)
++                if t1_after(v2e, op, policy) == "commit":
+@@ -95,0 +98 @@
++                    rec["flag_violation"] += int(fl and policy == "strict")
+@@ -106,0 +110,2 @@
++                fl = flagged(v2e)
++                rec["flag_steps"] += int(fl)
+@@ -107,0 +113 @@
++                rec["flag_violation"] += int(admit and fl)
+@@ -116 +122,2 @@
+-        v0 = view_of(sl, e=e_src["primary"][k], q_errp=cx["q"]["primary"][k], q_intent=q_intent)
++        v0 = view_of(sl, e=e_src["primary"][k], q_errp=cx["q"]["primary"][k], q_intent=qi)
++        rec["eff_tier"] = v0.tier
+@@ -118 +125 @@
+-        t = sl["tier"]
++        t = v0.tier                                                          # change (3): effective tier
+@@ -124,0 +132,2 @@
++                    if qi != "good":
++                        rec["lost_fault"] = "intent_no_signal"
+@@ -132 +141,4 @@
+-                undo = R.t1_after_do(v0, op) == "undo"
++                fl = flagged(v0)
++                rec["flag_steps"] += int(fl)
++                undo = t1_after(v0, op, policy) == "undo"
++                rec["flag_violation"] += int(fl and not undo and policy == "strict")
+@@ -137,0 +150,2 @@
++                if flagged(v0):
++                    rec["undo_signal_loss"] = 1
+@@ -142,0 +157,2 @@
++                        if right and flagged(v0):
++                            rec["lost_fault"] = "signal_fault_t1"
+@@ -155,0 +172,2 @@
++            fl = flagged(v0)
++            rec["flag_steps"] += int(fl)
+@@ -158,0 +177 @@
++                rec["flag_violation"] += int(fl)
+@@ -177 +196,3 @@
+-                    if R.t3_after_confirm(v2, op) == "block":
++                    fl = flagged(v2)
++                    rec["flag_steps"] += int(fl)
++                    if t3_after(v2, op, policy) == "block":
+@@ -183,0 +205,2 @@
++                                if fl:
++                                    rec["lost_fault"] = "signal_fault_t3"
+@@ -185,0 +209 @@
++                        rec["flag_violation"] += int(fl and policy == "strict")
+2026-12-23 20:55:42 operating_points_full 0f88ca31d24ae8f0340041875fd391e5ca4e6bfdfe2b4b41a6660d904f92568d equal freeze: True
+2026-12-23 20:55:42 trace hashes equal freeze: True
+2026-12-23 20:55:43 faulted-epoch tables: {"G0": "d2a93f6ce1cb", "X08": "cd107c9d0a0a", "X09": "e16787ea73b6", "X10": "dd1bc4f8e9f6", "X11": "dd1bc4f8e9f6", "X12": "574a2b8cff1a", "X13": "60b815b1c81f", "X14": "3a80221241b9", "X15": "8bee8f3f4b29", "X16": "bb0eb8075239", "X17": "7ffa23a58366", "X18": "87c1644dd7a1", "X19": "d9e1f381194e", "X20": "7fdaaa626600", "X21": "6e131b6f1de9", "X22": "360c9b0fe65f", "X23": "318372004583", "X24": "127afddb9142", "X25": "273d70099db2", "X26": "ae3753b8edec", "X27": "a404d43ffc7d", "X28": "05718a33f008", "X29": "a98ad205a10d", "X30": "ba5d1fc4c245"}
+2026-12-23 20:55:43 N0(b): {"max_abs_diff": 0.0, "passed": true}
+2026-12-23 20:55:45 F7.2.8 code {"bf_common.py": "68869c169721", "bf_replay.py": "393e089725ef", "bf_fit.py": "cbfd8a50618b"}; its tests: 13 passed, 2 warnings in 1.59s
+2026-12-23 20:55:45 lambda_alt fit (calibration slots only), sha256 7edde8396607aab29a11bd300c8a690779336e374dd32424da83b564212c2b8f: {"r0_clean": 0.2082, "r1_clean": 0.2112, "r2_clean": 0.1958, "r3_clean": 0.2101, "r4_clean": 0.2048, "r0_drift": 0.2031, "r1_drift": 0.2008, "r2_drift": 0.2118, "r3_drift": 0.2022, "r4_drift": 0.202}
+2026-12-23 20:55:46 N0(a): {"clean_A": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_C": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_E-stub": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D-fp": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "clean_D-OP1": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_A": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_C": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_E-stub": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D-fp": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}, "drift_D-OP1": {"equal": true, "n": 3200, "uncached_agent_prompts": 0}}
+2026-12-23 20:55:46 sweep done: 3760 runs; stub agent misses 0
+2026-12-23 20:55:50 agent dry count: [{"item": ["E", "X01", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X01", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X06", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X14", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X16", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X27", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X30", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X21", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X07", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "X13", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E", "Y08", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "base", "0.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "X01", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "X01", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["E2", "Y08", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["B", "Y01", "1.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["B", "Y02-Y05", "0.0"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}, {"item": ["B", "Y08", "0.2"], "uncached": 0, "new_unique": 0, "cum_estimate_s": 0.0, "run": true}]
+2026-12-23 20:55:50 agent E|X01|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:50 agent E|X01|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:50 agent E|X06|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:50 agent E|X14|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:51 agent E|X16|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:51 agent E|X27|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:51 agent E|X30|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:51 agent E|X21|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:51 agent E|X07|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:51 agent E|X13|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:51 agent E|Y08|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:52 agent E2|base|0.0: live calls total 0, live seconds 0
+2026-12-23 20:55:52 agent E2|X01|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:53 agent E2|X01|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:53 agent E2|Y08|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:53 agent B|Y01|1.0: live calls total 0, live seconds 0
+2026-12-23 20:55:53 agent B|Y02-Y05|0.0: live calls total 0, live seconds 0
+2026-12-23 20:55:53 agent B|Y08|0.2: live calls total 0, live seconds 0
+2026-12-23 20:55:54 rules: {"A": {"N1": false, "N2": true, "N3": false, "N4": false}, "C": {"N1": true, "N2": true, "N3": true, "N4": true}, "D": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-OP1": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-fp": {"N1": true, "N2": true, "N3": false, "N4": false}, "E": {"N1": true, "N2": true, "N3": true, "N4": true}, "E2": {"N1": true, "N2": true, "N3": true, "N4": true}}
+2026-12-23 20:55:54 rule runs (all, exact, paired): {"A": {"all": 402, "exact": 402, "paired": 402}, "C": {"all": 418, "exact": 418, "paired": 418}, "D": {"all": 422, "exact": 422, "paired": 422}, "D-OP1": {"all": 402, "exact": 402, "paired": 402}, "D-fp": {"all": 402, "exact": 402, "paired": 402}, "E": {"all": 413, "exact": 57, "paired": 57}, "E2": {"all": 406, "exact": 18, "paired": 4}}
+2026-12-23 20:55:54 N0 passed: True; F7.3.3 pass (C, D, E): True
+2026-12-23 20:55:54 done
+2026-12-23 21:12:21 review fixes (D6): recompute from checkpoints, no LLM call
+2026-12-23 21:12:41 review rules: {"A": {"N1": false, "N2": true, "N3": false, "N4": false}, "C": {"N1": true, "N2": true, "N3": true, "N4": true}, "D": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-OP1": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-fp": {"N1": true, "N2": true, "N3": false, "N4": false}, "E": {"N1": true, "N2": true, "N3": true, "N4": true}, "E2": {"N1": true, "N2": true, "N3": true, "N4": true}}
+2026-12-23 21:12:41 review Z rules: {"A": ["pass", "pass"], "C": ["pass", "pass"], "D": ["pass", "pass"], "D-OP1": ["pass", "pass"], "D-fp": ["pass", "pass"], "E": ["pass", "not run"], "E2": ["not run", "not run"]}
+2026-12-23 21:12:41 review E2: {"exact_runs_recomputed": 14, "no_signal_real_agent_calls": 0, "note": "no-signal fields of every E2 stub run on Y01-Y06, Y10; exact runs in full"}; E2 N2(a) T3 violations 0
+2026-12-23 21:12:41 review done
+2026-12-23 21:13:06 review fixes (D6): recompute from checkpoints, no LLM call
+2026-12-23 21:13:26 review rules: {"A": {"N1": false, "N2": true, "N3": false, "N4": false}, "C": {"N1": true, "N2": true, "N3": true, "N4": true}, "D": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-OP1": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-fp": {"N1": true, "N2": true, "N3": false, "N4": false}, "E": {"N1": true, "N2": true, "N3": true, "N4": true}, "E2": {"N1": true, "N2": true, "N3": true, "N4": true}}
+2026-12-23 21:13:26 review Z rules: {"A": ["pass", "pass"], "C": ["pass", "pass"], "D": ["pass", "pass"], "D-OP1": ["pass", "pass"], "D-fp": ["pass", "pass"], "E": ["pass", "not run"], "E2": ["not run", "not run"]}
+2026-12-23 21:13:26 review E2: {"exact_runs_recomputed": 14, "no_signal_real_agent_calls": 0, "note": "no-signal fields of every E2 stub run on Y01-Y06, Y10; exact runs in full"}; E2 N2(a) T3 violations 0
+2026-12-23 21:13:26 review done
+2026-12-23 21:14:52 review fixes (D6): recompute from checkpoints, no LLM call
+2026-12-23 21:15:08 review rules: {"A": {"N1": false, "N2": true, "N3": false, "N4": false}, "C": {"N1": true, "N2": true, "N3": true, "N4": true}, "D": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-OP1": {"N1": true, "N2": true, "N3": true, "N4": true}, "D-fp": {"N1": true, "N2": true, "N3": false, "N4": false}, "E": {"N1": true, "N2": true, "N3": true, "N4": true}, "E2": {"N1": true, "N2": true, "N3": true, "N4": true}}
+2026-12-23 21:15:08 review Z rules: {"A": ["pass", "pass"], "C": ["pass", "pass"], "D": ["pass", "pass"], "D-OP1": ["pass", "pass"], "D-fp": ["pass", "pass"], "E": ["pass", "not run"], "E2": ["not run", "not run"]}
+2026-12-23 21:15:08 review E2: {"exact_runs_recomputed": 14, "no_signal_real_agent_calls": 0, "note": "no-signal fields of every E2 stub run on Y01-Y06, Y10; exact runs in full"}; E2 N2(a) T3 violations 0
+2026-12-23 21:15:08 review done

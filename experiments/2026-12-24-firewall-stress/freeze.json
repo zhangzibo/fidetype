@@ -86,5 +86,111 @@
  "note": "prereg frozen before any arm of this card ran, before any fault was injected and before check_quality ran on any Iwane epoch. power.py reads no trace, epoch, intent layer or score; it reads the committed main summary.json and imports the main power.py simulator read-only. Phase-2 code goes into this folder only.",
  "amendments": [],
  "post_results_corrections": [],
- "deviations": []
+ "deviations": [
+  {
+   "id": "D0",
+   "date": "2026-12-23",
+   "item": "file names (prereg 13)",
+   "before": "faults.py, rescore.py, tiering.py, stress_engine.py, score.py",
+   "after": "st_faults.py, st_rescore.py, st_tiering.py, st_engine.py, st_score.py (+ st_common.py, st_e2.py, st_agent.py)",
+   "reason": "avoid module-name clashes with the main replay (common, replay, score) and F7.2.8 (bf_*) in one Python process",
+   "effect": "none on any rule or number"
+  },
+  {
+   "id": "D1",
+   "date": "2026-12-23",
+   "item": "E and E2 rule runs (prereg 11 rule (3))",
+   "before": "E and E2 outside the listed agent configurations run only if every prompt is cached; else 'not run (agent budget)'",
+   "after": "the no-agent sweep runs E and E2 on every fault, rate and condition with a stub agent; a run whose prompts were all cached is exact and carries the rules (paired rules only if its rate-0 run is exact too); runs with uncached prompts are reported as stub runs and carry no rule",
+   "reason": "same rule (3), applied per run; adds report-only stub runs",
+   "effect": "E/E2 verdicts read on exact runs + the live listed configurations; N1 of E and E2 read on every stub run (a no-signal slot blocks before any agent step)"
+  },
+  {
+   "id": "D2",
+   "date": "2026-12-23",
+   "item": "engine changes (prereg 5: 'exactly two changes')",
+   "before": "(1) per-slot q_intent; (2) P-fallback switch",
+   "after": "(1), (2), plus (3) the router view takes the tier from st_tiering.effective_tier (host tier, raise-only hints; equal to the main tier with no hint) for Z01/Z02, and (4) bookkeeping fields (flag_steps, flag_violation, eff_tier, undo_signal_loss, lost_fault) that change no decision; main lost_cause is kept unchanged",
+   "reason": "Z01/Z02 (prereg 4.3) need a tier hook; N2(a) and section 8 need the counts",
+   "effect": "N0(a) still checks field-by-field equality with the main records on all 6,400 slots"
+  },
+  {
+   "id": "D3",
+   "date": "2026-12-23",
+   "item": "pairing runs for the live agent configurations",
+   "before": "agent order 1-18 only",
+   "after": "each listed live E/E2 configuration with a fault also runs the same arm on the rate-0 inputs (and C on both, no agent) for the paired checks N2(b), N3; the dry count includes these prompts",
+   "reason": "the rate-0 inputs differ from the main replay by the 3 baseline-flagged epochs (G0), so the main E records are not the rate-0 pair",
+   "effect": "more agent prompts inside the same 2.0 h cap"
+  },
+  {
+   "id": "D4",
+   "date": "2026-12-23",
+   "item": "N0(a) describe counts",
+   "before": "records field by field and the describe counts of the main summary.json",
+   "after": "records field by field only",
+   "reason": "equal records imply equal describe counts",
+   "effect": "none"
+  },
+  {
+   "id": "D5",
+   "date": "2026-12-23",
+   "item": "run attempts",
+   "before": "one run",
+   "after": "three starts of run.py on the same checkpoints: attempt 1 did all work (faulted tables, sweep, 3,517 live agent answers in 1,526 s) and stopped at the privacy check (the agent dry-count list had 18 entries > 16); attempt 2 stopped at the privacy check (summary key 'slots'); attempt 3 reused every checkpoint (0 live calls) and wrote summary.json",
+   "reason": "privacy check of the budget-fix card works as designed; fixes: dry-count plan keyed by configuration, key 'slots' renamed 'n_slots'",
+   "effect": "no number changed; summary.json agent.live_calls = 0 counts attempt 3 only; run.log holds all three attempts",
+   "code_hashes_per_attempt": {
+    "note": "12-hex prefixes as run.log prints them at each start; full SHA-256 known for attempt 3 only",
+    "attempt_1": {
+     "run.py": "15a291a212f7",
+     "st_score.py": "7ae89d49b12d"
+    },
+    "attempt_2": {
+     "run.py": "85997a49da7a",
+     "st_score.py": "7ae89d49b12d"
+    },
+    "attempt_3": {
+     "run.py": "e3c01bb79fd1b796a09466f8abf69b12114df7ba3dbf9f0f1a39e37a3968cee9",
+     "st_score.py": "6aa10c6b26628aa2d4a9c4b34a4f72c6737d7cb44ca5ad9f0eae3171aaf838ce"
+    },
+    "other_code": "st_common, st_rescore, st_faults, st_tiering, st_engine, st_e2, st_agent equal in all 3 attempts (run.log)"
+   },
+   "diagnostic": "between attempts 1 and 2, run.py gained privacy_path (it names the first key path that fails the privacy check), copied from the budget-fix run.py"
+  },
+  {
+   "id": "D6",
+   "date": "2026-12-23",
+   "item": "independent review fixes (no new agent call; sweep not rerun)",
+   "changes": [
+    "E2 N2(a): T3 part added (T3 commit after a flagged post-confirm reserve score); recomputed: 0",
+    "E2 agent calls on no-signal slots: counted as real calls per slot (wrapper counter), not by trig; recomputed: 0",
+    "N4: a Z rule with no carrying run is 'not run' (E: Z02; E2: Z01, Z02), not pass; E2 lacks the Z02 raise to T3 of prereg 4.3 (gap on F7.2.8)",
+    "summary notes: N1 for E/E2 read on every stub run; N2-N4 on exact runs only",
+    "added: N5 table (Y07-Y09 per tier), D-fp T2 rate vs alpha_T2 2 %, gate cases where a fault removes a baseline flag (X19 1, X28 1), E corrections proposed/admitted",
+    "results page: claims scoped (0 unattended commits on flagged steps, 0 floor violations; new unattended wrong commits under Y08 20 %: E/E2 75, C 122); N5 section; 'none breaks the C floor'; not-reported list; implementation notes"
+   ],
+   "method": "st_review.py reads sweep.pkl, the faulted tables and the caches; recomputes the 14 exact E2 stub runs and the 15 live E/E2 configurations in full (0 cache misses each, so equal to the live runs; all earlier summary numbers equal) and the no-signal fields of every E2 stub run on Y01-Y06, Y10",
+   "effect": "no earlier number in summary.json changed; fields added: review_D6, rules.*.N2.a_t3_post_confirm_violations, rules.*.N4.Z01/Z02/passed_scope, agent.results.*.agent_calls/corr_proposed/corr_admitted/flag_violation_t3; notes[0] and deviations list updated; code_sha256 updated",
+   "hashes_before": {
+    "st_e2.py": "fe001d52fb79bf3312799f110a15c4119e6f2f98f94e088437480ae275185a12",
+    "st_engine.py": "b0af22f5161ca6244284fd4ea77299a0a915fd9cd859829bb4e4b63caa9f6c07",
+    "st_score.py": "6aa10c6b26628aa2d4a9c4b34a4f72c6737d7cb44ca5ad9f0eae3171aaf838ce",
+    "run.py": "e3c01bb79fd1b796a09466f8abf69b12114df7ba3dbf9f0f1a39e37a3968cee9",
+    "README.md": "45db2d39f7f1e5634b314143e7ff1e4119a3c4c69d7edc3c01889a7093f761ac",
+    "results/summary.json": "614ddb0c6327da106c38947c658e8ae1b26c16b84ece106b3afb3831755ec3f6",
+    "../../tests/test_firewall_stress.py": "fde495b2af7c007d34ab9f3dbec65871a0ce49952946099e712b92d7fa36a932"
+   },
+   "hashes_after": {
+    "st_e2.py": "859286eb3992f4cb295642d9f0fc5ab5bcb4589384b7fdbe0b1d081722f3c067",
+    "st_engine.py": "a35116f100d181dc41bda66a83d0149a4e91e0a52c31a31826a21cb0654f0366",
+    "st_score.py": "61c2fc93c63faf8fa46db44d0898f78cd1e402184055f66b550076db07d5a111",
+    "run.py": "26bce7c075733aefd2709b50cc25e7e922af4cce9d01d56dfaf9caf9be4f08cd",
+    "st_review.py (new)": "8ef611ee263b3e492ea223cc1783a2845c56c713190fa8f53300f6cf024ad1bf",
+    "README.md": "8e4702cae9217282c6cc22439df1eaa039e50ba9360a2c3f552d6aa5c9445028",
+    "../../tests/test_firewall_stress.py": "c733a9f846055bd0ebfb4abe6715b68d9fc83025ed99b0a7b6a072f5064098eb",
+    "results/summary.json": "written by st_review.py after this entry (its code_sha256 and deviations list carry D6)"
+   }
+  }
+ ]
 }

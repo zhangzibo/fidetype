@@ -2079,3 +2079,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P17-06, 22920be2. With generated windows the SDK accepted a useful key decoder and kept it after the next corrections were reversed. The two-session example produced 39 commits over 40 evaluation keys with zero wrong commits. The descriptive 95% upper endpoint was 8.81%. This does not demonstrate a 5% bound. The 17 generated checks and independent review passed.
 - P5-34, ed8a7cc3. Generated replay held back one of four offers. Three retained missed the four required. All 41 generated checks and ten independent probes passed. No authentic calibration, held-out evaluation or manifest change. Both roadmap items stay open.
 - At 20:32 PST main tests were queued. M4-12 was active and the AMD check was waiting. The transfer had verified 411 of 573 files. Proposal 5 had no replies at the earlier check. No public action on the EEG draft.
+
+## [2026-12-23] query | Firewall stress test F7.3.4 (results of the F7.3.3 prereg)
+- Ran the frozen F7.3.3 prereg: 42 injected faults (ErrP side, 23 into real Iwane epochs through check_quality and refit detectors; intent side router-level; tier claims), rates 0-100 %, clean and drift. CPU only.
+- F7.3.3 passes for C, D and E (N0-N4); D-OP1 and E2 pass their own rules. Not run: Z02 for E, Z01/Z02 for E2 (gap on F7.2.8: E2 lacks the Z02 raise to T3). 0 of 79,026 no-signal inputs per arm led to a commit, confirm or agent call. 0 unattended commits on a flagged ErrP score; 0 floor violations; 0 unattended T2/T3 commits.
+- Cost: ErrP loss on every step cuts D to 149 of 800 tasks (C 522). The gate misses 50 µV single-channel noise, blinks and a layout error (false vetoes rise; none breaks the C floor).
+- Open risk (N5, report only): Y07 (rest decoded as a confident call) is invisible to every router: T0 1,238 wrong unattended commits for C and D alike; T1 D 209 vs C 692. Fix belongs in the intent decoder (rest detection, F6).
+- Independent review: no blockers; deviations D0-D6; no existing number changed.
