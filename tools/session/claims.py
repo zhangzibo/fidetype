@@ -21,10 +21,12 @@ Rules:
 - CPU: the sum of live CPU threads plus the request must be <= the thread budget
   (default: logical CPUs minus 4, at least 1). Available RAM must stay above the floor
   (default: max(8 GB, 25 % of total)) after the requested ``--ram-gb``.
+  Refuse new CPU jobs if available memory cannot be measured.
 - Task: one live claim per task id (ids are stripped and upper-cased). A second owner is refused;
   the same owner renews. The owner is the whole CLI: it does not separate subagents of one CLI.
 - Order for a job: claim (no pid) -> start the job only if exit 0 -> attach the pid -> release at the end.
 - Hours are capped at 72; renew to extend. A claim without a pid lives until it expires.
+  A missing claim cannot be attached or renewed. Releasing it is idempotent.
 """
 from __future__ import annotations
 
@@ -311,16 +313,19 @@ def main(argv: list[str] | None = None) -> int:
                     save(path, claims)
                     return 3
                 r = ram_gb()
-                if r is not None:
-                    floor = max(8.0, 0.25 * r[1])
-                    booked = sum(float(c.get("ram_gb") or 0) for c in claims if c["kind"] == "cpu"
-                                 and (t - parse(c["started"])).total_seconds() < RAM_BOOK_S)
-                    if r[0] - booked - a.ram_gb < floor:
-                        print(f"claims: refused: RAM available {r[0]:.1f} GB - {booked:.1f} GB booked by "
-                              f"recent claims - {a.ram_gb:.1f} GB asked "
-                              f"< floor {floor:.1f} GB", file=sys.stderr)
-                        save(path, claims)
-                        return 3
+                if r is None or not (0 <= r[0] <= r[1] and 0 < r[1] < math.inf):
+                    print("claims: refused: available RAM unknown", file=sys.stderr)
+                    save(path, claims)
+                    return 3
+                floor = max(8.0, 0.25 * r[1])
+                booked = sum(float(c.get("ram_gb") or 0) for c in claims if c["kind"] == "cpu"
+                             and (t - parse(c["started"])).total_seconds() < RAM_BOOK_S)
+                if r[0] - booked - a.ram_gb < floor:
+                    print(f"claims: refused: RAM available {r[0]:.1f} GB - {booked:.1f} GB booked by "
+                          f"recent claims - {a.ram_gb:.1f} GB asked "
+                          f"< floor {floor:.1f} GB", file=sys.stderr)
+                    save(path, claims)
+                    return 3
                 c = {"kind": "cpu", "threads": a.threads, "ram_gb": a.ram_gb}
             c.update({"id": uuid.uuid4().hex[:8], "owner": a.owner, "pid": a.pid or None,
                       "started": iso(t), "expires": exp, "note": a.note})
@@ -333,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         if not match:
             print(f"claims: no live claim {a.id}", file=sys.stderr)
             save(path, claims)
-            return 3 if a.cmd == "renew" else 0
+            return 0 if a.cmd == "release" else 3
         if match[0]["owner"] != a.owner:
             print(f"claims: refused: {a.id} belongs to {match[0]['owner']}", file=sys.stderr)
             save(path, claims)

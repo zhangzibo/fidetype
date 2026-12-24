@@ -67,6 +67,29 @@ def test_ram_floor_refuses(env, monkeypatch):
     assert run("cpu", "--owner", "claude", "--threads", "2", "--hours", "1", "--ram-gb", "1") == 0
 
 
+@pytest.mark.parametrize("reading", [None, (float("nan"), 64), (48, 32), (40, float("inf")), (0, 0)])
+def test_unknown_memory_blocks_new_cpu_only(env, monkeypatch, reading):
+    assert run("cpu", "--owner", "claude", "--threads", "1", "--hours", "1") == 0
+    existing = json.loads(env.read_text())
+    monkeypatch.setattr(claims, "ram_gb", lambda: reading)
+    assert run("cpu", "--owner", "codex", "--threads", "1", "--hours", "1") == 3
+    assert json.loads(env.read_text()) == existing
+    assert run("task", "example", "--owner", "codex", "--hours", "1") == 0
+    assert run("release", existing[0]["id"], "--owner", "claude") == 0
+
+
+def test_attach_cannot_succeed_after_reservation_expires(env):
+    assert run("cpu", "--owner", "codex", "--threads", "1", "--hours", "1") == 0
+    initial = json.loads(env.read_text())
+    cid = initial[0]["id"]
+    initial[0]["expires"] = "2000-01-01T00:00:00Z"
+    env.write_text(json.dumps(initial))
+    assert run("attach", cid, "--owner", "codex", "--pid", str(os.getpid())) == 3
+    assert run("renew", cid, "--owner", "codex", "--hours", "1") == 3
+    assert run("release", cid, "--owner", "codex") == 0
+    assert json.loads(env.read_text()) == []
+
+
 def test_dead_pid_request_refused(env, monkeypatch):
     monkeypatch.setattr(claims, "pid_alive", lambda pid: False)
     assert run("cpu", "--owner", "claude", "--threads", "1", "--hours", "1", "--pid", "123") == 3
