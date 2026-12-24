@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 19:37 PST, head `060738f3`)
+## Where we are (2026-12-23 19:57 PST, head `aa9097b2`)
 
 **Owner decisions.** [D-64 to D-67](wiki/questions/decision-queue.md#decided). P9-05 closed. Apache-2.0 remains in place, with no additional patent commitment. P15-53 closed at `a36982f7`. The [T12 plan](tools/t12_stage2/amendment.md) registers the 45-commit S7 feasibility screen before replay. No training approved. P1-15 draft passed technical review for discussion. The founder decides whether to open the proposal-only PR. No submission yet. Check [proposal 5](https://github.com/zhangzibo/fidetype/issues/5) for objections after Dec 24 at 23:31:47 PST before any ranking change.
 
@@ -14,7 +14,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **AMD check.** D-66, P2-18. Masked waiting process 24964. GPU not started. Requires both CPU comparison receipts and normal M4-13 exit. From repo root with CPU masks set `$sm=Join-Path $env:TEMP 'ft-smoke-p218-92bdb1e1'`. Check `Get-ChildItem $sm` and `Get-Content "$sm\launcher.err" -Tail 2`. Stop with `.venv\Scripts\python.exe -I -B "$sm\handoff.py" cancel`. No automatic retry or direct launch. The one-shot queue uses the shared state, resource checks and guards. The unapproved P15-62 stays untouched. Wait limit 36 h, smoke cap 300 s. If stopped, inspect state and receipts before considering any new attempt. Require `attempt-finished` and `.venv\Scripts\python.exe -I -B "$sm\handoff.py" verify` and then update compute-setup before closing.
 
-**Scoring.** P13-35 at `f8c3bca5`. [PR 6](https://github.com/zhangzibo/fidetype/pull/6) has only the two approved files at `5e934c2e`. The [original validation](https://github.com/zhangzibo/fidetype/actions/runs/51499069545) passed. Workflow 51500087934 skipped reporting. Applied the label once after checking fixture, code and artifact. [Second validation](https://github.com/zhangzibo/fidetype/actions/runs/51500606461) passed. [Scoring](https://github.com/zhangzibo/fidetype/actions/runs/51501712330) is pending. Never reapply the label or merge. Verify the report and run the [manual check](tools/benchmark/live-fixture.md) before closing. Separate P9-06 DCO check failed to start on the public repository. No policy change.
+**Scoring.** P13-35 closed. [Manual fixture check](tools/benchmark/live-fixture.md) at `f8c3bca5` and `aa9097b2`. The [hosted verifier](https://github.com/zhangzibo/fidetype/actions/runs/51504561249) passed for [PR 6](https://github.com/zhangzibo/fidetype/pull/6#issuecomment-8019596347). Validation 51500606461 supplied artifact 17733357026. Gate, private fetch, score, leak check, cleanup and report passed in [51501712330](https://github.com/zhangzibo/fidetype/actions/runs/51501712330). The fixed control withheld all 172 units. Both signal controls failed as expected. Closed without merge. Retain the manual label and use a new PR each time. Separate P9-06 DCO check failed to start on the public repository. No policy change.
 
 **Precision result.** P5-20 closed on the [completed precision comparison](experiments/2026-12-22-edit8-followup/results.md#precision) at `0d8952ef`. At target 0.80 the edit-8 guard committed 64/701 sentences and got 59 right. Both null controls passed. See the [scope and calibration overlap](wiki/questions/roadmap-standard.md#p5-20-certified-precision-at-a-useful-target-08-or-more). P11-02 still needs MEG fine-tuning.
 
@@ -22,9 +22,9 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Reviewed batch.** The owner confirmed the push. Commit `86e84fee` updates hosting, the README and the proposed EEG labels. Wording passed. Hygiene flagged three example addresses in two unrelated firewall pages. Those files remain with their author. P2-55 Windows permission denied on ten stale entries. No manual removal.
 
-**Parallel engineering.** P1-05 at `2438db3f` adds [transport rules for discussion](wiki/questions/transport-binding-proposal.md) and exercises gRPC loss at the collector trust boundary. P13-35 at `fadf8f07` adds a [read-only verification command](wiki/progress/benchmark-pr3.md#repeat-the-archive-check). Both remain open.
+**Parallel engineering.** P1-05 at `2438db3f` adds [transport rules for discussion](wiki/questions/transport-binding-proposal.md) and exercises gRPC loss at the collector trust boundary. P13-35 at `fadf8f07` adds a [read-only verification command](wiki/progress/benchmark-pr3.md#repeat-the-archive-check). P1-05 remains open. The live P13-35 check is above.
 
-**Benchmark evidence.** P13-22 and P13-36 closed with the [PR 3 archive review](wiki/progress/benchmark-pr3.md) at `319c5a97`. All four steps passed. The test submission failed both signal controls and stays off the board. A repeatable dispatch and the manual label requirement remain open. The [RC5 review](wiki/progress/rc5-scope.md) at the same commit records the remaining data-model gaps.
+**Benchmark evidence.** P13-22 and P13-36 closed with the [PR 3 archive review](wiki/progress/benchmark-pr3.md) at `319c5a97`. All four steps passed. The test submission failed both signal controls and stays off the board. The newer PR 6 check retains manual approval. The [RC5 review](wiki/progress/rc5-scope.md) at the same commit records the remaining data-model gaps.
 
 **CPU engineering.** [KT signal evidence](tools/kt_offer_evidence/README.md) at `7e6223d0` and [local personalization](tools/on_device_learning/README.md) at `83215139` passed generated checks and independent review. No real-session effectiveness claim. The SDK snapshot fix `877ac93e` passed local checks. Hosted verification is pending. Preserve capacity for the active comparison. Wait for CPU release before the separate M2-12 simulator.
 
@@ -36,7 +36,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Decoder comparison.** P14-24 has two reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. The owner approved both outstanding CPU comparisons. M4-12 started at 13:46 PST on 2026-12-23 with 8.957 GiB free. Low available memory stopped it after 3,559 seconds. The original waiter stopped too. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. The resumed run stopped again after 2,777 seconds at the same step around 15:46 PST. Available RAM fell below the registered limit. No exact peak was recorded. Preserve the four verified checkpoints. See the one-time launch below. Keep the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`. Preserve the runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages.
 
-**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 19:30 PST the edit-12 C0 rewrite was active with 8.12 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
+**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 19:56 PST the edit-12 D0 free stage was active with 8.07 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
 
 **Typing timing.** P14-128. The [timing report](tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged. P4-56 still needs evidence of the KT CSV unit.
 
@@ -90,7 +90,7 @@ The owner resumed [the ghost layer](wiki/questions/north-star.md) and selected r
 
 **Agent control.** P21-24 met its offline criterion. [Local Qwen comparison](docs/ghost-agent-replay.md) (`ec0f9b56`, `3ca57f0d`) used identical decisions with advice and enforcement. False invocations fell from 35 to 9 of 54. Both completed nine permitted requests. With false alarms included the firewall completed 9/18 legitimate requests versus 12/18 with advice. [Host approval](docs/ghost-firewall.md#try-independent-approval) (`7a8c457b`, `1106640d`) is opt-in. The dedicated Windows console has mock tests only. No human, EMG or live safety evidence. P12-09 and P20-04 remain separate. All 203 focused tests and independent reviews passed. The local CPU replay ended. No GPU request.
 
-**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 808/879. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
+**Ordered roadmap pass.** Eight of eleven requested items are done. The dashboard shows 809/879. P6-17 and P19-04 share `1c228596` (25 of 400 typed, 15 wrong). P20-03 passed the word replay check (`c941860c`). PR 4 verified P14-89 at `7fa9945b`. The live Pages review and search fix `2877d5b6` cover P8-01 and P8-05. P3-03 pairs each committed insertion with its decision (`ab9f75ba`). Windows, [AppKit and Android](https://github.com/zhangzibo/fidetype/actions/runs/50743588805) and [IBus](https://github.com/zhangzibo/fidetype/actions/runs/50743592229) passed isolated editor checks.
 
 **Open items.** P8-12 still needs protected paths and P1-05 needs formal adoption after `1b4e2ee7`. P14-37 needs a clean Windows guest with the private component.
 
@@ -170,8 +170,8 @@ From `wiki/progress/tracker.json` (`tasks`, 983 items, 2026-12-23):
 
 | Status | Count |
 |---|---|
-| done | 808 |
-| in_progress | 47 |
+| done | 809 |
+| in_progress | 46 |
 | todo | 24 |
 | parked | 28 |
 | externally_blocked | 76 |

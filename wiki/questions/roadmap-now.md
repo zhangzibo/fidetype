@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 47 in progress, 24 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (133 of 175). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 24 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (132 of 174). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
 
 ## In progress
 
@@ -88,7 +88,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | P13-03 | Submission by pull request: CI scores NeuralTextStream files and rebuilds the static site |
 | [P13-24](roadmap-standard.md#p13-24-full-rank-test-for-e-s-and-e-sl) | Full rank test for E-S and E-SL (open gap 350) |
-| [P13-35](roadmap-standard.md#p13-35-repeatable-live-test-of-the-benchmark-scoring-path) | Repeatable live test of the benchmark scoring path (open gap 472) |
 
 ### P14: Value first: useful toolkit
 

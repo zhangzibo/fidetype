@@ -3314,12 +3314,13 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** `pr.py` has no `FIDETYPE_TRUTH_REF` read (or the variable is documented in `docs/benchmark-truth-store.md` with a test); the benchmark tests pass.
 
 #### P13-35 Repeatable live test of the benchmark scoring path
+- **2026-12-23.** Done. [Manual fixture check](../../tools/benchmark/live-fixture.md) at `f8c3bca5` and `aa9097b2`. The [hosted verifier](https://github.com/zhangzibo/fidetype/actions/runs/51504561249) passed for [PR 6](https://github.com/zhangzibo/fidetype/pull/6#issuecomment-8019596347). Validation 51500606461 supplied artifact 17733357026. Gate, private fetch, score, leak check, cleanup and report passed in [51501712330](https://github.com/zhangzibo/fidetype/actions/runs/51501712330). The fixed control withheld all 172 units. Both signal controls failed as expected. Closed without merge. Retain the manual label and use a new PR each time.
 - **2026-12-23.** [Repeatable fixture verification](../../tools/benchmark/live-fixture.md) at `f8c3bca5`. Both validations passed for [PR 6](https://github.com/zhangzibo/fidetype/pull/6). Approval label applied once. Confirm the actual score, download, public report and manual CI verification before closing.
 - **2026-12-23.** The [historical receipt verifier](../../tools/benchmark/verify_scoring_receipt.py) at fadf8f07 verified the public archives for PR 3. It ties the initial validation to the exact download and posted result. All 84 generated checks passed. This reads one prior run. A fresh dispatch and visible failure on missing reports remain open.
 - **2026-12-23.** [Archived run and leak review](../progress/benchmark-pr3.md) at 319c5a97. The initial validation supplied the scored artifact. The live checker expects a later trigger. PR 3 is closed. A repeatable live dispatch and visible CI failure remain open.
 - **2026-12-17 (R-110).** a1610be8 added the [PR #3 fixture checker](../../tools/benchmark/check_fixture_pr.py). All 86 generated tests passed after fixes for branch and report matching, contradictory controls, timestamp order and the count of 172 units plus a header. No live success established. Owner authorized the live test. PR #3 is open with one fixture. Validation 50237077793 queued. Gate, fetch-truth, score, report and leak checks remain unverified.
 - **Gap:** 472 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-22.
-- **Status:** `in_progress`.
+- **Status:** `done`.
 - **2026-12-17 (R-109).** 77daffb2. Nine generated offline PR rehearsal checks passed, including leak rejection. No credentials or hosted approval. An authorized hosted four-step run and leak check remain.
 - **Priority:** medium.
 - **Serves:** benchmark users (scoring that is known to work).
