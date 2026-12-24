@@ -2285,3 +2285,17 @@ P15-03. The [phase-B gate](../tools/t12_stage2/gate.py) at 1653d2af compares day
 - Ruled set GRABMyoFlow (20 fresh people, 2 kHz wrist); ErrP side Iwane reused; prior decoder and thresholds refit on reused GRABMyo Tg/Kg wrist channels by the frozen rules.
 - H1: leak <= 0.1 %, M3 ratio <= 1.10, loss <= D10 + 0.5 pp, false vetoes <= 10 %; Holm H2 rest-as-active <= 2 %. Report rows: sample-rate row (2,048 / 512 / 204.8 Hz), Ozdemir label-free rows.
 - EMG-EPN-107 blocked: RAR5, no decoder installed. Ozdemir has no gesture labels (report only). Power: composite 0.93 at a 2 % flag share, 0.09 at 5.8 %.
+
+## [2026-12-24] setup | T12 daily replay and MEG token order
+
+P19-10. The [offline SDK check](../tools/ubm_meg/layout.md) at a64526b8 confirmed channel-major order for 4,896 tokens of width 768. An independent reviewer reproduced both coil means and all 15 patch pairs. The [role check](../tools/ubm_meg/release.py) at 46a547b0 now verifies recording metadata and trial order before label access. Independent tests covered 95 adaptation and 95 scoring releases and rejected 76 stale receipts. No weights or recordings were used. Signal alignment, sizing and both studies remain open.
+
+The installed fixture used an identity transformer and a fixed marker projection. The reviewer checked eight installed source hashes and reproduced the decoder input shape of 15 by 1,536 by 2. These results cover tensor ordering only.
+
+P15-03. The [T12 day replay](../tools/t12_stage2/replay.py) at 9ff1a8b2 connects offers, the update gate, live feedback and nightly fitting. All 18 generated tests passed with numerical fitting replaced by a test double. Independent review matched 48 days across the 24 registered configurations to the pinned reference. The [paired analysis](../tools/t12_stage2/analysis.py) at 91a3368f passed 26 tests and independent review. It rechecks live and shadow decisions. The [update audit](../tools/t12_stage2/audit.py) at ffaa891b cross-checks the 16-day record against separate roster and ledger evidence, including the null draws. It passed 22 focused tests. The independent reviewer checked 11,200 generated control pairs across seven arms and rejected all seven late mispairings. No overall outcome yet. Real training and replay remain unauthorized.
+
+The independent replay also covered all 16 days of a minimum-length schedule, including a broken night and refusal after the terminal day. Interrupted phase B stopped the transaction. This does not verify checkpoint recovery.
+
+The first analysis review found that subtracting rounded word error rates could reverse decisions exactly at the thresholds. The analysis now compares integer edit differences over shared reference totals. The paired bootstrap is unchanged. The corrected fixture passed P1 at -0.02 and failed P4 at -0.005. The recheck also rejected two inconsistent ticket histories. Freeze this implementation before any measured comparison.
+
+The audit recheck covers external proposal rules, reconstruction of eligible training history, guard thresholds and rejection after broken nightly fits. It checks recorded evidence for consistency. It cannot establish that actual fitting took place or authenticate unshown decoder outputs.
