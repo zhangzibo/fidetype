@@ -3,7 +3,7 @@ title: "Frontier write-up E3 (F2): LLM decoding with a grounding check, a halluc
 type: question
 tags: [frontier, f2, e3, llm, hallucination, grounding, ltt, benchmark, write-up, negative-result, pre-registration]
 sources: [probabilistic-co-control, confidence-ordering-reversal, conformal-alignment, damri-risk-controlled-asr, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, fettuccine, best-speech-bci, gorenshtein-agents-bci, careil2026-brain-perception-decoder]
-updated: 2026-12-12
+updated: 2026-12-24
 ---
 
 # E3 (F2): can an LLM improve decoded text without putting words in the user's mouth?
@@ -20,6 +20,8 @@ An LLM rescores or rewrites the decoder n-best. A run-time check compares the te
 - **A certified fluent-wrong bound exists** on T15 (P15-06) and on T12 (P15-14, V-single). On M4-12 it was vacuous (0 commits). On M4-13 it commits 36 sentences, 34 right.
 - **First system that passes all tracks** of the hallucination benchmark under protocol 0.2: the M4-13 P15-06 guard (36 real commits, 0 swapped).
 - **P15-22 (2026-11-19): the grounded LLM arm is also useful.** B1 + the learned commit score commits 196 of 701 (13 wrong) and gives 4.91 [4.25, 5.57] safe WPM v0.1 for one calibration draw, above gaze typing (4.02). With calibration variation (P15-29, [results](../../experiments/2026-11-20-p15-29-calibration-ci/results.md)) it is 5.18 [0.00, 6.99]: above 4.02 on average, but not reliably. It passes all protocol 0.2 tracks (0 swapped commits, null 0 / 300, scrambled 0 / 300), with 5 fluent-wrong commits (not certified).
+
+**2026-12-24. Word penalty follow-up.** The registered comparison used LM weight 1, edit penalty 12 then 8 and word bonus 3. [M4-12](word-penalty-m412.md) had 28 qualifying changes among 173 defined comparisons across grounding, the joint bound and benchmark cards. Eleven ratios were undefined. In guarded free generation the shuffled control rose from 0/300 to 2/300, exceeding the allowed one. The [M4-13 report](word-penalty-m413.md) covers all 26 grounding and joint-bound arms including V-single. It found 46 qualifying changes out of 226 and no control verdict changes. The original study verdicts remain in force.
 
 ## Steps at a glance
 
@@ -124,7 +126,6 @@ The need for a duration control depends on the decoder. On a separate EMG pipeli
 | 4 | [P15-16](roadmap-standard.md#p15-16-hallucination-benchmark-baseline-that-commits-often-and-checks-the-signal) | independent labelled inputs compatible with the frozen baseline and all controls ([feasibility review](../../experiments/2026-12-06-p15-16-cache-feasibility/feasibility.md)) |
 | 52 | [P15-21](roadmap-standard.md#p15-21-hallucination-benchmark-absolute-bound-on-unsupported-swapped-commits-next-to-the-ratio-rule) | prospective absolute and ratio bounds on reciprocal swaps; a real-cohort verdict is pending ([registered design](../../experiments/2026-12-07-halluc-swap-03/plan.md)) |
 | 244 | [P15-63](../../experiments/weaker-noise-controls/plan.md) | 0.05 and 0.10 noise mixtures on the same historical roster. Admission requires matched split order, signal digests and real-track flags. Measured cards are pending. |
-| 62 | [P14-24](roadmap-standard.md#p14-24-f2-and-m4-13-trust-rerun-rows-with-word-decoder-edit-penalty-8) | F2 rows with word-decoder edit penalty 8 |
 | 74 | [P5-26](roadmap-standard.md#p5-26-learned-commit-score-with-the-precision-and-hallucination-bounds) | learned commit score with the hallucination bound |
 
 ## Closest prior work (literature check 2026-11-24)

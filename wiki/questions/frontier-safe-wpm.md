@@ -3,7 +3,7 @@ title: "Frontier write-up: the path to safe WPM above gaze typing (P14-05 to P15
 type: question
 tags: [frontier, safe-wpm, trust, t15, t12, learned-confidence, prefix-commit, streaming, llm, metric, write-up, negative-result, pre-registration]
 sources: []
-updated: 2026-11-23
+updated: 2026-12-24
 ---
 
 # Safe WPM: can a certified guard beat gaze typing (4.02 WPM) on T15?
@@ -210,6 +210,8 @@ Pre-registered ([plan](../../experiments/2026-11-19-p5-28-hybrid-prefix/plan.md)
 
 > **Our take:** the guard, not only the decoder, decides user value. With the LLM pipeline and the learned score, a sentence guard beats gaze typing on average under the adopted v0.1 metric (4.91 for one draw; 5.18 mean over 40 draws). It does not yet beat it reliably: with calibration variation the interval contains 4.02 (P15-29). Prefix commits on the same pipeline give more (6.75 with reading cost), but only if a right prefix counts as typed text; the metric decision (P14-26) decides that. We keep v0.1 as the headline until the user adopts v0.2. The claim rests on one participant; the T12 replication (gap 93) is the next check.
 
+**2026-12-24. Word penalty sensitivity.** The [precision and historical update comparisons](../../experiments/2026-12-22-edit8-followup/results.md), [M4-12](word-penalty-m412.md) and [M4-13](word-penalty-m413.md) all met the predeclared change rule on at least one metric. The M4-12 guarded free-generation arm failed a shuffle control at edit 8. These results leave the original safe-speed measurements unchanged.
+
 ## Still open
 | gap | item | what |
 |---|---|---|
@@ -218,7 +220,6 @@ Pre-registered ([plan](../../experiments/2026-11-19-p5-28-hybrid-prefix/plan.md)
 | 169 | [P11-22](roadmap-standard.md#p11-22-firm-duplicates-verdict-for-the-emg-l-fl-calibration-draws) | firm "duplicates" verdict for the EMG calibration draws (bootstrap vs partition-only; low priority) |
 | 193 | [P11-29](roadmap-standard.md#p11-29-bx3-safety-headroom-on-a-new-session-or-test-set) | BX3 safety headroom on a new session or test set (gap 183 closed by P11-28: 0 / 80 above 0.05, headroom 0.0107 on one test set; low priority) |
 | 180 | [P11-27](roadmap-standard.md#p11-27-native-n-best-score-differences-in-the-p11-20--p11-23-analyser-memos) | why the P11-20 / P11-23 memos hold native n-best scores up to 8e-5 off fresh decodes (203 / 2,442 windows; P11-19: also between processes, up to 3e-8 in the signals, no action changed in X1'; P11-28: L-model parameters differ by about 1e-8, no decision changed in X5; low priority) |
-| 62 | [P14-24](roadmap-standard.md#p14-24-f2-and-m4-13-trust-rerun-rows-with-word-decoder-edit-penalty-8) | LLM-arm rows with edit 8 |
 | 95 | [P5-29](roadmap-standard.md#p5-29-t12-replication-of-the-streaming-and-hybrid-prefix-guards) | T12 replication of the stream + hybrid guards (λ_mid fixed in advance) (gaps 76, 92 closed; gap 96 = P5-30, scorer status for an infeasible guarantee that commits, closed 2026-11-19) |
 | 77 | [P14-29](roadmap-standard.md#p14-29-measured-checking-time-per-commit-for-aac-and-bci-users) | measured checking time per commit |
 | 73, 74 | [P5-25](roadmap-standard.md#p5-25-online-re-calibration-for-a-guard-with-a-learned-commit-score), [P5-26](roadmap-standard.md#p5-26-learned-commit-score-with-the-precision-and-hallucination-bounds) | learned score with online re-calibration and with the precision / hallucination bounds |

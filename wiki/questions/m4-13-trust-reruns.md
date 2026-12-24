@@ -3,7 +3,7 @@ title: M4-13 trust reruns - do the guarantees become useful with a stronger deco
 type: question
 tags: [trust, guarantees, m4-13, precision, update-gate, hallucination, f1, f2, pre-registration]
 sources: []
-updated: 2026-11-18
+updated: 2026-12-24
 ---
 
 # M4-13 trust reruns: do the guarantees become useful with a stronger decoder?
@@ -13,6 +13,8 @@ updated: 2026-11-18
 **Short answer:** mostly yes on T15, not yet on T12, and one real defect appeared. Precision and hallucination guarantees now commit many mostly-right sentences on T15. The update gate keeps the guarantee but does not keep the better decoder when the user gives only partial feedback.
 
 All four reruns were pre-registered in commit `97a2fc4` before any M4-13 output existed. They ran in one hidden CPU queue on 2026-11-17 (no GPU). Verdicts follow the pre-registered rules; other analyses are marked exploratory on the result pages.
+
+**2026-12-24. Word penalty follow-up.** With LM weight 1 and word bonus 3, changing edit 12 to 8 affected all [four registered comparisons](../../experiments/2026-12-22-edit8-followup/plan.md). At the 0.80 precision target, edit 8 committed on 64 of 701 trials with 59 correct. Edit 12 committed on none, so the precision difference is undefined. In the historical sign-test replay, seed 1 with partial feedback went from 2 to 6 wrong commits in 365 items. The [precision and update results](../../experiments/2026-12-22-edit8-followup/results.md) do not describe the current default update rule. In [M4-13 guarded free generation](word-penalty-m413.md), wrong commits fell from 18 to 7 but correct commits also fell from 161 to 102. Four swap controls failed at both settings. These comparisons do not select a preferred penalty.
 
 ## Results at a glance (T15 val_eval, 701 held-out sentences)
 
