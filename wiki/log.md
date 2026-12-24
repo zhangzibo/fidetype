@@ -2126,3 +2126,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - H3 must-block fails on the Myo: 3x noise 3.2 %, 10x noise 5.8 % (was 90 %), time-shuffled 79-94 % called. The 3x rise comes from gate / rest-gate coupling (65 % of calibration rest flagged lowers the CRC tau). On GRABMyo every no-signal kind is blocked (confounded by channels, montage, decoder).
 - F7.2.9 keeps the F6.2.8 decoder P as frozen; these fixes enter it only as robustness row RS6.
 - Shared claims tool committed (tools/session/claims.py; AGENTS.md rule) so Claude and Codex never overbook the CPU or take the same item.
+
+## [2026-12-24] setup | Shared capacity and offline engineering
+
+- 335758e5. The shared scheduler now refuses CPU admission when memory cannot be measured. Attaching a PID after reservation expiry fails. Independent review and 20 CPU tests passed. Registered the running one-thread benchmark against its sequential launcher.
+- P15-63 at 825aa906. The replay producer matched 5,772 matrices for 1,924 generated validation trials. All 21 tests passed. No test-split replay or card issued.
+- P2-20 at 840b02a1 and P2-22 at edb956a7. Review caught a late admission check, an overbroad error label and a nonfinite gradient hidden by a maximum. Fixed and rechecked. 22 graph and 18 bf16 checks passed on CPU doubles. No hardware result.
+- P11-02 at 48a93b8f. 99 generated MEG checks passed. Known key times required. No real typing evaluation. Review caught duplicate session directories, head-transform drift and inconsistent alignment counts. Fixed and rechecked.
+- At 00:38 PST on Dec 24 the M4-12 edit-8 D0 stage was active with 7.5 GiB available. The next heavy job must wait for fresh memory admission. The dashboard shows 810 of 879 countable tasks done, 48 in progress and 21 to do.

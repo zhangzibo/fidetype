@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, ghost-layer, passive-bci, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -506,8 +506,9 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** a fixed no-sync feed passes the GPU loss-curve check of the bench against `A_base` (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.
 
 #### P2-20 HIP graphs probe for the GRU step on Windows ROCm
+- **2026-12-24.** [HIP graph probe](../../tools/hip_graph_probe/README.md) at 840b02a1. Compare a frequent GRU shape with eager execution after output, gradient and loss checks. 22 generated tests passed. Requires queue integration and an approved hardware run. No speed result.
 - **Gap:** 275 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** medium.
 - **Serves:** contributors with AMD GPUs.
 - **Depends on:** the speed bench (`52bbc58`); the local GPU (short probe).
@@ -524,8 +525,9 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** the MIOpen GRU passes the bench grad check and loss-curve check in some supported setup (for example WSL2 + Linux ROCm, or a later nightly), and the [compute-setup](compute-setup.md) page records the setup; or a recorded reason says why we stop trying.
 
 #### P2-22 bf16 out-of-memory error in the speed bench
+- **2026-12-24.** [Synchronous bf16 probe](../../tools/bf16_probe/README.md) at edb956a7. Separate control and candidate processes check gradients, loss, time and peak memory. 18 generated tests passed. Queue integration and a fresh hardware run remain open. The earlier memory error remains unexplained.
 - **Gap:** 277 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo` 2026-12-16 ([6b9fc4d2](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-bf16-oom.md)). The failed bf16 variant used native GRU with asynchronous input. Cause unproven. A fresh synchronous hybrid or fused run with timing, peak memory and curve check remains outstanding.
+- **Status:** `in_progress` 2026-12-16 ([6b9fc4d2](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-bf16-oom.md)). The failed bf16 variant used native GRU with asynchronous input. Cause unproven. A fresh synchronous hybrid or fused run with timing, peak memory and curve check remains outstanding.
 - **Priority:** medium.
 - **Serves:** contributors with AMD GPUs; new GPU training runs.
 - **Depends on:** the speed bench; a fresh process with a sync feed; the local GPU (short run).
@@ -2738,6 +2740,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **P11-01** `done` (2026-11-19, emg2qwerty part; [results](../../experiments/2026-11-16-p11-01-emg-decoder/results.md)): our own causal CTC decoder, greedy, no LM, our 8-user split. Personalised test CER 15.09 % (mean over 8 users; S1 <= 20 % pass), generic 53.52 % (S2 pass), 8 of 8 users better (S3), time-shuffled 0.986 (C1), 2,445 / 2,445 NTS streams `trust-ready` (N1), median emission delay 70 ms (L1). Stretch S1+ (<= 11.28 %) **failed**. The licence-clean KT-sEMG + Toronto part of the title moves to the new item P11-06 (gap 86); nothing is dropped.
 
 #### P11-02 Cross-subject pretraining and per-user fine-tuning
+- **2026-12-24.** [Block comparison](../../tools/meg_personalization/blocks.md) at 48a93b8f. Validate MEG blocks against a declared roster before selecting keys. Compare frozen, fine-tuned and target-only models with known key times. 99 generated checks passed. Whole-block preprocessing limits trial independence. A trusted manifest and approved evaluation on recorded MEG typing sessions remain open.
 - **2026-12-23.** [Personal key decoder comparison](../../tools/meg_personalization/README.md) at `6985b27a`. A generated SpanishBCBL-style replay compares frozen, fine-tuned and target-only decoders at eight budgets. All 25 tests passed. Independent review found and rechecked a duplicate-vector issue after normalization. Known key times required. Real MEG testing remains open. MEG-MASC measures listening and cannot supply these typing labels.
 - **Status:** `in_progress` (2026-12-23). EMG evidence at 5771deae covers eight held-out users. Mean character error fell from 53.52% to 15.09% after personal fine-tuning. The MEG result at 41065c3d used pooled training. Separate per-user MEG fine-tuning remains open. See [EMG](../../experiments/2026-11-16-p11-01-emg-decoder/results.md#L40-L43) and [MEG](../../experiments/2026-11-11-m1-09-async-full/results.md#L21).
 - **Done when:** Cross-subject pretraining followed by per-user fine-tuning has results for both MEG and EMG.
@@ -5226,6 +5229,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a pre-registered run with more than 5 seeds uses a fixed new-head start and a pre-stated "trained" rule; all R+ and I runs train (or are re-seeded under the stated rule); and H1 (E+ vs R+) and H4 (I vs R+) are reported with the plan controls; or numbers say why not.
 
 #### P15-63 Weaker noise-mix levels in the signal-check tracks
+- **2026-12-24.** [Validation frame check](../../tools/validation_noise/README.md) at 825aa906. The replay producer matched 5,772 expected score matrices across 1,924 generated trials. Review and 21 CPU tests passed. Independently pinned validation inputs, measured replay, scoring and new cards remain open.
 - **Gap:** 244 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
 - **Status:** `in_progress`. The scorer in f5cb34a computes paired counts, bounds and commit transitions at noise levels 0.05 and 0.10 for already aligned flags from one system. Generated fixtures passed. Verify split order, historical signal digests and real-track flags before scoring eligible systems and issuing the cards registered in 1bd42fa.
 - **R-109 (2026-12-17)** `c3077f72`. Validation metadata only. Review caught coordinated draw swaps. Independent roster and draw pins fixed this. 18 generated checks and independent probes passed. Real replay, scoring and cards remain pending.
