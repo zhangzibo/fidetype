@@ -1,0 +1,308 @@
+F5.4.3 pooled cross-person ErrP detector; Iwane 2023 (Zenodo 6415455) + Kueper 2024 (Zenodo 8345429), both CC BY 4.0
+I0 freeze hashes all match: True; amendments: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']
+I1 md5-verified extracts: True
+epoch cache loaded: C:\Users\zhang\bci-data\derived\2026-12-21-ghost-iwane-fresh\epochs_cache.npz
+I2 Iwane markers = .txt trials per run: True; counts equal prereg 2a: True
+Iwane epochs preprocessed (windows 0.70 s, pre 0.70 s, 0.50 s)
+I5 within-person S2 AUC 0.898 [0.888, 0.907]; reproduces parent: True
+  [A] fold 1/16 done
+  [A] fold 2/16 done
+  [A] fold 3/16 done
+  [A] fold 4/16 done
+  [A] fold 5/16 done
+  [A] fold 6/16 done
+  [A] fold 7/16 done
+  [A] fold 8/16 done
+  [A] fold 9/16 done
+  [A] fold 10/16 done
+  [A] fold 11/16 done
+  [A] fold 12/16 done
+  [A] fold 13/16 done
+  [A] fold 14/16 done
+  [A] fold 15/16 done
+  [A] fold 16/16 done
+[A] mean per-person AUC 0.887 [0.850, 0.922]; M0 ECE 0.035, HCE 0.071 [0.025, 0.163]
+  [A-S1] fold 1/16 done
+  [A-S1] fold 2/16 done
+  [A-S1] fold 3/16 done
+  [A-S1] fold 4/16 done
+  [A-S1] fold 5/16 done
+  [A-S1] fold 6/16 done
+  [A-S1] fold 7/16 done
+  [A-S1] fold 8/16 done
+  [A-S1] fold 9/16 done
+  [A-S1] fold 10/16 done
+  [A-S1] fold 11/16 done
+  [A-S1] fold 12/16 done
+  [A-S1] fold 13/16 done
+  [A-S1] fold 14/16 done
+  [A-S1] fold 15/16 done
+  [A-S1] fold 16/16 done
+[A-S1] mean per-person AUC 0.833 [0.784, 0.878]; M0 ECE 0.019, HCE 0.027 [0.018, 0.134]
+[A-S1] by size: 20deg 0.752 [0.697, 0.804], 40deg 0.852 [0.799, 0.900], 60deg 0.896 [0.849, 0.935]
+  [A N1] fold 1/16 done
+  [A N1] fold 2/16 done
+  [A N1] fold 3/16 done
+  [A N1] fold 4/16 done
+  [A N1] fold 5/16 done
+  [A N1] fold 6/16 done
+  [A N1] fold 7/16 done
+  [A N1] fold 8/16 done
+  [A N1] fold 9/16 done
+  [A N1] fold 10/16 done
+  [A N1] fold 11/16 done
+  [A N1] fold 12/16 done
+  [A N1] fold 13/16 done
+  [A N1] fold 14/16 done
+  [A N1] fold 15/16 done
+  [A N1] fold 16/16 done
+  [A N3] fold 1/16 done
+  [A N3] fold 2/16 done
+  [A N3] fold 3/16 done
+  [A N3] fold 4/16 done
+  [A N3] fold 5/16 done
+  [A N3] fold 6/16 done
+  [A N3] fold 7/16 done
+  [A N3] fold 8/16 done
+  [A N3] fold 9/16 done
+  [A N3] fold 10/16 done
+  [A N3] fold 11/16 done
+  [A N3] fold 12/16 done
+  [A N3] fold 13/16 done
+  [A N3] fold 14/16 done
+  [A N3] fold 15/16 done
+  [A N3] fold 16/16 done
+[A] nulls: N1_shuffled 0.691 [0.637, 0.745], N3_pre_marker 0.489 [0.466, 0.512], N2_eye 0.631 [0.582, 0.686]
+  [A_S1 N1] fold 1/16 done
+  [A_S1 N1] fold 2/16 done
+  [A_S1 N1] fold 3/16 done
+  [A_S1 N1] fold 4/16 done
+  [A_S1 N1] fold 5/16 done
+  [A_S1 N1] fold 6/16 done
+  [A_S1 N1] fold 7/16 done
+  [A_S1 N1] fold 8/16 done
+  [A_S1 N1] fold 9/16 done
+  [A_S1 N1] fold 10/16 done
+  [A_S1 N1] fold 11/16 done
+  [A_S1 N1] fold 12/16 done
+  [A_S1 N1] fold 13/16 done
+  [A_S1 N1] fold 14/16 done
+  [A_S1 N1] fold 15/16 done
+  [A_S1 N1] fold 16/16 done
+  [A_S1 N3] fold 1/16 done
+  [A_S1 N3] fold 2/16 done
+  [A_S1 N3] fold 3/16 done
+  [A_S1 N3] fold 4/16 done
+  [A_S1 N3] fold 5/16 done
+  [A_S1 N3] fold 6/16 done
+  [A_S1 N3] fold 7/16 done
+  [A_S1 N3] fold 8/16 done
+  [A_S1 N3] fold 9/16 done
+  [A_S1 N3] fold 10/16 done
+  [A_S1 N3] fold 11/16 done
+  [A_S1 N3] fold 12/16 done
+  [A_S1 N3] fold 13/16 done
+  [A_S1 N3] fold 14/16 done
+  [A_S1 N3] fold 15/16 done
+  [A_S1 N3] fold 16/16 done
+[A_S1] nulls: N1_shuffled 0.665 [0.616, 0.718], N3_pre_marker 0.504 [0.484, 0.524], N2_eye 0.582 [0.542, 0.625]
+gap A - W: -0.011 [-0.018, -0.003] -> close to within-person; A parent-style CI [0.878, 0.896]
+  Kueper AA56D set 1/10 read
+  Kueper AA56D set 2/10 read
+  Kueper AA56D set 3/10 read
+  Kueper AA56D set 4/10 read
+  Kueper AA56D set 5/10 read
+  Kueper AA56D set 6/10 read
+  Kueper AA56D set 7/10 read
+  Kueper AA56D set 8/10 read
+  Kueper AA56D set 9/10 read
+  Kueper AA56D set 10/10 read
+Kueper person 1/8 done
+  Kueper AC17D set 1/10 read
+  Kueper AC17D set 2/10 read
+  Kueper AC17D set 3/10 read
+  Kueper AC17D set 4/10 read
+  Kueper AC17D set 5/10 read
+  Kueper AC17D set 6/10 read
+  Kueper AC17D set 7/10 read
+  Kueper AC17D set 8/10 read
+  Kueper AC17D set 9/10 read
+  Kueper AC17D set 10/10 read
+Kueper person 2/8 done
+  Kueper AJ05D set 1/10 read
+  Kueper AJ05D set 2/10 read
+  Kueper AJ05D set 3/10 read
+  Kueper AJ05D set 4/10 read
+  Kueper AJ05D set 5/10 read
+  Kueper AJ05D set 6/10 read
+  Kueper AJ05D set 7/10 read
+  Kueper AJ05D set 8/10 read
+  Kueper AJ05D set 9/10 read
+  Kueper AJ05D set 10/10 read
+Kueper person 3/8 done
+  Kueper AQ59D set 1/10 read
+  Kueper AQ59D set 2/10 read
+  Kueper AQ59D set 3/10 read
+  Kueper AQ59D set 4/10 read
+  Kueper AQ59D set 5/10 read
+  Kueper AQ59D set 6/10 read
+  Kueper AQ59D set 7/10 read
+  Kueper AQ59D set 8/10 read
+  Kueper AQ59D set 9/10 read
+  Kueper AQ59D set 10/10 read
+Kueper person 4/8 done
+  Kueper AW59D set 1/10 read
+  Kueper AW59D set 2/10 read
+  Kueper AW59D set 3/10 read
+  Kueper AW59D set 4/10 read
+  Kueper AW59D set 5/10 read
+  Kueper AW59D set 6/10 read
+  Kueper AW59D set 7/10 read
+  Kueper AW59D set 8/10 read
+  Kueper AW59D set 9/10 read
+  Kueper AW59D set 10/10 read
+Kueper person 5/8 done
+  Kueper AY63D set 1/10 read
+  Kueper AY63D set 2/10 read
+  Kueper AY63D set 3/10 read
+  Kueper AY63D set 4/10 read
+  Kueper AY63D set 5/10 read
+  Kueper AY63D set 6/10 read
+  Kueper AY63D set 7/10 read
+  Kueper AY63D set 8/10 read
+  Kueper AY63D set 9/10 read
+  Kueper AY63D set 10/10 read
+Kueper person 6/8 done
+  Kueper BS34D set 1/10 read
+  Kueper BS34D set 2/10 read
+  Kueper BS34D set 3/10 read
+  Kueper BS34D set 4/10 read
+  Kueper BS34D set 5/10 read
+  Kueper BS34D set 6/10 read
+  Kueper BS34D set 7/10 read
+  Kueper BS34D set 8/10 read
+  Kueper BS34D set 9/10 read
+  Kueper BS34D set 10/10 read
+Kueper person 7/8 done
+  Kueper BY74D set 1/10 read
+  Kueper BY74D set 2/10 read
+  Kueper BY74D set 3/10 read
+  Kueper BY74D set 4/10 read
+  Kueper BY74D set 5/10 read
+  Kueper BY74D set 6/10 read
+  Kueper BY74D set 7/10 read
+  Kueper BY74D set 8/10 read
+  Kueper BY74D set 9/10 read
+  Kueper BY74D set 10/10 read
+Kueper person 8/8 done
+I3 Kueper sets / markers / layout / rate: True; I6 FCz = -mean(TP9, TP10): True (max |d| 0.0e+00)
+Kueper data check: 0 of 8 people flagged (rho < 0.5); rho range 0.74-0.86
+Kueper epochs preprocessed
+  [K] fold 1/8 done
+  [K] fold 2/8 done
+  [K] fold 3/8 done
+  [K] fold 4/8 done
+  [K] fold 5/8 done
+  [K] fold 6/8 done
+  [K] fold 7/8 done
+  [K] fold 8/8 done
+[K] mean per-person AUC 0.818 [0.776, 0.860]; M0 ECE 0.028, HCE 0.083 [0.025, 0.188]
+  [KW70] fold 1/8 done
+  [KW70] fold 2/8 done
+  [KW70] fold 3/8 done
+  [KW70] fold 4/8 done
+  [KW70] fold 5/8 done
+  [KW70] fold 6/8 done
+  [KW70] fold 7/8 done
+  [KW70] fold 8/8 done
+[KW70] mean per-person AUC 0.885 [0.836, 0.930]; M0 ECE 0.019, HCE 0.033 [0.026, 0.141]
+  [K N1] fold 1/8 done
+  [K N1] fold 2/8 done
+  [K N1] fold 3/8 done
+  [K N1] fold 4/8 done
+  [K N1] fold 5/8 done
+  [K N1] fold 6/8 done
+  [K N1] fold 7/8 done
+  [K N1] fold 8/8 done
+  [K N3] fold 1/8 done
+  [K N3] fold 2/8 done
+  [K N3] fold 3/8 done
+  [K N3] fold 4/8 done
+  [K N3] fold 5/8 done
+  [K N3] fold 6/8 done
+  [K N3] fold 7/8 done
+  [K N3] fold 8/8 done
+[K] nulls: N1_shuffled 0.550 [0.489, 0.612], N3_pre_marker 0.502 [0.483, 0.520], N2_eye 0.566 [0.509, 0.623], N4_accelerometer 0.618 [0.576, 0.658]
+[KSQ] AUC 0.800 [0.753, 0.847] with 125 fast-squeeze errors removed; mark: False
+  [X-IK] fold 1/8 done
+  [X-IK] fold 2/8 done
+  [X-IK] fold 3/8 done
+  [X-IK] fold 4/8 done
+  [X-IK] fold 5/8 done
+  [X-IK] fold 6/8 done
+  [X-IK] fold 7/8 done
+  [X-IK] fold 8/8 done
+[X-IK] mean per-person AUC 0.837 [0.803, 0.869]; M0 ECE 0.099, HCE 0.165 [0.047, 0.271]
+  [X-KI S1] fold 1/16 done
+  [X-KI S1] fold 2/16 done
+  [X-KI S1] fold 3/16 done
+  [X-KI S1] fold 4/16 done
+  [X-KI S1] fold 5/16 done
+  [X-KI S1] fold 6/16 done
+  [X-KI S1] fold 7/16 done
+  [X-KI S1] fold 8/16 done
+  [X-KI S1] fold 9/16 done
+  [X-KI S1] fold 10/16 done
+  [X-KI S1] fold 11/16 done
+  [X-KI S1] fold 12/16 done
+  [X-KI S1] fold 13/16 done
+  [X-KI S1] fold 14/16 done
+  [X-KI S1] fold 15/16 done
+  [X-KI S1] fold 16/16 done
+[X-KI S1] mean per-person AUC 0.750 [0.705, 0.791]; M0 ECE 0.080, HCE 0.129 [0.027, 0.205]
+  [X-KI S2] fold 1/16 done
+  [X-KI S2] fold 2/16 done
+  [X-KI S2] fold 3/16 done
+  [X-KI S2] fold 4/16 done
+  [X-KI S2] fold 5/16 done
+  [X-KI S2] fold 6/16 done
+  [X-KI S2] fold 7/16 done
+  [X-KI S2] fold 8/16 done
+  [X-KI S2] fold 9/16 done
+  [X-KI S2] fold 10/16 done
+  [X-KI S2] fold 11/16 done
+  [X-KI S2] fold 12/16 done
+  [X-KI S2] fold 13/16 done
+  [X-KI S2] fold 14/16 done
+  [X-KI S2] fold 15/16 done
+  [X-KI S2] fold 16/16 done
+[X-KI S2] mean per-person AUC 0.815 [0.769, 0.859]; M0 ECE 0.076, HCE 0.038 [0.021, 0.142]
+  [XB] fold 1/24 done
+  [XB] fold 2/24 done
+  [XB] fold 3/24 done
+  [XB] fold 4/24 done
+  [XB] fold 5/24 done
+  [XB] fold 6/24 done
+  [XB] fold 7/24 done
+  [XB] fold 8/24 done
+  [XB] fold 9/24 done
+  [XB] fold 10/24 done
+  [XB] fold 11/24 done
+  [XB] fold 12/24 done
+  [XB] fold 13/24 done
+  [XB] fold 14/24 done
+  [XB] fold 15/24 done
+  [XB] fold 16/24 done
+  [XB] fold 17/24 done
+  [XB] fold 18/24 done
+  [XB] fold 19/24 done
+  [XB] fold 20/24 done
+  [XB] fold 21/24 done
+  [XB] fold 22/24 done
+  [XB] fold 23/24 done
+  [XB] fold 24/24 done
+[XB] mean per-person AUC 0.851 [0.820, 0.881]; M0 ECE 0.022, HCE 0.072 [0.037, 0.155]
+[XB] Iwane S2 0.852, Kueper 0.849
+VERDICT A: usable True, real True, calibrated False, gap 'close to within-person'
+VERDICT K: usable True, real True, calibrated False, KSQ mark False; Al Kork 0.934 inside CI: False
+done in 367.1 s

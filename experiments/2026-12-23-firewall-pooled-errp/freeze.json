@@ -24,5 +24,42 @@
   "kueper_Metadata_zip_md5": "082685188c372a6d733e2742c66596f7"
  },
  "note": "prereg frozen before any EEG, EOG-proxy or accelerometer sample of the Kueper set was read, before any cross-person detector was fitted and before any cross-person score was computed. label_counts.py read only Iwane .txt labels (through the frozen parent label_counts.py), Kueper .vhdr headers and .vmrk markers. The G1.1.10/G1.1.11 within-person results (parent summary.json, hash above) and the Al Kork tables were seen before this prereg (prereg section 0). run.py is written after the freeze and hashed into results/summary.json.",
- "amendments": []
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-23",
+   "when": "phase 2, while writing run.py, before any Kueper EEG sample was read and before any score, map or metric of this card was computed",
+   "text": "Clarification of the Kueper data check (prereg 6a): 'set-1 recording' = the lowest-numbered main set of the person (AQ59D has no set1 in data/; its lowest is set2). Report-only; no rule changes."
+  },
+  {
+   "id": "A2",
+   "date": "2026-12-23",
+   "when": "phase 2, while writing run.py, before any Kueper EEG sample was read and before any score, map or metric of this card was computed",
+   "text": "Implementation detail: BrainVision .vmrk positions are 1-based data points; run.py uses position - 1 as the 0-based marker sample. label_counts.py used raw positions only for differences (squeeze delays), which this does not change."
+  },
+  {
+   "id": "A3",
+   "date": "2026-12-23",
+   "when": "phase 2, while writing run.py, before any Kueper EEG sample was read and before any score, map or metric of this card was computed",
+   "text": "Clarification of N1 (prereg 6b): one shuffled label vector per person, made once with numpy.random.default_rng(1) in person order (permutation over that person's fit + cal trials together, as in the parent run.py), reused in every fold where the person is a training person."
+  },
+  {
+   "id": "A4",
+   "date": "2026-12-23",
+   "when": "phase 2, while writing run.py, before any Kueper EEG sample was read and before any score, map or metric of this card was computed",
+   "text": "Clarification of KSQ (prereg 6c): the squeeze delay of an error = time from its S 96 to the next S 80 in the same set; an error with no later S 80 in the set is kept. Clarification of the person-level bootstrap (prereg 5): one draw matrix per person set (16 Iwane, 8 Kueper, 24 both) from numpy.random.default_rng(0), shape (2000, n_people), shared by every arm, null and delta on that person set; AUC CI = percentile CI of the mean of the drawn per-person AUCs; calibration metrics pool the trials of the drawn people."
+  },
+  {
+   "id": "A5",
+   "date": "2026-12-23",
+   "when": "phase 2, while writing run.py, before any Kueper EEG sample was read and before any score, map or metric of this card was computed",
+   "text": "Clarification of epoch validity: as the parent, an epoch is used only if both the detector window and the N3 window of the same length stay inside the recording; for the cross-display arms (0.50 s at 512 Hz) the same rule with 256 samples. Kueper accelerometer channels (N4) are used in the units MNE returns; the N4 features are standardised, so the unit does not matter."
+  },
+  {
+   "id": "A6",
+   "date": "2026-12-23",
+   "when": "phase 2, after a crash at feature building (array shape) and before any score, map or metric was computed or seen",
+   "text": "Correction of a feature count: the C2 N2 eye feature set, as implemented in the parent run.py eog_feats and used for the parent N2 numbers, has 13 features (VEOG peak-to-peak, max, variance, 4 bin means; HEOG peak-to-peak, max |slope|, 4 bin means). The prereg text says 15, repeating the parent prereg count. run.py uses the 13 implemented features for N2 (Iwane and Kueper). N4 (accelerometer) has 15 features (3 channels x (4 bin means + peak-to-peak)). No rule changes."
+  }
+ ]
 }
