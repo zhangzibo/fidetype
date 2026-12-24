@@ -2101,3 +2101,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P6-07 at f3929693. An independent review found that non-string entry IDs could interrupt the board. After the fix, 27 generated tests and seven focused rechecks passed. Unverified future entries stay unranked. P6-19 and gap 30 remain open. No board or live scorer change.
 - P11-02 at 6985b27a. The reviewer reproduced training and evaluation overlap after normalization. Both raw and normalized duplicates now stop the comparison. All 25 generated tests and eight demo budgets passed. Near-duplicates can still evade exact matching. No measured study.
 - At 21:20 PST the M4-12 CPU comparison was active and the AMD operator was waiting for both comparisons. The dashboard shows 810 of 879 countable tasks done.
+
+## [2026-12-23] setup | F6.2.7 prereg: real EMG intent decoder for the firewall replay
+- New card experiments/2026-12-24-firewall-emg-intent/ frozen before any EMG read; master 2026122450. EMG-EPN-612 zip MD5 equals Zenodo, SHA-256 29531bae…4544 pinned; central directory listed only (one photo per user: never opened). GRABMyo hash gate before any read.
+- Roles: EMG-EPN-612 clean + cross-person; GRABMyo drift day 1 -> day 29. Primary decoder X: our own cross-person logistic regression on log RMS/MAV/WL windows, own decision span, 5-class posterior with rest, rest gate by CRC at α_R = 1 %. Secondary P: personal calibration.
+- Primary: H1 rest-as-active upper ≤ 2 %, H2 calibration (ECE ≤ 0.05, HCE ≤ 0.10), H3 top-1 lower ≥ 0.70; Holm S1-S3; no-signal set NS1-NS7 for F7.3.2.
+- The Iwane clean ErrP pool caps wrong calls at 11 per virtual subject, so the later real-intent replay (F7.2.9) must change the reserve rule.

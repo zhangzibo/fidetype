@@ -1,0 +1,44 @@
+{
+ "bytes": 5705707254,
+ "card": "F6.2.7 gate G-E0",
+ "extensions": {
+  "jpg": 5,
+  "json": 612,
+  "png": 607
+ },
+ "file": "EMG_EPN612_Dataset.zip",
+ "groups": {
+  "testingJSON": {
+   "ids_1_to_306": true,
+   "json_bytes_max": 12950339,
+   "json_bytes_min": 11034871,
+   "json_bytes_total": 3855127599,
+   "n_json": 306,
+   "n_json_name_ok": 306,
+   "photo_files": 306
+  },
+  "trainingJSON": {
+   "ids_1_to_306": true,
+   "json_bytes_max": 13293021,
+   "json_bytes_min": 11449593,
+   "json_bytes_total": 3934232275,
+   "n_json": 306,
+   "n_json_name_ok": 306,
+   "photo_files": 306
+  }
+ },
+ "md5": "928e1642bc641b329d05e7ab3e19306f",
+ "md5_matches_zenodo": true,
+ "member_listing_sha256": "7fdfe97bd0b02a182a106a65de7bc8453e1bf46b5cfbcab6adf7a60901038db1",
+ "n_members": 1839,
+ "sha256": "29531bae626f8cda7c066e19dd568089ff044c268c37bb5aeffd07b48e324544",
+ "size_matches_zenodo": true,
+ "uncompressed_bytes": 11677190838,
+ "zenodo": {
+  "license": "cc-by-4.0",
+  "md5": "928e1642bc641b329d05e7ab3e19306f",
+  "record": 4243260,
+  "size": 5705707254,
+  "version": "2.0"
+ }
+}

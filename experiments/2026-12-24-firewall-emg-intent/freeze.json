@@ -1,0 +1,55 @@
+{
+ "frozen": "2026-12-23",
+ "card": "F6.2.7 (prereg: real EMG intent decoder for the firewall replay; EMG-EPN-612 clean, GRABMyo drift)",
+ "card_master": 2026122450,
+ "sha256": {
+  "prereg.md": "1cd7a7fe91ee78d103dc0e778b59c21577e636385111aff2867a922a9134c165",
+  "power.py": "602314ed0c4859f413a18f13d401509bc1e327fbcf50d40ad772f0b51e4be520",
+  "results/power.json": "4e37c8ef43d96938d2b2869bf3a7e1441a603c3a219bd3e750a10b6f1eef3449",
+  "zip_listing.py": "755ea17ca9bee50ec024746da1038d96c490c12f836f7ddb0adb8c1a1df14c86",
+  "results/zip_listing.json": "28470afef634b1ddd787280af1b4f6da04ddaf14d512cb39ca22c70866d7b375",
+  "../2026-12-24-firewall-main-replay/prereg.md": "196e7acaa5a2ec28f45d4cb92d1b84a008b4097f2ecc213bd068c4bee87792c5",
+  "../2026-12-24-firewall-main-replay/freeze.json": "1f70b384eb0412b4faf121004840aaa41e88f732a2086148e968a6f4623e09dc",
+  "../2026-12-24-firewall-main-replay/intent_standin.py": "a6f7c77df993dc9e358c30fe275e4c2111b42d3a6cc4f689608a18889a95ef9b",
+  "../2026-12-24-firewall-main-replay/common.py": "1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f",
+  "../2026-12-24-firewall-main-replay/routers.py": "d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e",
+  "../2026-12-23-firewall-replay-pairing/prereg.md": "e00aa3716f9e9ff2f88b75bb91cc26616bcf263b382cfb6ccead2d315021751d",
+  "../2026-12-24-firewall-stress/prereg.md": "0500e4921071398a682b9dca553d959d9e3f3c6c0daeeab760f992744a027ab1",
+  "../2026-12-24-firewall-budget-fix/prereg.md": "efa50d3c70d4ed9b4c3cf847077891e6363414f69134ac65503a993c461b056f",
+  "../../wiki/questions/firewall-replay-harness.md": "d4d7f1eaa84c721fbe7d3ca8d6bde5d87497817ad195f9f5ae14216f7b7cdc24",
+  "../../wiki/questions/firewall-stress-results.md": "7aaafd717a6e8c6edf971eb80583a3c47d4265f333263a9ee931233b13cb68f7",
+  "../../wiki/questions/firewall-budget-fix-results.md": "895abaa142c7922c9c286109e3502984b5b4b9b86e66acf3c29b667799162bf3",
+  "../../wiki/questions/firewall-main-replay-results.md": "fbf167cd4d6512cc9a8161acaa69130041b4db61fae7ebce8a2f8ab774f20ef2",
+  "../../wiki/questions/firewall-calibration-budget.md": "b9fba83805cf344bfdbe2750ec6d57ec8c88d8119cbbc8f03c0d0e962d2c8e5d",
+  "../../wiki/questions/intent-datasets-survey.md": "45dd2e8745e4ddfb74e02c04c0ab3b617fc29c35324df7244b54d732e83079ee",
+  "../../wiki/entities/grabmyo.md": "da9df450e584f99a9196ce0136b66b1a1b7006b0beb193c8636bbdc57478664e",
+  "../../wiki/entities/emg-epn-612.md": "3cf4dc18bc5e7c8e5fae5e51ab4511a308f400015b1c5e800fc4d1f737265781",
+  "../../src/fidetype/decoders/keystroke.py": "d9b22701d29caa8a33dd68ac2ec041a3e3b3782fdcd01c94e90a04f4920e64ac",
+  "../../src/fidetype/ghost/detectors/emg_confirm.py": "e775b2fe5bb98a316f3f203d45a233225db1d2c90532440b6c31c76281244d52",
+  "../../src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5"
+ },
+ "hash_note": "SHA-256 over working-tree bytes as read from disk",
+ "inputs": {
+  "emg_epn_612_zip": {
+   "path": "D:/bci-data/raw/emg-epn-612/EMG_EPN612_Dataset.zip",
+   "bytes": 5705707254,
+   "sha256": "29531bae626f8cda7c066e19dd568089ff044c268c37bb5aeffd07b48e324544",
+   "md5": "928e1642bc641b329d05e7ab3e19306f",
+   "md5_matches_zenodo": true,
+   "member_listing_sha256": "7fdfe97bd0b02a182a106a65de7bc8453e1bf46b5cfbcab6adf7a60901038db1",
+   "read_before_freeze": "zip central directory only (names, sizes, CRC-32); no member opened, no photo opened"
+  },
+  "grabmyo_zip": {
+   "path": "D:/bci-data/raw/grabmyo/grabmyo-1.1.0.zip",
+   "version": "1.1.0",
+   "sha256": null,
+   "status": "download running at freeze time; gate G-G0: hash and check SHA256SUMS.txt before any read"
+  }
+ },
+ "gates_pending": [
+  "G-E1 label counts",
+  "G-G0 GRABMyo hash",
+  "G-G1 GRABMyo headers and unused channels"
+ ],
+ "amendments": []
+}
