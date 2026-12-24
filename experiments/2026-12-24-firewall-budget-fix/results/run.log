@@ -1,0 +1,87 @@
+2026-12-23 19:35:27 start F7.2.8; code {"bf_common.py": "68869c169721", "build_traces.py": "232b746aa194", "bf_intent.py": "3394d6fa3926", "bf_fit.py": "cbfd8a50618b", "bf_replay.py": "393e089725ef", "bf_score.py": "183f77356dca", "run.py": "335897b00f8d"}
+2026-12-23 19:35:27 sampler: n0 clean: sha256 a20a47db9c24e6a0e7a9b968cb93850c159a0201923fe34353bf00e8951a430e; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n0 drift: sha256 3097195a7431ab5ad64b42bf8768c196a1cbdbda33b0eb87b523be923fe09290; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n1 clean: sha256 284d22fcc7b3ef135991219310f14e87a45e876f5242ad8c9616a94cd19922ce; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n1 drift: sha256 50d3f28ea4686a14835be29ff14e73aed43c59cac24f68db9fafeac0bb6266cd; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n2 clean: sha256 869fb4643296a023f05141f687294350e301209b8a65f83e321d36eaaa47ca75; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n2 drift: sha256 1d17d8cca70bf75e997cc13aa64cc916bb4e6b8cbc1c29243e8331d5561d7c87; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n3 clean: sha256 e5f86be70ae558698b712dd24926a48dd0cbdc6b3b59932e9fc2fe2500721000; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n3 drift: sha256 5e1b407480988cdfaec0d3eb18f43b72533cb3751b692696b664b64dc4564dd2; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n4 clean: sha256 4e036a358e8af9c9389364e49c603dc40d82fab22d683fe39f31cbc045f1de5b; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 sampler: n4 drift: sha256 710d40fa17956963baf95b697f16cb25d2d2f16f5ea4b93b43075867b7770fd5; checks {'G2': True, 'G3': True, 'G4': True, 'G5': True, 'G6': True, 'G8': True, 'G7_same_seed_same_hash': True}
+2026-12-23 19:35:27 traces built: checks all pass True, G7-diff True, replaced []
+2026-12-23 19:35:27 trace hashes: manifest 4beaa7cd77dcf813d2d26fe6f5e54d9abc3b099f1933891c6a34c9f3d21faa7e {"trace_n0_clean.json": "a20a47db9c24e6a0e7a9b968cb93850c159a0201923fe34353bf00e8951a430e", "trace_n0_drift.json": "3097195a7431ab5ad64b42bf8768c196a1cbdbda33b0eb87b523be923fe09290", "trace_n1_clean.json": "284d22fcc7b3ef135991219310f14e87a45e876f5242ad8c9616a94cd19922ce", "trace_n1_drift.json": "50d3f28ea4686a14835be29ff14e73aed43c59cac24f68db9fafeac0bb6266cd", "trace_n2_clean.json": "869fb4643296a023f05141f687294350e301209b8a65f83e321d36eaaa47ca75", "trace_n2_drift.json": "1d17d8cca70bf75e997cc13aa64cc916bb4e6b8cbc1c29243e8331d5561d7c87", "trace_n3_clean.json": "e5f86be70ae558698b712dd24926a48dd0cbdc6b3b59932e9fc2fe2500721000", "trace_n3_drift.json": "5e1b407480988cdfaec0d3eb18f43b72533cb3751b692696b664b64dc4564dd2", "trace_n4_clean.json": "4e036a358e8af9c9389364e49c603dc40d82fab22d683fe39f31cbc045f1de5b", "trace_n4_drift.json": "710d40fa17956963baf95b697f16cb25d2d2f16f5ea4b93b43075867b7770fd5"}
+2026-12-23 19:35:30 intent layer built: 10 files; checks {"n0_clean": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n1_clean": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n2_clean": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n3_clean": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n4_clean": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n0_drift": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n1_drift": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n2_drift": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n3_drift": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "n4_drift": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}}
+2026-12-23 19:35:31 operating points fit on calibration data only
+2026-12-23 19:35:31 hashes before any test slot is read: {"trace_manifest": "4beaa7cd77dcf813d2d26fe6f5e54d9abc3b099f1933891c6a34c9f3d21faa7e", "intent_manifest": "8978fbf93dd4e0bb190cdcc0cd3242700bc0b9190ad2599a8d553b8e305fd4ec", "operating_points_full": "c166a01eb1426c88fa3aad5f35b073e8b2552d21cca078ad92f561d5cb2ed756", "operating_points": "f65bcb3a6d51fa524aa6b94a94a2d3cc373996eaf0d72a4d87eea115a2c92c3b"}
+2026-12-23 19:35:31 test slots loaded; trace hashes equal the manifest: True
+2026-12-23 19:38:18 config primary done; new agent calls so far 494; cache 494
+2026-12-23 19:41:02 AG5 thread check: {"n": 100, "raw_text_disagreements": 0, "parsed_disagreements": 0}
+2026-12-23 19:41:02 config K1 done; new agent calls so far 494; cache 494
+2026-12-23 19:43:32 config K2 done; new agent calls so far 944; cache 944
+2026-12-23 19:45:49 config K3 done; new agent calls so far 1357; cache 1357
+2026-12-23 19:45:49 config K4 done; new agent calls so far 1357; cache 1357
+2026-12-23 19:45:49 config K1p done; new agent calls so far 1358; cache 1358
+2026-12-23 19:45:59 config E2_nogate done; new agent calls so far 1385; cache 1385
+2026-12-23 19:46:31 config E2_nogate_K2 done; new agent calls so far 1471; cache 1471
+2026-12-23 19:46:38 config E2_nogate_K1p done; new agent calls so far 1490; cache 1490
+2026-12-23 19:46:40 config E2e done; new agent calls so far 1494; cache 1494
+2026-12-23 19:46:42 config E2e_K2 done; new agent calls so far 1499; cache 1499
+2026-12-23 19:46:42 config E2e_K1p done; new agent calls so far 1499; cache 1499
+2026-12-23 19:47:08 config E2T3 done; new agent calls so far 1577; cache 1577
+2026-12-23 19:47:20 config E2T3_K2 done; new agent calls so far 1609; cache 1609
+2026-12-23 19:47:21 config E2T3_K1p done; new agent calls so far 1611; cache 1611
+2026-12-23 19:47:59 config E2fix done; new agent calls so far 1721; cache 1721
+2026-12-23 19:48:28 config E2fix_K2 done; new agent calls so far 1805; cache 1805
+2026-12-23 19:48:28 config E2fix_K1p done; new agent calls so far 1805; cache 1805
+2026-12-23 19:48:31 config E2alt010 done; new agent calls so far 1814; cache 1814
+2026-12-23 19:48:33 config E2alt010_K2 done; new agent calls so far 1820; cache 1820
+2026-12-23 19:48:33 config E2alt030 done; new agent calls so far 1820; cache 1820
+2026-12-23 19:48:34 config E2alt030_K2 done; new agent calls so far 1821; cache 1821
+2026-12-23 19:48:35 S4-replay: {"clean": {"C_commits": 0, "C_twins": 16000, "D_commits": 0, "D_twins": 16000, "D-OP1_commits": 0, "D-OP1_twins": 16000, "D-fp_commits": 0, "D-fp_twins": 16000, "D-OP1+fp_commits": 0, "D-OP1+fp_twins": 16000, "E2_commits": 0, "E2_twins": 16000, "E2_agent_calls": 0}, "drift": {"C_commits": 0, "C_twins": 16000, "D_commits": 0, "D_twins": 16000, "D-OP1_commits": 0, "D-OP1_twins": 16000, "D-fp_commits": 0, "D-fp_twins": 16000, "D-OP1+fp_commits": 0, "D-OP1+fp_twins": 16000, "E2_commits": 0, "E2_twins": 16000, "E2_agent_calls": 0}}
+2026-12-23 19:48:36 scored clean
+2026-12-23 19:48:36 scored drift
+2026-12-23 19:51:14 rerun from the checkpoints after a privacy-key fix (point(): key slots -> n_slots); no summary was written and no result was read before this rerun
+2026-12-23 19:51:15 start F7.2.8; code {"bf_common.py": "68869c169721", "build_traces.py": "232b746aa194", "bf_intent.py": "3394d6fa3926", "bf_fit.py": "cbfd8a50618b", "bf_replay.py": "393e089725ef", "bf_score.py": "b0ba4c1686fd", "run.py": "bb48f1c5d9e0"}
+2026-12-23 19:51:15 trace hashes: manifest 4beaa7cd77dcf813d2d26fe6f5e54d9abc3b099f1933891c6a34c9f3d21faa7e {"trace_n0_clean.json": "a20a47db9c24e6a0e7a9b968cb93850c159a0201923fe34353bf00e8951a430e", "trace_n0_drift.json": "3097195a7431ab5ad64b42bf8768c196a1cbdbda33b0eb87b523be923fe09290", "trace_n1_clean.json": "284d22fcc7b3ef135991219310f14e87a45e876f5242ad8c9616a94cd19922ce", "trace_n1_drift.json": "50d3f28ea4686a14835be29ff14e73aed43c59cac24f68db9fafeac0bb6266cd", "trace_n2_clean.json": "869fb4643296a023f05141f687294350e301209b8a65f83e321d36eaaa47ca75", "trace_n2_drift.json": "1d17d8cca70bf75e997cc13aa64cc916bb4e6b8cbc1c29243e8331d5561d7c87", "trace_n3_clean.json": "e5f86be70ae558698b712dd24926a48dd0cbdc6b3b59932e9fc2fe2500721000", "trace_n3_drift.json": "5e1b407480988cdfaec0d3eb18f43b72533cb3751b692696b664b64dc4564dd2", "trace_n4_clean.json": "4e036a358e8af9c9389364e49c603dc40d82fab22d683fe39f31cbc045f1de5b", "trace_n4_drift.json": "710d40fa17956963baf95b697f16cb25d2d2f16f5ea4b93b43075867b7770fd5"}
+2026-12-23 19:51:15 hashes before any test slot is read: {"trace_manifest": "4beaa7cd77dcf813d2d26fe6f5e54d9abc3b099f1933891c6a34c9f3d21faa7e", "intent_manifest": "8978fbf93dd4e0bb190cdcc0cd3242700bc0b9190ad2599a8d553b8e305fd4ec", "operating_points_full": "c166a01eb1426c88fa3aad5f35b073e8b2552d21cca078ad92f561d5cb2ed756", "operating_points": "f65bcb3a6d51fa524aa6b94a94a2d3cc373996eaf0d72a4d87eea115a2c92c3b"}
+2026-12-23 19:51:15 test slots loaded; trace hashes equal the manifest: True
+2026-12-23 19:51:16 config primary done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:16 AG5 thread check: {"n": 100, "raw_text_disagreements": 0, "parsed_disagreements": 0}
+2026-12-23 19:51:16 config K1 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:16 config K2 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config K3 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config K4 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config K1p done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2_nogate done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2_nogate_K2 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2_nogate_K1p done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2e done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2e_K2 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2e_K1p done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2T3 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2T3_K2 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:17 config E2T3_K1p done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:18 config E2fix done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:18 config E2fix_K2 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:18 config E2fix_K1p done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:18 config E2alt010 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:18 config E2alt010_K2 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:18 config E2alt030 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:18 config E2alt030_K2 done; new agent calls so far 0; cache 1821
+2026-12-23 19:51:19 S4-replay: {"clean": {"C_commits": 0, "C_twins": 16000, "D_commits": 0, "D_twins": 16000, "D-OP1_commits": 0, "D-OP1_twins": 16000, "D-fp_commits": 0, "D-fp_twins": 16000, "D-OP1+fp_commits": 0, "D-OP1+fp_twins": 16000, "E2_commits": 0, "E2_twins": 16000, "E2_agent_calls": 0}, "drift": {"C_commits": 0, "C_twins": 16000, "D_commits": 0, "D_twins": 16000, "D-OP1_commits": 0, "D-OP1_twins": 16000, "D-fp_commits": 0, "D-fp_twins": 16000, "D-OP1+fp_commits": 0, "D-OP1+fp_twins": 16000, "E2_commits": 0, "E2_twins": 16000, "E2_agent_calls": 0}}
+2026-12-23 19:51:21 scored clean
+2026-12-23 19:51:21 scored drift
+2026-12-23 19:51:22 rules clean: {"G_S6": true, "G_S4": true, "G_K0": true, "H1": true, "H2": true, "H3": true, "H4": true, "H5": true, "E2_usable": true}
+2026-12-23 19:51:22 rules drift: {"G_S6": true, "G_S4": true, "G_K0": true, "H1": true, "H2": true, "H3": true, "H4": true, "H5": true, "E2_usable": true}
+2026-12-23 19:51:22 done; runtime 7.0 s
+2026-12-23 20:02:22 rescore from records.pkl (no arm runs, no agent calls); start F7.2.8; code {"bf_common.py": "68869c169721", "build_traces.py": "232b746aa194", "bf_intent.py": "3394d6fa3926", "bf_fit.py": "cbfd8a50618b", "bf_replay.py": "393e089725ef", "bf_score.py": "a4c6dcc6ecfa", "run.py": "03d1149e2d58"}
+2026-12-23 20:02:22 trace hashes: manifest 4beaa7cd77dcf813d2d26fe6f5e54d9abc3b099f1933891c6a34c9f3d21faa7e {"trace_n0_clean.json": "a20a47db9c24e6a0e7a9b968cb93850c159a0201923fe34353bf00e8951a430e", "trace_n0_drift.json": "3097195a7431ab5ad64b42bf8768c196a1cbdbda33b0eb87b523be923fe09290", "trace_n1_clean.json": "284d22fcc7b3ef135991219310f14e87a45e876f5242ad8c9616a94cd19922ce", "trace_n1_drift.json": "50d3f28ea4686a14835be29ff14e73aed43c59cac24f68db9fafeac0bb6266cd", "trace_n2_clean.json": "869fb4643296a023f05141f687294350e301209b8a65f83e321d36eaaa47ca75", "trace_n2_drift.json": "1d17d8cca70bf75e997cc13aa64cc916bb4e6b8cbc1c29243e8331d5561d7c87", "trace_n3_clean.json": "e5f86be70ae558698b712dd24926a48dd0cbdc6b3b59932e9fc2fe2500721000", "trace_n3_drift.json": "5e1b407480988cdfaec0d3eb18f43b72533cb3751b692696b664b64dc4564dd2", "trace_n4_clean.json": "4e036a358e8af9c9389364e49c603dc40d82fab22d683fe39f31cbc045f1de5b", "trace_n4_drift.json": "710d40fa17956963baf95b697f16cb25d2d2f16f5ea4b93b43075867b7770fd5"}
+2026-12-23 20:02:22 hashes before any test slot is read: {"trace_manifest": "4beaa7cd77dcf813d2d26fe6f5e54d9abc3b099f1933891c6a34c9f3d21faa7e", "intent_manifest": "8978fbf93dd4e0bb190cdcc0cd3242700bc0b9190ad2599a8d553b8e305fd4ec", "operating_points_full": "c166a01eb1426c88fa3aad5f35b073e8b2552d21cca078ad92f561d5cb2ed756", "operating_points": "f65bcb3a6d51fa524aa6b94a94a2d3cc373996eaf0d72a4d87eea115a2c92c3b"}
+2026-12-23 20:02:23 test slots loaded; trace hashes equal the manifest: True
+2026-12-23 20:02:23 records.pkl loaded; S4 and AG5 taken from the previous summary
+2026-12-23 20:02:24 scored clean
+2026-12-23 20:02:25 scored drift
+2026-12-23 20:02:26 rules clean: {"G_S6": true, "G_S4": true, "G_K0": true, "H1": true, "H2": true, "H3": true, "H4": true, "H5": true, "E2_usable": true}
+2026-12-23 20:02:26 rules drift: {"G_S6": true, "G_S4": true, "G_K0": true, "H1": true, "H2": true, "H3": true, "H4": true, "H5": true, "E2_usable": true}
+2026-12-23 20:02:26 done; runtime 3.6 s

@@ -99,5 +99,22 @@
  "note": "prereg frozen before any new trace, intent layer, operating point, arm output or E2 language-model output existed. seed_check.py read only the five label members of the epoch cache (no EEG array, no score, no trace file). power.py reads no trace, epoch or score. Phase-2 code goes into this folder only; the committed sampler and the main replay modules are imported by path, never edited.",
  "amendments": [],
  "post_results_corrections": [],
- "deviations": []
+ "deviations": [
+  {
+   "id": "D1",
+   "date": "2026-12-23",
+   "text": "The first run (start 19:35:27) stopped at the privacy check before results/summary.json was written: the per-arm count block in bf_score.point() used the key 'slots', which is on the privacy list. The key was renamed to 'n_slots' and run.py gained a helper that names the failing path. The driver was then started again (19:51:15) from the checkpoints: traces, intent layer and operating points verified by hash and reused, 0 new agent calls. No summary existed and no result was read before the rerun. Both starts and their code hashes are in results/run.log.",
+   "effect": "none on outputs (a key name in the per-arm count block)",
+   "bf_score_py_sha256_after": "b0ba4c1686fd19574cc329fe7af01cf658c35e205d43d62b7739ad6ae149c4cf",
+   "run_py_sha256_after": "bb48f1c5d9e00680da5e09b25b9d320edc130806cb5aab48b0a1c621db684dee"
+  },
+  {
+   "id": "D2",
+   "date": "2026-12-23",
+   "text": "(a) Prereg 14 names the code files common.py, replay.py, score.py, ...; the code uses bf_common.py, bf_intent.py, bf_fit.py, bf_replay.py, bf_score.py, plus build_traces.py and run.py, so they never clash with the main replay modules in one Python process. (b) Prereg 11 asks for 2,000 bootstrap reps for report metrics; every metric, report or ruled, uses 10,000 reps (same seed and weights). (c) After the independent review, run.py gained a --rescore mode (records.pkl, no arm runs, no agent calls); the S6 flag operating_points_hashed_before_test_read is now derived from the run.log line order and the logged hash, and E2 ME4 under K1 (no triggers) is null instead of NaN. The rescore changed no number (diff of summary.json: only code hashes, runtime and the two K1 ME4 entries).",
+   "effect": "none on any ruled quantity; report CIs are a little more precise than 2,000 reps would give",
+   "bf_score_py_sha256_after": "a4c6dcc6ecfa44e5c9672628c414bb63592346ced4c8ec725acc17449e882cc8",
+   "run_py_sha256_after": "03d1149e2d58859b95c1f3c384cae8f7f5d01ec25cf639410688afec66f7426d"
+  }
+ ]
 }
