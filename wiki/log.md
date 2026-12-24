@@ -2146,3 +2146,21 @@ The [validation audit](../tools/validation_noise/audit.md) at fc1b2bf1 passed 37
 The [MEG preflight](../tools/meg_personalization/cohort.md) at 424499f9 verified 315 inventory entries. Of 34 required blocks, 30 passed every metadata check. One missing preprocessing record and three trial-count mismatches prevent all four comparisons. Retain the fixed cohort and eight calibration sentences. Resolve provenance and obtain a trusted manifest before fitting.
 
 Review corrections covered interpreter paths, supervisor ancestry, runtime compatibility, upstream part binding, model and producer metadata, complete MEG inventory, metadata boundaries and deterministic tests. No GPU dispatch or new item closure.
+
+## [2026-12-24] setup | Engineering work alongside the CPU benchmark
+
+[Selected work](progress/engineering-2026-12-24.md) covered 41 engineering items. M4-13 advanced during the separate one-thread simulator run. No GPU job started.
+
+M2-12. [Simulator retune](questions/simulator-beam-retune.md) b001d989 under cd75f961. All four registered conditions finished. None met the improvement criterion. Median at 0.5 gave 40 correct vs 34 but the blend made one shuffled commit. The other three blends always withheld. Independent review checked all 32 measurement rows and 69 hashes. No SDK policy change.
+
+P19-10. [UBM protocol draft and adapters](../tools/ubm_meg/protocol.md) 9c409353. Independent review and 42 generated checks passed, including raw jitter, UBM context overlap and split counts across 19 people. Prior audit DONE confirmed. The default cache had xtiny but no Base pair. Verify Base, run training-only CPU sizing, then review and freeze the study before GPU scheduling.
+
+P15-46. [Paired supplement](../tools/e1_c2/results.md) e740d75e under 1af2ff6e. All five E+ seeds passed on the existing full-budget runs. Mean deranged minus normal CER ranged from 0.587104 to 0.633507. The smallest lower endpoint was 0.561855. Independent review reproduced the intervals. Original aggregates were known and pairing assumes producer order. Apply the rule prospectively before new E1 training.
+
+P15-09. [Fixed-minute baselines](../tools/transfer_tracks/README.md) 2caa8706. Paired scratch, new-user and reverse transfer at 2, 5 and 10 minutes. Ten generated checks passed. Independent review verified both paired controls. Clean and research inputs stay separate. Approved rosters, intended-use review and measured results remain open.
+
+P13-24. [Recovery diagnosis](../tools/es_rank_recovery/README.md) 65d363d2. The current runner differs from the pin by CRLF conversion. Its modification postdates attempt 002. The original SystemExit remains unexplained. Independent review passed 13 tests and 24 additional probes. Preserve the frozen checkout. Exact bytes, independent revalidation, exclusive CPU time and approval precede another attempt.
+
+P15-76. [Prospective budget rule](../tools/t15_budget/plan.md) 8bf81002. The original 20 validation points matched. Active wall time was 146,695 seconds after excluding a 6,226-second pause. Independent review and 18 tests passed. Recommend the shorter schedule for exploratory work only if its final PER cost is at most 0.003 and active time at most 88,017 seconds. The 57,500-step run is still required.
+
+Review fixes covered cumulative timing drift, contradictory shutdown records, paired baseline failures, split capacities and cross-split overlap. One item closed. Five other items advanced.

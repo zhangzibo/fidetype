@@ -10,7 +10,7 @@ updated: 2026-12-24
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 48 in progress, 21 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 173). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-24T01:53:46-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 49 in progress, 19 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 172). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-24T02:13:13-08:00.
 
 ## In progress
 
@@ -19,12 +19,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | R-59 | Autonomous work cycle: sense, pick, do, critique, learn, decide (repeating item) |
-
-### M2: Trust core v0
-
-| ID | Title |
-|---|---|
-| M2-12 | Re-tune guard for retuned beam (inconsistency + p_top1) |
 
 ### M7: Product pilots
 
@@ -109,6 +103,7 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P15-03](roadmap-standard.md#p15-03-e2-full-runs-on-t12-and-t15) | F1 E2 full GPU runs: T12 (16-20 adapted sessions x 5 arms x 3 user settings x 2 seeds), then T15 (45 sessions) |
 | [P15-08](roadmap-standard.md#p15-08-e1-cross-body-pretraining-on-willett-handwriting) | F3 E1: Willett character CER at 10/25/50/100 % data, trunks random / text-only / emg2qwerty (research) / KT-sEMG (clean) / optional T15-char |
+| [P15-09](roadmap-standard.md#p15-09-new-modality-benchmark-and-reverse-transfer) | F3 'new modality / new user with minutes of data' benchmark + reverse transfer implant -> EMG (E1b) |
 | [P15-19](roadmap-standard.md#p15-19-show-usefulness-on-stronger-decoders-p5-01-p15-02-p5-02-p15-06) | Show usefulness on stronger decoders (P5-01, P15-02, P5-02, P15-06) |
 | [P15-33](roadmap-standard.md#p15-33-e1-low-data-recipe-that-reads-the-target-signal-before-more-source-arms) | E1 low-data recipe that reads the target signal before more source arms (open gap 120) |
 | [P15-42](roadmap-standard.md#p15-42-better-forced-aligners-for-arms-r-and-s) | Better forced aligners for arms R and S (lag at the 99-frame clip in 6/12 libraries) (open gap 185) |
@@ -136,6 +131,7 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P19-01](roadmap-standard.md#p19-01-works-on-a-new-person) | Works on a new person (open gap 519) |
 | [P19-08](roadmap-standard.md#p19-08-label-free-self-teaching-behind-the-update-gate) | Label-free self-teaching behind the update gate (open gap 526) |
+| [P19-10](roadmap-standard.md#p19-10-frozen-ubm-front-end-on-spanishbcbl) | Frozen UBM front end on SpanishBCBL (U1) and new-person curve (U2) (open gap 528) |
 
 ## To do
 
@@ -190,12 +186,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | [P14-27](roadmap-standard.md#p14-27-cost-of-causal-smoothing-on-t15-and-the-decoder-accuracy-target) | Cost of causal smoothing on T15 and the decoder accuracy target (gap 70) |
 | [P14-139](roadmap-standard.md#p14-139-public-speech-bci-live-demo-needs-published-speech-decoder-weights) | Public speech-BCI live demo needs published speech decoder weights (open gap 492) |
 
-### P15: Frontier (leads)
-
-| ID | Title |
-|---|---|
-| [P15-09](roadmap-standard.md#p15-09-new-modality-benchmark-and-reverse-transfer) | F3 'new modality / new user with minutes of data' benchmark + reverse transfer implant -> EMG (E1b) |
-
 ### P17: Daily use: product, people and privacy (after the roadmap)
 
 | ID | Title |
@@ -214,7 +204,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 |---|---|
 | [P19-02](roadmap-standard.md#p19-02-reads-more-accurately) | Reads more accurately (open gap 520) |
 | [P19-03](roadmap-standard.md#p19-03-teaches-itself) | Teaches itself (open gap 521) |
-| [P19-10](roadmap-standard.md#p19-10-frozen-ubm-front-end-on-spanishbcbl) | Frozen UBM front end on SpanishBCBL (U1) and new-person curve (U2) (open gap 528) |
 | [P19-20](roadmap-standard.md#p19-20-second-person-or-second-dataset-for-the-emg-path) | Second person or second dataset for the EMG path (open gap 541) |
 
 ### P20: Beyond text (starts at the D-39 checkpoint)

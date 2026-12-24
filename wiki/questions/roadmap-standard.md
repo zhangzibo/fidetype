@@ -3226,6 +3226,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** a written decision (pool small users, a minimum size, or a different test) with its reason; the control code follows it; results.md states it.
 
 #### P13-24 Full rank test for E-S and E-SL
+- **2026-12-24.** [Recovery diagnosis](../../tools/es_rank_recovery/README.md) 65d363d2. The current runner differs from the pin by CRLF conversion. Its modification postdates attempt 002. The original SystemExit remains unexplained. Independent review passed 13 tests and 24 additional probes. Preserve the frozen checkout. Exact bytes, independent revalidation, exclusive CPU time and approval precede another attempt.
 - **2026-12-17 (R-102).** Attempt 002 ended at 16:32:01 PST with INCOMPLETE (SystemExit). Owned job termination was confirmed. The cause is unknown. No resource stop was logged. Independent validation confirmed all 155 S checkpoints (3,100 draws). No rank verdict. Keep all freezes. No restart during the preprint audit. Attempt 3 requires guard investigation, coordination for exclusive CPU use and separate approval.
 - **Gap:** 350 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
 - **Status:** `in_progress`. 2026-12-16 ([b9530874](../../experiments/2026-12-16-es-rank/plan.md), 23:18:28 PST). All 122 verification comparisons matched. On 2026-12-17 at 15:04:10 PST the reviewed supervisor started attempt 001 at b4bbb455 and verified the S worker. All six wrapper hashes, 147 input pins and 122 verification receipts matched. After the PC interruption, attempt 002 resumed at 15:32:34 PST on Dec 17. Three groups passed validation. Group 4 was all zero bytes and was preserved separately. The worker recomputed its 20 draws from the registered seed. The serial S, SL and summary stages have exclusive CPU use. Allow an estimated 12.58 hours plus overhead, with an 18-hour cap per invocation. No rank result yet.
@@ -4797,6 +4798,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Partial evidence:** 2026-12-16 ([e6e2a3d3](../../experiments/2026-11-19-p15-08-e1-cross-body/results/notes-2026-12-16-transfer-comparison.md)). The secondary seed-spread rule passed at 3 and 100 minutes. Both intervals include zero and primary H1 won at 0 of 3 budgets. The percentage grid and clean KT-sEMG initialization remain missing.
 
 #### P15-09 New-modality benchmark and reverse transfer
+- **2026-12-24.** [Fixed-minute baselines](../../tools/transfer_tracks/README.md) 2caa8706. Paired scratch, new-user and reverse transfer at 2, 5 and 10 minutes. Ten generated checks passed. Independent review verified both paired controls. Clean and research inputs stay separate. Approved rosters, intended-use review and measured results remain open.
+- **Status:** `in_progress`.
 - **Goal:** a public test of "new sensor or new user with minutes of data".
 - **Deliverable:** benchmark tracks with fixed data budgets (for example 2, 5, 10 minutes) for a new user and a new modality; the reverse direction E1b (pretrain on Willett + T15, fine-tune on KT-sEMG or one emg2qwerty user); clean and research tracks kept apart.
 - **Depends on:** P15-08.
@@ -5087,6 +5090,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a pre-registered run (GPU cost estimated in the plan) reports C2 (arm E, deranged labels; rule: deranged test CER >= max(0.75, normal + 0.10)) at the full-data budget on at least 3 seeds, with normal and deranged runs on the same seeds and pass or fail per seed. The F3 row of the north star then states whether the full-data result has a valid control.
 
 #### P15-46 Stronger C2 readout with repeated deranged runs
+- **2026-12-24.** [Paired supplement](../../tools/e1_c2/results.md) e740d75e under 1af2ff6e. All five E+ seeds passed on the existing full-budget runs. Mean deranged minus normal CER ranged from 0.587104 to 0.633507. The smallest lower endpoint was 0.561855. Independent review reproduced the intervals. Original aggregates were known and pairing assumes producer order. Apply the rule prospectively before new E1 training.
 - **Gap:** 198 of the [open-gap list](open-gaps.md) (added 2026-11-23 by P15-43). Follow-up of P15-43.
 - **Status:** `in_progress`. Medium priority.
 - **R-107 (2026-12-17)** `25e293b6`. Paired sentence bootstrap reports repeated deranged-minus-normal CER by seed. Register the run count and rule, then apply them to E1.
@@ -5353,6 +5357,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** P is pretrained with 3+ pretraining seeds and the P vs R result is reported over them, with C2; or a note says why one pretraining seed is enough.
 
 #### P15-76 Step-budget study for long T15 trainings
+- **2026-12-24.** [Prospective budget rule](../../tools/t15_budget/plan.md) 8bf81002. The original 20 validation points matched. Active wall time was 146,695 seconds after excluding a 6,226-second pause. Independent review and 18 tests passed. Recommend the shorter schedule for exploratory work only if its final PER cost is at most 0.003 and active time at most 88,017 seconds. The 57,500-step run is still required.
 - **Gap:** 278 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of M4-13, R-48.
 - **Status:** `in_progress`.
 - **R-107 (2026-12-17)** `25e293b6`. Review failed because total wall time could exclude validation. Both curves now require training plus every evaluation. Re-review passed. Registered comparison and budget rule remain.
@@ -6184,8 +6189,9 @@ Current depth and showcase queue, in order:
 - **Done when:** on real Gaddy recordings, recorded signal -> decoder -> guard -> text is measured end to end on the published split: WER, precision of committed words and the language-model-only share; or numbers say why not. One speaker only: no cross-person claim.
 
 #### P19-10 Frozen UBM front end on SpanishBCBL
+- **2026-12-24.** [UBM protocol draft and adapters](../../tools/ubm_meg/protocol.md) 9c409353. Independent review and 42 generated checks passed, including raw jitter, UBM context overlap and split counts across 19 people. Prior audit DONE confirmed. The default cache had xtiny but no Base pair. Verify Base, run training-only CPU sizing, then review and freeze the study before GPU scheduling.
 - **Gap:** 528 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-02 (also informs P19-01).
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** medium.
 - **Depends on:** the UBM code (MIT) and weights (CC BY-NC 4.0; the v0.1 weights are not the paper's model); SpanishBCBL (on disk, CC BY-NC 4.0); a pre-registration; GPU (queue). **Research use only:** nothing from this item ships in a product.
 - **Source:** owner decision [D-34](decision-queue.md#decided). [Universal Brain Model](../sources/banville2026-universal-brain-model.md), next steps U1 and U2; [SpanishBCBL](../entities/spanishbcbl-dataset.md); [timing-only null](../sources/jayalath-timing-shortcuts.md).
