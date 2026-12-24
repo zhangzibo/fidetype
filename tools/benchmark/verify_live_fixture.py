@@ -69,6 +69,11 @@ def score_log(run, job, steps, validation, artifact):
     cmd = ["gh", "run", "view", str(run["id"]), "--job", str(job["id"]), "--log",
            "--repo", f"github.com/{public.REPO}"]
     raw = subprocess.run(cmd, capture_output=True, check=True, timeout=60).stdout
+    # gh can retain a per-step UTF-8 BOM after the job and step columns.
+    # Normalize once for both parsers. Never repair a label, command or digest.
+    raw = re.sub(rb"(?m)^(score\t[^\t\r\n]+\t)\xef\xbb\xbf"
+                 rb"(?=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z )", rb"\1", raw)
+    require(b"\xef\xbb\xbf" not in raw, "unexpected log byte order mark")
     checkout_step, *steps = steps
     lines = receipt.download_lines(raw, steps[0])
     policy = "digest-mismatch: error"

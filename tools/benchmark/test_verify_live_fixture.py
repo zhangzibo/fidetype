@@ -138,15 +138,52 @@ def test_downloaded_validation_can_precede_or_follow_label(fresh, initial, capsy
     assert "validation 801, artifact 17202502492" in capsys.readouterr().out
 
 
-def test_named_job_steps(fresh):
+def timestamp_bom(row):
+    job, label, line = row.split("\t", 2)
+    return f"{job}\t{label}\t\ufeff{line}"
+
+
+@pytest.mark.parametrize("mode", ["plain", "download", "headers", "all"])
+def test_named_job_steps(fresh, mode):
     headers = [live.CHECKOUT, live.receipt.DOWNLOAD, *[s.removeprefix("##[group]") for s in shell_headers()],
                live.receipt.UPLOAD]
     names = dict(zip(headers, [s["name"] for s in fresh.score["steps"][:7]], strict=True))
     for i, row in enumerate(fresh.log):
         if " ##[group]Run " in row:
             label = names[row.split(" ##[group]")[1]]
-        fresh.log[i] = row.replace("\tUNKNOWN STEP\t", f"\t{label}\t")
+        row = row.replace("\tUNKNOWN STEP\t", f"\t{label}\t")
+        if (mode == "all" or (mode == "headers" and " ##[group]Run " in row)
+                or (mode == "download" and row.endswith("##[group]" + live.receipt.DOWNLOAD))):
+            row = timestamp_bom(row)
+        fresh.log[i] = row
     assert live.main(ARGS) == 0
+
+
+def test_unknown_steps_with_timestamp_bom(fresh):
+    fresh.log[:] = [timestamp_bom(row) for row in fresh.log]
+    assert live.main(ARGS) == 0
+
+
+@pytest.mark.parametrize(("marker", "change"), [
+    ("##[group]Run actions/download", timestamp_bom),
+    ("##[group]Run actions/checkout", timestamp_bom),
+    ("truth file of kt-semg fetched", timestamp_bom),
+    ("##[group]Run case", lambda row: row.replace("Run case", "Run unrelated")),
+    ("##[group]Run case", lambda row: row.replace("UNKNOWN STEP", "Other action")),
+    ("go: checked", lambda row: row.replace("12:00:00", "12:00:01")),
+    ("result: scored", lambda row: row.replace("scored", "sco\ufeffred")),
+    ("run-id:", lambda row: row.replace("801", "8\ufeff01")),
+    ("digest-mismatch:", lambda row: row.replace("error", "warn")),
+    ("Expected Digest:", lambda row: row.replace("sha256:", "sha256:\ufeff")),
+    ("Total of 1", lambda row: row.replace("2026-", "20\ufeff26-")),
+])
+def test_bom_does_not_hide_malformed_evidence(fresh, marker, change, capsys):
+    fresh.log[:] = [timestamp_bom(row) for row in fresh.log]
+    index, = [i for i, row in enumerate(fresh.log) if marker in row]
+    fresh.log[index] = change(fresh.log[index])
+    assert live.main(ARGS) == 2
+    output = capsys.readouterr()
+    assert not output.out and "payload-sentinel" not in output.err
 
 
 @pytest.mark.parametrize("index", [0, 1])
