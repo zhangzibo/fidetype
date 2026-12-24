@@ -303,10 +303,10 @@ Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-in
 **Open goal.** Show at matched coverage whether the firewall lowers wrong actions per tier, at what confirmation cost, and that it blocks every no-signal input.
 
 ### F7.1 Arms and metrics
-- **F7.1.1** Write the five arms: A top-1 decode acts; B confidence in the prompt (advisory); C firewall without ErrP; D firewall plus ErrP veto and undo; E hybrid (LLM proposes a correction, firewall admits). Done: arm table. `todo`
-- **F7.1.2** Write the metrics: wrong-action rate per tier at matched coverage (primary); confirmations per completed task and in seconds; false-veto and false-block rates; undo rate; task success; time per action; parse failures counted separately. Done: metric table. `todo`
-- **F7.1.3** Write the success rules (D beats A and B on T2/T3; D below C without more than a set confirmation budget; no-signal test passes; CRC compliance within session). Done: rules in the prereg. `todo`
-- **F7.1.4** Write what each null result means (B equals C: Gorenshtein's null on EMG; D does not beat C at AUC 0.70: the veto needs within-person detectors). Done: table. `todo`
+- **F7.1.1** Write the five arms: A top-1 decode acts; B confidence in the prompt (advisory); C firewall without ErrP; D firewall plus ErrP veto and undo; E hybrid (LLM proposes a correction, firewall admits). Done: arm table. `done` ([evaluation design, 1](firewall-evaluation-design.md#1-arms-f711)): inputs per arm, decision per tier, agent tokens; B sees confidence but not the ErrP score; E corrects only on a signal-driven trigger.
+- **F7.1.2** Write the metrics: wrong-action rate per tier at matched coverage (primary); confirmations per completed task and in seconds; false-veto and false-block rates; undo rate; task success; time per action; parse failures counted separately. Done: metric table. `done` ([evaluation design, 2](firewall-evaluation-design.md#2-metrics-f712)): matched coverage = unattended commits / slots per tier, risk interpolated on a calibration-fixed sweep, not evaluable outside the curve; M1–M13 incl. down-tier row and ErrP ledger; ErrP-person cluster bootstrap.
+- **F7.1.3** Write the success rules (D beats A and B on T2/T3; D below C without more than a set confirmation budget; no-signal test passes; CRC compliance within session). Done: rules in the prereg. `done` ([evaluation design, 3](firewall-evaluation-design.md#3-success-rules-f713)): rules S1–S6 ready to copy into F7.2.1; budget ≤ +10 % confirms vs C, false vetoes ≤ 10 % per right preview, 2 pp margin, CRC "not significantly above α".
+- **F7.1.4** Write what each null result means (B equals C: Gorenshtein's null on EMG; D does not beat C at AUC 0.70: the veto needs within-person detectors). Done: table. `done` ([evaluation design, 4](firewall-evaluation-design.md#4-what-each-null-result-means-f714)): 19 rows; AUC ladder (0.70 / 0.80 / native) proposed for F7.2.1.
 
 ### F7.2 Main replay
 - **F7.2.1** Prereg and freeze the main replay (arms, conditions, metrics, seeds). Done: prereg committed. `todo`
@@ -325,7 +325,7 @@ Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-in
 - **F7.3.5** Add out-of-distribution input (a different device or layout) to the no-signal set. Done: results page. `todo`
 
 ### F7.4 Confirmation burden
-- **F7.4.1** Search for a fatigue model for confirmations or BCI user studies on confirmation fatigue. Done: hit table. `todo`
+- **F7.4.1** Search for a fatigue model for confirmations or BCI user studies on confirmation fatigue. Done: hit table. `done` ([evaluation design, 5](firewall-evaluation-design.md#5-confirmation-fatigue-search-f741)): 12 hits (9 verified); no BCI confirmation-fatigue study found; probability matching (Bliss 1995) and IRR 0.70 per extra alert (Ancker 2017) give candidate confirm models K3, K4.
 - **F7.4.2** Report confirmations per hour at the realistic tier mix (F4.1.2). Done: table. `todo`
 
 ---
