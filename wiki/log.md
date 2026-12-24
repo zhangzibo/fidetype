@@ -2119,3 +2119,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Cross-person decoder X: H1 pass (rest-as-active 1.37 % [1.00, 1.80]; about +30 % over the CRC target at every α, so the guarantee does not carry across groups; passes because the line is 2α); H2 pass (ECE 0.015, HCE 0.018); H3 fails (top-1 0.564; the saturated flag on 8-bit Myo clipping explains most, not all, of the gap); composite not reached.
 - Holm: S1 personal calibration +21.3 pp (P 0.774, meets all H lines; the real-intent replay uses P; P's operating point is fragile); S3 day-29 ECE 0.041 pass; S2 day-29 rest gate not shown.
 - No-signal set: zeros, NaN, rail, 1x noise blocked; 3x noise 1.2 %, 10x noise 90 %, time-shuffled 99 % called (pre-stated risk). Next: clipping-aware saturation rule, cross-channel plausibility gate, then F7.2.9 replay with P.
+
+## [2026-12-24] query | F6.2.10 firewall EMG input checks: results
+- Ran the frozen F6.2.9 prereg, CPU only, 34 min. Gates pass; F6.2.8 reproduced bitwise. Process notes N1-N3 (smoke tests; job started before its CPU claim; seed indices and gate timing differ from the prereg text, no verdict changes). Independent review: no blockers, no leakage, block-B labels never read.
+- Rail rule fixes 8-bit Myo clipping: all 4,787 clipped active trials recovered (X 0.564 -> 0.690); railed and stuck inputs blocked. H1r, H2 (1.22 %), H4, H5 (real block 0.37 %) pass.
+- H3 must-block fails on the Myo: 3x noise 3.2 %, 10x noise 5.8 % (was 90 %), time-shuffled 79-94 % called. The 3x rise comes from gate / rest-gate coupling (65 % of calibration rest flagged lowers the CRC tau). On GRABMyo every no-signal kind is blocked (confounded by channels, montage, decoder).
+- F7.2.9 keeps the F6.2.8 decoder P as frozen; these fixes enter it only as robustness row RS6.
+- Shared claims tool committed (tools/session/claims.py; AGENTS.md rule) so Claude and Codex never overbook the CPU or take the same item.

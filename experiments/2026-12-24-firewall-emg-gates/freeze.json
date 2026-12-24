@@ -80,6 +80,27 @@
   "G-F0 (optional, section 9)"
  ],
  "amendments": [],
- "deviations": [],
- "gate_records": {}
+ "deviations": [
+  {
+   "id": "N1",
+   "date": "2026-12-23",
+   "before": "the F6.2.10 run (23:21:52)",
+   "text": "Process note, not a rule change: three smoke tests (23:20:45, 23:21:03, 23:21:20; logged in run.log with script hashes) ran the code path on one person per role (EMG-EPN-612 T, K, R, Q; GRABMyo Tg, Kg, Rg) with placeholder thresholds. They printed only reproduction checks, array shapes and timings; no metric, no rate, no flag count. No script was edited after them. Their scripts lived in the session scratch folder, outside the repo and the data folders."
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-23",
+   "before": "none (process note)",
+   "text": "Deviation from the AGENTS.md shared-claims rule (process, not a prereg rule): the job was started before a CPU claim. The first claim request (4 GB RAM) was refused by the RAM floor (exit 3), and the job kept running. The job measured 0.2 GB; claim c5bd1c31 (1 thread, 1 GB, pid 61792) was granted at 23:23 and ended with the process. The README now gives the correct order: claim first, start only on exit 0, then attach the pid, release at the end."
+  },
+  {
+   "id": "N3",
+   "date": "2026-12-24",
+   "before": "none (record after the run; independent review)",
+   "text": "Seed indices and gate timing that differ from the prereg text; none changes a verdict. (1) H5 bootstrap uses gen('boot', M9, (2, 5)); the prereg gives j = 0 for rates (eg_score.py blk_rate, called with h = 2). (2) The S1 p-value bootstrap uses (3, 8), which the prereg does not name (eg_score.py:303). (3) Report rows use h indices 11-22, 30, 31 and 40-46, which the prereg does not list; P with V1 uses h = 6, which the prereg gives to R (R uses 30, 31). (4) The alpha-sensitivity V1 bounds use v1_boot keys d = 10, 11; the GRABMyo no-signal set uses the purpose 'nosignal9_grab' with key (kind index, participant); neither is named in the prereg. (5) G-I code checks and the G-R1 count check ran inside the scoring step after the rules were computed (logged 23:55:31); the prereg puts G-I before G-OP. The G-R1 count check only logs its result and does not stop the run (eg_run.py:174); it passed. The reader-level G-R1 checks and G-R2 ran before G-OP and do stop the run."
+  }
+ ],
+ "gate_records": {
+  "G-F0": "2026-12-23: not run (GRABMyoFlow not downloaded; weak for this card: 12 bipolar wrist channels, X_G not applicable, not a Myo). Orchestrator decision before the F6.2.10 run. Prereg section 9: not a deviation."
+ }
 }

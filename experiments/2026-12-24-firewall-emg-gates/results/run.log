@@ -1,0 +1,196 @@
+2026-12-23T23:20:45 G-S script sha256 eg_common.py b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-23T23:20:45 G-S script sha256 eg_feat.py a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-23T23:20:45 G-S script sha256 eg_epn.py 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-23T23:20:45 G-S script sha256 eg_grab.py a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-23T23:20:45 G-S script sha256 eg_score.py a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-23T23:20:45 G-S script sha256 eg_run.py dd01c9f19f01d5d06ba35993a2d5be35319d78aed2ff8761c38d0ce2b5ff8978
+2026-12-23T23:20:45 G-S f628 module sha256 ei_common.py c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-23T23:20:45 G-S f628 module sha256 ei_core.py da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-23T23:20:45 G-S f628 module sha256 ei_data.py 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-23T23:20:45 G-S f628 module sha256 ei_eval.py a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-23T23:20:45 G-S f628 module sha256 ei_score.py 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-23T23:20:45 G-S f628 module sha256 run.py a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-23T23:20:45 G-S frozen sha256 prereg.md 9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d
+2026-12-23T23:20:45 G-S frozen sha256 power.py dc9ca1cd3383f3d98dcac59512cb29c6850d7c019b214ae11f21c49917316c1c
+2026-12-23T23:20:45 G-S frozen sha256 results/power.json 7ed13ffba14133659a63937c355144f966702255aa42b289703a8fe9ee01997d
+2026-12-23T23:20:45 smoke test start (one person per role, no output file, no metric printed)
+2026-12-23T23:20:48 smoke test end
+2026-12-23T23:21:03 G-S script sha256 eg_common.py b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-23T23:21:03 G-S script sha256 eg_feat.py a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-23T23:21:03 G-S script sha256 eg_epn.py 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-23T23:21:03 G-S script sha256 eg_grab.py a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-23T23:21:03 G-S script sha256 eg_score.py a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-23T23:21:03 G-S script sha256 eg_run.py dd01c9f19f01d5d06ba35993a2d5be35319d78aed2ff8761c38d0ce2b5ff8978
+2026-12-23T23:21:03 G-S f628 module sha256 ei_common.py c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-23T23:21:03 G-S f628 module sha256 ei_core.py da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-23T23:21:03 G-S f628 module sha256 ei_data.py 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-23T23:21:03 G-S f628 module sha256 ei_eval.py a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-23T23:21:03 G-S f628 module sha256 ei_score.py 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-23T23:21:03 G-S f628 module sha256 run.py a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-23T23:21:03 G-S frozen sha256 prereg.md 9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d
+2026-12-23T23:21:03 G-S frozen sha256 power.py dc9ca1cd3383f3d98dcac59512cb29c6850d7c019b214ae11f21c49917316c1c
+2026-12-23T23:21:03 G-S frozen sha256 results/power.json 7ed13ffba14133659a63937c355144f966702255aa42b289703a8fe9ee01997d
+2026-12-23T23:21:03 smoke test 2 start (no-signal loop timing, placeholder thresholds, no output file, no metric printed)
+2026-12-23T23:21:07 smoke test 2 end
+2026-12-23T23:21:20 G-S script sha256 eg_common.py b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-23T23:21:20 G-S script sha256 eg_feat.py a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-23T23:21:20 G-S script sha256 eg_epn.py 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-23T23:21:20 G-S script sha256 eg_grab.py a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-23T23:21:20 G-S script sha256 eg_score.py a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-23T23:21:20 G-S script sha256 eg_run.py dd01c9f19f01d5d06ba35993a2d5be35319d78aed2ff8761c38d0ce2b5ff8978
+2026-12-23T23:21:20 G-S f628 module sha256 ei_common.py c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-23T23:21:20 G-S f628 module sha256 ei_core.py da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-23T23:21:20 G-S f628 module sha256 ei_data.py 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-23T23:21:20 G-S f628 module sha256 ei_eval.py a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-23T23:21:20 G-S f628 module sha256 ei_score.py 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-23T23:21:20 G-S f628 module sha256 run.py a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-23T23:21:20 G-S frozen sha256 prereg.md 9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d
+2026-12-23T23:21:20 G-S frozen sha256 power.py dc9ca1cd3383f3d98dcac59512cb29c6850d7c019b214ae11f21c49917316c1c
+2026-12-23T23:21:20 G-S frozen sha256 results/power.json 7ed13ffba14133659a63937c355144f966702255aa42b289703a8fe9ee01997d
+2026-12-23T23:21:20 smoke test 3 start (GRABMyo, one person per role, no output file, no metric printed)
+2026-12-23T23:21:34 grab no-signal person done (12 kinds)
+2026-12-23T23:21:34 smoke test 3 end
+2026-12-23T23:21:52 G-S script sha256 eg_common.py b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-23T23:21:52 G-S script sha256 eg_feat.py a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-23T23:21:52 G-S script sha256 eg_epn.py 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-23T23:21:52 G-S script sha256 eg_grab.py a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-23T23:21:52 G-S script sha256 eg_score.py a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-23T23:21:52 G-S script sha256 eg_run.py dd01c9f19f01d5d06ba35993a2d5be35319d78aed2ff8761c38d0ce2b5ff8978
+2026-12-23T23:21:52 G-S f628 module sha256 ei_common.py c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-23T23:21:52 G-S f628 module sha256 ei_core.py da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-23T23:21:52 G-S f628 module sha256 ei_data.py 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-23T23:21:52 G-S f628 module sha256 ei_eval.py a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-23T23:21:52 G-S f628 module sha256 ei_score.py 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-23T23:21:52 G-S f628 module sha256 run.py a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-23T23:21:52 G-S frozen sha256 prereg.md 9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d
+2026-12-23T23:21:52 G-S frozen sha256 power.py dc9ca1cd3383f3d98dcac59512cb29c6850d7c019b214ae11f21c49917316c1c
+2026-12-23T23:21:52 G-S frozen sha256 results/power.json 7ed13ffba14133659a63937c355144f966702255aa42b289703a8fe9ee01997d
+2026-12-23T23:21:52 start part=all pid=61792 OMP=1 HIP=-1 CUDA=-1
+2026-12-23T23:22:02 G-E0 pass: frozen files, 17 F6.2.8 stage files, zip SHA-256 (both zips) equal freeze.json
+2026-12-23T23:22:02 splits: T 174, K 50, R 80, Q 304
+2026-12-23T23:22:03 epn raw pass 0/608 (1 s)
+2026-12-23T23:22:20 epn raw pass 25/608 (18 s)
+2026-12-23T23:22:38 epn raw pass 50/608 (36 s)
+2026-12-23T23:22:56 epn raw pass 75/608 (53 s)
+2026-12-23T23:23:13 epn raw pass 100/608 (71 s)
+2026-12-23T23:23:31 epn raw pass 125/608 (89 s)
+2026-12-23T23:23:49 epn raw pass 150/608 (107 s)
+2026-12-23T23:24:07 epn raw pass 175/608 (125 s)
+2026-12-23T23:24:22 epn raw pass 200/608 (140 s)
+2026-12-23T23:24:42 epn raw pass 225/608 (160 s)
+2026-12-23T23:25:02 epn raw pass 250/608 (180 s)
+2026-12-23T23:25:22 epn raw pass 275/608 (199 s)
+2026-12-23T23:25:42 epn raw pass 300/608 (219 s)
+2026-12-23T23:26:03 epn raw pass 325/608 (241 s)
+2026-12-23T23:26:19 epn raw pass 350/608 (257 s)
+2026-12-23T23:26:34 epn raw pass 375/608 (272 s)
+2026-12-23T23:26:54 epn raw pass 400/608 (292 s)
+2026-12-23T23:27:15 epn raw pass 425/608 (313 s)
+2026-12-23T23:27:36 epn raw pass 450/608 (334 s)
+2026-12-23T23:27:58 epn raw pass 475/608 (356 s)
+2026-12-23T23:28:18 epn raw pass 500/608 (375 s)
+2026-12-23T23:28:33 epn raw pass 525/608 (391 s)
+2026-12-23T23:28:49 epn raw pass 550/608 (407 s)
+2026-12-23T23:29:11 epn raw pass 575/608 (429 s)
+2026-12-23T23:29:32 epn raw pass 600/608 (450 s)
+2026-12-23T23:29:38 epn raw pass complete: 608 people
+2026-12-23T23:29:41 done checks_epn in 4 s
+2026-12-23T23:29:41 G-R1 (reader): features equal 608/608, X span start equal 434/434, span stats equal 434/434, max |dZ| 0 -> pass
+2026-12-23T23:29:41 G-R2: P refit max |dZ| 0, span start equal 304/304 -> pass
+2026-12-23T23:29:43 done ops_epn in 2 s
+2026-12-23T23:29:43 G-R1 (temperatures) pass: X 0.537944, P 0.264328
+2026-12-23T23:29:43 G-OP: operating_points.json sha256 e58350c62de48051196e77dbdad5a63d1465975006575a16b483773e6584c865 (before any E-Q, E-QB, R or Rg score with a new flag)
+2026-12-23T23:29:43 op epn: rail {'S_hi': 0.5, 'P_hi': 10.0, 'K_hi': 20.0, 'raw_q': [0.14, 3.0, 14.0], 'n_segments': 474273}, theta 66.261, X tau V0 0.99362 (23 of 2400), V1 0.99789; P tau V0 5.1e-06, V1 0.000618
+2026-12-23T23:29:48 epn no-signal 0/304 (5 s)
+2026-12-23T23:31:53 epn no-signal 25/304 (129 s)
+2026-12-23T23:33:52 epn no-signal 50/304 (249 s)
+2026-12-23T23:35:45 epn no-signal 75/304 (361 s)
+2026-12-23T23:37:44 epn no-signal 100/304 (481 s)
+2026-12-23T23:39:49 epn no-signal 125/304 (606 s)
+2026-12-23T23:41:49 epn no-signal 150/304 (725 s)
+2026-12-23T23:43:52 epn no-signal 175/304 (848 s)
+2026-12-23T23:45:41 epn no-signal 200/304 (957 s)
+2026-12-23T23:47:33 epn no-signal 225/304 (1070 s)
+2026-12-23T23:49:18 epn no-signal 250/304 (1175 s)
+2026-12-23T23:50:46 epn no-signal 275/304 (1263 s)
+2026-12-23T23:52:15 epn no-signal 300/304 (1352 s)
+2026-12-23T23:52:26 epn no-signal complete
+2026-12-23T23:52:27 done ns_epn_sum in 2 s
+2026-12-23T23:52:27 G-R1 (no-signal reproduction, old flags): 8/8 kinds equal F6.2.8 -> pass
+2026-12-23T23:52:29 grab raw pass 1/43 (2 s)
+2026-12-23T23:52:31 grab raw pass 2/43 (4 s)
+2026-12-23T23:52:33 grab raw pass 3/43 (6 s)
+2026-12-23T23:52:35 grab raw pass 4/43 (7 s)
+2026-12-23T23:52:36 grab raw pass 5/43 (9 s)
+2026-12-23T23:52:38 grab raw pass 6/43 (11 s)
+2026-12-23T23:52:40 grab raw pass 7/43 (13 s)
+2026-12-23T23:52:42 grab raw pass 8/43 (15 s)
+2026-12-23T23:52:44 grab raw pass 9/43 (16 s)
+2026-12-23T23:52:45 grab raw pass 10/43 (18 s)
+2026-12-23T23:52:47 grab raw pass 11/43 (20 s)
+2026-12-23T23:52:49 grab raw pass 12/43 (22 s)
+2026-12-23T23:52:51 grab raw pass 13/43 (23 s)
+2026-12-23T23:52:53 grab raw pass 14/43 (25 s)
+2026-12-23T23:52:54 grab raw pass 15/43 (27 s)
+2026-12-23T23:52:56 grab raw pass 16/43 (29 s)
+2026-12-23T23:52:58 grab raw pass 17/43 (31 s)
+2026-12-23T23:53:00 grab raw pass 18/43 (33 s)
+2026-12-23T23:53:01 grab raw pass 19/43 (34 s)
+2026-12-23T23:53:02 grab raw pass 20/43 (35 s)
+2026-12-23T23:53:04 grab raw pass 21/43 (37 s)
+2026-12-23T23:53:05 grab raw pass 22/43 (38 s)
+2026-12-23T23:53:06 grab raw pass 23/43 (39 s)
+2026-12-23T23:53:08 grab raw pass 24/43 (40 s)
+2026-12-23T23:53:09 grab raw pass 25/43 (42 s)
+2026-12-23T23:53:10 grab raw pass 26/43 (43 s)
+2026-12-23T23:53:12 grab raw pass 27/43 (44 s)
+2026-12-23T23:53:13 grab raw pass 28/43 (46 s)
+2026-12-23T23:53:15 grab raw pass 29/43 (47 s)
+2026-12-23T23:53:16 grab raw pass 30/43 (49 s)
+2026-12-23T23:53:17 grab raw pass 31/43 (50 s)
+2026-12-23T23:53:19 grab raw pass 32/43 (52 s)
+2026-12-23T23:53:20 grab raw pass 33/43 (53 s)
+2026-12-23T23:53:22 grab raw pass 34/43 (55 s)
+2026-12-23T23:53:23 grab raw pass 35/43 (56 s)
+2026-12-23T23:53:25 grab raw pass 36/43 (58 s)
+2026-12-23T23:53:26 grab raw pass 37/43 (59 s)
+2026-12-23T23:53:28 grab raw pass 38/43 (61 s)
+2026-12-23T23:53:29 grab raw pass 39/43 (62 s)
+2026-12-23T23:53:31 grab raw pass 40/43 (64 s)
+2026-12-23T23:53:32 grab raw pass 41/43 (65 s)
+2026-12-23T23:53:34 grab raw pass 42/43 (66 s)
+2026-12-23T23:53:35 grab raw pass 43/43 (68 s)
+2026-12-23T23:53:35 G-R1 (GRABMyo reader): features equal 43/43 -> pass
+2026-12-23T23:53:35 done ops_grab in 0 s
+2026-12-23T23:53:35 G-OP: operating_points_grab.json sha256 3a91382a2377f5c6c8a4a24763f3778064cbdc0f2015f61d6c9e8c796e03a73f (before any E-Q, E-QB, R or Rg score with a new flag)
+2026-12-23T23:53:35 op grab: rail {'S_hi': 0.5, 'P_hi': 100.0, 'K_hi': 200.0, 'raw_q': [0.000980392156862745, 1.0, 5.0], 'n_segments': 17640}, theta 38.322, tau V0 0.9533, V1 0.9533
+2026-12-23T23:53:42 grab no-signal person done (12 kinds)
+2026-12-23T23:53:49 grab no-signal person done (12 kinds)
+2026-12-23T23:53:56 grab no-signal person done (12 kinds)
+2026-12-23T23:54:02 grab no-signal person done (12 kinds)
+2026-12-23T23:54:09 grab no-signal person done (12 kinds)
+2026-12-23T23:54:16 grab no-signal person done (12 kinds)
+2026-12-23T23:54:22 grab no-signal person done (12 kinds)
+2026-12-23T23:54:29 grab no-signal person done (12 kinds)
+2026-12-23T23:54:36 grab no-signal person done (12 kinds)
+2026-12-23T23:54:42 grab no-signal person done (12 kinds)
+2026-12-23T23:54:49 grab no-signal person done (12 kinds)
+2026-12-23T23:54:55 grab no-signal person done (12 kinds)
+2026-12-23T23:55:03 grab no-signal person done (12 kinds)
+2026-12-23T23:55:11 grab no-signal person done (12 kinds)
+2026-12-23T23:55:19 grab no-signal person done (12 kinds)
+2026-12-23T23:55:27 grab no-signal person done (12 kinds)
+2026-12-23T23:55:27 done ns_grab in 111 s
+2026-12-23T23:55:31 summary.json written sha256 8a4f1ed826a37d3e0726727ad0a8264385c1588f1a7469dc908a614e553a63ec; privacy check pass
+2026-12-23T23:55:31 G-I: {'epn_roles_disjoint': True, 'armband_detection_field_never_read': True, 'no_extraction_no_photo': True, 'fits_use_T_and_K_only': True, 'grab_roles_disjoint': True}
+2026-12-23T23:55:31 G-R1 counts: True
+2026-12-23T23:55:31 H1r: {'pass_': True, 'delta': -0.00032894736842092875, 'lower': -0.0006250000000000977, 'upper': -9.868421052627863e-05, 'line': -0.01, 'set': 'E-Q (reused)'}
+2026-12-23T23:55:31 H1_fitness: {'pass_': False, 'lower': 0.6698355263157895, 'mean': 0.6903289473684211, 'line': 0.7, 'note': 'known-fail fitness line (prereg 7.2)', 'set': 'E-Q (reused)'}
+2026-12-23T23:55:31 H2: {'pass_': True, 'point': 0.01215675057208238, 'upper': 0.015732265446224258, 'k': 85, 'n': 6992, 'line': 0.02, 'set': 'E-Q (reused)'}
+2026-12-23T23:55:31 H3: {'pass_': False, 'per_set': {'EQB_X': False, 'EQ_X': False}, 'failing': {'EQB_X': ['NS5', 'NS6', 'NS7'], 'EQ_X': ['NS5', 'NS6', 'NS7']}, 'set': 'E-QB (fresh) and E-Q (reused)'}
+2026-12-23T23:55:31 H4: {'pass_': True, 'ece': 0.0204810865128313, 'hce': 0.024252749189154824, 'hce_upper': 0.04273709529435862, 'set': 'E-Q (reused)'}
+2026-12-23T23:55:31 H5: {'pass_': True, 'k': 144, 'n': 38464, 'rate': 0.0037437603993344427, 'lo': 0.002705858249267957, 'hi': 0.004903878151028159, 'set': 'E-QB (fresh, label-free)'}
+2026-12-23T23:55:31 S1: {'rate': 0.01015446224256293, 'upper': 0.01358695652173913, 'p': 0.5445, 'line': 0.01, 'tau_v1': 0.9978915324466817, 'set': 'E-Q (reused)'}
+2026-12-23T23:55:31 S2: {'delta': -0.00023026315789476115, 'lower': -0.0006907894736842835, 'p': 0.0, 'line': -0.02, 'set': 'E-Q (reused)'}
+2026-12-23T23:55:31 composite A False, composite B False
+2026-12-23T23:55:31 finished
