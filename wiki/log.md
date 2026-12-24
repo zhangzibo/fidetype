@@ -2333,3 +2333,8 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - Gap closes: every Z02 decision at T3 (0 exceptions), stress N0-N4 incl. Z01/Z02 pass, 0 leaks in 79,026 no-signal inputs.
 - H2 and H3 pass (K2 harm upper +0.37 pp; M3 upper 1.054). H1 (E2 faster) not shown: -0.39 s, upper 0.000, p 0.062; E2Z equals E2 without hints, so this is E2 itself. Contradiction with F7.2.9 (-0.51 s, pass at power 0.05) noted: not replicated, not refuted. E2Z stays a report arm.
 - Independent reviews (pre-run and post-results): no blockers.
+
+## [2026-12-24] setup | F7.2.15 prereg: deployable lambda recalibration
+- Frozen prereg experiments/2026-12-31-firewall-recalibration (master 2026123100; reused data only; F7.2.13 shaped the design).
+- Candidates R1 cross-fit, R2(k) session-start block (k 1/2/4), R3(k) both; chosen on Flow half A, tested on half B; cost 5k trials per session.
+- H1: C10 and DS T1 margin, M3 <= 1.10, leak <= 0.1 %, lost vs D10; H2: the three safety parts; Holm 0.05. Power: H2 0.87 at 2 %; H1 limited by M3.

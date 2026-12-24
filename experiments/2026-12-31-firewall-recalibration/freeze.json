@@ -1,0 +1,97 @@
+{
+ "frozen": "2026-12-24",
+ "card": "F7.2.15 (prereg: deployable lambda recalibration for new sessions; reused data only; F7.2.13 shaped the design)",
+ "card_master": 2026123100,
+ "masters": {
+  "q0": 2026123101,
+  "q1": 2026123102,
+  "q2": 2026123103,
+  "q3": 2026123104,
+  "q4": 2026123105
+ },
+ "spares": [
+  2026123106,
+  2026123107,
+  2026123108,
+  2026123109
+ ],
+ "seed_check": {
+  "purposes_new": [
+   "rc_half",
+   "rc_boot",
+   "rc_boot_emg",
+   "rc_boot_report",
+   "rc_ns",
+   "rc_pow"
+  ],
+  "purposes_reused_unchanged": "F7.2.9 builder purposes with this card's masters; fe_menu (M 2026122800) for the Flow menus; the F7.2.9 pairing rule",
+  "verified": "2026-12-24: git grep (tracked files) finds no 20261231xx value and no rc_ purpose"
+ },
+ "hash_note": "Paths relative to this folder. Wiki pages are pinned as a record (a later edit is logged, not a stop). Code, prereg, freeze and results pins stop the run on a mismatch. The F7.2.12 run.log pin is its redacted version (F7.2.12 PC3).",
+ "sha256": {
+  "prereg.md": "7d286da77b90e3f6839985742ccac32729057bf452d55c2ebd9ae33d9754adba",
+  "power.py": "e98165317c9f65d95f28e886116343ca1dfd1fcb69753b65dcccc14615a2ffcb",
+  "results/power.json": "f7b0d5b86bd4d89d331804628fca25859f024eb010e1d108e55f1be80b01928d",
+  "../2026-12-28-firewall-fresh-emg/prereg.md": "c9192fbc10eb31f541163e13b9c0115087c00476e83390ae87dc55f229f4ff4d",
+  "../2026-12-28-firewall-fresh-emg/freeze.json": "a86f9d2ff13604fbb61a30ad463c366c967ef71d3f12d49b0b91663e5f02410c",
+  "../2026-12-28-firewall-fresh-emg/results/summary.json": "d9da19b74e09629644583a31e9164f399cb88a840f801eff9259ff0a4f555f92",
+  "../2026-12-28-firewall-fresh-emg/results/operating_points.json": "5936f472399a612efc2763f0b82bde2df7487c5031afad0ac3b088a41a5b415d",
+  "../2026-12-28-firewall-fresh-emg/results/run.log": "f01071727a483e3cce940a7f400ab8a47b6b9150b998f478017239bedbaa0b33",
+  "../2026-12-28-firewall-fresh-emg/fe_core.py": "9b43e6e238c6a64c5eec1d74ee998cf1c186b518c82a9874ae4c9b294aad4367",
+  "../2026-12-28-firewall-fresh-emg/fe_common.py": "7dd558218104d7af3531acd00361d1fb9ad987c55495b5a904d1a5e3ef71d1e7",
+  "../2026-12-28-firewall-fresh-emg/fe_fit.py": "9f801e61031cc1519e7980154bb54dad0456af36c2148c6bab4ed082ddbde824",
+  "../2026-12-28-firewall-fresh-emg/fe_flow.py": "9d77d01551d380ba3b76cb0a612c6c3df8b53bf9a32485a3e393772ef2d0fc67",
+  "../2026-12-28-firewall-fresh-emg/fe_replay.py": "16a8870d4fe70abbfc18ecd6840b42500e573e4b00bd775343ec0e39525344c1",
+  "../2026-12-28-firewall-fresh-emg/fe_score.py": "283b642c45030b0546870fec25af55aacb5b729188d6d6ad6a81e03426907bda",
+  "../2026-12-28-firewall-fresh-emg/run.py": "15d3e565c9ecbba060c8d5841e9d4f22c10d97ee6d34acb08b3bed0ccb3d63d6",
+  "../2026-12-29-firewall-heldout-cause/prereg.md": "a330817f91ced056b59209d35a267484ab1a3a1abb826ad468312330163a3b0d",
+  "../2026-12-29-firewall-heldout-cause/freeze.json": "ff2efe21d22e31cfae77eb06b04ab159a3c097cb237754748becac4929b35730",
+  "../2026-12-29-firewall-heldout-cause/results/summary.json": "d9fcf168f606ae81077a053e10506371d9d6aeee05d104b93a7c0cf79e70bb39",
+  "../2026-12-29-firewall-heldout-cause/results/operating_points.json": "421ffc993f514d679787daa2f9c2c120ce62a463b8a29fe5f2db05642b9462fa",
+  "../2026-12-29-firewall-heldout-cause/results/run.log": "1594f2fb7284cd550f6071cadca8c1578fc5167092e740265f20feccf994a9de",
+  "../2026-12-29-firewall-heldout-cause/ho_core.py": "a2d1fcb1f6722b118921e1ee566dfa11eb627a72a5ee3d850b432e1ad03f3091",
+  "../2026-12-29-firewall-heldout-cause/ho_common.py": "dc58e26115131500906f0414f8415c9dbe793683773f0fc0f8f90b094e06ed34",
+  "../2026-12-29-firewall-heldout-cause/ho_fit.py": "5a6a1c8dd1916f159ba2de68c3092e4d5afc49d67dfadaa4ebd72c79c8f16c99",
+  "../2026-12-29-firewall-heldout-cause/ho_replay.py": "466cecff99e1278130a6c4135af1e87fd4a867f4ab7d9d0b48da999b8cc4521e",
+  "../2026-12-29-firewall-heldout-cause/ho_score.py": "046642fe97ed981867da39401af2dbea10e50d7339a5a1de106d9fa732abadd7",
+  "../2026-12-29-firewall-heldout-cause/run.py": "99b223c5c298d57728065e42db0f285a750916549669c9a127b67b502ef88dc1",
+  "../../wiki/questions/firewall-fresh-emg-results.md": "eecdb215e836dcbc211479f6e1f64f05984e505b0c798c16f1b12bc63dafe94f",
+  "../../wiki/questions/firewall-heldout-cause-results.md": "65f0c70ea9aa9d5d4e7dd46b972b7b6ffa3c2827815b3646a7575b517bb03f1a"
+ },
+ "raw_archives": {
+  "<bci-data>/raw/grabmyoflow/grabmyo-flow-1.0.0.zip": "83f5b0f41fb52c71feb52e72c8d6727e2a17d646ba9325b89da7693ef87b5cd4 (as F7.2.12)",
+  "<bci-data>/raw/grabmyo/grabmyo-1.1.0.zip": "pinned by the F6.2.8 freeze (reused)"
+ },
+ "inputs": {
+  "ruled": "GRABMyoFlow people 44-63, half B (10): session 1 runs 3-7 (P_w, P0 / R1 items), sessions 2-3 runs 1-4 (R2 blocks) and runs 5-7 (test)",
+  "selection": "GRABMyoFlow half A (10), same runs",
+  "report": "GRABMyo Rg 16 people days 1 / 8 / 29",
+  "frozen_stack": "F7.2.12 2,048 Hz wrist stack (operating_points.json, A1 tau_off) and the F7.2.10 arms; Iwane 2023 ErrP side",
+  "not_used": "EMG-EPN-107 (single session; RAR5 blocked); Ozdemir"
+ },
+ "read_before_freeze": "no signal; only committed aggregates (F7.2.12 and F7.2.13 summary.json) via power.py",
+ "fresh_status": "none: every signal is reused (Flow sessions 1-3 read by F7.2.12 and F7.2.13; Rg by F6.2.8, F6.2.11, F7.2.10, F7.2.13). New: the protocols, the held-back split, the slot draws and the selection",
+ "hypotheses": {
+  "H1": "IUT on half B: C10 T1 upper <= 5 %, DS T1 upper <= 5 %, NSU(DS) tier A upper <= 0.1 %, M3 DS/C10 upper <= 1.10, (L(DS)-L(D10))/active upper <= +0.5 pp",
+  "H2": "IUT on half B: the three safety parts (C10 and DS T1 margin, leak)",
+  "holm": "Holm at 0.05 over H1-H2",
+  "selection": "cheapest candidate passing all five parts on half A; else cheapest passing H2 parts; else lowest max(C10, DS) T1 upper"
+ },
+ "gates_pending": [
+  "G-S6",
+  "G-R8",
+  "G-F",
+  "G-OP",
+  "G-SEL",
+  "G-I",
+  "G-NC",
+  "G-S4",
+  "G-SF",
+  "G-N"
+ ],
+ "amendments": [],
+ "deviations": [],
+ "notes": [],
+ "post_results_corrections": [],
+ "task_claim": "d723909c (owner claude, F7.2.15, 48 h)"
+}
