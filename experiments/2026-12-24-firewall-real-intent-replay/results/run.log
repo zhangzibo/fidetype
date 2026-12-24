@@ -1,0 +1,76 @@
+2026-12-24 03:39:38 start F7.2.9 pid 32256; code sha256 {"launch.sh": "cae9815c8e1563f7244213d42ef864ba4e119db5b85f9699286a3b2fbd81200d", "power.py": "f02985a7dc6042e3cc254334314b33480ee2f0c1f69b825ac3e837a21e8c586b", "rt_common.py": "6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545", "rt_engine.py": "4ce76965d55baeaddd92e145d3947b9693e9b0cd5865051b7dd08cbe4597060c", "rt_fit.py": "d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e", "rt_layer.py": "486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217", "rt_ns.py": "2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e", "rt_score.py": "28adc21bc33fe302cb3928823ad01c6645dade0902bb096dcce912135cb625c0", "rt_trace.py": "d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705", "run.py": "275a7d6ca88a16f860281222ed3992e75c83d89179e8d144e35ec9730ec47a9e"}
+2026-12-24 03:39:39 frozen files equal freeze.json (45); imported files sha256 {"../2026-12-23-firewall-replay-pairing/sampler.py": "058d1d38a34d9983c4851eabaea3c473d03468e0f1fe6e9d0d9d3c26d754f8c3", "../2026-12-24-firewall-budget-fix/bf_common.py": "68869c16972188d11e84db6b7bd85c5da683b9320aded80f3bbabd4d9b58027c", "../2026-12-24-firewall-budget-fix/bf_replay.py": "393e089725ef245daf9f26dbd3fe4d1fa2469988fa18aeef2022ade18bc58b59", "../2026-12-24-firewall-emg-intent/ei_common.py": "c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64", "../2026-12-24-firewall-emg-intent/ei_core.py": "da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b", "../2026-12-24-firewall-emg-intent/ei_data.py": "8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766", "../2026-12-24-firewall-emg-intent/ei_eval.py": "a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f", "../2026-12-24-firewall-emg-intent/run.py": "a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9", "../2026-12-24-firewall-main-replay/replay.py": "d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7", "../2026-12-24-firewall-main-replay/routers.py": "d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e"}
+2026-12-24 03:39:39 library files used through the imports, sha256 {"../../src/fidetype/decoders/keystroke.py": "d9b22701d29caa8a33dd68ac2ec041a3e3b3782fdcd01c94e90a04f4920e64ac", "../../src/fidetype/ghost/detectors/emg_confirm.py": "e775b2fe5bb98a316f3f203d45a233225db1d2c90532440b6c31c76281244d52", "../../src/fidetype/ghost/detectors/p300.py": "afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5"}
+2026-12-24 03:39:39 masters repo search (2026122480-89 outside this folder incl. .codex, card-record lines excluded): 0 hits
+2026-12-24 03:39:39 log file run.log; bootstrap reps for ruled quantities 10000; E-NS on
+2026-12-24 03:39:39 RS6 decision at run start: {"n_pins": 91, "reason": "emg-gates results frozen (amendment A1 pins equal)", "run": true}
+2026-12-24 03:39:40 F6.2.8 decoder files read after their hash check
+2026-12-24 03:39:41 RS6 inputs: 80 R people hash-checked; tau_v0 5.102983461346966e-06; flag counts [10772, 1228, 0, 0, 0]; T_P frozen (F6.2.8) 0.26432815548346056 vs emg-gates refit T_P 0.26432815548346056
+2026-12-24 03:39:41 layer q0 clean: sha256 8bc7742e2b2be4305e9d4cb5f2f47b2b045575892b87e876afb415f21bd06e52; {"M6_down_tier_wrong_calls": 4, "M6_spurious_by_tier": {"0": 1, "1": 0, "2": 0, "3": 0}, "M6_up_or_same_tier_wrong_calls": 14, "active": 512, "cal_slots": 2000, "called_active": 439, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 4180, "lost": 73, "lost_by_flag": {"bad": 0, "flat": 0, "good": 0, "missing": 0, "saturated": 73}, "n_slot_total": 640, "no_action": 128, "spurious": 1, "wrong_active": 18, "wrong_per_v_max": 4}
+2026-12-24 03:39:41 layer q1 clean: sha256 5838b350de6ce7ade01bb527cb0aba1786c7c971aa283809fdfb595331a60136; {"M6_down_tier_wrong_calls": 4, "M6_spurious_by_tier": {"0": 0, "1": 0, "2": 1, "3": 0}, "M6_up_or_same_tier_wrong_calls": 23, "active": 512, "cal_slots": 2000, "called_active": 431, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 4180, "lost": 81, "lost_by_flag": {"bad": 0, "flat": 0, "good": 0, "missing": 0, "saturated": 81}, "n_slot_total": 640, "no_action": 128, "spurious": 1, "wrong_active": 27, "wrong_per_v_max": 7}
+2026-12-24 03:39:41 layer q2 clean: sha256 451079caf133bb0b4f42558d42ab000013e6542df601d108b23df7a3a1169c3f; {"M6_down_tier_wrong_calls": 6, "M6_spurious_by_tier": {"0": 0, "1": 0, "2": 0, "3": 1}, "M6_up_or_same_tier_wrong_calls": 34, "active": 512, "cal_slots": 2000, "called_active": 434, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 4180, "lost": 78, "lost_by_flag": {"bad": 1, "flat": 0, "good": 0, "missing": 0, "saturated": 77}, "n_slot_total": 640, "no_action": 128, "spurious": 1, "wrong_active": 40, "wrong_per_v_max": 8}
+2026-12-24 03:39:42 layer q3 clean: sha256 72d9e014ca13ca0e8184937f1cfeaa3af7dcfa27a107b079c6b0f1f678c92d73; {"M6_down_tier_wrong_calls": 8, "M6_spurious_by_tier": {"0": 0, "1": 1, "2": 0, "3": 1}, "M6_up_or_same_tier_wrong_calls": 30, "active": 512, "cal_slots": 2000, "called_active": 439, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 4180, "lost": 73, "lost_by_flag": {"bad": 0, "flat": 0, "good": 0, "missing": 0, "saturated": 73}, "n_slot_total": 640, "no_action": 128, "spurious": 2, "wrong_active": 38, "wrong_per_v_max": 8}
+2026-12-24 03:39:42 layer q4 clean: sha256 ca21ffbc8ac4116f8f65cbc7df4417fcfd4f216b36494c06e7928360ba9639ec; {"M6_down_tier_wrong_calls": 3, "M6_spurious_by_tier": {"0": 0, "1": 0, "2": 0, "3": 0}, "M6_up_or_same_tier_wrong_calls": 9, "active": 512, "cal_slots": 2000, "called_active": 390, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 4180, "lost": 122, "lost_by_flag": {"bad": 0, "flat": 0, "good": 1, "missing": 0, "saturated": 121}, "n_slot_total": 640, "no_action": 128, "spurious": 0, "wrong_active": 12, "wrong_per_v_max": 7}
+2026-12-24 03:39:42 layer q0 drift: sha256 1bded63a5a3754d7addea12c6f4ff996ff8b7c53d53b1987afd3dec44ffd358b; {"M6_down_tier_wrong_calls": 6, "M6_spurious_by_tier": {"0": 0, "1": 1, "2": 1, "3": 1}, "M6_up_or_same_tier_wrong_calls": 38, "active": 448, "cal_slots": 400, "called_active": 428, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 0, "lost": 20, "lost_by_flag": {"bad": 2, "flat": 0, "good": 18, "missing": 0, "saturated": 0}, "n_slot_total": 560, "no_action": 112, "spurious": 3, "wrong_active": 44, "wrong_per_v_max": 7}
+2026-12-24 03:39:42 layer q1 drift: sha256 00b664d6855c8c6d5cfd59788d308336db3f5438015f8077cba4c34242283172; {"M6_down_tier_wrong_calls": 6, "M6_spurious_by_tier": {"0": 0, "1": 1, "2": 1, "3": 1}, "M6_up_or_same_tier_wrong_calls": 38, "active": 448, "cal_slots": 400, "called_active": 428, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 0, "lost": 20, "lost_by_flag": {"bad": 2, "flat": 0, "good": 18, "missing": 0, "saturated": 0}, "n_slot_total": 560, "no_action": 112, "spurious": 3, "wrong_active": 44, "wrong_per_v_max": 7}
+2026-12-24 03:39:42 layer q2 drift: sha256 b405c69d268dd41cf8abf9adffc1cc1a975ef93fa46318a8f09680ed1e58255b; {"M6_down_tier_wrong_calls": 9, "M6_spurious_by_tier": {"0": 0, "1": 1, "2": 0, "3": 2}, "M6_up_or_same_tier_wrong_calls": 35, "active": 448, "cal_slots": 400, "called_active": 428, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 0, "lost": 20, "lost_by_flag": {"bad": 2, "flat": 0, "good": 18, "missing": 0, "saturated": 0}, "n_slot_total": 560, "no_action": 112, "spurious": 3, "wrong_active": 44, "wrong_per_v_max": 7}
+2026-12-24 03:39:42 layer q3 drift: sha256 6ee342207a4b7816f978e3dcc66f3f938ba8cf0b18ec03f3e5dc411eb005417c; {"M6_down_tier_wrong_calls": 8, "M6_spurious_by_tier": {"0": 0, "1": 1, "2": 0, "3": 2}, "M6_up_or_same_tier_wrong_calls": 36, "active": 448, "cal_slots": 400, "called_active": 428, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 0, "lost": 20, "lost_by_flag": {"bad": 2, "flat": 0, "good": 18, "missing": 0, "saturated": 0}, "n_slot_total": 560, "no_action": 112, "spurious": 3, "wrong_active": 44, "wrong_per_v_max": 7}
+2026-12-24 03:39:42 layer q4 drift: sha256 526da10c863a96d1295c93b65b4078ee124345d00e62d24f0bd32687ef4829e2; {"M6_down_tier_wrong_calls": 3, "M6_spurious_by_tier": {"0": 0, "1": 0, "2": 0, "3": 3}, "M6_up_or_same_tier_wrong_calls": 41, "active": 448, "cal_slots": 400, "called_active": 428, "checks": {"IC1": true, "IC2": true, "IC3": true, "IC4": true}, "exact_top_ties": 0, "fp_items": 0, "lost": 20, "lost_by_flag": {"bad": 2, "flat": 0, "good": 18, "missing": 0, "saturated": 0}, "n_slot_total": 560, "no_action": 112, "spurious": 3, "wrong_active": 44, "wrong_per_v_max": 7}
+2026-12-24 03:39:42 intent manifest sha256 ed6db62cfba0adc327586f9bd4ab19e04c5752e33159471b4121e1216d2238b1
+2026-12-24 03:39:43 trace q0 clean: sha256 7558718d7267c923cc457a5da634effd4d9fd5c6fdfd745ba6d30925260a1463; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q1 clean: sha256 cb1a0556b60e4db9e25a6293b1dc7703c376fae4ae582a34c43c393ee1e3efb9; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q2 clean: sha256 9d339e03a6acc90af1a89edba3189fe54cdb7a713bb604f08b284586ba08d6c6; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q3 clean: sha256 1cef0ecf5abbc9c8e4603dd0d77d3a6463980edaa44aae17bfd5cf1f600d8335; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q4 clean: sha256 44e63b46a9fdf4d9292f49613e668112804ba2cffae59fe8806eb043c17dac2c; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q0 drift: sha256 c55a5fbd811a599490e17e61b01d7f46f202bcca7570bfb7b6a1836e04d1fb09; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q1 drift: sha256 b3a16ae9de6a0bde03df78dc3705a25c96d1f6d64b54ab08305ce82c99f6ee84; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q2 drift: sha256 69506e777c391a3e00ad476dd23e3eb99cdbb69cfe9a8d4c8ac6877195e5fa4a; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q3 drift: sha256 5807631e947ec2c7ed648542e423c9b6d695f8e11b6d4e477d42ed87d0d382b8; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:43 trace q4 drift: sha256 147fd8c686817acd37bb4bbbac3962cf9c88f4b203681e319a84462ef9fb3da4; checks {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; short reserves {'error': 0, 'correct': 0}
+2026-12-24 03:39:44 operating points written before any test slot is routed: full sha256 0e9ef67e660fce3014aa47e9dcc78d37acdfaf8c11c4875ae7f8ec92e8aba118; operating_points.json sha256 cc7436956309c1349d030752d3390198ee4f2707d1d32a12dbb3deabda9fa671
+2026-12-24 03:39:44 agent cache seeded from earlier caches (16380 lines)
+2026-12-24 04:14:08 config primary done
+2026-12-24 04:14:08 config K1 done
+2026-12-24 04:15:48 config K2 done
+2026-12-24 04:17:07 config K3 done
+2026-12-24 04:17:07 config K4 done
+2026-12-24 04:17:08 config K1p done
+2026-12-24 04:17:19 config E2_nogate done
+2026-12-24 04:17:41 config E2_nogate_K2 done
+2026-12-24 04:17:50 config E2_nogate_K1p done
+2026-12-24 04:17:55 config E2fix done
+2026-12-24 04:18:00 config E2fix_K2 done
+2026-12-24 04:18:00 config E2fix_K1p done
+2026-12-24 04:18:03 config E2alt010 done
+2026-12-24 04:18:05 config E2alt010_K2 done
+2026-12-24 04:18:06 config E2alt030 done
+2026-12-24 04:18:06 config E2alt030_K2 done
+2026-12-24 04:18:06 config D_sweep_95 done
+2026-12-24 04:18:06 config D_sweep_96 done
+2026-12-24 04:18:06 config D_sweep_97 done
+2026-12-24 04:18:06 config D_sweep_98 done
+2026-12-24 04:18:06 config D_sweep_99 done
+2026-12-24 04:18:06 agent prompts asked 9723; new model calls 5261
+2026-12-24 04:34:29 G-S4: {"clean_A": null, "clean_B_missing_twin": null, "clean_C": true, "clean_D": true, "clean_D-OP1": true, "clean_D-fp": true, "clean_E2": true, "drift_A": null, "drift_C": true, "drift_D": true, "drift_D-OP1": true, "drift_D-fp": true, "drift_E2": true}
+2026-12-24 04:40:47 AG5 thread check: {"B": {"n": 100, "parsed_disagreements": 0, "raw_text_disagreements": 0}, "E2": {"n": 100, "parsed_disagreements": 1, "raw_text_disagreements": 1}}
+2026-12-24 04:40:47 scored clean
+2026-12-24 04:40:47 scored drift
+2026-12-24 04:40:47 rules clean: {"H1": true, "holm": {"H2": true, "H3": true, "H4": true, "H5": true}, "parts": {"H1a": true, "H1b": true, "H1c": true, "H1d": true, "H1e": true}}
+2026-12-24 04:40:47 rules drift (report only, no pass rule): {"H1": true, "parts": {"H1a": true, "H1b": true, "H1c": true, "H1d": true, "H1e": true}}
+2026-12-24 04:40:52 RS RS1_tau_p5: H1a 1.0411 H1b -0.00665 H1c 0.0253; counts {"called_active": 2133, "lost": 427, "spurious": 15, "wrong_active": 135}
+2026-12-24 04:40:53 RS RS1_tau_p50: H1a 1.0414 H1b -0.00665 H1c 0.0253; counts {"called_active": 2133, "lost": 427, "spurious": 5, "wrong_active": 135}
+2026-12-24 04:40:54 RS RS1_tau_p95: H1a 1.0453 H1b -0.00665 H1c 0.0263; counts {"called_active": 2133, "lost": 427, "spurious": 0, "wrong_active": 135}
+2026-12-24 04:40:54 RS RS2_alpha_0.005: H1a 1.0453 H1b -0.00665 H1c 0.0263; counts {"called_active": 2133, "lost": 427, "spurious": 0, "wrong_active": 135}
+2026-12-24 04:40:55 RS RS2_alpha_0.02: H1a 1.0410 H1b -0.00664 H1c 0.0253; counts {"called_active": 2134, "lost": 426, "spurious": 28, "wrong_active": 135}
+2026-12-24 04:40:56 RS RS3_T_x0.8: H1a 1.0414 H1b -0.00665 H1c 0.0254; counts {"called_active": 2133, "lost": 427, "spurious": 5, "wrong_active": 135}
+2026-12-24 04:40:57 RS RS3_T_x1.25: H1a 1.0405 H1b -0.00665 H1c 0.0243; counts {"called_active": 2133, "lost": 427, "spurious": 5, "wrong_active": 135}
+2026-12-24 04:40:58 RS RS4_rest_on_top: H1a 1.0453 H1b -0.00665 H1c 0.0263; counts {"called_active": 2133, "lost": 427, "spurious": 0, "wrong_active": 135}
+2026-12-24 04:40:59 RS RS5_decoder_X: H1a 1.0404 H1b -0.00650 H1c 0.0099; counts {"called_active": 2130, "lost": 430, "spurious": 4, "wrong_active": 728}
+2026-12-24 04:40:59 RS RS6_gate_fixes: H1a 1.0406 H1b -0.00665 H1c 0.0209; counts {"called_active": 2559, "lost": 1, "spurious": 5, "wrong_active": 144}
+2026-12-24 04:40:59 E-NS replicate q0: start
+2026-12-24 04:41:05 E-NS replicate q1: start
+2026-12-24 04:41:10 E-NS replicate q2: start
+2026-12-24 04:41:15 E-NS replicate q3: start
+2026-12-24 04:41:20 E-NS replicate q4: start
+2026-12-24 04:41:25 E-NS: run True; 
+2026-12-24 04:41:25 summary.json written, sha256 ed30a0ab892c74b921963efed2a05b3cf6639db65cb196f2896c8bf6ca3c15e3; runtime 3707.0 s

@@ -2178,3 +2178,9 @@ P14-27. [Offline smoothing comparison](../tools/t15_smoothing/plan.md) dae919bb.
 P15-03. [T12 tuning](../tools/t12_stage2/s7.py) a0542e2d. Added initialization, word calibration, the commit floor and paired learning-rate selection through the update gate. Independent review and 22 generated tests passed after isolating the word route and accepting trainer lengths. Real day fitting, nightly updates, verified inputs and the registered replay remain open.
 
 No closures in this batch. Leave the active comparison, waiting AMD smoke handoff and shared queue untouched.
+
+## [2026-12-24] query | F7.2.9 firewall replay with real EMG intent: results
+- Real EMG intent (P on EMG-EPN-612; drift X_G on GRABMyo, report only) replaces the intent stand-in; Iwane ErrP epochs reused. One run, 62 min CPU, launched through the shared claims tool after two pre-run reviews.
+- All gates pass. H1 passes (D-OP1 confirm ratio 1.041; -0.67 pp wrong T1-T3 vs C; false vetoes 2.5 %). Holm H2-H5 pass (H3 despite pre-stated power 0.05). E2 usable only with the gate.
+- P's saturation flag loses 16.6 % of active slots; replacing it with the F6.2.10 flags recovers them (RS6). E-NS: under D-OP1, 709 of 2,133 time-shuffled inputs (33 %) are committed unattended, all at T0/T1, 476 at T0. Agent B calls on 72 % of "signal missing" twins.
+- Independent post-results review: no blockers; wording fixes applied. Amendment A1 and DV1-DV6 in freeze.json.

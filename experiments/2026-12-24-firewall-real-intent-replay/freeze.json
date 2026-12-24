@@ -279,6 +279,38 @@
    }
   }
  ],
- "deviations": [],
+ "deviations": [
+  {
+   "id": "DV1",
+   "date": "2026-12-24",
+   "text": "AG5 thread check (prereg 7): B 0 of 100 prompts differ between 1 and 8 llama.cpp threads; E2 1 of 100 prompts differs (raw text and parsed answer). The 8-thread outputs stay primary, as the prereg says; no rerun. F7.2.8 saw 0 of 100. Effect: at most one E2 answer in the sample would change with the thread count; the E2 lines (H3, H4, G-K0) are read on the 8-thread answers."
+  },
+  {
+   "id": "DV2",
+   "date": "2026-12-24",
+   "text": "E-NS (prereg 10.2, report only) is routed by a reduced router in rt_ns.py, not by the full rt_engine timeline: T0 is done if s >= lambda_0; T1 is done if s >= lambda_1, and D-OP1 then vetoes with the slot's reserve error epoch against its OP-1 lambda_e; T2 and T3 go to a confirm, which K0 refuses for a no-signal input. Effect: the unattended leak paths (T0, T1) are the same as in the engine; confirm counts and E2 are not reported for E-NS."
+  },
+  {
+   "id": "DV3",
+   "date": "2026-12-24",
+   "text": "Seeds and reps of CIs: the ruled quantities (H1-H5, gates) and the per-arm report CIs use the main bootstrap gen('boot', 2026122480, (c,)) with 10,000 reps. The EMG-person, virtual-subject, matched-coverage, RS and two-way bootstraps use their own purposes (f729_boot_emg, f729_boot_vs, f729_boot_mc, f729_boot_rs, f729_boot_two_way) with 2,000 reps. No ruled number changes.",
+   "corrected": "2026-12-24 (post-results review: the per-arm report CIs use the 10,000-rep main bootstrap)"
+  },
+  {
+   "id": "DV4",
+   "date": "2026-12-24",
+   "text": "Files beyond the prereg 14 list: rt_ns.py (E-NS row) and launch.sh (claim-then-start launcher, shared-claims rule). The first claim attempts were refused for 3 h for free RAM; the job started only after a granted claim (coordinator launch, claim c3587cda). One run, exit 0, 3,707 s, no rerun."
+  },
+  {
+   "id": "DV5",
+   "date": "2026-12-24",
+   "text": "Pairing of the calibration T2 items: rt_fit.cal_v_map uses one K-person -> v map, gen('cal_fp_v', master, (c,)), for both the lambda_2 (D) items (LTT, without replacement, purpose cal_pair) and the D-fp items (with replacement, purpose cal_pair_fp). The prereg names cal_fp_v for the fp items only. No effect on any result: lambda_2 (D) is infeasible in every trace, so D and D-OP1 confirm every T2 call."
+  },
+  {
+   "id": "DV6",
+   "date": "2026-12-24",
+   "text": "Prompt text: the B and E2 prompts list the earlier steps of the task (main AR9, F7.2.8 AG2-AG3, unchanged code). An uncalled slot now adds the token 'none' to that list (no-call path, prereg 5.2). Earlier cards never produced this token. Prompts are otherwise unchanged."
+  }
+ ],
  "post_results_corrections": []
 }
