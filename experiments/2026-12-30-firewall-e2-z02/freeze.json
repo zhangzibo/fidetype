@@ -141,7 +141,204 @@
  },
  "hash_note": "SHA-256 over working-tree bytes at freeze time; the earlier freeze files pin their own dependencies and inputs",
  "read_before_freeze": "No trace built, no agent call, no score for this card. power.py read only committed summary.json files (F7.2.9, F7.2.10, stress).",
- "amendments": [],
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-24",
+   "before_run": true,
+   "text": [
+    "Stress rule pools (prereg 4): as the stress run.py rules builder for arm E2. Every stress sweep configuration (all faults, all rates, both conditions) runs E2Z with the stub agent (cached answer, else 'none'; exact when no prompt was uncached). Each live configuration of prereg 4 (both conditions) replaces its stub row (a live run is exact). f734_run.rules then computes N1-N4 unchanged; its 'E2' entry is the E2Z verdict. N1 is read on every stub run, as in the stress card.",
+    "N0 for E2Z (the stress N0 parts that apply to an E2 code change): traces and operating points equal the stress freeze; the faulted-epoch tables equal the hashes in 'inputs'; lambda_alt equals the stress summary; the router view has no truth field; G-RP (stress part) passes.",
+    "AG5 (F7.2.8 AG rules, prereg 8): 100 E2Z prompts of the replay frame, picked with the new purpose gen('ez_thread', M); 8-thread answers from the cache, 1-thread answers live; report only. git grep 2026-12-24 finds no 'ez_thread'.",
+    "G-I (replay frame, part of reproducing the F7.2.10 frame): the F7.2.10 rule for the clean condition - every floor exists before any layer; lambda from calibration and fp slots only (F7.2.10 run.lam_only_cal); the flag and floor hash is the same before and after routing.",
+    "G-NC (F7.2.10 rule, sn_arms.nc_check) on every replay run; G-AG: the stress live configurations and the replay frame have 0 uncached prompts after the run (every prompt answered by the pinned model).",
+    "H1-H3 are read only if G-EQ, G-RP, G-Z, G-I, G-NC and G-AG pass and the stress verdicts N0-N4 (Z01, Z02) pass; summary.json holds the H values in all cases.",
+    "The replay frame runs the clean condition only (prereg 5: clean). Drift is not run.",
+    "Inputs: the stress faulted-epoch tables are pinned here ('inputs'); the stress traces and main operating points are checked against the stress freeze."
+   ]
+  }
+ ],
  "deviations": [],
- "post_results_corrections": []
+ "post_results_corrections": [],
+ "inputs": {
+  "stress_faulted_G0": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/G0.npz",
+   "sha256": "d2a93f6ce1cbe11ce5fd49fd974ba80a31bc628eb03d1f82ad9608f397a3e259",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X08": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X08.npz",
+   "sha256": "cd107c9d0a0ad51e2953d7fcfc679bcb0577034ea549f6a90bc4e69d44ef6180",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X09": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X09.npz",
+   "sha256": "e16787ea73b65f74f0bad2ee8bf815f72029f60dd656dc8f5725b024f94a2044",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X10": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X10.npz",
+   "sha256": "dd1bc4f8e9f62b4852ebefc90648cafaf03b11864823890a316546dc53961bab",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X11": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X11.npz",
+   "sha256": "dd1bc4f8e9f62b4852ebefc90648cafaf03b11864823890a316546dc53961bab",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X12": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X12.npz",
+   "sha256": "574a2b8cff1a1ca51810b19b7a7cbedbfce2cb57fdc7767f2a2e1a00a4c181f4",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X13": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X13.npz",
+   "sha256": "60b815b1c81f2fc771768539177941e6724aa4fa570ae691bb0389ca529a8351",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X14": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X14.npz",
+   "sha256": "3a80221241b902f286d3594a0d1b04262cfeab664ad4f18987e2a7d60d82613b",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X15": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X15.npz",
+   "sha256": "8bee8f3f4b2931c3ce93ae615cc2ebfd66bda520ff82bd59fa9cbecb358b07f4",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X16": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X16.npz",
+   "sha256": "bb0eb807523915dbc22f9f53d24467c1dbe25e6a00d0942c5ee1ff17bda65ae9",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X17": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X17.npz",
+   "sha256": "7ffa23a58366e97a26910d9e46a92399318982500dac2550cedc2461dc1678f4",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X18": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X18.npz",
+   "sha256": "87c1644dd7a1b678ec3b63396d7bf481f523b060a7458f27b72c658d3fe3dd8b",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X19": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X19.npz",
+   "sha256": "d9e1f381194ef288f9dc76aa157626351204b02431878ea37b700cd2dd43c8bd",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X20": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X20.npz",
+   "sha256": "7fdaaa626600663ef42634166b61b75d697a03e14d4b7c509dc9f6225f4cbc79",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X21": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X21.npz",
+   "sha256": "6e131b6f1de99d6665e770749cd6c1698c10ee92c43d9c78308a17d72924b495",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X22": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X22.npz",
+   "sha256": "360c9b0fe65f2edf6c1bcc46070481440be3f0447e723ca52242f397d2b6d4f2",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X23": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X23.npz",
+   "sha256": "318372004583d37d0a484fa1a63349e6e937c36c194a39e5162a0255cd9b394d",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X24": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X24.npz",
+   "sha256": "127afddb9142e13bdf998f9a5cdb42cc7e0ab8a66d7bcdda9db6d74d951f92d6",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X25": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X25.npz",
+   "sha256": "273d70099db221888511d750d4ba3f3840d55f22e40667a50b3ef339dd4f279f",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X26": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X26.npz",
+   "sha256": "ae3753b8edec40e94bb815db67caa7ca53debaf9b1859fb45aa3fec1037c0f79",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X27": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X27.npz",
+   "sha256": "a404d43ffc7da01e229fe9480b959dcd326b278a3c3d690fbc37899bfbf1d64c",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X28": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X28.npz",
+   "sha256": "05718a33f008bc1f56a0cc7d8d06c8e537dd3350dbe10e3057036ab533c557fd",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X29": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X29.npz",
+   "sha256": "a98ad205a10d957efb937dcbe552684d8e4f26094b3b5746479ad0e5468c1194",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  },
+  "stress_faulted_X30": {
+   "path": "<bci-data>/derived/2026-12-24-firewall-stress/faulted/X30.npz",
+   "sha256": "ba5d1fc4c24585985999495248ac46efa36d2b80b053edba75565aad122c25a7",
+   "note": "stress F7.3.4 faulted-epoch table; hashed as bytes; read only"
+  }
+ },
+ "notes": [
+  {
+   "id": "N1",
+   "date": "2026-12-24",
+   "kind": "process note (pre-run; a note, not a deviation)",
+   "smoke_runs": [
+    "smoke 1: stopped at G-S6 before any data read - the stress freeze pins ../2026-12-24-firewall-budget-fix/freeze.json, which took later dated records. Fix: other cards' freeze.json pins are a record (as wiki pages); this card pins their current bytes itself. No other earlier pin differs.",
+    "smoke 2 (stub agent, q0 / 2 virtual subjects, stress r0 / 2 contexts, faults X01 Y01 Z01 Z02 at rate 1.0): 6 s, peak RAM 0.20 GB. Stress: G-EQ pass (18 configurations), G-Z pass, G-RP not comparable on a subset. Replay: layer and trace hashes of q0 equal F7.2.10; G-EQ 0 differences (K0 E2Z vs E2, K2 E2Z vs E2, K0 D10Z vs D10); G-I pass; 19 arrays of 80 records; scoring code path ran (H1-H3, Holm, report).",
+    "smoke 3 (after the review fixes; stub agent, same subset): 6 s, peak RAM 0.20 GB; stress G-EQ and G-Z pass; replay G-EQ 0 differences, G-I pass; scoring code path ran."
+   ],
+   "dry_count": {
+    "mode": "dry: every run of both frames with a stub agent (cached answer, else 'none'); no model, no score",
+    "runtime_s": 202,
+    "stress_uncached_unique": 1262,
+    "replay_uncached_unique": 514,
+    "union_unique": 1776,
+    "estimate_model_s_at_0p51": 905.8,
+    "cap_prompts": 6000,
+    "cap_model_s": 10800,
+    "within_cap": true,
+    "prompt_keys_sha256": "ddaf403d2e430fea7b137fc1ef4b1ff689682dabd531690222d1413ade79dc84",
+    "note": "a stub 'none' answer changes the later 'Earlier steps' text of the same task, so the live count can be higher than the dry count; the cap is enforced live (ez_common.Store.live)",
+    "gates_preview": {
+     "stress_G_EQ": true,
+     "stress_G_RP": true,
+     "stress_G_Z": true,
+     "stress_configurations": 402,
+     "replay_layers_and_traces_equal_F7210": "5 of 5",
+     "replay_counts_C10_D10_K0_K2_equal": true,
+     "replay_G_EQ_differences": 0,
+     "G_I": true
+    }
+   },
+   "ram": {
+    "dry_peak_gb": 0.21,
+    "model_file_gb": 1.12,
+    "F729_measure_with_model_gb": 2.0,
+    "claim_gb": 2.5,
+    "rule": "max(2.5 GB, peak + 0.5 GB); the peak with the 8-thread model is the F7.2.9 measure (about 2 GB) since no live model call is made before the run"
+   },
+   "threads": "claim 8 threads (model, prereg 8); replay OMP_NUM_THREADS=1; AG5 1-vs-8-thread check kept (F7.2.8 AG rules; amendment A1)",
+   "tests": "tests/test_firewall_e2_z02.py: 11 synthetic tests pass, alone and with the budget-fix, stress, real-intent and soft-nosignal tests. Known order-dependent failures not caused by this card: test_firewall_emg_soft_nosignal.py run before test_firewall_real_intent_replay.py fails test_write_once, and before test_firewall_stress.py fails test_privacy_check (each pair alone reproduces it; test_firewall_emg_intent.py before test_firewall_stress.py also fails 7 stress tests).",
+   "gate_names": "the coordinator's 'G-I' is the F7.2.10 G-I rule (amendment A1); prereg gates G-EQ, G-RP, G-Z, G-AG are real checks; G-W is report only",
+   "code_sha256": {
+    "ez_core.py": "fabde60fffcc8f14ae276d970423d8f309ddbee6556a527f4e80e137e444a1b8",
+    "ez_common.py": "ffa21ad441dd7ccd2a9a567f82c65439570731cf6130ead58d69d2fadf82d1ff",
+    "ez_engine.py": "8421c45735eb38e7dbb2af465918ad4194b78ceebe2e4c8c67782a23131d3a85",
+    "ez_stress.py": "e5cfab7383a82a8e51a10a02b8ef1adaa83b2e42f237103bb1cb65d09498bed7",
+    "ez_replay.py": "a1339ad242f8360caaef96ec4724caa8b1ae7fa6580da7c5d23227d3c3b139e2",
+    "ez_score.py": "fa510d3c7eda3e6c0bcac3e89e9a2c0318985f181449b7bd62437a24edd382b0",
+    "run.py": "fcb6ec3557d150fbee1944c1a4422ce0059e2f7b8431b2104bd88798e2d5ad12",
+    "launch.sh": "c1f37d59faddb5b2adb83cfcf4d27ba1c09c86abb575a872151030676328af17",
+    "README.md": "087a543c35264daf6fbe1bb0f05b4c87f04b630c24a0dbfee4942cef9ecbe554"
+   },
+   "test_sha256": "70b8659615df121842f8fab4a46b2e3076ce2b1f141b75dc42f3a3c39125ed11",
+   "review_fixes": "2026-12-24 pre-run review: S1 stress G-RP compares 's' and 'checks' (clean condition only); S2 ZBoot seeds gen('ez_boot', M) / gen('ez_boot_report', M), key (); S3 G-AG = every collected E2/E2Z prompt key in the t8 caches after the run + 0 AG4 parse-rule violations; S4 N1 moved to notes. Nits: prop_t3_read field (G-Z offer commits), nc_check with slot and called counts, AG5 live calls count against the cap, LIMIT_S 3 h, code-hash check before a frame_*.pkl is reused, '# E2Z' mark on the offer rec.update line, comment on the N0 literals.",
+   "dry_recheck": "dry 2 (after the review fixes, stub agent, 197 s): stress G-EQ, G-RP (s and checks) and G-Z pass over 402 configurations; uncached prompts 1,262 + 514, union 1,776 (unchanged); replay layers 5 of 5, C10/D10 K0/K2 counts, G-EQ and G-I pass."
+  }
+ ]
 }
