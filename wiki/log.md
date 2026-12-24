@@ -2000,7 +2000,43 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P14-24. The owner requested continuation after `57f08093`. All four checkpoint checksums matched. Available RAM was 5.12 GiB at 15:49 PST. The temporary CPU launcher waits for sustained capacity. No new benchmark result.
 - Independent review passed on launcher SHA-256 prefix `56ce5426ff8e`. Twelve generated simulations passed after correcting the test fixture for a successor failure. One M4-12 launch and one conditional M4-13 launch are permitted. See [operator instructions](../HANDOFF.md). No changes to the registered methods or input files.
 
+## [2026-12-23] query | Firewall replay epoch sampler
+
+- F2.2.3: [sampler.py](../experiments/2026-12-23-firewall-replay-pairing/sampler.py) (SHA-256 `058d1d38…54f8c3` after the review fixes) per the frozen [prereg](../experiments/2026-12-23-firewall-replay-pairing/prereg.md); tests in `tests/test_firewall_replay_sampler.py` (18, synthetic labels only).
+- Built 10 frozen traces (r0–r4 × clean, drift) into `<bci-data>/derived/2026-12-23-firewall-replay-pairing/`, each 16 virtual subjects × 40 slots (4 wrong per virtual subject, stand-in truth key) with 2 reserve epochs per slot. Dry builds at ρ = 5, 10 and 20 % fit every pool.
+- Checks G0–G12 pass. Counts match the [entity page](entities/iwane-2023-errp-multisession.md). Scores equal the parent detector (max |Δp| ≤ 2.2e-16; S2 AUC 0.8978, S3 0.9202). The initial run failed only G12 (a key-name clash in the privacy check); the fixed re-run wrote byte-identical traces. An independent review rebuilt all 10 traces from the prereg alone (byte-identical); its fixes (write only if all checks pass, clean stop on an empty pool, input hashes in the manifest) left the trace hashes unchanged.
+- Roadmap: F2.2.3 marked `done`. Index row added.
+
+## [2026-12-23] query | Pooled ErrP detector results
+
+- F5.4.3: ran the frozen F5.4.2 prereg ([run.py](../experiments/2026-12-23-firewall-pooled-errp/run.py), detached, about 6 min CPU). Integrity I0–I6 pass; I5 reproduces the personal Iwane AUC 0.898 [0.888, 0.907]. Amendments A1–A6 dated in `freeze.json` before any score was seen (A6: eye-null feature count 13, not 15, after a crash).
+- New [results page](questions/firewall-pooled-errp-results.md). Iwane (16 people, held-out S2): AUC 0.887 [0.850, 0.922], usable and real; gap to the personal detector −0.011 [−0.018, −0.003], "close". Kueper orthosis (8 people, 0–0.50 s): 0.818 [0.776, 0.860], usable and real; squeeze control not marked; Al Kork 0.934 is outside the CI (0–0.70 s gives 0.885, not claimed).
+- Calibration on new people: FAIL on both displays (HCE upper CI 0.163 / 0.188 > 0.15). Iwane per-size AUC matches Al Kork (0.752 / 0.852 / 0.896 vs 0.73 / 0.82 / 0.88).
+- Cross-display (reported only): Iwane → Kueper 0.837, Kueper → Iwane 0.750 (S1) / 0.815 (S2), both pooled 0.851; ranking transfers, calibration does not (Iwane → Kueper G_0.3 +0.170). Shuffled-label null is high for pooled Iwane (0.69); noted as a limit.
+- Experiment [README](../experiments/2026-12-23-firewall-pooled-errp/README.md); roadmap F5.4.3 marked `done`; index row added.
+
+## [2026-12-23] query | Firewall evaluation design
+
+- New [design page](questions/firewall-evaluation-design.md) for F7.1.1-F7.1.4 and F7.4.1. Design only; no code, no data read.
+- Arms A-E: inputs per arm, decision per tier, agent tokens. B sees decoder confidence, not the ErrP score (B-e optional, research only). C and D get a λ₁ confirm for low T1 confidence (λ₁ = 0 gives the harness draft). E corrects once, only on a signal-driven trigger.
+- Metrics: matched coverage defined on unattended commits per tier; risk interpolated on a sweep fixed on calibration; not evaluable outside the curve; A and T3 compared end to end. M1-M13 with the down-tier row, parse failures apart and the ErrP ledger. CIs: ErrP-person cluster bootstrap, 10,000 reps for rule contrasts.
+- Success rules S1-S6 ready for the F7.2.1 prereg: confirmation budget ≤ +10 % vs C, false vetoes ≤ 10 % per right preview, 2 pp margin, no-signal 100 %, CRC "not significantly above α".
+- Null-result table (19 rows) and a proposed AUC ladder (0.70 / 0.80 / native).
+- F7.4.1 search: 12 hits (9 verified, 3 secondary-only). No BCI confirmation-fatigue study found. Ancker 2017 (IRR 0.70 per extra alert per encounter), Embi 2012, Bliss 1995 (probability matching), Vance 2018, Akhawe 2013, Anthropic 2026 (93 % of permission prompts approved). Proposed confirm models K3 (probability matching) and K4 (dose decay) as sensitivities.
+- Roadmap: F7.1.1-F7.1.4 and F7.4.1 marked `done`. Index row added.
+
 ## [2026-12-23] ingest | Check prompt timing and benchmark status
 
 - P14-24 resumed at about 16:05 PST with all four part checksums verified. M4-12 was scoring at 16:23. M4-13 still requires a successful comparison and fresh capacity. No new verdict.
 - P14-128. Commit `b2cd6575` adds local aggregate timing reports. Independent review caught missing entries and impossible timestamp precision. Both fixes passed re-review and 39 generated checks. A device measurement is still needed. P4-56 still lacks CSV unit evidence after checking the DOI record and paper.
+
+## [2026-12-23] setup | F7.2.1 main firewall replay prereg (frozen)
+- experiments/2026-12-24-firewall-main-replay/: prereg.md (SHA-256 196e7aca…92c5), freeze.json, power.py + results/power.json. No arm run, no operating point, no score summary.
+- Frozen traces hold the ErrP side only, so the prereg adds a seeded synthetic intent stand-in (balanced tiers, 4 menus, Gaussian-logit posterior, top-1 0.90).
+- Power: S1 and S3 contrasts powered; matched coverage D vs C at T1 and the S2 2 pp margin expected underpowered; S3 confirmation budget expected to fail.
+
+## [2026-12-23] query | Firewall F5.4.4–F5.4.6 results: pooled top-up, conformal, nulls
+- Ran experiments/2026-12-24-firewall-pooled-topup (prereg 672e2206…, no amendments). I0–I7 pass. Independent review: numbers recomputed and match.
+- F5.4.4: U20 top-up (80 personal trials) calibrates the pooled detector on Iwane (ECE 0.016, HCE 0.042 [0.027, 0.072]); Kueper misses narrowly (HCE upper 0.156); W 0.75 and P 100 pass (secondary, candidates).
+- F5.4.5: Iwane day-one cutoff holds per person (93.0 %); Kueper personal cutoff holds (91.5 %). Error-class coverage only 44–80 %.
+- F5.4.6: real vs 10 shuffle seeds on both; label-free margin met on Iwane (+0.087 [+0.051, +0.128]), not on Kueper (CI lower bound +0.033 < 0.05).
