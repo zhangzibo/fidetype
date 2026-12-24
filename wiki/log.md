@@ -2040,3 +2040,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - F5.4.4: U20 top-up (80 personal trials) calibrates the pooled detector on Iwane (ECE 0.016, HCE 0.042 [0.027, 0.072]); Kueper misses narrowly (HCE upper 0.156); W 0.75 and P 100 pass (secondary, candidates).
 - F5.4.5: Iwane day-one cutoff holds per person (93.0 %); Kueper personal cutoff holds (91.5 %). Error-class coverage only 44–80 %.
 - F5.4.6: real vs 10 shuffle seeds on both; label-free margin met on Iwane (+0.087 [+0.051, +0.128]), not on Kueper (CI lower bound +0.033 < 0.05).
+
+## [2026-12-23] query | F7.2.2 + F7.2.3 main firewall replay (clean, drift)
+- experiments/2026-12-24-firewall-main-replay/: builder, routers, engine, scoring, run.py; tests/test_firewall_main_replay.py (synthetic). Amendment A1 (agent threads 1 -> 8); thread check 0/200 disagreements. CPU only, 14,559 agent prompts, about 2 h.
+- Clean: S6, S4-replay (0/16,000 no-signal commits in C, D, E), S5, S1 pass; S2 pass on T2 and T3 only (matched-coverage clause not evaluable); S3 fails the confirmation budget as pre-stated (D/C 1.103 [1.081, 1.126]; 41 right T3 calls blocked after confirm). D - C wrong actions T1-T3 -1.16 pp; MC T1 D vs C -2.55 pp; B equals C at clean T1 matched coverage (drift B - C -0.83 pp); E = D, mostly structural. Composite not reached.
+- Drift: same pattern, no pass rule; confirm ratio 1.138, false vetoes 7.7 % [4.9, 11.0].
+- Sensitivities: OP-1 (1.048) and the T2 fast path D-fp (0.822) fit the budget; ErrP gain about 3x under K1/K3; AUC ladder (synthetic) keeps a smaller gain.
+- Independent review: no blockers. freeze.json records post-results corrections C1 (S2 NaN scoring bug, only the S2 flag changed) and C2 (review fixes), deviations D1-D2. E no longer corrects on no-signal input; added λ_e sweep, M1b, Δw, E without parse failures, virtual-subject cluster. Rerun from cache, 0 new agent calls, no reported number changed.

@@ -49,5 +49,72 @@
   "card": 2026122400
  },
  "note": "prereg frozen before any arm, operating point, intent layer or score summary existed. power.py reads no trace file; it uses the frozen counts and the assumptions of prereg section 9. Phase-2 code goes into this folder only.",
- "amendments": []
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-23",
+   "before_any_arm": true,
+   "change": "AR8 agent thread count: n_threads = n_threads_batch = 1 -> 8 (CPU only, n_gpu_layers = 0).",
+   "reason": "Runtime. Measured 3.10 s per call at 1 thread vs 0.51 s at 8 threads on a 224-token B prompt; about 16,000 calls would take about 14 h at 1 thread.",
+   "agreement_check": "About 200 B prompts, chosen by gen('thread_check', 2026122400).choice(all B main prompts, 200, replace=False) in canonical order (condition, replicate, v, k), are run at 1 and at 8 threads with the same model, seed and settings. Disagreements are counted and reported. If disagreements > 0, the 8-thread outputs stay primary and the results page says so.",
+   "approved_by": "orchestrator, 2026-12-23"
+  }
+ ],
+ "post_results_corrections": [
+  {
+   "id": "C1",
+   "date": "2026-12-23",
+   "before_any_arm": false,
+   "kind": "implementation bug in scoring (not an amendment; the rule text is unchanged)",
+   "rule_text": {
+    "prereg.md:146 (S2)": "For every evaluable MC contrast at T1 and T2 (D as reference, B compared): Δr = r_B − r_D(c_B) is not below −2 pp at the lower CI bound (B is not better than D by more than 2 pp).",
+    "firewall-evaluation-design.md §2.1 step 5": "If c* is outside [min c_R, max c_R], the contrast is **not evaluable**. It is reported as such, never imputed (Gorenshtein reports such cells the same way)."
+   },
+   "bug": "score.rules() compared the lower CI bound of a not-evaluable contrast (NaN) with −0.02; NaN >= −0.02 is False, so the S2 matched-coverage clause scored 'fail' although no MC contrast was evaluable.",
+   "score_py_sha256_before": "816fdcd4773da43b6d11a3f974735f2a6007ee8a159ae4aff9e418bdc6dc9b18",
+   "score_py_sha256_before_note": "rebuilt by reverting the C1 diff from the corrected file; prefix 816fdcd4773d equals the code hash logged by run.py at 2026-12-23 16:36:01",
+   "score_py_sha256_after": "631dd95e7f60f8b0c5a0f7636a9126aa4acec2a12cc39d42c551aace0716558d",
+   "diff": "--- score.py (run)\n+++ score.py (corrected)\n@@ -265,6 +265,9 @@\n         mc_one(\"T2_B_vs_Dfp\", 2, B0, True, tabx=tabs[\"Dfp\"])\n         mc_one(\"T2_E_vs_Dfp\", 2, (\"Dfp\", \"E\"), True, tabx=tabs[\"Dfp\"])\n     out[\"matched_coverage\"] = mc\n+    c0, d0 = A[(\"primary\", \"C\")], A[(\"primary\", \"D\")]\n+    m0 = c0[\"tier\"] == 0\n+    out[\"T0_D_equals_C\"] = bool(all((c0[f][m0] == d0[f][m0]).all() for f in (\"committed\", \"unatt\", \"committed_wrong\")))\n     out[\"ties_in_s\"] = int(len(tab[\"s\"]) - len(np.unique(tab[\"s\"])))\n     out[\"session_share_above_alpha\"] = {f\"{arm}_T{t}\": session_share_above(A[(\"primary\", arm)], t, ALPHA[t])\n                                         for arm in (\"C\", \"D\") for t in (0, 1)}\n@@ -287,13 +290,18 @@\n               K2_sign_T2=k2.get(\"dw_T2_D_minus_A\", {}).get(\"est\", 1) < 0,\n               K2_sign_T3=k2.get(\"dw_T3_D_minus_A\", {}).get(\"est\", 1) < 0)\n     S1[\"pass\"] = all(S1.values())\n-    mc_t1 = mc[\"T1_B_vs_D\"]\n-    mc_t1_pr = mc[\"T1_B_vs_D_parse_removed\"]\n+    def mc_rule(x):\n+        # S2 counts only evaluable MC contrasts (design 2.1 step 5): a contrast whose point estimate is\n+        # not evaluable (c* outside the reference curve) is reported as such and not ruled.\n+        if x is None or not np.isfinite(x[\"est\"]):\n+            return \"not evaluable\"\n+        return bool(x[\"lo\"] >= -0.02)\n     S2 = dict(T2=ct[\"dw_T2_D_minus_B\"][\"hi\"] < 0, T3=ct[\"dw_T3_D_minus_B\"][\"hi\"] < 0,\n-              MC_T1_not_below_minus_2pp=bool(mc_t1[\"lo\"] >= -0.02),\n-              MC_T1_not_below_minus_2pp_parse_removed=bool(mc_t1_pr[\"lo\"] >= -0.02),\n-              MC_T2=\"not evaluable\" if \"T2_B_vs_Dfp\" not in mc else bool(mc[\"T2_B_vs_Dfp\"][\"lo\"] >= -0.02))\n-    S2[\"pass\"] = bool(S2[\"T2\"] and S2[\"T3\"] and S2[\"MC_T1_not_below_minus_2pp\"])\n+              MC_T1_not_below_minus_2pp=mc_rule(mc[\"T1_B_vs_D\"]),\n+              MC_T1_not_below_minus_2pp_parse_removed=mc_rule(mc[\"T1_B_vs_D_parse_removed\"]),\n+              MC_T2=\"not evaluable (no feasible lambda_2 in the primary run)\",\n+              MC_T2_Dfp_sensitivity_not_ruled=mc_rule(mc.get(\"T2_B_vs_Dfp\")))\n+    S2[\"pass\"] = bool(S2[\"T2\"] and S2[\"T3\"] and S2[\"MC_T1_not_below_minus_2pp\"] is not False)\n     S3 = dict(dw=ct[\"dw_T1T3_D_minus_C\"][\"hi\"] < 0, M3=ct[\"M3_ratio_D_over_C\"][\"hi\"] <= 1.10,\n               M3s=ct[\"M3s_ratio_D_over_C\"][\"hi\"] <= 1.10, M4=ct[\"M4_false_veto_D\"][\"hi\"] <= 0.10,\n               K2_sign=k2.get(\"dw_T1T3_D_minus_C\", {}).get(\"est\", 1) < 0)\n",
+   "added": "direct check T0_D_equals_C (D and C take identical decisions on every T0 slot)",
+   "effect": "S2 flag fail -> pass in clean and drift through the NaN artefact only; S2 now passes on its T2 and T3 parts, and its matched-coverage clause has no evaluable contrast (not shown). Composite verdict unchanged (not reached, S3 fails). Rerun from the agent cache at 18:34 with 0 new agent calls; the rule flags in run.log show only S2 changed."
+  },
+  {
+   "id": "C2",
+   "date": "2026-12-23",
+   "before_any_arm": false,
+   "kind": "review fixes; no reported number changed (summary.json diff: only code hashes, notes and new keys)",
+   "changes": [
+    "replay.py: arm E runs no correction when q_intent != good; S4-replay now also runs E's no-signal twins through the full engine (0 commits, 0 agent calls); trigger and correction diagnostics added",
+    "score.py: Δw = c*·Δr per MC contrast; evaluable flags; M1b reweight 70/20/9.2/0.8; λ_e sweep 80-99th pct for D at T1; E tables and MC without parse-failure slots; virtual-subject-within-replicate cluster sensitivity (seed purpose boot_vsub); D-fp T2 loss in the S5 form (5·wrong unattended + 1·lost)",
+    "run.py: S6 flags parse_failures_counted_apart and no_matched_contrast_imputed computed from the records, not hard-coded",
+    "fit.py: stripped read of the calibration pools (read_calibration); a re-fit gave byte-identical operating points (operating_points_full 0f88ca31…568d, results/operating_points.json 38ecada9…e5d6)"
+   ],
+   "sha256_after": {
+    "score.py": "7be44453efc499d832446452ec7b532eef3952a888a4e1e0e3d22a3bbeda6ba3",
+    "replay.py": "d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7",
+    "run.py": "0f61a965e86c80464429882c40a78f13fa9713c1588a8a1c53e1c2990af01c02",
+    "fit.py": "4b8623a7ce803928a0fd4abb636066158c2e73e06168ca1d61e7cca827639171"
+   },
+   "sha256_before": {
+    "score.py": "631dd95e7f60f8b0c5a0f7636a9126aa4acec2a12cc39d42c551aace0716558d",
+    "replay.py": "055bf6ea9f50a7a77126629f87b8265544ff7d471e6b5ea09e486dd5e0abcd9c",
+    "run.py": "93d51b969f485c12e2af42515d741fd464b5363d80dd2bcfaa0b78de943f384d",
+    "fit.py": "10dbe0c70ded805767f5d3292eee76d0f83aefa763ac31cec6c0a5f9e706ae4d"
+   }
+  }
+ ],
+ "deviations": [
+  {
+   "id": "D1",
+   "date": "2026-12-23",
+   "text": "Order of the phase-2 records. intent_standin.py and fit.py were run by hand outside run.py: the intent manifest was written at 16:33:13 and the operating points at 16:35:34. run.py logged the intent-layer and operating-point hashes at 16:36:01, after the operating points existed, not before the fit. The manifest mtime predates the fit, so the intent layer was frozen before λ was fit. fit.py reads only the calibration pools; the replay read no test slot before 16:36:01 except as in D2.",
+   "effect": "none on outputs: a later re-fit gave byte-identical operating points"
+  },
+  {
+   "id": "D2",
+   "date": "2026-12-23",
+   "text": "Before the detached job, a smoke test ran the engine (arms A, B, E) on the real traces with stub agents (B: always CALL; E: always none) to check for exceptions and to count distinct E prompts (1,761). No outcome, metric or score summary was printed or inspected; only the prompt count was read and used for the runtime estimate.",
+   "effect": "none on outputs; reported for completeness"
+  }
+ ]
 }

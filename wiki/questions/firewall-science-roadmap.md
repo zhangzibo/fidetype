@@ -310,8 +310,8 @@ Known facts: the [generic neuromotor interface](../sources/generic-neuromotor-in
 
 ### F7.2 Main replay
 - **F7.2.1** Prereg and freeze the main replay (arms, conditions, metrics, seeds). Done: prereg committed. `done` ([prereg](../../experiments/2026-12-24-firewall-main-replay/prereg.md)): clean + drift, synthetic intent stand-in (traces hold the ErrP side only); λ₁ by CRC at 5 %, B-e not run, K3/K4 and AUC ladder as sensitivities; power: S1, S3 Δw powered, MC D vs C and S2 equivalence underpowered, S3 confirmation budget expected to fail (T3 post-confirm false blocks).
-- **F7.2.2** Run the clean condition. Done: results page. `todo`
-- **F7.2.3** Run cross-session drift (calibrate early, test late). Done: results page. `todo`
+- **F7.2.2** Run the clean condition. Done: results page. `done` ([main replay results](firewall-main-replay-results.md)): S6, S4-replay, S5, S1 pass; S2: pass on T2 and T3 only; the matched-coverage clause has no evaluable contrast, so 'not worse than B at matched coverage' is not shown; the code initially scored it fail (NaN), composite unaffected; S3 fails the confirmation budget as pre-stated (M3 ratio D/C 1.103 [1.081, 1.126]); D − C wrong actions T1–T3 −1.16 pp; clean T1: B equals C at matched coverage (drift T1: B − C −0.83 pp); E = D (no correction admitted); composite not reached.
+- **F7.2.3** Run cross-session drift (calibrate early, test late). Done: results page. `done` ([main replay results](firewall-main-replay-results.md)): same pattern, no pass rule; D − C −1.32 pp; M3 ratio 1.138, false vetoes 7.7 % [4.9, 11.0] (above the 10 % line at the upper bound).
 - **F7.2.4** Run cross-person ErrP. Done: results page. `todo`
 - **F7.2.5** Run the injection cases (F2.3.5). Done: results page. `todo`
 - **F7.2.6** Run live replanning against frozen traces (F2.3.7). Done: results page. `todo`

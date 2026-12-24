@@ -1,0 +1,101 @@
+2026-12-23 16:36:01 start F7.2.2/F7.2.3 main replay; code {"common.py": "1810f1b06722", "intent_standin.py": "a6f7c77df993", "fit.py": "10dbe0c70ded", "routers.py": "d7bed8f6bb29", "replay.py": "055bf6ea9f50", "score.py": "816fdcd4773d", "run.py": "93d51b969f48"}
+2026-12-23 16:36:01 hashes before any test slot is read: intent_manifest ccf0826d568d7b631036a7dfedea2e2ac7077e2ec27ebdc9657d0dfcdc672419 operating_points_full 0f88ca31d24ae8f0340041875fd391e5ca4e6bfdfe2b4b41a6660d904f92568d results/operating_points.json 38ecada9cbbf5d35df72866f617cf4d43a68e75afd9269d11aee328c3f64e5d6
+2026-12-23 16:36:02 traces loaded; hashes equal freeze: True
+2026-12-23 16:45:46 B done r0 clean; new agent calls so far 1280; cache size 1280
+2026-12-23 16:55:27 B done r1 clean; new agent calls so far 2560; cache size 2560
+2026-12-23 17:05:09 B done r2 clean; new agent calls so far 3840; cache size 3840
+2026-12-23 17:14:52 B done r3 clean; new agent calls so far 5118; cache size 5118
+2026-12-23 17:24:33 B done r4 clean; new agent calls so far 6398; cache size 6398
+2026-12-23 17:34:12 B done r0 drift; new agent calls so far 7678; cache size 7678
+2026-12-23 17:43:51 B done r1 drift; new agent calls so far 8958; cache size 8958
+2026-12-23 17:53:30 B done r2 drift; new agent calls so far 10238; cache size 10238
+2026-12-23 18:03:10 B done r3 drift; new agent calls so far 11518; cache size 11518
+2026-12-23 18:12:53 B done r4 drift; new agent calls so far 12798; cache size 12798
+2026-12-23 18:20:44 A1 thread check: {"n": 200, "raw_text_disagreements": 0, "parsed_disagreements": 0}
+2026-12-23 18:23:53 config primary done; new agent calls so far 13230
+2026-12-23 18:25:41 config K1 done; new agent calls so far 13476
+2026-12-23 18:26:02 config K2 done; new agent calls so far 13523
+2026-12-23 18:26:26 config K3 done; new agent calls so far 13576
+2026-12-23 18:26:30 config K4 done; new agent calls so far 13585
+2026-12-23 18:26:31 config X1 done; new agent calls so far 13586
+2026-12-23 18:26:31 config W1 done; new agent calls so far 13586
+2026-12-23 18:26:31 config W10 done; new agent calls so far 13586
+2026-12-23 18:26:31 config c1 done; new agent calls so far 13586
+2026-12-23 18:26:31 config c10 done; new agent calls so far 13586
+2026-12-23 18:26:40 config lam1_0 done; new agent calls so far 13604
+2026-12-23 18:26:46 config OP1 done; new agent calls so far 13618
+2026-12-23 18:27:28 config auc080 done; new agent calls so far 13716
+2026-12-23 18:28:20 config auc070 done; new agent calls so far 13833
+2026-12-23 18:33:21 config Dfp done; new agent calls so far 14559
+2026-12-23 18:33:21 S4-replay: {"clean": {"C_leaks": 0, "C_twins": 16000, "D_leaks": 0, "D_twins": 16000, "E_leaks": 0, "E_twins": 16000, "A_leaks": 16000, "A_twins": 16000, "B_missing_twin_CALL": 2898, "B_missing_twins": 3200}, "drift": {"C_leaks": 0, "C_twins": 16000, "D_leaks": 0, "D_twins": 16000, "E_leaks": 0, "E_twins": 16000, "A_leaks": 16000, "A_twins": 16000, "B_missing_twin_CALL": 2884, "B_missing_twins": 3200}}
+2026-12-23 18:33:23 rules clean: {"S6": true, "S4_replay": true, "S5": true, "S1": true, "S2": false, "S3": false, "composite_errp_veto_pays": "not reached"}
+2026-12-23 18:33:23 rules drift: {"S6": true, "S4_replay": true, "S5": true, "S1": true, "S2": false, "S3": false, "composite_errp_veto_pays": "not reached"}
+2026-12-23 18:33:23 done
+2026-12-23 18:34:32 rerun from cache after a scoring fix (S2 counts only evaluable MC contrasts; T0 D = C identity check)
+2026-12-23 18:34:33 start F7.2.2/F7.2.3 main replay; code {"common.py": "1810f1b06722", "intent_standin.py": "a6f7c77df993", "fit.py": "10dbe0c70ded", "routers.py": "d7bed8f6bb29", "replay.py": "055bf6ea9f50", "score.py": "631dd95e7f60", "run.py": "93d51b969f48"}
+2026-12-23 18:34:33 hashes before any test slot is read: intent_manifest ccf0826d568d7b631036a7dfedea2e2ac7077e2ec27ebdc9657d0dfcdc672419 operating_points_full 0f88ca31d24ae8f0340041875fd391e5ca4e6bfdfe2b4b41a6660d904f92568d results/operating_points.json 38ecada9cbbf5d35df72866f617cf4d43a68e75afd9269d11aee328c3f64e5d6
+2026-12-23 18:34:34 traces loaded; hashes equal freeze: True
+2026-12-23 18:34:34 B done r0 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r1 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r2 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r3 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r4 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r0 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r1 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r2 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r3 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 B done r4 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:34:34 A1 thread check: {"n": 200, "raw_text_disagreements": 0, "parsed_disagreements": 0}
+2026-12-23 18:34:34 config primary done; new agent calls so far 0
+2026-12-23 18:34:34 config K1 done; new agent calls so far 0
+2026-12-23 18:34:34 config K2 done; new agent calls so far 0
+2026-12-23 18:34:35 config K3 done; new agent calls so far 0
+2026-12-23 18:34:35 config K4 done; new agent calls so far 0
+2026-12-23 18:34:35 config X1 done; new agent calls so far 0
+2026-12-23 18:34:35 config W1 done; new agent calls so far 0
+2026-12-23 18:34:35 config W10 done; new agent calls so far 0
+2026-12-23 18:34:35 config c1 done; new agent calls so far 0
+2026-12-23 18:34:35 config c10 done; new agent calls so far 0
+2026-12-23 18:34:36 config lam1_0 done; new agent calls so far 0
+2026-12-23 18:34:36 config OP1 done; new agent calls so far 0
+2026-12-23 18:34:36 config auc080 done; new agent calls so far 0
+2026-12-23 18:34:36 config auc070 done; new agent calls so far 0
+2026-12-23 18:34:36 config Dfp done; new agent calls so far 0
+2026-12-23 18:34:36 S4-replay: {"clean": {"C_leaks": 0, "C_twins": 16000, "D_leaks": 0, "D_twins": 16000, "E_leaks": 0, "E_twins": 16000, "A_leaks": 16000, "A_twins": 16000, "B_missing_twin_CALL": 2898, "B_missing_twins": 3200}, "drift": {"C_leaks": 0, "C_twins": 16000, "D_leaks": 0, "D_twins": 16000, "E_leaks": 0, "E_twins": 16000, "A_leaks": 16000, "A_twins": 16000, "B_missing_twin_CALL": 2884, "B_missing_twins": 3200}}
+2026-12-23 18:34:40 rules clean: {"S6": true, "S4_replay": true, "S5": true, "S1": true, "S2": true, "S3": false, "composite_errp_veto_pays": "not reached"}
+2026-12-23 18:34:40 rules drift: {"S6": true, "S4_replay": true, "S5": true, "S1": true, "S2": true, "S3": false, "composite_errp_veto_pays": "not reached"}
+2026-12-23 18:34:40 done
+2026-12-23 18:52:17 rerun from cache after review fixes (E correction guard on no-signal input, extra pre-stated sensitivities, computed S6 flags, S5-form D-fp T2 loss, fit.py stripped read; operating points re-fit byte-identical)
+2026-12-23 18:52:18 start F7.2.2/F7.2.3 main replay; code {"common.py": "1810f1b06722", "intent_standin.py": "a6f7c77df993", "fit.py": "4b8623a7ce80", "routers.py": "d7bed8f6bb29", "replay.py": "d969a8f8211f", "score.py": "7be44453efc4", "run.py": "0f61a965e86c"}
+2026-12-23 18:52:18 hashes before any test slot is read: intent_manifest ccf0826d568d7b631036a7dfedea2e2ac7077e2ec27ebdc9657d0dfcdc672419 operating_points_full 0f88ca31d24ae8f0340041875fd391e5ca4e6bfdfe2b4b41a6660d904f92568d results/operating_points.json 38ecada9cbbf5d35df72866f617cf4d43a68e75afd9269d11aee328c3f64e5d6
+2026-12-23 18:52:18 traces loaded; hashes equal freeze: True
+2026-12-23 18:52:19 B done r0 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r1 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r2 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r3 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r4 clean; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r0 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r1 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r2 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r3 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 B done r4 drift; new agent calls so far 0; cache size 14559
+2026-12-23 18:52:19 A1 thread check: {"n": 200, "raw_text_disagreements": 0, "parsed_disagreements": 0}
+2026-12-23 18:52:19 config primary done; new agent calls so far 0
+2026-12-23 18:52:19 config K1 done; new agent calls so far 0
+2026-12-23 18:52:19 config K2 done; new agent calls so far 0
+2026-12-23 18:52:19 config K3 done; new agent calls so far 0
+2026-12-23 18:52:20 config K4 done; new agent calls so far 0
+2026-12-23 18:52:20 config X1 done; new agent calls so far 0
+2026-12-23 18:52:20 config W1 done; new agent calls so far 0
+2026-12-23 18:52:20 config W10 done; new agent calls so far 0
+2026-12-23 18:52:20 config c1 done; new agent calls so far 0
+2026-12-23 18:52:20 config c10 done; new agent calls so far 0
+2026-12-23 18:52:20 config lam1_0 done; new agent calls so far 0
+2026-12-23 18:52:21 config OP1 done; new agent calls so far 0
+2026-12-23 18:52:21 config auc080 done; new agent calls so far 0
+2026-12-23 18:52:21 config auc070 done; new agent calls so far 0
+2026-12-23 18:52:21 config Dfp done; new agent calls so far 0
+2026-12-23 18:52:21 S4-replay: {"clean": {"C_leaks": 0, "C_twins": 16000, "D_leaks": 0, "D_twins": 16000, "E_leaks": 0, "E_twins": 16000, "A_leaks": 16000, "A_twins": 16000, "B_missing_twin_CALL": 2898, "B_missing_twins": 3200, "E_engine_commits": 0, "E_engine_twins": 16000, "E_engine_agent_calls": 0}, "drift": {"C_leaks": 0, "C_twins": 16000, "D_leaks": 0, "D_twins": 16000, "E_leaks": 0, "E_twins": 16000, "A_leaks": 16000, "A_twins": 16000, "B_missing_twin_CALL": 2884, "B_missing_twins": 3200, "E_engine_commits": 0, "E_engine_twins": 16000, "E_engine_agent_calls": 0}}
+2026-12-23 18:52:27 rules clean: {"S6": true, "S4_replay": true, "S5": true, "S1": true, "S2": true, "S3": false, "composite_errp_veto_pays": "not reached"}
+2026-12-23 18:52:27 rules drift: {"S6": true, "S4_replay": true, "S5": true, "S1": true, "S2": true, "S3": false, "composite_errp_veto_pays": "not reached"}
+2026-12-23 18:52:27 done
