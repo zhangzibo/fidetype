@@ -217,8 +217,22 @@
    "code_sha256_note": "updated after amendment A1 and the pre-run review fixes",
    "smoke_printed": "stdout_5 and stdout_6 printed the rate-row reading 'does not replicate' and the NS7 called share under D10 of 1.0 at all three rates (3 slots, GRABMyo Rg stand-ins, reused data), and the Ozdemir RO2 shares on synthetic signals. These smoke values steered no choice; A1 was driven only by the tau_off CRC count (n 63 < 99).",
    "post_review_fixes": "fit hash rechecked after the no-signal pass of each rate (exit if changed); the G-I fits_unchanged_after_test_read value is the real hash comparison (both hashes logged); H2 pass_ requires G-S5"
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "kind": "run record (no prereg rule changed)",
+   "run": "one real run via launch.sh, claim fc9c6dcb (1 thread, 2.0 GB, 6 h), Windows pid 57092; 816 s, exit 0, peak RAM 0.79 GB; results/run.log, summary.json sha256 d9da19b74e09629644583a31e9164f399cb88a840f801eff9259ff0a4f555f92, operating_points.json sha256 5936f472399a612efc2763f0b82bde2df7487c5031afad0ac3b088a41a5b415d",
+   "tau_off_A1": "0.9510 (2,048 Hz), 0.8687 (512 Hz), 0.9334 (204.8 Hz); n 108 each",
+   "input_count": "H1a tier-A input count 21,670 = 2,167 called active slots x 10 kinds (393 of the 2,560 active slots were rest-gate no-calls), against the prereg estimate of about 23,800; the pass rule (R-CI upper <= 0.1 %) is unchanged",
+   "read_order": "G-S5 failed (C10 at T1, lower bound 0.0995 > 0.05), so H1 and H2 are not read as passes (prereg 7 / 8; F7.2.10 rule). H2 pass_ includes G-S5 (pre-run review fix N2 in N1)",
+   "spares": "no spare master used (q0-q4 only)",
+   "rerun": "none",
+   "claims": "run claim fc9c6dcb ended with the process (pid 57092 exited); task claim ccb48a83 released 2026-12-24 after the results page",
+   "commit": "the run used the code of commit 4edeff8f (phase-2 code and amendment A1, committed before the run); the run outputs are not yet committed",
+   "post_review": "post-results review fixes changed wording and records only (results page, roadmap, index, decision queue, this freeze.json). Every script sha256 equals the G-S6 values logged at run start (fe_core 9b43e6e2, fe_common 7dd55821, fe_fit 9f801e61, fe_flow 9d77d015, fe_replay 16a8870d, fe_score 283b642c, fe_oz 76efb723, run.py 15d3e565, launch.sh f7119298); only freeze.json itself changed after the run"
   }
  ],
  "post_results_corrections": [],
- "task_claim": "ccb48a83 (owner claude, F7.2.12, renewed 2026-12-24, 48 h)"
+ "task_claim": "ccb48a83 (owner claude, F7.2.12) released 2026-12-24 after the results page"
 }

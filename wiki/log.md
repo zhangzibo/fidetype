@@ -2299,3 +2299,10 @@ The independent replay also covered all 16 days of a minimum-length schedule, in
 The first analysis review found that subtracting rounded word error rates could reverse decisions exactly at the thresholds. The analysis now compares integer edit differences over shared reference totals. The paired bootstrap is unchanged. The corrected fixture passed P1 at -0.02 and failed P4 at -0.005. The recheck also rejected two inconsistent ticket histories. Freeze this implementation before any measured comparison.
 
 The audit recheck covers external proposal rules, reconstruction of eligible training history, guard thresholds and rejection after broken nightly fits. It checks recorded evidence for consistency. It cannot establish that actual fitting took place or authenticate unshown decoder outputs.
+
+## [2026-12-24] query | F7.2.12 firewall on fresh EMG people: results
+- One run, 816 s, exit 0, on 20 fresh GRABMyoFlow people (2 kHz wrist); amendment A1 (orchestrator-approved; owner ratification queued). Roadmap F7.2.12 failed.
+- All hard gates pass. G-S5 fails for the reference C10 at T1 (13.0 %, lower bound 9.95 % > 5 %), so H1 and H2 are not read; H1b also fails alone (ratio 1.127, upper 1.187). DS T1 point 6.07 %, passes S5 only on its lower bound.
+- DS: 0 of 21,670 tier-A no-signal inputs unattended; RA-E2E 0/640. Rate row "does not replicate" for this stack (NS7 75.6 % under D10 at 2 kHz); Contradiction with F6.2.10 noted, causes hedged.
+- Personal decoder accuracy on sessions 2-3: mean 67.3 %. Candidate causes (in-sample optimism, decoder/channel change, session shift) not separated; a session-1 held-out check is proposed.
+- Independent post-results review: no blockers; wording fixes applied.

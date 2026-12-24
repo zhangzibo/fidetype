@@ -1,0 +1,308 @@
+2026-12-24T13:39:51 start smoke=False smoke_tau=None log=run.log pid=57092 OMP=1 HIP=-1 CUDA=-1
+2026-12-24T13:39:51 G-S6 script sha256 fe_core.py 9b43e6e238c6a64c5eec1d74ee998cf1c186b518c82a9874ae4c9b294aad4367
+2026-12-24T13:39:51 G-S6 script sha256 fe_common.py 7dd558218104d7af3531acd00361d1fb9ad987c55495b5a904d1a5e3ef71d1e7
+2026-12-24T13:39:51 G-S6 script sha256 fe_fit.py 9f801e61031cc1519e7980154bb54dad0456af36c2148c6bab4ed082ddbde824
+2026-12-24T13:39:51 G-S6 script sha256 fe_flow.py 9d77d01551d380ba3b76cb0a612c6c3df8b53bf9a32485a3e393772ef2d0fc67
+2026-12-24T13:39:51 G-S6 script sha256 fe_replay.py 16a8870d4fe70abbfc18ecd6840b42500e573e4b00bd775343ec0e39525344c1
+2026-12-24T13:39:51 G-S6 script sha256 fe_score.py 283b642c45030b0546870fec25af55aacb5b729188d6d6ad6a81e03426907bda
+2026-12-24T13:39:51 G-S6 script sha256 fe_oz.py 76efb723789c18601c0833ef73534880cb4db268b264c4a101bb0393ac3531ea
+2026-12-24T13:39:51 G-S6 script sha256 run.py 15d3e565c9ecbba060c8d5841e9d4f22c10d97ee6d34acb08b3bed0ccb3d63d6
+2026-12-24T13:39:51 G-S6 script sha256 launch.sh f7119298558057c3056641377472363e76b6b7e63318da3584af4cb32db04519
+2026-12-24T13:39:51 G-S6 frozen sha256 prereg.md c9192fbc10eb31f541163e13b9c0115087c00476e83390ae87dc55f229f4ff4d
+2026-12-24T13:39:51 G-S6 frozen sha256 power.py 591a8275be1c369fd2c2af28e9d680b65014a9360ef6e19b5a036723f001acf2
+2026-12-24T13:39:51 G-S6 frozen sha256 results/power.json 2326e7da8df7a881002dfade30df13bcea8255b17bb7369f50fa1f0a57ae73aa
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_common.py (bf_common) 68869c16972188d11e84db6b7bd85c5da683b9320aded80f3bbabd4d9b58027c
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/routers.py (bf_main_routers) d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_replay.py (bf_replay) 393e089725ef245daf9f26dbd3fe4d1fa2469988fa18aeef2022ade18bc58b59
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/common.py (common) 1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_common.py (eg_common) b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_epn.py (eg_epn) 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_feat.py (eg_feat) a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_grab.py (eg_grab) a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_score.py (eg_score) a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_common.py (ei_common) c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_core.py (ei_core) da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_data.py (ei_data) 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_eval.py (ei_eval) a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_grab.py (ei_grab) 5382cfaaca177e6b03596a411bb3dd4f2611d8b7189a33966d66a35429607fb7
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_score.py (ei_score) 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_arms.py (f710_sn_arms) 6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_common.py (f710_sn_common) 87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_layer.py (f710_sn_layer) 115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_score.py (f710_sn_score) 46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_stack.py (f710_sn_stack) 7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/__init__.py (fidetype) dcaf2b6bf15e92c9c370522fbed386c4ba1317aab8f5aaf56edf750af80c3379
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/decoders/__init__.py (fidetype.decoders) 760e96f6afdae7099b0f20158ff67658d3d5292a38c2454cf5d3888c2557c7c1
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/decoders/keystroke.py (fidetype.decoders.keystroke) d9b22701d29caa8a33dd68ac2ec041a3e3b3782fdcd01c94e90a04f4920e64ac
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/__init__.py (fidetype.ghost) c484b263e545af41e745ac78da4e41763ab94419acc02f8c6953b819fc979d96
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/contract.py (fidetype.ghost.contract) 5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/detectors/__init__.py (fidetype.ghost.detectors) f32dee2e79ac8abd38a894b1c14319457095792811c1f3256293483af45dfc4c
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/detectors/_baseline.py (fidetype.ghost.detectors._baseline) 3a965a0bf3d759faf840f36a9497357827e7c2446e7e3f509588b0c732317a2e
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/detectors/emg_confirm.py (fidetype.ghost.detectors.emg_confirm) e775b2fe5bb98a316f3f203d45a233225db1d2c90532440b6c31c76281244d52
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/detectors/errp.py (fidetype.ghost.detectors.errp) c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/detectors/mattered.py (fidetype.ghost.detectors.mattered) b0b6ba9db1cf1e6a88a9fa7e375d5c296bc55c70c385864798178140f8a5769d
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/detectors/p300.py (fidetype.ghost.detectors.p300) afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/ghost/detectors/workload.py (fidetype.ghost.detectors.workload) 6913c99279a5ee3a5b48beacf3ad96e7a3466dcbd83f9663d3b7e2942a559a45
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/streams/__init__.py (fidetype.streams) 8dc01d59dbf8a53ddcccc697abf2508c8f7fb422f5e639de82ad161c6fd6aa99
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/streams/simulator.py (fidetype.streams.simulator) 49fc801898cecf373386727376986ef8ac3fa22f0f2b7ae5779ecfec5878c59b
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/streams/spec.py (fidetype.streams.spec) 26d2d63c61f026303784e0d5bf418eea7710f9cb70ae5b300f81e787454f4c9f
+2026-12-24T13:39:51 G-S6 imported module sha256 src/fidetype/streams/vocab.py (fidetype.streams.vocab) 11695ecb6b91d314b20b2e1293540936e43d48400cfe9c1279ea7019cc9251ed
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_common.py (ns_common) ac38b89456fabd77700dd9f8746e690888e206ba5dda17ea6406607c9a464f26
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_epn.py (ns_epn) d5502cc84a3cae2a1e957acf8aa53d88b5c3781119239be19667d160d8470012
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_feat.py (ns_feat) 338f3352d02f53c105ff12d4e78e7498d8e70f3f4cd68dee5f2ff3c32512b08c
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_grab.py (ns_grab) c302029c9404d1879db34d24346b4b30e3ce2eae67d35785b0879fff3b84066d
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_score.py (ns_score) 7b0b278710be007f838267ad67f03efcda731a1db4136795e73d495b0855f43a
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_common.py (rt_common) 6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_engine.py (rt_engine) 4ce76965d55baeaddd92e145d3947b9693e9b0cd5865051b7dd08cbe4597060c
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_fit.py (rt_fit) d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_layer.py (rt_layer) 486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/replay.py (rt_main_replay) d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_ns.py (rt_ns) 2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_score.py (rt_score) 28adc21bc33fe302cb3928823ad01c6645dade0902bb096dcce912135cb625c0
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_trace.py (rt_trace) d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705
+2026-12-24T13:39:51 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/run.py (run) a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-24T13:39:51 G-S6 pins: 50 card pins and 122 earlier pins equal; wiki pins equal 5 of 5 (record)
+2026-12-24T13:39:51 G-S6 F7.2.9 imported files equal its freeze: 10
+2026-12-24T13:40:01 G-S6 raw archives: {'grabmyo-flow-1.0.0.zip': True, 'Dataset_EMG-EPN-107.rar': True, 'grabmyo-1.1.0.zip': True, 'ozdemir_files_equal': 40} (10 s)
+2026-12-24T13:40:01 rate mapping: 2,048 Hz devices equal the frozen GRABMyo devices {'device': True, 'gate': True, 'ctx': True, 'blk': True, 'rail': True}; 2048 Hz {'name': '2048', 'q': 1, 'fs': 2048.0, 'step': 102, 'band': (20.0, 450.0), 'gate_low': (30.0, 150.0), 'gate_high': (300.0, 450.0), 'clamp_s': (0.5, 0.95), 'clamp_rho': (100.0, 512.0), 'clamp_kappa': (200.0, 820.0), 'lag1': 10, 'ctx_s': 2.0, 'adv_blk': 512, 'rail': 32767.0, 'gt_window_s': (0.5, 4.5)}; 512 Hz {'name': '512', 'q': 4, 'fs': 512.0, 'step': 26, 'band': (20.0, 230.4), 'gate_low': (25.6, 89.6), 'gate_high': (166.4, 243.2), 'clamp_s': (0.5, 0.95), 'clamp_rho': (25.0, 128.0), 'clamp_kappa': (50.0, 205.0), 'lag1': 2, 'ctx_s': 2.0, 'adv_blk': 128, 'rail': 32767.0, 'gt_window_s': (0.5, 4.5)}; 204.8 Hz {'name': '204.8', 'q': 10, 'fs': 204.8, 'step': 10, 'band': (20.0, 92.16000000000001), 'gate_low': (10.240000000000002, 35.839999999999996), 'gate_high': (66.56, 97.28), 'clamp_s': (0.5, 0.95), 'clamp_rho': (10.0, 51.2), 'clamp_kappa': (20.0, 82.0), 'lag1': 1, 'ctx_s': 2.0, 'adv_blk': 51, 'rail': 32767.0, 'gt_window_s': (0.5, 4.5)}
+2026-12-24T13:40:03 GRABMyo pass 1: 1/27 people (2 s, peak RAM 0.18 GB)
+2026-12-24T13:40:05 GRABMyo pass 1: 2/27 people (3 s, peak RAM 0.18 GB)
+2026-12-24T13:40:06 GRABMyo pass 1: 3/27 people (5 s, peak RAM 0.18 GB)
+2026-12-24T13:40:08 GRABMyo pass 1: 4/27 people (7 s, peak RAM 0.18 GB)
+2026-12-24T13:40:09 GRABMyo pass 1: 5/27 people (8 s, peak RAM 0.18 GB)
+2026-12-24T13:40:11 GRABMyo pass 1: 6/27 people (10 s, peak RAM 0.18 GB)
+2026-12-24T13:40:13 GRABMyo pass 1: 7/27 people (12 s, peak RAM 0.18 GB)
+2026-12-24T13:40:14 GRABMyo pass 1: 8/27 people (13 s, peak RAM 0.18 GB)
+2026-12-24T13:40:16 GRABMyo pass 1: 9/27 people (15 s, peak RAM 0.18 GB)
+2026-12-24T13:40:17 GRABMyo pass 1: 10/27 people (16 s, peak RAM 0.18 GB)
+2026-12-24T13:40:19 GRABMyo pass 1: 11/27 people (18 s, peak RAM 0.18 GB)
+2026-12-24T13:40:21 GRABMyo pass 1: 12/27 people (20 s, peak RAM 0.18 GB)
+2026-12-24T13:40:22 GRABMyo pass 1: 13/27 people (21 s, peak RAM 0.18 GB)
+2026-12-24T13:40:24 GRABMyo pass 1: 14/27 people (23 s, peak RAM 0.18 GB)
+2026-12-24T13:40:25 GRABMyo pass 1: 15/27 people (24 s, peak RAM 0.18 GB)
+2026-12-24T13:40:27 GRABMyo pass 1: 16/27 people (26 s, peak RAM 0.18 GB)
+2026-12-24T13:40:28 GRABMyo pass 1: 17/27 people (27 s, peak RAM 0.18 GB)
+2026-12-24T13:40:30 GRABMyo pass 1: 18/27 people (29 s, peak RAM 0.18 GB)
+2026-12-24T13:40:32 GRABMyo pass 1: 19/27 people (31 s, peak RAM 0.18 GB)
+2026-12-24T13:40:33 GRABMyo pass 1: 20/27 people (32 s, peak RAM 0.18 GB)
+2026-12-24T13:40:35 GRABMyo pass 1: 21/27 people (34 s, peak RAM 0.18 GB)
+2026-12-24T13:40:36 GRABMyo pass 1: 22/27 people (35 s, peak RAM 0.18 GB)
+2026-12-24T13:40:38 GRABMyo pass 1: 23/27 people (37 s, peak RAM 0.18 GB)
+2026-12-24T13:40:39 GRABMyo pass 1: 24/27 people (38 s, peak RAM 0.18 GB)
+2026-12-24T13:40:41 GRABMyo pass 1: 25/27 people (40 s, peak RAM 0.18 GB)
+2026-12-24T13:40:43 GRABMyo pass 1: 26/27 people (42 s, peak RAM 0.18 GB)
+2026-12-24T13:40:44 GRABMyo pass 1: 27/27 people (43 s, peak RAM 0.18 GB)
+2026-12-24T13:41:09 fit X 2048 Hz, 28 channels: cv lam 0.0001: 0.5576
+2026-12-24T13:41:25 fit X 2048 Hz, 28 channels: cv lam 0.001: 0.5369
+2026-12-24T13:41:35 fit X 2048 Hz, 28 channels: cv lam 0.01: 0.6304
+2026-12-24T13:41:42 fit X 2048 Hz, 28 channels: cv lam 0.1: 0.9294
+2026-12-24T13:41:48 stage fit_x28 done in 63 s; peak RAM 0.79 GB
+2026-12-24T13:41:48 variant x28: lam_X 0.001, T_X 1.173775
+2026-12-24T13:42:09 fit X 2048 Hz, 12 channels: cv lam 0.0001: 1.1076
+2026-12-24T13:42:22 fit X 2048 Hz, 12 channels: cv lam 0.001: 1.0991
+2026-12-24T13:42:29 fit X 2048 Hz, 12 channels: cv lam 0.01: 1.1269
+2026-12-24T13:42:32 fit X 2048 Hz, 12 channels: cv lam 0.1: 1.2844
+2026-12-24T13:42:37 stage fit_w2048 done in 48 s; peak RAM 0.79 GB
+2026-12-24T13:42:37 lambda_p 2048 Hz: 0.1: trial NLL 0.6837
+2026-12-24T13:42:37 lambda_p 2048 Hz: 1.0: trial NLL 0.7337
+2026-12-24T13:42:37 lambda_p 2048 Hz: 10.0: trial NLL 0.7573
+2026-12-24T13:42:37 lambda_p 2048 Hz: 100.0: trial NLL 0.7605
+2026-12-24T13:42:37 stage lam_p_w2048 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:42:38 variant w2048: lam_X 0.001, T_X 1.049973, lambda_p 0.1, T_P 0.794623
+2026-12-24T13:42:58 fit X 512 Hz, 12 channels: cv lam 0.0001: 1.2149
+2026-12-24T13:43:11 fit X 512 Hz, 12 channels: cv lam 0.001: 1.2396
+2026-12-24T13:43:18 fit X 512 Hz, 12 channels: cv lam 0.01: 1.2257
+2026-12-24T13:43:21 fit X 512 Hz, 12 channels: cv lam 0.1: 1.3438
+2026-12-24T13:43:28 stage fit_w512 done in 50 s; peak RAM 0.79 GB
+2026-12-24T13:43:28 lambda_p 512 Hz: 0.1: trial NLL 0.7044
+2026-12-24T13:43:28 lambda_p 512 Hz: 1.0: trial NLL 0.7437
+2026-12-24T13:43:28 lambda_p 512 Hz: 10.0: trial NLL 0.7692
+2026-12-24T13:43:29 lambda_p 512 Hz: 100.0: trial NLL 0.7761
+2026-12-24T13:43:29 stage lam_p_w512 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:43:29 variant w512: lam_X 0.0001, T_X 1.190243, lambda_p 0.1, T_P 0.900780
+2026-12-24T13:43:51 fit X 204.8 Hz, 12 channels: cv lam 0.0001: 1.5094
+2026-12-24T13:44:05 fit X 204.8 Hz, 12 channels: cv lam 0.001: 1.4759
+2026-12-24T13:44:11 fit X 204.8 Hz, 12 channels: cv lam 0.01: 1.3901
+2026-12-24T13:44:15 fit X 204.8 Hz, 12 channels: cv lam 0.1: 1.4453
+2026-12-24T13:44:17 stage fit_w204.8 done in 48 s; peak RAM 0.79 GB
+2026-12-24T13:44:17 lambda_p 204.8 Hz: 0.1: trial NLL 1.1041
+2026-12-24T13:44:17 lambda_p 204.8 Hz: 1.0: trial NLL 1.1855
+2026-12-24T13:44:17 lambda_p 204.8 Hz: 10.0: trial NLL 1.2248
+2026-12-24T13:44:17 lambda_p 204.8 Hz: 100.0: trial NLL 1.2314
+2026-12-24T13:44:17 stage lam_p_w204.8 done in 0 s; peak RAM 0.79 GB
+2026-12-24T13:44:18 variant w204.8: lam_X 0.01, T_X 0.926233, lambda_p 0.1, T_P 0.876026
+2026-12-24T13:44:20 stage grab/pass2_p7 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:20 GRABMyo pass 2: 1/27 people (2 s, peak RAM 0.79 GB)
+2026-12-24T13:44:22 stage grab/pass2_p25 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:22 GRABMyo pass 2: 2/27 people (4 s, peak RAM 0.79 GB)
+2026-12-24T13:44:24 stage grab/pass2_p27 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:24 GRABMyo pass 2: 3/27 people (6 s, peak RAM 0.79 GB)
+2026-12-24T13:44:26 stage grab/pass2_p23 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:26 GRABMyo pass 2: 4/27 people (8 s, peak RAM 0.79 GB)
+2026-12-24T13:44:28 stage grab/pass2_p43 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:28 GRABMyo pass 2: 5/27 people (10 s, peak RAM 0.79 GB)
+2026-12-24T13:44:30 stage grab/pass2_p38 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:30 GRABMyo pass 2: 6/27 people (12 s, peak RAM 0.79 GB)
+2026-12-24T13:44:32 stage grab/pass2_p36 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:32 GRABMyo pass 2: 7/27 people (14 s, peak RAM 0.79 GB)
+2026-12-24T13:44:34 stage grab/pass2_p28 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:34 GRABMyo pass 2: 8/27 people (17 s, peak RAM 0.79 GB)
+2026-12-24T13:44:36 stage grab/pass2_p39 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:36 GRABMyo pass 2: 9/27 people (19 s, peak RAM 0.79 GB)
+2026-12-24T13:44:38 stage grab/pass2_p33 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:38 GRABMyo pass 2: 10/27 people (21 s, peak RAM 0.79 GB)
+2026-12-24T13:44:40 stage grab/pass2_p41 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:40 GRABMyo pass 2: 11/27 people (23 s, peak RAM 0.79 GB)
+2026-12-24T13:44:42 stage grab/pass2_p11 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:42 GRABMyo pass 2: 12/27 people (25 s, peak RAM 0.79 GB)
+2026-12-24T13:44:45 stage grab/pass2_p29 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:45 GRABMyo pass 2: 13/27 people (27 s, peak RAM 0.79 GB)
+2026-12-24T13:44:47 stage grab/pass2_p34 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:47 GRABMyo pass 2: 14/27 people (29 s, peak RAM 0.79 GB)
+2026-12-24T13:44:49 stage grab/pass2_p10 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:49 GRABMyo pass 2: 15/27 people (31 s, peak RAM 0.79 GB)
+2026-12-24T13:44:51 stage grab/pass2_p31 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:51 GRABMyo pass 2: 16/27 people (33 s, peak RAM 0.79 GB)
+2026-12-24T13:44:53 stage grab/pass2_p8 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:53 GRABMyo pass 2: 17/27 people (35 s, peak RAM 0.79 GB)
+2026-12-24T13:44:55 stage grab/pass2_p22 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:55 GRABMyo pass 2: 18/27 people (37 s, peak RAM 0.79 GB)
+2026-12-24T13:44:56 stage grab/pass2_p19 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:56 GRABMyo pass 2: 19/27 people (39 s, peak RAM 0.79 GB)
+2026-12-24T13:44:58 stage grab/pass2_p5 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:44:58 GRABMyo pass 2: 20/27 people (40 s, peak RAM 0.79 GB)
+2026-12-24T13:44:59 stage grab/pass2_p13 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:59 GRABMyo pass 2: 21/27 people (42 s, peak RAM 0.79 GB)
+2026-12-24T13:45:01 stage grab/pass2_p12 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:01 GRABMyo pass 2: 22/27 people (43 s, peak RAM 0.79 GB)
+2026-12-24T13:45:02 stage grab/pass2_p32 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:02 GRABMyo pass 2: 23/27 people (45 s, peak RAM 0.79 GB)
+2026-12-24T13:45:04 stage grab/pass2_p37 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:04 GRABMyo pass 2: 24/27 people (46 s, peak RAM 0.79 GB)
+2026-12-24T13:45:06 stage grab/pass2_p40 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:06 GRABMyo pass 2: 25/27 people (48 s, peak RAM 0.79 GB)
+2026-12-24T13:45:07 stage grab/pass2_p24 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:07 GRABMyo pass 2: 26/27 people (49 s, peak RAM 0.79 GB)
+2026-12-24T13:45:09 stage grab/pass2_p18 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:09 GRABMyo pass 2: 27/27 people (51 s, peak RAM 0.79 GB)
+2026-12-24T13:45:09 stack x28: rail {'S_hi': 0.5, 'P_hi': 100.0, 'K_hi': 200.0, 'raw_q': [0.000980392156862745, 1.0, 5.0], 'n_segments': 17640}, theta 38.3216, plaus n 1546, M3b {'g1': -0.3370246778046429, 'g2': -0.25021241406819694, 'g5': 0.2636577473665176, 'g6': 0.11891624714276869, 'g7': 0.11540428485696351, 'g8': -0.37646311900768736} / {'g3': 0.501488857220978}, e_min 0.329492, spans T 1546 K 660, tau under X 0.953295
+2026-12-24T13:45:09 stack w2048: rail {'S_hi': 0.5, 'P_hi': 100.0, 'K_hi': 200.0, 'raw_q': [0.000980392156862745, 1.0, 5.0], 'n_segments': 17640}, theta 44.3277, plaus n 1545, M3b {'g1': -0.3328012307765357, 'g2': -0.23885640344519352, 'g5': 0.3059529675115627, 'g6': 0.11351554970539306, 'g7': 0.20723670062334404, 'g8': -0.4533059495870856} / {'g3': 0.4802070658364698}, e_min 0.566422, spans T 1545 K 657, tau_off 0.951016 (0 of 108)
+2026-12-24T13:45:09 stack w512: rail {'S_hi': 0.5, 'P_hi': 25.0, 'K_hi': 50.0, 'raw_q': [0.009278846153840557, 1.0, 1.0], 'n_segments': 15876}, theta 51.5439, plaus n 1556, M3b {'g1': -0.45882405542058113, 'g2': -0.29724266406167993, 'g5': 0.2962945004013306, 'g6': 0.13499043296380536, 'g7': 0.16435626288665312, 'g8': -0.4359356086673527} / {'g3': 0.4990077589606952}, e_min 0.466262, spans T 1556 K 658, tau_off 0.868686 (0 of 108)
+2026-12-24T13:45:09 stack w204.8: rail {'S_hi': 0.5, 'P_hi': 10.0, 'K_hi': 20.0, 'raw_q': [0.01, 1.0, 1.0], 'n_segments': 17640}, theta 64.7285, plaus n 1567, M3b {'g1': -0.29879768436614507, 'g2': -0.5314072664526468, 'g5': 0.3445781917794948, 'g6': 0.18078972389281564, 'g7': 0.1494055228812304, 'g8': -0.3833915245077719} / {'g3': 0.5789533914657125}, e_min 0.506422, spans T 1567 K 666, tau_off 0.933390 (0 of 108)
+2026-12-24T13:45:09 G-R5 (i) {'max_abs_weight_diff': 0.0, 'preprocessing_equal': True, 'lam_equal': True, 'T_abs_diff': 0.0, 'pass_': True}; (ii) {'rule_equal': True, 'e_min_equal': True, 'n_T_spans': 1546, 'n_T_frozen': 1546, 'n_K_spans': 660, 'n_K_frozen': 660, 'pass_': True}; record {'rail_equal': True, 'theta_equal': True, 'tau_X_equal': True}
+2026-12-24T13:45:09 stage grab_stack done in 308 s; peak RAM 0.79 GB
+2026-12-24T13:45:09 G-R5: pass True (308 s, peak RAM 0.79 GB)
+2026-12-24T13:45:09 tau_off per rate {'w2048': 0.9510157899109359, 'w512': 0.8686863359571914, 'w204.8': 0.9333895477374216} (Kg rest n [108, 108, 108]); a value above 1 is the CRC top (no call possible): feasible {'w2048': True, 'w512': True, 'w204.8': True}
+2026-12-24T13:45:09 G-H Flow headers: {'records': 7140, 'problems': 0, 'missing': 0, 'shape': 0, 'pass_': True} (1 s; .hea members only)
+2026-12-24T13:45:11 stage flow/s1_p44 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:12 stage flow/s1_p45 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:13 stage flow/s1_p46 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:14 stage flow/s1_p47 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:14 stage flow/s1_p48 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:14 session 1: 5/20 people (4 s, peak RAM 0.79 GB)
+2026-12-24T13:45:15 stage flow/s1_p49 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:16 stage flow/s1_p50 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:17 stage flow/s1_p51 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:18 stage flow/s1_p52 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:19 stage flow/s1_p53 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:19 session 1: 10/20 people (8 s, peak RAM 0.79 GB)
+2026-12-24T13:45:20 stage flow/s1_p54 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:20 stage flow/s1_p55 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:21 stage flow/s1_p56 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:22 stage flow/s1_p57 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:23 stage flow/s1_p58 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:23 session 1: 15/20 people (12 s, peak RAM 0.79 GB)
+2026-12-24T13:45:24 stage flow/s1_p59 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:24 stage flow/s1_p60 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:25 stage flow/s1_p61 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:26 stage flow/s1_p62 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:27 stage flow/s1_p63 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:27 session 1: 20/20 people (17 s, peak RAM 0.79 GB)
+2026-12-24T13:45:27 G-OP: operating_points.json sha256 5936f472399a612efc2763f0b82bde2df7487c5031afad0ac3b088a41a5b415d; fit sha256 457bace39a992b451b4220c31f218e9ecc47352cfc6e8adab180b9a865717673 (before any session-2 or session-3 trial is read)
+2026-12-24T13:45:29 stage flow/s23_p44 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:30 stage flow/s23_p45 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:32 stage flow/s23_p46 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:34 stage flow/s23_p47 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:35 stage flow/s23_p48 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:35 sessions 2-3: 5/20 people (8 s, peak RAM 0.79 GB)
+2026-12-24T13:45:37 stage flow/s23_p49 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:38 stage flow/s23_p50 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:40 stage flow/s23_p51 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:41 stage flow/s23_p52 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:43 stage flow/s23_p53 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:43 sessions 2-3: 10/20 people (16 s, peak RAM 0.79 GB)
+2026-12-24T13:45:45 stage flow/s23_p54 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:46 stage flow/s23_p55 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:48 stage flow/s23_p56 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:49 stage flow/s23_p57 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:51 stage flow/s23_p58 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:51 sessions 2-3: 15/20 people (24 s, peak RAM 0.79 GB)
+2026-12-24T13:45:52 stage flow/s23_p59 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:54 stage flow/s23_p60 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:56 stage flow/s23_p61 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:57 stage flow/s23_p62 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:59 stage flow/s23_p63 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:59 sessions 2-3: 20/20 people (31 s, peak RAM 0.79 GB)
+2026-12-24T13:45:59 layer q0 w2048: sha256 a27eed9dfc097bbb09499883ad6cf31e94b81d394a1641c774bba90d5b9a5272; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 418, 'wrong_active': 76, 'lost': 94, 'lost_by_flag': {'good': 94, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 11, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 10, 'M6_up_or_same_tier_wrong_calls': 66, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}
+2026-12-24T13:45:59 layer q1 w2048: sha256 22b1786ab37b8a48747e2def3b8d58de67437a737de95d41e8efdae46f98bf33; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 438, 'wrong_active': 87, 'lost': 74, 'lost_by_flag': {'good': 74, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 22, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 13, 'M6_up_or_same_tier_wrong_calls': 74, 'M6_spurious_by_tier': {'0': 1, '1': 1, '2': 0, '3': 1}}
+2026-12-24T13:45:59 layer q2 w2048: sha256 548b6404cd0b868362c6ac8fea5dd5e8eaa299924b795f4c839dbae84cbc15ca; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 438, 'wrong_active': 92, 'lost': 74, 'lost_by_flag': {'good': 74, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 2, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 21, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 22, 'M6_up_or_same_tier_wrong_calls': 70, 'M6_spurious_by_tier': {'0': 0, '1': 1, '2': 0, '3': 1}}
+2026-12-24T13:45:59 layer q3 w2048: sha256 cd50d61d8a909cc7d271b9ae15a136551dc17d9e4aa80361240866c7bf156ee8; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 428, 'wrong_active': 91, 'lost': 84, 'lost_by_flag': {'good': 84, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 2, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 20, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 12, 'M6_up_or_same_tier_wrong_calls': 79, 'M6_spurious_by_tier': {'0': 1, '1': 0, '2': 1, '3': 0}}
+2026-12-24T13:45:59 layer q4 w2048: sha256 f580fc82edafbcd1fe0f5c4255bf14d5b07055d33ccbb89ee7112f6cd0149e03; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 445, 'wrong_active': 92, 'lost': 67, 'lost_by_flag': {'good': 67, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 2, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 21, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 13, 'M6_up_or_same_tier_wrong_calls': 79, 'M6_spurious_by_tier': {'0': 1, '1': 0, '2': 0, '3': 1}}
+2026-12-24T13:45:59 layer q0 w512: sha256 36d756f07b05ddb9ce87bc5677ec086ac2de59b05b219de81afc6e3ae468b4ef; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 458, 'wrong_active': 97, 'lost': 54, 'lost_by_flag': {'good': 54, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 12, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 18, 'M6_up_or_same_tier_wrong_calls': 79, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}
+2026-12-24T13:45:59 layer q1 w512: sha256 c96cc37c38eb6c7d540a528858c1983c78f90f5f8e6aa368ad077d3b1c3cc3b4; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 468, 'wrong_active': 96, 'lost': 44, 'lost_by_flag': {'good': 44, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 21, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 12, 'M6_up_or_same_tier_wrong_calls': 84, 'M6_spurious_by_tier': {'0': 1, '1': 1, '2': 0, '3': 1}}
+2026-12-24T13:45:59 layer q2 w512: sha256 ee06d455de319602f20e4355dda5ae5d0315edd694a346951a4a19e2f73c0a8d; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 472, 'wrong_active': 109, 'lost': 40, 'lost_by_flag': {'good': 40, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 23, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 22, 'M6_up_or_same_tier_wrong_calls': 87, 'M6_spurious_by_tier': {'0': 0, '1': 2, '2': 0, '3': 1}}
+2026-12-24T13:46:00 layer q3 w512: sha256 8dd16b823cb96deb1c402077582dac0178f69ddd84106379746845179e563331; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 466, 'wrong_active': 106, 'lost': 46, 'lost_by_flag': {'good': 46, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 20, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 18, 'M6_up_or_same_tier_wrong_calls': 88, 'M6_spurious_by_tier': {'0': 1, '1': 0, '2': 2, '3': 0}}
+2026-12-24T13:46:00 layer q4 w512: sha256 5a41b4464a1485d463bcdd5a7c003f0a9d6a0ead8fa9308d54b6410e593598b7; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 474, 'wrong_active': 95, 'lost': 38, 'lost_by_flag': {'good': 38, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 19, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 17, 'M6_up_or_same_tier_wrong_calls': 78, 'M6_spurious_by_tier': {'0': 2, '1': 0, '2': 0, '3': 1}}
+2026-12-24T13:46:00 layer q0 w204.8: sha256 759999be8fcd98012f534cacda73b661e8f5611bd6193a85c12a0abfb6cd1f50; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 414, 'wrong_active': 103, 'lost': 98, 'lost_by_flag': {'good': 97, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 14, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 16, 'M6_up_or_same_tier_wrong_calls': 87, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}
+2026-12-24T13:46:00 layer q1 w204.8: sha256 2ff52924c4c613f9258cda12d8d21818f45ce3bcd7de77e4cc69bcfea8856fca; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 419, 'wrong_active': 110, 'lost': 93, 'lost_by_flag': {'good': 92, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 16, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 21, 'M6_up_or_same_tier_wrong_calls': 89, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}
+2026-12-24T13:46:00 layer q2 w204.8: sha256 39f9e80c474aa9f6104ec3dd9b9029e64a0de36341758ac85fb04f09b1672aa1; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 426, 'wrong_active': 120, 'lost': 86, 'lost_by_flag': {'good': 86, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 18, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 21, 'M6_up_or_same_tier_wrong_calls': 99, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}
+2026-12-24T13:46:00 layer q3 w204.8: sha256 ce3e86d3e79189f2862b0d42dffc6916f5c22b282d7f25dae7431462ea115d83; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 422, 'wrong_active': 121, 'lost': 90, 'lost_by_flag': {'good': 89, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 2, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 17, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 17, 'M6_up_or_same_tier_wrong_calls': 104, 'M6_spurious_by_tier': {'0': 0, '1': 1, '2': 0, '3': 1}}
+2026-12-24T13:46:00 layer q4 w204.8: sha256 66056d12370ea85856ac1eea924a1aa49b1a07c56cba6f1a48d663114eee9f7c; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 426, 'wrong_active': 110, 'lost': 86, 'lost_by_flag': {'good': 86, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 16, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 17, 'M6_up_or_same_tier_wrong_calls': 93, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}
+2026-12-24T13:46:00 layers and traces built (2 s, peak RAM 0.79 GB)
+2026-12-24T13:46:00 G-I fit hash at G-OP 457bace39a992b451b4220c31f218e9ecc47352cfc6e8adab180b9a865717673; after the session-2/3 read 457bace39a992b451b4220c31f218e9ecc47352cfc6e8adab180b9a865717673
+2026-12-24T13:46:00 G-I: {'refit_without_test_equal': True, 'refit_equal_G_OP': True, 'pools_equal_G_OP': True, 'fits_unchanged_after_test_read': True}; test flag hash 8c5299230a809c67b3fd73cd163e9c3e877699e0613f0815e040d57782952e52 is checked before and after the no-signal pass
+2026-12-24T13:46:01 real slots w2048: G-NC True, G-SF True, G-S4 True (0 s, peak RAM 0.79 GB)
+2026-12-24T13:46:20 no-signal w2048: 10 virtual subjects (19 s, peak RAM 0.79 GB)
+2026-12-24T13:46:40 no-signal w2048: 20 virtual subjects (39 s, peak RAM 0.79 GB)
+2026-12-24T13:47:00 no-signal w2048: 30 virtual subjects (59 s, peak RAM 0.79 GB)
+2026-12-24T13:47:20 no-signal w2048: 40 virtual subjects (80 s, peak RAM 0.79 GB)
+2026-12-24T13:47:42 no-signal w2048: 50 virtual subjects (101 s, peak RAM 0.79 GB)
+2026-12-24T13:48:01 no-signal w2048: 60 virtual subjects (120 s, peak RAM 0.79 GB)
+2026-12-24T13:48:21 no-signal w2048: 70 virtual subjects (140 s, peak RAM 0.79 GB)
+2026-12-24T13:48:42 no-signal w2048: 80 virtual subjects (161 s, peak RAM 0.79 GB)
+2026-12-24T13:48:42 G-I fit hash after the no-signal pass w2048: 457bace39a992b451b4220c31f218e9ecc47352cfc6e8adab180b9a865717673 (equal to G-OP: True)
+2026-12-24T13:48:42 no-signal w2048: G-NC batches failing 0, G-SF violations 0, source max error 1.10e-07; arrays 160 (162 s, peak RAM 0.79 GB)
+2026-12-24T13:48:42 scored w2048 (162 s, peak RAM 0.79 GB)
+2026-12-24T13:48:43 real slots w512: G-NC True, G-SF True, G-S4 True (0 s, peak RAM 0.79 GB)
+2026-12-24T13:48:52 no-signal w512: 10 virtual subjects (9 s, peak RAM 0.79 GB)
+2026-12-24T13:49:01 no-signal w512: 20 virtual subjects (18 s, peak RAM 0.79 GB)
+2026-12-24T13:49:10 no-signal w512: 30 virtual subjects (28 s, peak RAM 0.79 GB)
+2026-12-24T13:49:20 no-signal w512: 40 virtual subjects (37 s, peak RAM 0.79 GB)
+2026-12-24T13:49:29 no-signal w512: 50 virtual subjects (46 s, peak RAM 0.79 GB)
+2026-12-24T13:49:38 no-signal w512: 60 virtual subjects (55 s, peak RAM 0.79 GB)
+2026-12-24T13:49:47 no-signal w512: 70 virtual subjects (64 s, peak RAM 0.79 GB)
+2026-12-24T13:49:57 no-signal w512: 80 virtual subjects (74 s, peak RAM 0.79 GB)
+2026-12-24T13:49:57 G-I fit hash after the no-signal pass w512: 457bace39a992b451b4220c31f218e9ecc47352cfc6e8adab180b9a865717673 (equal to G-OP: True)
+2026-12-24T13:49:57 no-signal w512: G-NC batches failing 0, G-SF violations 0, source max error 1.45e-07; arrays 160 (74 s, peak RAM 0.79 GB)
+2026-12-24T13:49:57 scored w512 (74 s, peak RAM 0.79 GB)
+2026-12-24T13:49:57 real slots w204.8: G-NC True, G-SF True, G-S4 True (0 s, peak RAM 0.79 GB)
+2026-12-24T13:50:03 no-signal w204.8: 10 virtual subjects (6 s, peak RAM 0.79 GB)
+2026-12-24T13:50:09 no-signal w204.8: 20 virtual subjects (12 s, peak RAM 0.79 GB)
+2026-12-24T13:50:15 no-signal w204.8: 30 virtual subjects (18 s, peak RAM 0.79 GB)
+2026-12-24T13:50:22 no-signal w204.8: 40 virtual subjects (24 s, peak RAM 0.79 GB)
+2026-12-24T13:50:28 no-signal w204.8: 50 virtual subjects (31 s, peak RAM 0.79 GB)
+2026-12-24T13:50:34 no-signal w204.8: 60 virtual subjects (36 s, peak RAM 0.79 GB)
+2026-12-24T13:50:40 no-signal w204.8: 70 virtual subjects (43 s, peak RAM 0.79 GB)
+2026-12-24T13:50:46 no-signal w204.8: 80 virtual subjects (49 s, peak RAM 0.79 GB)
+2026-12-24T13:50:46 G-I fit hash after the no-signal pass w204.8: 457bace39a992b451b4220c31f218e9ecc47352cfc6e8adab180b9a865717673 (equal to G-OP: True)
+2026-12-24T13:50:46 no-signal w204.8: G-NC batches failing 0, G-SF violations 0, source max error 1.55e-07; arrays 160 (49 s, peak RAM 0.79 GB)
+2026-12-24T13:50:46 scored w204.8 (49 s, peak RAM 0.79 GB)
+2026-12-24T13:50:46 rate row: reading 'does not replicate'; NS7 called share under D10 {'w2048': 0.755883710198431, 'w512': 0.9238665526090676, 'w204.8': 0.7626957759848125}
+2026-12-24T13:51:59 Ozdemir 2000 Hz: RO2 {'segments': 4080, 'flagged_hard': 20, 'flagged_hard_or_M3b': 175, 'share_hard': 0.004901960784313725, 'share_hard_or_M3b': 0.0428921568627451}; fit on 871 segments (73 s, peak RAM 0.79 GB)
+2026-12-24T13:52:46 Ozdemir 500 Hz: RO2 {'segments': 4080, 'flagged_hard': 34, 'flagged_hard_or_M3b': 160, 'share_hard': 0.008333333333333333, 'share_hard_or_M3b': 0.0392156862745098}; fit on 875 segments (120 s, peak RAM 0.79 GB)
+2026-12-24T13:53:27 Ozdemir 200 Hz: RO2 {'segments': 4080, 'flagged_hard': 18, 'flagged_hard_or_M3b': 139, 'share_hard': 0.004411764705882353, 'share_hard_or_M3b': 0.03406862745098039}; fit on 902 segments (161 s, peak RAM 0.79 GB)
+2026-12-24T13:53:27 stage oz_rows done in 161 s; peak RAM 0.79 GB
+2026-12-24T13:53:27 Ozdemir rows done (161 s)
+2026-12-24T13:53:27 summary.json written sha256 d9da19b74e09629644583a31e9164f399cb88a840f801eff9259ff0a4f555f92; privacy check pass
+2026-12-24T13:53:27 H1 (DS, 2,048 Hz): {'pass_': False, 'gates_pass': True, 'S5_pass': False}; H2: False
+2026-12-24T13:53:27 done in 816 s; peak RAM 0.79 GB

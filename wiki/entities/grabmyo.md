@@ -138,3 +138,4 @@ Rule P2 forbids reuse, so the pool runs out. The next prereg must choose one of:
 ## Related
 
 [Intent datasets survey](../questions/intent-datasets-survey.md) (licence table F6.1.3) · [EMG-EPN-612](emg-epn-612.md) · [firewall replay harness](../questions/firewall-replay-harness.md) · [pairing prereg](../../experiments/2026-12-23-firewall-replay-pairing/prereg.md) · [main replay results](../questions/firewall-main-replay-results.md) · [EMG confirm data](../questions/ghost-confirm-emg-data.md)
+- F7.2.12 used the GRABMyoFlow static part (people 44–63) as fresh EMG people for the firewall: [results](../questions/firewall-fresh-emg-results.md).
