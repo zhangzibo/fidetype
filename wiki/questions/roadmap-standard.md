@@ -2253,6 +2253,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** The b2t24-t12 entry has controls made by running the T12 v2 network on time-shuffled and on all-zero neural features of each test trial (CPU decode, no GPU), and the card shows both control results. The willett-hw entry gets input-level controls when it uses a decoder that we can rerun (P14-12 / P15-08); until then the manifest keeps the stand-in note.
 
 #### P6-07 Rule: can partial-coverage entries rank against full ones?
+- **2026-12-23.** [Offline ranking adapter](../../tools/benchmark/partial-ranks.md) at `f3929693` compares exact private scorer sets, coverage, split, target and scoring settings. Prior ranks stay fixed. No live changes. After consensus review, record a cutover, bind trusted scorer evidence and integrate the guide and board renderers. The earlier full-versus-partial separation remains complete.
 - **R-112 parent scope.** Check objections after the deadline, resolve them and record the decision. Apply the same rule in the submission guide, board and tested ranking code. Outside evidence: [P6-19](#p6-19-proposal-5-consensus-period).
 - **R-111 (6c7fbbbf).** Opened proposal #5 at 2026-12-18 07:31:47 UTC. Check for objections after 2026-12-25 07:31:47 UTC before any adoption. No ranking change.
 - **2026-12-17 (R-102).** b0f22d57 adds examples of equal coverage with different scored units. D-45 keeps full scores separate. Public discussion, seven-day consensus and adoption remain pending.
@@ -2684,6 +2685,7 @@ These four items record cleanup work that the orchestrator did on 2026-12-14. Th
 - **Done when:** Record the owner decision on spec text licensing and patents.
 
 #### P9-06 Hosted DCO evidence
+- **2026-12-23.** [PR 7 DCO run](https://github.com/zhangzibo/fidetype/actions/runs/51515963519) again reported startup failure. No sign-off verdict. The proposal commit has no personal certification. Resolve before merge. No protection or permission change.
 - **2026-12-23.** [PR 6 DCO run](https://github.com/zhangzibo/fidetype/actions/runs/51499067822) stopped at startup. The public repository policy restricted `pull_request_target`. Zero jobs ran. No sign-off was evaluated. Keep the policy unchanged.
 - **Gap:** 559 of the [open-gap list](open-gaps.md). Parent: P9-01.
 - **Status:** `externally_blocked` (R-112, 2026-12-17).
@@ -2734,6 +2736,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **P11-01** `done` (2026-11-19, emg2qwerty part; [results](../../experiments/2026-11-16-p11-01-emg-decoder/results.md)): our own causal CTC decoder, greedy, no LM, our 8-user split. Personalised test CER 15.09 % (mean over 8 users; S1 <= 20 % pass), generic 53.52 % (S2 pass), 8 of 8 users better (S3), time-shuffled 0.986 (C1), 2,445 / 2,445 NTS streams `trust-ready` (N1), median emission delay 70 ms (L1). Stretch S1+ (<= 11.28 %) **failed**. The licence-clean KT-sEMG + Toronto part of the title moves to the new item P11-06 (gap 86); nothing is dropped.
 
 #### P11-02 Cross-subject pretraining and per-user fine-tuning
+- **2026-12-23.** [Personal key decoder comparison](../../tools/meg_personalization/README.md) at `6985b27a`. A generated SpanishBCBL-style replay compares frozen, fine-tuned and target-only decoders at eight budgets. All 25 tests passed. Independent review found and rechecked a duplicate-vector issue after normalization. Known key times required. Real MEG testing remains open. MEG-MASC measures listening and cannot supply these typing labels.
 - **Status:** `in_progress` (2026-12-23). EMG evidence at 5771deae covers eight held-out users. Mean character error fell from 53.52% to 15.09% after personal fine-tuning. The MEG result at 41065c3d used pooled training. Separate per-user MEG fine-tuning remains open. See [EMG](../../experiments/2026-11-16-p11-01-emg-decoder/results.md#L40-L43) and [MEG](../../experiments/2026-11-11-m1-09-async-full/results.md#L21).
 - **Done when:** Cross-subject pretraining followed by per-user fine-tuning has results for both MEG and EMG.
 

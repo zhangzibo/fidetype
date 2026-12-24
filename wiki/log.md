@@ -2094,3 +2094,10 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P19-23 and gap 544 closed. Transfer completed at 21:11:49 PST. All 573 files and 45,616,869,402 bytes matched the pinned inventory. The reviewer matched all verification events to inventory totals and checked on-disk sizes without reading recordings. No extra or partial files.
 - Main tests still queued at the earlier check. Public wording passed. Repo hygiene flagged pre-existing example addresses in the separate firewall lane.
 - Four generated Muse 2 checks confirmed existing LSL order preservation and the limits of a count check. See [producer evidence](proposals/0014-eeg-channel-labels.md#producer-evidence-for-review-2026-12-23). No hardware or recordings used.
+
+## [2026-12-23] query | Future ranking groups and personal key decoders
+
+- Decisions and verified MEG-MASC inventory at bf867217. The DCO job for PR 7 stopped at startup. No owner certification was made. The proposal remains open for discussion.
+- P6-07 at f3929693. An independent review found that non-string entry IDs could interrupt the board. After the fix, 27 generated tests and seven focused rechecks passed. Unverified future entries stay unranked. P6-19 and gap 30 remain open. No board or live scorer change.
+- P11-02 at 6985b27a. The reviewer reproduced training and evaluation overlap after normalization. Both raw and normalized duplicates now stop the comparison. All 25 generated tests and eight demo budgets passed. Near-duplicates can still evade exact matching. No measured study.
+- At 21:20 PST the M4-12 CPU comparison was active and the AMD operator was waiting for both comparisons. The dashboard shows 810 of 879 countable tasks done.
