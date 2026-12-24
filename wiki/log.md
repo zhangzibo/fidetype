@@ -2242,3 +2242,9 @@ The M4-13 process finished at about 11:20 PST after 34,364 seconds. Independent 
 
 ## [2026-12-24] query | Fresh public EMG datasets survey
 - New page questions/fresh-emg-datasets-survey.md: 16 candidates checked on primary hosts. Top 3: Long-term 3DC (CC BY 4.0, IEEE login), Ozdemir 2022 (CC BY 4.0, open, 2 kHz), putEMG (NC). Open runners-up: EMG-EPN-107 (500 Hz, CC BY 4.0), GRABMyoFlow (CC BY 4.0). Meta sets all non-commercial.
+
+## [2026-12-24] setup | AMD process admission
+
+The [AMD process check](../tools/amd_measure/idle.py) at 6b5ab4fc ignores only stable zero-thread Python entries absent from both thread inventories. It verifies venv launcher paths. Independent review and 18 unit tests passed. The separately reviewed private handoff passed 20 operator tests. A live CPU probe ignored two inactive records and blocked a sleeping worker. An older completed job's PID now belongs to a different process. The guarded GPU smoke still needs that conflict resolved.
+
+The initial review caught an overly broad Python parent exemption. Both redirector checks now require the venv executable identity. The independent reviewer passed eight additional generated probes. Windows reported a December 17 process creation time after the December 2 PID marker and December 3 completion record. The queue and prior output remain unchanged. The original stopped attempt did not retain its failing check. These observations describe the current gates.

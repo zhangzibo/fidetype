@@ -487,6 +487,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** `.gitattributes` has `*.sh text eol=lf`, the script is renormalised, and a check shows LF bytes in a fresh checkout.
 
 #### P2-18 MIOpen BatchNorm kernel on gfx1101
+- **2026-12-24.** The [AMD process check](../../tools/amd_measure/idle.py) at 6b5ab4fc ignores only stable zero-thread Python entries absent from both thread inventories. It verifies venv launcher paths. Independent review and 18 unit tests passed. The separately reviewed private handoff passed 20 operator tests. A live CPU probe ignored two inactive records and blocked a sleeping worker. An older completed job's PID now belongs to a different process. The guarded GPU smoke still needs that conflict resolved.
 - **2026-12-24.** D-66 stopped before GPU authorization. Both CPU comparisons finished. An independent check found no launch record. A separate read-only check reproduced the other-Python-worker refusal. The precise original stop reason was not logged. Preserve the one-shot attempt. No hardware result or automatic retry.
 - **2026-12-23.** D-66. One AMD smoke check is armed after successful completion of both P14-24 CPU comparisons, subject to shared queue and resource checks. No hardware result yet.
 - **Gap:** 249 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P16-07, M0-14.

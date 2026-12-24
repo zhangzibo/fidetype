@@ -6,7 +6,7 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-24 11:30 PST, head `ecdd08a2`)
+## Where we are (2026-12-24 11:58 PST, head `6b5ab4fc`)
 
 **Engineering.** Of the 40 rows selected after M2-12, P14-24 is complete and 39 remain. A local Codex follow-up checks every 30 minutes. See the [work list](wiki/progress/engineering-2026-12-24.md) and [log](wiki/log.md). Next, connect the T12 optimizer to the reviewed label stream and S7 tuning. The P15-69 [validation loader](tools/blank_bias/loader.py) is reviewed at 6cfb256b. Keep its validation export separate and obtain independent pins before use. Preserve the rank runner checkout.
 
@@ -26,7 +26,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **MEG-MASC.** P19-23 closed. [Verified inventory](wiki/entities/meg-masc-dataset.md#approved-subset). All 573 files matched their SHA-256 values, 45,616,869,402 bytes in total. Approval covers only the root node. No raw files in git.
 
-**AMD check.** P2-18 remains open. The D-66 operator stopped before GPU launch. Preserve the private attempt and logs under the temp folder ft-smoke-p218-92bdb1e1. No automatic retry. The read-only process check detected other Python processes. Do not kill workers or relax checks. Review any new attempt separately after the conflict clears. See [compute setup](wiki/questions/compute-setup.md).
+**AMD check.** P2-18 remains open. The owner authorized a fresh one-shot smoke through the queue after fixing the process check. Keep the failed attempt intact. The reviewed [process check](tools/amd_measure/idle.py) is at 6b5ab4fc. The fresh masked operator in the private temp folder ft-smoke-p218-b22f51ce has no launch yet. Approval is pending for archiving the completed EMG job's stale PID in that job's folder under AGENTS.md. Do not archive without explicit approval. No automatic retry, worker termination or guard changes. Check claims, source pins and operator receipts before acting.
 
 **Scoring.** P13-35 closed. [Manual fixture check](tools/benchmark/live-fixture.md) at `f8c3bca5` and `aa9097b2`. The [hosted verifier](https://github.com/zhangzibo/fidetype/actions/runs/51504561249) passed for [PR 6](https://github.com/zhangzibo/fidetype/pull/6#issuecomment-8019596347). Validation 51500606461 supplied artifact 17733357026. Gate, private fetch, score, leak check, cleanup and report passed in [51501712330](https://github.com/zhangzibo/fidetype/actions/runs/51501712330). The fixed control withheld all 172 units. Both signal controls failed as expected. Closed without merge. Retain the manual label and use a new PR each time. Separate P9-06 DCO check failed to start on the public repository. No policy change.
 
