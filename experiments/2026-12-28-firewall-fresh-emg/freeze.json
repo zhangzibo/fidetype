@@ -132,8 +132,93 @@
   "G-SF",
   "G-S5"
  ],
- "amendments": [],
- "deviations": [],
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-24",
+   "status": "dated amendment before the real run; no GRABMyoFlow .dat member (signal) has been read by this card (only .hea header text, G-H)",
+   "changes": "prereg 3, tau_off source (all three rates)",
+   "rule": "tau_off = the CRC value (alpha_R 0.01 and the loss of ns_grab.op_grab, both unchanged) on Kg wrist rest under T_Pw, on the trial set that the frozen X_G tau used: Kg session 1 runs 3-7 plus session 2 (9 people x 12 rest trials = 108 >= 99). Overlap rule: the P_w-style Kg model is fit on session 1 runs 3-7, so those trials cannot be scored by it. The X_G precedent scored every Kg trial with a model that never saw it (X_G is fit on Tg only). A1 keeps that property with a two-fold cross-fit per Kg person: the prereg model (fit on session 1 runs 3-7) scores session 2, and a swap model (same lambda_p, fit on session 2) scores session 1 runs 3-7. lambda_p, T_Pw, the floors, the gate and e_min are unchanged (T_Pw stays the session-2 fit). The prereg value (session 2 only) is kept in the stack as tau_off_prereg, a record.",
+   "why": "The prereg set has n = 63 rest trials. The CRC needs 1 / (n + 1) <= alpha_R = 0.01, so n >= 99. With n = 63 the only value is the top 1 + 1e-9, so no call is possible at any rate (smoke stdout_4 and stdout_5; F6.2.8 op_pg, n 63, shows the same).",
+   "rejected": [
+    "a larger alpha_R: it changes the frozen risk level of the firewall",
+    "the frozen X_G value 0.9533: it belongs to another model (X_G, not P_w) and another rate",
+    "in-sample scoring of session 1 runs 3-7 by the model fit on them: optimistic u values, and it breaks the X_G precedent",
+    "Flow session-1 rest: the prereg fits every operating point on GRABMyo only; it adds Flow data to a frozen GRABMyo value"
+   ],
+   "fail_closed": "kept: run.py exits 7 after G-R5, before any Flow .dat read, if tau_off of any rate is above 1",
+   "smoke": "stdout_6.log (<bci-data>/.../smoke/a1/), reused data only, no --smoke-tau",
+   "smoke_result": "tau_off <= 1 at all three rates (n 108 each); G-R5 pass; claim 75de7d02 (1.2 GB) released",
+   "approved_by": "the orchestrator, as a technical amendment (2026-12-24); the owner did not decide it",
+   "asymmetries": "The two folds are not symmetric. The swap fold fits on session 2 (all 7 runs) and scores session 1 runs 3-7, whereas the forward fold fits on session 1 runs 3-7 and scores session 2. T_Pw comes from the forward fold only (the prereg fit on session-2 scores) and is applied to both folds."
+  }
+ ],
+ "deviations": [
+  {
+   "id": "N1",
+   "date": "2026-12-24",
+   "kind": "process note (phase-2 code, smoke runs before the real run; no prereg rule changed)",
+   "code_sha256": {
+    "fe_core.py": "9b43e6e238c6a64c5eec1d74ee998cf1c186b518c82a9874ae4c9b294aad4367",
+    "fe_common.py": "7dd558218104d7af3531acd00361d1fb9ad987c55495b5a904d1a5e3ef71d1e7",
+    "fe_fit.py": "9f801e61031cc1519e7980154bb54dad0456af36c2148c6bab4ed082ddbde824",
+    "fe_flow.py": "9d77d01551d380ba3b76cb0a612c6c3df8b53bf9a32485a3e393772ef2d0fc67",
+    "fe_replay.py": "16a8870d4fe70abbfc18ecd6840b42500e573e4b00bd775343ec0e39525344c1",
+    "fe_score.py": "283b642c45030b0546870fec25af55aacb5b729188d6d6ad6a81e03426907bda",
+    "fe_oz.py": "76efb723789c18601c0833ef73534880cb4db268b264c4a101bb0393ac3531ea",
+    "run.py": "15d3e565c9ecbba060c8d5841e9d4f22c10d97ee6d34acb08b3bed0ccb3d63d6",
+    "launch.sh": "f7119298558057c3056641377472363e76b6b7e63318da3584af4cb32db04519",
+    "README.md": "c951a3e8d06ff46742b8e85142e67dab47eca3e4916f8adb546a5097a53198fd",
+    "../../tests/test_firewall_fresh_emg.py": "f68ea2cb5ae12971114ebe4662194b1a030c86abed74163270233eb63bac96f3"
+   },
+   "tests": "tests/test_firewall_fresh_emg.py: 15 synthetic tests pass (no data read); tests/test_firewall_emg_soft_nosignal.py: 10 pass",
+   "smoke_claim": "CPU claim 7a58b19e (owner claude, 1 thread, 1.2 GB, 2 h; the RAM floor allowed no more), released after the smoke runs",
+   "smoke_runs": [
+    "stdout_1.log (<bci-data>/.../smoke/): --smoke with Tg 3 / Kg 2: stopped in the X fit (a 4-fold CV fold had no person). Read: GRABMyo records of 5 reused people (pass 1) only",
+    "stdout_2.log (smoke/): Tg 4 / Kg 2 subset: GRABMyo part ran; the G-H check then read 2,940 Flow .hea headers (vocabulary gestures only) and failed on a code bug (it counted 49 records per session, not 119); fixed: G-H now reads all 17 gestures",
+    "stdout_3.log (smoke/small/, --smoke-small-grab): code path end to end; tau_off at the CRC top, so no call",
+    "stdout_4.log (smoke/full/): the GRABMyo part in full (Tg 18, Kg 9, full lambda grids); G-R5 pass (below); tau_off at the CRC top, so no call",
+    "stdout_5.log (smoke/final/, --smoke-tau 0.5, final code): full GRABMyo part, G-R5 pass, then the Flow path on 3 stand-in people with tau_off replaced by 0.5 (smoke only, to exercise calls, arms, no-signal inputs, H1, H2 and every report row)"
+   ],
+   "what_was_read_in_the_smokes": [
+    "GRABMyo v1.1.0 zip (reused): Tg 18 and Kg 9 sessions 1-2 (vocabulary gestures 11-17, all 32 signals read, 28 or 12 kept), twice per run (pass 1 features, pass 2 span features); Rg people 9, 15, 17 sessions 1-3 as stand-ins for the Flow people; the F6.2.8 per-person caches (read only, feature equality record)",
+    "GRABMyoFlow zip: the member list and the text of the 7,140 static .hea headers (G-H; in stdout_2 only 2,940 of them). No .dat member, no subject-info.csv, participant_info.csv, image or PDF was opened. The Flow zip SHA-256 was not recomputed in the smoke runs (files over 1 GiB are skipped in a smoke run; the real run hashes it)",
+    "Ozdemir 2022: the pinned file list and the SHA-256 of the 40 files (bytes hashed, nothing decoded). The Ozdemir rows ran on 3 synthetic recordings only",
+    "EMG-EPN-107: SHA-256 of the .rar only (equal to its pin); not opened",
+    "Iwane: the F7.2.9 label arrays and scores.npz (reused, hash-checked), as F7.2.10"
+   ],
+   "smoke_results": {
+    "G_S6": "40 card pins, the F7.2.10 / F7.2.9 / F6.2.11 freeze pins, the F7.2.9 import check, the EMG-EPN-107 and Ozdemir hashes: all equal",
+    "native_devices": "at 2,048 Hz the card's Device, GateDev, CtxDev, block length and ADC rail equal the frozen GRABMyo ones (F6.2.8, F6.2.10, F6.2.11)",
+    "G_R5_full": "pass. (i) the X refit with 28 channels (F6.2.8 seeds train_sub_grab / cv_folds_grab, F6.2.8 master): max abs weight difference 0.0 against model_xg.pkl, mu / sd / rotation equal, lambda 0.001 equal, CV losses equal at 4 decimals, Kg T difference 0.0. (ii) the F6.2.12 GRABMyo M3b floors / ceiling and e_min reproduced exactly (1,546 Tg and 660 Kg spans). Record: the F6.2.10 rail thresholds and theta equal ops_grab.pkl; tau under X_G equals 0.9533 (0 of 108). Features of all 27 people equal the F6.2.8 cache",
+    "wrist_stacks_smoke": "2,048 Hz: lam_X 0.001, T_X 1.050, lambda_p 0.1, T_Pw 0.795, e_min 0.566; 512 Hz: lam_X 1e-4, lambda_p 0.1; 204.8 Hz: lam_X 0.01, lambda_p 0.1. These GRABMyo-only values are recomputed in the real run (its own derived folder)",
+    "flow_path_stand_ins": "layers q0 at 3 rates: IC1-IC4, G2 / G3 / G8' / R0 pass; G-I (pools, refit at G-OP, refit without test slots) equal; G-NC, G-SF, G-S4 pass; no-signal: every kind on 3 slots per rate, source decode error <= 1.93e-07 (tol 1e-6), 2,048 Hz decode equals sn_stack.evaluate_p5 and ns_epn.evaluate bitwise; scoring produced H1, H2 and every report row",
+    "time_s": "GRABMyo part 310-318 s; whole smoke 315-333 s",
+    "peak_ram_gb": 0.79,
+    "claim_ram_gb": "max(2, 0.79 + 0.5) = 2.0 (launch.sh default)"
+   },
+   "phase2_choices": [
+    "Rate mapping (prereg 3 / 8.3 leave these open; fe_core.rate_params). 2,048 Hz: the frozen values. 512 / 204.8 Hz: step 26 / 10 (prereg 3); device band-pass (20, min(450, 0.9 x Nyquist)) Hz with the 60 Hz notch; gate low band (0.10-0.35) x Nyquist and high band (0.65-0.95) x Nyquist (the EMG-EPN-612 proportions; at fs >= 1 kHz the GRABMyo bands); clamp_rho and clamp_kappa scaled by fs / 2048 in samples; context lag1 = max(1, round(10 fs / 2048)) = 2 / 1; context band = device band; adversarial block round(0.25 s x fs) = 128 / 51; ADC rail 32767 at every rate (decimated raw values stay on the ADC scale; the rail thresholds are refit on decimated Tg segments)",
+    "Window = 6 blocks at every rate (156 / 60 samples), the frozen code rule (F6.2.8 D2: 612 for the nominal 614 at 2,048 Hz); prereg 3 lists the nominal 154 / 61",
+    "Decimation of the raw ADC values, then physical = (raw - baseline) / gain (linear, so equal to decimating the physical signal)",
+    "X_w seeds: train_sub and cv_folds with M = 2026122800, as written in prereg 2. G-R5 (i) uses the F6.2.8 GRABMyo purposes (train_sub_grab, cv_folds_grab) and the F6.2.8 master, to reproduce X_G",
+    "lambda_p and T_Pw: P_w-style models of Kg (fit on session 1 runs 3-7, scored on session 2), the ei_grab.p_models_g K rule; ties to the smaller lambda_p",
+    "Layer condition 'clean' (index 0) with the clean slot plan; calibration items key (v,), suffix _cal, j = v; the F7.2.9 fitter's clean map (rt_fit.cal_v_map) is used unchanged; no D-fp items (no arm reads them)",
+    "DSa person rule: the session-1 active-like spans (all 49 session-1 records) under P_w, at q 0.5 %; report only (SFR with soft_a)",
+    "Rate-row no-signal draws: gen('fe_ns_rate', M, (rate_index, kind_index, r, v)), rate_index 1 = 512 Hz, 2 = 204.8 Hz; 2,048 Hz: gen('fe_ns', M, (kind_index, r, v))",
+    "EMG-person bootstrap: clusters = the Flow people that hold slots (the run stops if fewer than 20); report bootstraps gen('fe_boot_report', M, (0, 0)) ErrP and (0, 1) EMG",
+    "G-S5 uses the ErrP-person bootstrap (the F7.2.10 rule); the EMG-person version is a report row",
+    "H2: upper = max(both bootstrap uppers, CP upper on slot counts); p = max(both bootstrap p, 2 binom.cdf(k, n, 0.02)); pass needs upper <= 2 % and Holm p <= 0.05",
+    "Rate row reading uses the share of NS7 inputs called under D10 (calls / inputs)",
+    "Ozdemir (prereg 8.4 leaves these open; fe_oz.py docstring): segment RMS = median channel RMS of the filtered segment; span = the 5-window activity span; one-class model and theta (99.5th percentile) on the pooled calibration active-like segments of the 40 people (no K people); M3b floors at q 0.5 % on the same set; rail stand-in for NS3 / NS8 / NS9 / NS-r = max |x| of the person's calibration part; steps 100 / 25 / 10 at 2,000 / 500 / 200 Hz; person key of gen('fe_oz') = file number; only 'data' and 'fs' are read",
+    "Fail-closed stop added before any Flow signal: if tau_off of any rate is above 1 (the CRC top: no call possible), run.py exits 7 (see blocker)"
+   ],
+   "blocker": "tau_off is infeasible as written. Prereg 3 fits tau_off by CRC (alpha_R 0.01) on Kg wrist rest under T_Pw, with P_w-style Kg models scored on Kg session 2. Kg session 2 has 9 x 7 = 63 rest trials. The CRC needs 1 / (n + 1) <= 0.01, so n >= 99; with n = 63 the only value is the top 1 + 1e-9, and no trial can ever be called (all three rates, smoke stdout_4 / stdout_5). F6.2.8 op_pg.pkl (P on GRABMyo, n 63) shows the same top value. The frozen X_G value 0.9533 used n = 108 (Kg session 1 runs 3-7 + session 2). The real run would stop with exit 7 after G-R5, before any Flow .dat is read. A dated amendment was needed before the run. Resolved by amendment A1 (2026-12-24; a technical amendment approved by the orchestrator, not an owner decision).",
+   "code_sha256_note": "updated after amendment A1 and the pre-run review fixes",
+   "smoke_printed": "stdout_5 and stdout_6 printed the rate-row reading 'does not replicate' and the NS7 called share under D10 of 1.0 at all three rates (3 slots, GRABMyo Rg stand-ins, reused data), and the Ozdemir RO2 shares on synthetic signals. These smoke values steered no choice; A1 was driven only by the tau_off CRC count (n 63 < 99).",
+   "post_review_fixes": "fit hash rechecked after the no-signal pass of each rate (exit if changed); the G-I fits_unchanged_after_test_read value is the real hash comparison (both hashes logged); H2 pass_ requires G-S5"
+  }
+ ],
  "post_results_corrections": [],
- "task_claim": "ccb48a83 (owner claude, F7.2.12, 48 h)"
+ "task_claim": "ccb48a83 (owner claude, F7.2.12, renewed 2026-12-24, 48 h)"
 }
