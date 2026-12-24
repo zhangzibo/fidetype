@@ -131,59 +131,59 @@
 2026-12-24T13:44:17 lambda_p 204.8 Hz: 100.0: trial NLL 1.2314
 2026-12-24T13:44:17 stage lam_p_w204.8 done in 0 s; peak RAM 0.79 GB
 2026-12-24T13:44:18 variant w204.8: lam_X 0.01, T_X 0.926233, lambda_p 0.1, T_P 0.876026
-2026-12-24T13:44:20 stage grab/pass2_p7 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:20 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:20 GRABMyo pass 2: 1/27 people (2 s, peak RAM 0.79 GB)
-2026-12-24T13:44:22 stage grab/pass2_p25 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:22 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:22 GRABMyo pass 2: 2/27 people (4 s, peak RAM 0.79 GB)
-2026-12-24T13:44:24 stage grab/pass2_p27 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:24 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:24 GRABMyo pass 2: 3/27 people (6 s, peak RAM 0.79 GB)
-2026-12-24T13:44:26 stage grab/pass2_p23 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:26 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:26 GRABMyo pass 2: 4/27 people (8 s, peak RAM 0.79 GB)
-2026-12-24T13:44:28 stage grab/pass2_p43 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:28 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:28 GRABMyo pass 2: 5/27 people (10 s, peak RAM 0.79 GB)
-2026-12-24T13:44:30 stage grab/pass2_p38 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:30 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:30 GRABMyo pass 2: 6/27 people (12 s, peak RAM 0.79 GB)
-2026-12-24T13:44:32 stage grab/pass2_p36 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:32 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:32 GRABMyo pass 2: 7/27 people (14 s, peak RAM 0.79 GB)
-2026-12-24T13:44:34 stage grab/pass2_p28 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:34 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:34 GRABMyo pass 2: 8/27 people (17 s, peak RAM 0.79 GB)
-2026-12-24T13:44:36 stage grab/pass2_p39 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:36 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:36 GRABMyo pass 2: 9/27 people (19 s, peak RAM 0.79 GB)
-2026-12-24T13:44:38 stage grab/pass2_p33 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:38 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:38 GRABMyo pass 2: 10/27 people (21 s, peak RAM 0.79 GB)
-2026-12-24T13:44:40 stage grab/pass2_p41 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:40 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:40 GRABMyo pass 2: 11/27 people (23 s, peak RAM 0.79 GB)
-2026-12-24T13:44:42 stage grab/pass2_p11 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:42 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:42 GRABMyo pass 2: 12/27 people (25 s, peak RAM 0.79 GB)
-2026-12-24T13:44:45 stage grab/pass2_p29 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:45 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:45 GRABMyo pass 2: 13/27 people (27 s, peak RAM 0.79 GB)
-2026-12-24T13:44:47 stage grab/pass2_p34 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:47 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:47 GRABMyo pass 2: 14/27 people (29 s, peak RAM 0.79 GB)
-2026-12-24T13:44:49 stage grab/pass2_p10 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:49 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:49 GRABMyo pass 2: 15/27 people (31 s, peak RAM 0.79 GB)
-2026-12-24T13:44:51 stage grab/pass2_p31 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:51 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:51 GRABMyo pass 2: 16/27 people (33 s, peak RAM 0.79 GB)
-2026-12-24T13:44:53 stage grab/pass2_p8 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:53 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:53 GRABMyo pass 2: 17/27 people (35 s, peak RAM 0.79 GB)
-2026-12-24T13:44:55 stage grab/pass2_p22 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:55 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:55 GRABMyo pass 2: 18/27 people (37 s, peak RAM 0.79 GB)
-2026-12-24T13:44:56 stage grab/pass2_p19 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:56 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:56 GRABMyo pass 2: 19/27 people (39 s, peak RAM 0.79 GB)
-2026-12-24T13:44:58 stage grab/pass2_p5 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:44:58 stage grab/pass2_p* done in 1 s; peak RAM 0.79 GB
 2026-12-24T13:44:58 GRABMyo pass 2: 20/27 people (40 s, peak RAM 0.79 GB)
-2026-12-24T13:44:59 stage grab/pass2_p13 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:44:59 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:44:59 GRABMyo pass 2: 21/27 people (42 s, peak RAM 0.79 GB)
-2026-12-24T13:45:01 stage grab/pass2_p12 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:01 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:01 GRABMyo pass 2: 22/27 people (43 s, peak RAM 0.79 GB)
-2026-12-24T13:45:02 stage grab/pass2_p32 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:02 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:02 GRABMyo pass 2: 23/27 people (45 s, peak RAM 0.79 GB)
-2026-12-24T13:45:04 stage grab/pass2_p37 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:04 stage grab/pass2_p* done in 1 s; peak RAM 0.79 GB
 2026-12-24T13:45:04 GRABMyo pass 2: 24/27 people (46 s, peak RAM 0.79 GB)
-2026-12-24T13:45:06 stage grab/pass2_p40 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:06 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:06 GRABMyo pass 2: 25/27 people (48 s, peak RAM 0.79 GB)
-2026-12-24T13:45:07 stage grab/pass2_p24 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:07 stage grab/pass2_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:07 GRABMyo pass 2: 26/27 people (49 s, peak RAM 0.79 GB)
-2026-12-24T13:45:09 stage grab/pass2_p18 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:09 stage grab/pass2_p* done in 1 s; peak RAM 0.79 GB
 2026-12-24T13:45:09 GRABMyo pass 2: 27/27 people (51 s, peak RAM 0.79 GB)
 2026-12-24T13:45:09 stack x28: rail {'S_hi': 0.5, 'P_hi': 100.0, 'K_hi': 200.0, 'raw_q': [0.000980392156862745, 1.0, 5.0], 'n_segments': 17640}, theta 38.3216, plaus n 1546, M3b {'g1': -0.3370246778046429, 'g2': -0.25021241406819694, 'g5': 0.2636577473665176, 'g6': 0.11891624714276869, 'g7': 0.11540428485696351, 'g8': -0.37646311900768736} / {'g3': 0.501488857220978}, e_min 0.329492, spans T 1546 K 660, tau under X 0.953295
 2026-12-24T13:45:09 stack w2048: rail {'S_hi': 0.5, 'P_hi': 100.0, 'K_hi': 200.0, 'raw_q': [0.000980392156862745, 1.0, 5.0], 'n_segments': 17640}, theta 44.3277, plaus n 1545, M3b {'g1': -0.3328012307765357, 'g2': -0.23885640344519352, 'g5': 0.3059529675115627, 'g6': 0.11351554970539306, 'g7': 0.20723670062334404, 'g8': -0.4533059495870856} / {'g3': 0.4802070658364698}, e_min 0.566422, spans T 1545 K 657, tau_off 0.951016 (0 of 108)
@@ -194,54 +194,54 @@
 2026-12-24T13:45:09 G-R5: pass True (308 s, peak RAM 0.79 GB)
 2026-12-24T13:45:09 tau_off per rate {'w2048': 0.9510157899109359, 'w512': 0.8686863359571914, 'w204.8': 0.9333895477374216} (Kg rest n [108, 108, 108]); a value above 1 is the CRC top (no call possible): feasible {'w2048': True, 'w512': True, 'w204.8': True}
 2026-12-24T13:45:09 G-H Flow headers: {'records': 7140, 'problems': 0, 'missing': 0, 'shape': 0, 'pass_': True} (1 s; .hea members only)
-2026-12-24T13:45:11 stage flow/s1_p44 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:12 stage flow/s1_p45 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:13 stage flow/s1_p46 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:14 stage flow/s1_p47 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:14 stage flow/s1_p48 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:11 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:12 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:13 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:14 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:14 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
 2026-12-24T13:45:14 session 1: 5/20 people (4 s, peak RAM 0.79 GB)
-2026-12-24T13:45:15 stage flow/s1_p49 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:16 stage flow/s1_p50 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:17 stage flow/s1_p51 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:18 stage flow/s1_p52 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:19 stage flow/s1_p53 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:15 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:16 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:17 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:18 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:19 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
 2026-12-24T13:45:19 session 1: 10/20 people (8 s, peak RAM 0.79 GB)
-2026-12-24T13:45:20 stage flow/s1_p54 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:20 stage flow/s1_p55 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:21 stage flow/s1_p56 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:22 stage flow/s1_p57 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:23 stage flow/s1_p58 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:20 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:20 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:21 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:22 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:23 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
 2026-12-24T13:45:23 session 1: 15/20 people (12 s, peak RAM 0.79 GB)
-2026-12-24T13:45:24 stage flow/s1_p59 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:24 stage flow/s1_p60 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:25 stage flow/s1_p61 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:26 stage flow/s1_p62 done in 1 s; peak RAM 0.79 GB
-2026-12-24T13:45:27 stage flow/s1_p63 done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:24 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:24 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:25 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:26 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
+2026-12-24T13:45:27 stage flow/s1_p* done in 1 s; peak RAM 0.79 GB
 2026-12-24T13:45:27 session 1: 20/20 people (17 s, peak RAM 0.79 GB)
 2026-12-24T13:45:27 G-OP: operating_points.json sha256 5936f472399a612efc2763f0b82bde2df7487c5031afad0ac3b088a41a5b415d; fit sha256 457bace39a992b451b4220c31f218e9ecc47352cfc6e8adab180b9a865717673 (before any session-2 or session-3 trial is read)
-2026-12-24T13:45:29 stage flow/s23_p44 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:30 stage flow/s23_p45 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:32 stage flow/s23_p46 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:34 stage flow/s23_p47 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:35 stage flow/s23_p48 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:29 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:30 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:32 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:34 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:35 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:35 sessions 2-3: 5/20 people (8 s, peak RAM 0.79 GB)
-2026-12-24T13:45:37 stage flow/s23_p49 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:38 stage flow/s23_p50 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:40 stage flow/s23_p51 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:41 stage flow/s23_p52 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:43 stage flow/s23_p53 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:37 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:38 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:40 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:41 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:43 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:43 sessions 2-3: 10/20 people (16 s, peak RAM 0.79 GB)
-2026-12-24T13:45:45 stage flow/s23_p54 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:46 stage flow/s23_p55 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:48 stage flow/s23_p56 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:49 stage flow/s23_p57 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:51 stage flow/s23_p58 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:45 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:46 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:48 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:49 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:51 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:51 sessions 2-3: 15/20 people (24 s, peak RAM 0.79 GB)
-2026-12-24T13:45:52 stage flow/s23_p59 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:54 stage flow/s23_p60 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:56 stage flow/s23_p61 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:57 stage flow/s23_p62 done in 2 s; peak RAM 0.79 GB
-2026-12-24T13:45:59 stage flow/s23_p63 done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:52 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:54 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:56 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:57 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
+2026-12-24T13:45:59 stage flow/s23_p* done in 2 s; peak RAM 0.79 GB
 2026-12-24T13:45:59 sessions 2-3: 20/20 people (31 s, peak RAM 0.79 GB)
 2026-12-24T13:45:59 layer q0 w2048: sha256 a27eed9dfc097bbb09499883ad6cf31e94b81d394a1641c774bba90d5b9a5272; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 418, 'wrong_active': 76, 'lost': 94, 'lost_by_flag': {'good': 94, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 0, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 11, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 10, 'M6_up_or_same_tier_wrong_calls': 66, 'M6_spurious_by_tier': {'0': 0, '1': 0, '2': 0, '3': 0}}
 2026-12-24T13:45:59 layer q1 w2048: sha256 22b1786ab37b8a48747e2def3b8d58de67437a737de95d41e8efdae46f98bf33; checks {'IC1': True, 'IC2': True, 'IC3': True, 'IC4': True}; trace {'G2': True, 'G3': True, 'G8p': True, 'R0': True}; G-I {'pools_equal_G_OP': True, 'refit_equal_G_OP': True, 'refit_without_test_equal': True}; counts {'n_slot_total': 640, 'active': 512, 'no_action': 128, 'called_active': 438, 'wrong_active': 87, 'lost': 74, 'lost_by_flag': {'good': 74, 'bad': 0, 'saturated': 0, 'flat': 0, 'missing': 0}, 'spurious': 3, 'cal_slots': 400, 'fp_items': 0, 'wrong_per_v_max': 22, 'exact_top_ties': 0, 'M6_down_tier_wrong_calls': 13, 'M6_up_or_same_tier_wrong_calls': 74, 'M6_spurious_by_tier': {'0': 1, '1': 1, '2': 0, '3': 1}}

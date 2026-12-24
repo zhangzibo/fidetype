@@ -2318,3 +2318,6 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - About 3.8 pp between F7.2.12 and C1-in is untested and within sampling noise.
 - FX1 (alpha/2) is no fix (every T1 call confirmed). FX2 (calibrate on a later session) meets alpha with margin on Rg (reused), not on Flow.
 - Independent post-results review: no blockers; wording fixes applied.
+
+## [2026-12-24] lint | F7.2.12 run.log participant numbers redacted
+- 67 public-dataset participant numbers in stage names replaced by _p* (records PC3 in F7.2.12 freeze.json; F7.2.13 pin note N5). Verdicts unchanged. No other firewall run.log has participant numbers.

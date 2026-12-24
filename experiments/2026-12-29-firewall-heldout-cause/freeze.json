@@ -255,6 +255,12 @@
    "date": "2026-12-24",
    "when": "run record (after the run)",
    "text": "Real run launched by launch.sh under CPU claim c31ddcf5 (1 thread, 2.0 GB); exit 0 after 166 s; peak RAM 0.34 GB. Script hashes equal smoke s3 (N3). Raw archives equal their pins (Flow and GRABMyo). operating_points.json sha256 421ffc993f514d679787daa2f9c2c120ce62a463b8a29fe5f2db05642b9462fa; summary.json sha256 d9fcf168f606ae81077a053e10506371d9d6aeee05d104b93a7c0cf79e70bb39. All gates pass; G-N read for all 8 inputs. Holm rejects H1, H2, H3; W holds. Facts recorded for the readings: FX1 lambda_T1 infeasible in 25 of 25 cells (every T1 call confirmed); C2 lambda_T1 infeasible in 12 of 25 cells. Claims c31ddcf5 and 21a97119 released. No deviation from the prereg and amendments A1-A4."
+  },
+  {
+   "id": "N5",
+   "date": "2026-12-24",
+   "when": "records only, after the F7.2.13 run (committed 0abf9f84)",
+   "text": "The pinned F7.2.12 results/run.log sha256 8327bf38dc350bd5d20838537bbf27ed21a6a2b6a939ce0ce112c2619868abf8 is the pre-redaction value; it was read and checked by the F7.2.13 run. After that run, F7.2.12 PC3 redacted the participant numbers in its stage names (new sha256 f01071727a483e3cce940a7f400ab8a47b6b9150b998f478017239bedbaa0b33); the F7.2.12 freeze.json also changed by that record. The pins here are left at the values the run checked, so a rerun of this card stops at G-S6 until a dated pin amendment is written."
   }
  ]
 }
