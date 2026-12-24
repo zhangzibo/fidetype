@@ -2107,3 +2107,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Roles: EMG-EPN-612 clean + cross-person; GRABMyo drift day 1 -> day 29. Primary decoder X: our own cross-person logistic regression on log RMS/MAV/WL windows, own decision span, 5-class posterior with rest, rest gate by CRC at α_R = 1 %. Secondary P: personal calibration.
 - Primary: H1 rest-as-active upper ≤ 2 %, H2 calibration (ECE ≤ 0.05, HCE ≤ 0.10), H3 top-1 lower ≥ 0.70; Holm S1-S3; no-signal set NS1-NS7 for F7.3.2.
 - The Iwane clean ErrP pool caps wrong calls at 11 per virtual subject, so the later real-intent replay (F7.2.9) must change the reserve rule.
+
+## [2026-12-23] query | Causal muscle-signal typing and device evidence
+
+- P11-06 at c0c39d8c. Cold review found precision loss in extreme CTC alignments, invalid duration labels and training iterators exhausted after one step. Fixed and rechecked. All 67 generated CPU tests passed. The integration reviewer checked 318 packet boundaries. All eight generated score streams passed SDK format checks. No claim about real typing accuracy or deployment.
+- P4-19 still needs a real GUI marker file. The Zenodo archive describes a different format. P4-56 still needs a source for voltage units. No recordings accessed.
+- At 21:37 PST M4-12 was active. M4-13 and the AMD check were waiting. The dashboard shows 810 of 879 countable tasks done. No item closed.

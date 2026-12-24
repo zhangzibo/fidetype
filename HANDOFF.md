@@ -6,7 +6,9 @@ This page shows the **current state only**. Keep it short (about 150 lines). Rep
 
 Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. Claude-specific memory is optional.
 
-## Where we are (2026-12-23 21:21 PST, head `6985b27a`)
+## Where we are (2026-12-23 21:39 PST, head `c0c39d8c`)
+
+**Muscle-signal typing.** P11-06 [causal decoder](tools/causal_emg/README.md) at `c0c39d8c` passed 67 generated CPU tests. All eight streams passed the SDK format check. No recorded signals used. Confirm units and labels, then agree on a training and held-out evaluation plan. P4-19 still needs a GUI export with nonzero markers. P4-56 still needs the KT CSV voltage unit.
 
 **Offline work.** P6-07 [future coverage groups](tools/benchmark/partial-ranks.md) at `f3929693` remain disconnected from the live board. Wait for P6-19, check objections and record adoption before integration. P11-02 [personal MEG comparison](tools/meg_personalization/README.md) at `6985b27a` passed generated checks. Real typing sessions remain open. PR 7 is under review. Its DCO job failed at startup. No signed certification was made for the owner.
 
@@ -40,7 +42,7 @@ Start each CLI session with the [shared handbook](AGENTS.md), this page, the [tr
 
 **Decoder comparison.** P14-24 has two reviewed families. [Earlier results](experiments/2026-12-22-edit8-followup/results.md) retain the original updates reference failure. The owner approved both outstanding CPU comparisons. M4-12 started at 13:46 PST on 2026-12-23 with 8.957 GiB free. Low available memory stopped it after 3,559 seconds. The original waiter stopped too. Manual resume at 15:00 PST followed recovery to 8.169 GiB free and verification of all four part checksums. The runner reached the interrupted step. The resumed run stopped again after 2,777 seconds at the same step around 15:46 PST. Available RAM fell below the registered limit. No exact peak was recorded. Preserve the four verified checkpoints. See the one-time launch below. Keep the registered [operator environment](experiments/2026-12-22-edit8-followup/plan.md). Check `.venv\Scripts\python.exe -I -B experiments/2026-12-22-edit8-followup/run.py status`. Preserve the runner, input archives, prior methods, `src/fidetype/lang.py` and the trust, lm, eval, streams, benchmark, adapters and utils packages.
 
-**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 21:20 PST the edit-8 ground stage was active with 8.36 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
+**CPU comparison resumed.** M4-12 restarted around 16:05 PST. At 21:37 PST the edit-8 ground stage was active with 9.0 GiB available. The launcher remains responsible for M4-13. Do not start a second process.
 
 **Typing timing.** P14-128. The [timing report](tools/typing/check_timing.py) counts unique checks, uncertain links and missing leads from complete local JSONL. Commit b2cd6575 passed all 39 generated checks and independent review. Saved lead times cannot establish physical prompt onset or clock offsets. A real device measurement and a justified margin remain open. The 0.5 s rule is unchanged. P4-56 still needs evidence of the KT CSV unit.
 
@@ -175,8 +177,8 @@ From `wiki/progress/tracker.json` (`tasks`, 983 items, 2026-12-23):
 | Status | Count |
 |---|---|
 | done | 810 |
-| in_progress | 45 |
-| todo | 24 |
+| in_progress | 46 |
+| todo | 23 |
 | parked | 28 |
 | externally_blocked | 76 |
 

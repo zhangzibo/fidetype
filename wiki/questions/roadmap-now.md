@@ -10,7 +10,7 @@ updated: 2026-12-23
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 45 in progress, 24 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 173). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 46 in progress, 23 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (131 of 173). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-23T19:04:21-08:00.
 
 ## In progress
 
@@ -81,6 +81,7 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P11-02](roadmap-standard.md#p11-02-cross-subject-pretraining-and-per-user-fine-tuning) | Cross-subject pretraining (MEG, EMG) + per-user fine-tune |
+| [P11-06](roadmap-standard.md#p11-06-licence-clean-causal-convctc-on-kt-semg-and-toronto) | Licence-clean causal ConvCTC on KT-sEMG + Toronto (product-usable EMG decoder) (gap 86) |
 
 ### P13: Public benchmark hub
 
@@ -174,12 +175,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 | ID | Title |
 |---|---|
 | [P6-09](roadmap-standard.md#p6-09-full-coverage-m4-x-entry-on-b2t25-t15-without-train--test-overlap) | Full-coverage M4-x entry on b2t25-t15 without train / test overlap |
-
-### P11: Research track
-
-| ID | Title |
-|---|---|
-| [P11-06](roadmap-standard.md#p11-06-licence-clean-causal-convctc-on-kt-semg-and-toronto) | Licence-clean causal ConvCTC on KT-sEMG + Toronto (product-usable EMG decoder) (gap 86) |
 
 ### P13: Public benchmark hub
 

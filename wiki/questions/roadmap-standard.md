@@ -1357,6 +1357,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the `openbci-gui` reader is checked on an openly licensed real OpenBCI GUI v5+ recording with time stamps in seconds and non-zero markers (licence recorded, file not committed), and a Sample Index jump (packet drop) raises an error or is recorded as a gap, with a test.
 
 #### P4-19 OpenBCI GUI reader on a real recording with non-zero Marker Channel values
+- **2026-12-23.** The [Zenodo record](https://zenodo.org/records/24711315) documents event markers. Its archive README specifies a headerless, tab-separated 32-column BrainFlow recording with markers in column 32. That format cannot exercise the [GUI Marker Channel](https://docs.openbci.com/Software/OpenBCISoftware/GUIWidgets/) text parser. [HMT-S](https://data.mendeley.com/datasets/vt65n2ydpm/1) describes GUI files and separate answer logs but does not establish nonzero markers in the GUI files. No recordings accessed.
 - **Gap:** 167 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P4-18). Follow-up of P4-18.
 - **Status:** `externally_blocked` (needs an openly licensed file from outside people).
 - **Depends on:** P4-18 (done); an openly licensed real OpenBCI GUI v5.1+ recording with non-zero Marker Channel values.
@@ -1690,6 +1691,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** per-user results (calibrated or not, commits, wrong commits) for each participant, and the number of items per user that a per-user guarantee needs; or the docs keep the warning with these numbers.
 
 #### P4-56 KT CSV export unit evidence
+- **2026-12-23.** The KT-sEMG README describes 32 channels sampled at 2,000 Hz. It gives no CSV voltage unit. The [project page](https://www.nokia.com/bell-labs/publications-and-media/publications/natural-typing-recognition-via-surface-electromyography/) supplies no exporter. The Dataverse metadata request was unavailable. No rescaling.
 - **2026-12-23.** The [DataCite record](https://api.datacite.org/dois/10.7910/DVN/AV6XIR) lists sampling rate and channels. The [paper](https://arxiv.org/pdf/2109.10743#page=3) describes acquisition and a keystroke logger. Neither establishes the CSV voltage unit. No scaling change.
 - **Gap:** 555 of the [open-gap list](open-gaps.md). Parent: P4-47.
 - **Status:** `externally_blocked` (R-112, 2026-12-17).
@@ -2741,8 +2743,9 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **Done when:** Cross-subject pretraining followed by per-user fine-tuning has results for both MEG and EMG.
 
 #### P11-06 Licence-clean causal ConvCTC on KT-sEMG and Toronto
+- **2026-12-23.** [Causal decoder](../../tools/causal_emg/README.md) at c0c39d8c trains on generated inputs and emits scores at each 20 ms frame end. No future samples. All eight simulated streams met SDK trust-ready format checks. No real accuracy or delay measurement. Resolve units and label coverage, then lock and review the plan before any approved training. Held-out results and product-use licence evidence for the weights remain open.
 - **Gap:** 86 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P11-01). Follow-up of P11-01.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Depends on:** P11-01 (done); KT-sEMG and Toronto data (local, CC BY 4.0); GPU.
 - **Source:** P11-01 ([results](../../experiments/2026-11-16-p11-01-emg-decoder/results.md)): P11-01 was titled 'causal ConvCTC on KT-sEMG + Toronto; emg2qwerty research baseline'. Only the emg2qwerty part is done; its weights are research only (CC BY-NC-SA 4.0 data).
 - **Done when:** A causal CTC decoder trained only on CC BY data (KT-sEMG, Toronto sEMG) is evaluated on their held-out splits (plan with criteria before training; no lookahead or a declared bounded lookahead), outputs NTS streams at level `trust-ready`, and its weights carry a licence flag that allows product use.
