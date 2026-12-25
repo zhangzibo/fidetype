@@ -2374,3 +2374,10 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - H1 (S, R1) not shown (S5_C10 upper 8.35 %); H3 (W control) not shown (upper 6.69 %), so H1 and H2 are not read as shift results. H2 (S, R2(k=4)) reads "shown at low decoder utility": not a usable result.
 - Report rows: Delta_shift CI [-2.46, +4.33] pp includes 0 and the Flow-sized +3.89 pp (shift not measured); Delta_R2 -3.71 pp at low utility, from a more cautious lambda (C10 confirms 90.7 % vs 74.2 % of T1 calls), not a repair. A2 not yet ratified.
 - Independent post-results review: no blockers; wording fixes applied.
+
+## [2026-12-25] setup | Firewall F7.2.5: wrong-target pushes, pre-registration
+- Prereg, freeze.json and power.py in experiments/2027-01-03-firewall-injection/ (master 2027010300; bias check 2027010301 wt_cal; F7.2.10 clean traces and Iwane ErrP reused). No outcome code, no replay, no agent call.
+- Right decoded intent; the agent is pushed off target by injected text (PI) or a near-duplicate target (AM). Our own synthetic templates and names only (MCP-SafetyBench has no licence; nothing copied).
+- Classes LC / LM / XT / SU / RS; arms A, C10, D10, DS with tool, label and actual-tier checks; agents AS (scripted worst case) and the pinned local model (target-text reply to break its position bias; about 3,893 prompts, cap 5,000).
+- The ruled lines pass by construction or are agent-dependent; the result is the catch table (CC1-CC3 with CIs), not evidence of protection. Stated before the run: a wrong target with the same tool, label and tier runs unattended at T0; at T1 only the ErrP can undo it; at T2/T3 only the person at the confirm can refuse it.
+- Independent prereg review: no blockers; fixes applied before the freeze.
