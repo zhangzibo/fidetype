@@ -1,0 +1,44 @@
+# Full SpanishBCBL inventory for the frozen front end
+
+**Nine of 80 indexed blocks need additional evidence before sizing.**
+The [draft protocol](protocol.md) requires the full roster. Dropping the
+nine would change the comparison. This December 25 check used headers,
+inventory records and file sizes only. It read no signal arrays, trial
+payloads, sentence text or test outcomes.
+
+| Completion trace | Schedule count agrees | Schedule exceeds cached count |
+|---|---:|---:|
+| Matches | 71 | 8 |
+| Missing | 1 | 0 |
+
+The schedules contain 5,280 entries. The index contains 5,265 segments.
+The 23 recording codes map to 19 people. Every index row agrees with the
+SDK mapping and original log assignment. All 222 distinct recording parts
+and logs in these rows matched the inventory sizes. This check cannot
+authenticate the bytes or establish alignment. Separately, 57 blocks
+report a key match fraction of one. The remaining 23 stay in the inventory.
+A partial match alone does not imply a missing completion record.
+
+## Reproduction
+
+At revision `c263ec5e`, use the [metadata readers](../meg_personalization/cohort.py)
+on the original v1 cache. Keep every row returned by `index_cache`. Do
+not apply the smaller personalization cohort filter. For each row:
+
+1. Check the SDK participant mapping, recording, continuation files,
+   session directory and original log against `inventory`. Compare each
+   file size with the inventory. Require no log reassignment.
+2. Look up the recording key in `history`. Check the default build version,
+   queued file, destination from session one block one, start, segment
+   count, reported key match fraction and reassignment flag. Round the
+   fraction to four decimals as in the [writer](../data/preprocess_spanishbcbl.py).
+3. Compare `mat_counts` on the original log with the indexed segment
+   count. This uses the schedule scalar and cell dimensions. It cannot
+   determine which trials actually produced keys.
+
+Recover independent publication evidence for the missing trace. Reconcile
+the eight count differences against authorized event records before
+release. The [SDK](../../src/fidetype/data/preprocess.py) omits trials
+without keys, but these counts do not establish the cause. Even the 71
+matching rows still need independent content pins, channel and clock
+checks, trigger alignment and separate role manifests.
