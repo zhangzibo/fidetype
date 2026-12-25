@@ -25,9 +25,12 @@ def op_of(st: dict) -> dict:
     return dict(T=st["T"], tau=st["tau"])
 
 
+ELIGIBLE: dict = {}        # set by run.py after G-E2 (amendment A3): d -> sorted eligible j
+
+
 def persons_of(d: int, ri: int) -> tuple[np.ndarray, list[int]]:
     errp, emg = C.Earlier.L.pairing(K.MASTERS[f"q{ri}"])
-    pick = K.pick_of(d, ri)
+    pick = K.pick_of(d, ri, ELIGIBLE.get(d))
     return errp, [int(pick[int(emg[v])]) for v in range(16)]
 
 
@@ -345,10 +348,27 @@ def group_masks(a: dict, train: np.ndarray) -> dict:
     return {"all": np.ones(len(a["emg"]), bool), "training_group": tg, "testing_group": ~tg}
 
 
-def persist(d: int, real: dict, ns: dict, train: np.ndarray, extra: dict) -> dict:
-    """Count sums only (no per-slot record): real[(mode, K, arm)], ns[(mode, K, arm, kind)]."""
+def remap(arrs: dict, elig) -> dict:
+    """EMG cluster = position of j in the eligible list (A3: the excluded people are not clusters)."""
+    el = np.asarray(elig, int)
+    pos = np.full(int(el.max()) + 1, -1)
+    pos[el] = np.arange(len(el))
+    out = {}
+    for key, a in arrs.items():
+        e = pos[np.asarray(a["emg"], int)]
+        if (e < 0).any():
+            raise SystemExit("a slot of an excluded person")
+        out[key] = dict(a, emg=e)
+    return out
+
+
+def persist(d: int, real: dict, ns: dict, train: np.ndarray, extra: dict, elig=None) -> dict:
+    """Count sums only (no per-slot record): real[(mode, K, arm)], ns[(mode, K, arm, kind)]. train: per eligible
+    person (in eligible order); elig: the eligible j (A3), None = every j."""
     S = C.Earlier.S
     n_d = len(train)
+    if elig is not None:
+        real, ns = remap(real, elig), remap(ns, elig)
     out = dict(set=K.SETS[d], n_d=n_d, train=np.asarray(train, bool), real={}, ns={}, lost_by_cause={},
                sp_shares={}, k2={}, cost={}, extra=extra)
     for (mode, KK, arm), a in real.items():

@@ -94,7 +94,7 @@ def ops_json(st: dict, sets: dict, lam: dict, fits: dict) -> dict:
                           M3b_q=rule["q"], M3b_floors=dict(rule["floors"]), M3b_ceils=dict(rule["ceils"])),
                sets={})
     for d, members in sets.items():
-        fs = [fits[d][j] for j in range(len(members))]
+        fs = [fits[d][j] for j in sorted(fits[d])]
         cells = {}
         for (dd, ri, mode), lc in lam.items():
             if dd != d:
@@ -237,15 +237,27 @@ def main() -> None:
                rail_unit_scale=sum(K.unit_scale(r) for r in ra), rail_127=sum(r == 127.0 for r in ra),
                per_set={K.SETS[d]: dict(unit=sum(K.unit_scale(info[k].get("rail")) for k in v),
                                         int8=sum(info[k].get("rail") == 127.0 for k in v)) for d, v in sets.items()})
-    log(f"G-E2 (stored signal, A1): {ge2}")
-    if not (ge2["decided"] and ge2["unit_grid_ok_myo"]):
-        log("G-E2 FAILED: the rail rule does not decide for every person; stop for an amendment")
+    excl = {K.SETS[d]: sum(info[k].get("rail") is None for k in v) for d, v in sets.items()}
+    ge2["excluded_per_set"] = excl                                                       # A3
+    ge2["myo_decided"] = all(info[k].get("rail") is not None for k in use if info[k]["device"] == "myo")
+    log(f"G-E2 (stored signal, A1-A3): {ge2}")
+    if not (ge2["myo_decided"] and ge2["unit_grid_ok_myo"]):
+        log("G-E2 FAILED: a Myo person has no rail; stop for an amendment")
         raise SystemExit(3)
+    elig = {d: [j for j, k in enumerate(ks) if info[k].get("rail") is not None] for d, ks in sets.items()}
+    if not smoke and any(len(e) < 16 for e in elig.values()):      # smoke: 1 person per set
+        raise SystemExit("G-E2: fewer than 16 eligible people in a set")
+    if not smoke:
+        RP.ELIGIBLE.update({d: e for d, e in elig.items() if len(e) < len(sets[d])})
+    log(f"A3: excluded (structurally unusable, no G-E2 scale) per set {excl}; eligible per set "
+        f"{[(K.SETS[d], len(e)) for d, e in elig.items()]}")
     # ------------------------------------------------ fits, G-F
     t = time.time()
     fits = {d: {} for d in sets}
     for d, ks in sets.items():
         for j, k in enumerate(ks):
+            if j not in elig[d]:
+                continue
             s = sig(k)
             fits[d][j] = C.stage(f"fit_{d}_{j}", FT.person_fit, d, j, s["lab"], s["rank"], s["xs"], st,
                                  info[k]["rail"])
@@ -258,7 +270,7 @@ def main() -> None:
         raise SystemExit(f"G-F failed: {gf}")
     # ------------------------------------------------ G-OP
     reps = [0] if smoke else list(range(5))
-    ppl = {d: list(range(len(ks))) for d, ks in sets.items()} if smoke else {d: None for d in sets}
+    ppl = {d: elig[d] for d in sets} if smoke else {d: None for d in sets}
     lam = {}
     for d in sets:
         for ri in reps:
@@ -284,7 +296,7 @@ def main() -> None:
     for d, ks in sets.items():
         t = time.time()
         tst = {j: C.stage(f"test_{d}_{j}", FT.person_test, fits[d][j], sig(k)["lab"], sig(k)["rank"], sig(k)["xs"],
-                          st) for j, k in enumerate(ks)}
+                          st) for j, k in enumerate(ks) if j in elig[d]}
         log(f"{K.SETS[d]}: test repetitions decoded ({time.time() - t:.0f} s)")
         t = time.time()
         layers = {}
@@ -305,7 +317,7 @@ def main() -> None:
             f"{all(g['G_SF'] for g in rg.values())}, G-S4 {all(g['G_S4'] for g in rg.values())}; slots "
             f"{rg['CF']['n_slots']}, called {rg['CF']['n_called']}")
         t = time.time()
-        sig_of = {j: (lambda k=k: sig(k)["xs"]) for j, k in enumerate(ks)}
+        sig_of = {j: (lambda k=k: sig(k)["xs"]) for j, k in enumerate(ks) if j in elig[d]}
         ns, nchk = RP.run_ns(d, layers, fits[d], tst, lambda j: sig_of[j](), st, smoke, frozen, flag_hash)
         log(f"{K.SETS[d]}: no-signal inputs {nchk['inputs']}, G-NC batches failing {nchk['G_NC_violating_batches']}, "
             f"G-SF violations {nchk['G_SF_violations']} ({time.time() - t:.0f} s, peak RAM {C.peak_gb():.2f} GB)")
@@ -313,17 +325,18 @@ def main() -> None:
              "G-NC": all(x["G_NC"] for x in rg.values()) and nchk["G_NC_violating_batches"] == 0,
              "G-SF": all(x["G_SF"] for x in rg.values()) and nchk["G_SF_violations"] == 0,
              "G-S4": all(x["G_S4"] for x in rg.values())}
-        train = np.array([info[k]["train"] for k in ks], bool)
+        train = np.array([info[ks[j]]["train"] for j in elig[d]], bool)       # eligible order (A3)
         lamx = {mode: dict(lambda_cells=sum(1 for (dd, _r, m) in lam if dd == d and m == mode),
                            lambda_T1_infeasible_cells=sum(not v["feasible_T1"] for (dd, _r, m), v in lam.items()
                                                           if dd == d and m == mode)) for mode in K.MODES}
         extra = dict(**{"lambda": lamx}, M_ACC=SC.m_acc([tst[j]["acc"] for j in tst]), SFR=RP.soft_rates(layers, "CF"),
-                     counts=dict(emg_clusters=len(ks), emg_clusters_with_slots=int(len(np.unique(
+                     counts=dict(emg_clusters=len(elig[d]), excluded=len(ks) - len(elig[d]),
+                                 emg_clusters_with_slots=int(len(np.unique(
                          real[("CF", "K0", "A")]["emg"]))) if ("CF", "K0", "A") in real else 0,
                          training_group=int(train.sum()), with_3s_repetitions=sum(info[k].get("short", False)
                                                                                 for k in ks),
                          soft_confirms_DS=rg["CF"]["soft_confirms"].get("K0|DS", 0)))
-        P = RP.persist(d, real, ns, train, extra)
+        P = RP.persist(d, real, ns, train, extra, elig[d])
         if smoke:
             log(f"{K.SETS[d]}: sums built ({len(P['real'])} real, {len(P['ns'])} no-signal keys); gates {g}")
         else:

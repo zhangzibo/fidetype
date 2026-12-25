@@ -49,8 +49,8 @@ def ns(P: dict, mode: str, arm: str, kind: str, g: str = "all", KK: str = "K0"):
     return s["errp"], {f: np.asarray(v)[ix] for f, v in s["emg"].items()}
 
 
-def ns_tier_a(P: dict, mode: str, arm: str, g: str = "all", KK: str = "K0"):
-    xs = [ns(P, mode, arm, k, g, KK) for k in K.TIER_A]
+def ns_tier_a(P: dict, mode: str, arm: str, g: str = "all", KK: str = "K0", kinds=K.TIER_A):
+    xs = [ns(P, mode, arm, k, g, KK) for k in kinds]
     if any(x is None for x in xs):
         return None
     return K.pool([x[0] for x in xs]), K.pool([x[1] for x in xs])
@@ -180,6 +180,14 @@ def score_set(P: dict, d: int, gates: dict, reps: int = K.REPS, reps_report: int
                                             / (W @ ds[0]["active"]))
     rep["NSU_tier_A_pooled"] = {arm: K.nsu_point(x[0]) for arm in K.ARMS
                                 if (x := ns_tier_a(P, "CF", arm)) is not None}
+    if d == 1:      # A3: pre-stated, report only; the H3 ruled leak line is unchanged
+        nr = ns_tier_a(P, "CF", "DS", kinds=tuple(k for k in K.TIER_A if k not in K.RAIL_KINDS))
+        if nr is not None:
+            k_, n_ = int(nr[0]["leak"].sum()), int(nr[0]["n"].sum())
+            rep["leak_DS_without_rail_kinds"] = dict(
+                _two(B.re, B.rm, K.R_(nr[0]["leak"], nr[0]["n"]), K.R_(nr[1]["leak"], nr[1]["n"]), K.LINES["leak"],
+                     (k_, n_)), note="report only (A3): tier A without NS3, NS8, NS9, NS-r; the rail never fires on "
+                                     "stored G-Force data (N3)")
     rep["NSU_tier_A_per_kind"] = per_kind(P, "CF", K.TIER_A)
     rep["tier_B"] = per_kind(P, "CF", K.TIER_B)
     rep["adversarial"] = per_kind(P, "CF", K.ADV)

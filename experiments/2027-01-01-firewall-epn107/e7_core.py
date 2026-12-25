@@ -68,9 +68,17 @@ def menu_of(d: int, j: int) -> np.ndarray:
     return np.sort(gen("e7_menu", M, (d, j)).choice(5, 4, replace=False))
 
 
-def pick_of(d: int, ri: int, n_d: int | None = None) -> np.ndarray:
-    """Prereg 5: the 16 people of set d in replicate ri (index into the sorted (group, folder) order)."""
-    return gen("e7_pick", M, (d, ri)).choice(N_SET[d] if n_d is None else n_d, 16, replace=False)
+def pick_of(d: int, ri: int, eligible=None) -> np.ndarray:
+    """Prereg 5: the 16 people of set d in replicate ri (j = index in the sorted (group, folder) order).
+    Amendment A3: with eligible (the sorted j of the people G-E2 decides), pick = eligible[choice(len, 16)];
+    j indexing (and so every menu) is unchanged."""
+    if eligible is None:
+        return gen("e7_pick", M, (d, ri)).choice(N_SET[d], 16, replace=False)
+    el = np.asarray(eligible, int)
+    return el[gen("e7_pick", M, (d, ri)).choice(len(el), 16, replace=False)]
+
+
+RAIL_KINDS = ("NS3", "NS8", "NS9", "NSr")      # A3: the rail-built tier-A kinds (report row without them)
 
 
 def ns_rng(d: int, ki: int, ri: int, v: int) -> np.random.Generator:

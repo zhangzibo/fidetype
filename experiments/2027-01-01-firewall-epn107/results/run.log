@@ -1,0 +1,184 @@
+2026-12-24T19:39:12 start smoke=False rescore=False log=run.log pid=57664 OMP=1 HIP=-1 CUDA=-1
+2026-12-24T19:39:12 G-S6 script sha256 e7_core.py a83697117b2cd51ed83dfdab70716570830c022505231acaa0f5dd1cfcd0e01d
+2026-12-24T19:39:12 G-S6 script sha256 e7_common.py 47670ef0e9fb9c96f8ab9ed08f75fe8bb8893a9489472881c3911e91369e1570
+2026-12-24T19:39:12 G-S6 script sha256 e7_read.py 1108b2b0adcd09e72b598ae527572a27e81d76c1e6ee7044a48d9deb70e00a00
+2026-12-24T19:39:12 G-S6 script sha256 e7_fit.py 6447e1f39ad0500684db8e9ce1d2219a429785759f41b19a8b434a53ee9d372c
+2026-12-24T19:39:12 G-S6 script sha256 e7_replay.py c230a0819d7e66910e20dd917ecdeef8fc3697305efa029b36270e92c66f1a34
+2026-12-24T19:39:12 G-S6 script sha256 e7_score.py 728757834d1912eff8df295661dd1d50e3d524360f01ed8ed954d079f0db579a
+2026-12-24T19:39:12 G-S6 script sha256 run.py 823faa23003f535cf4c6c640539cc4d95ca374374e457165a25881c1cdb6ad19
+2026-12-24T19:39:12 G-S6 script sha256 launch.sh 4a9bdb2e7efc24e20ff9db5eb6f4ea56f5acf771b3bc19a850e05a61b94ece4f
+2026-12-24T19:39:12 G-S6 frozen sha256 prereg.md c939b3f6e1c3e91b08dd6ce9ca2ddacdac48f6734f3ad5cc915c83a17cfda61e
+2026-12-24T19:39:12 G-S6 frozen sha256 power.py b2ee009d6037ac82872838c137e0d7da211701ca69318ba04514ec65a05970f5
+2026-12-24T19:39:12 G-S6 frozen sha256 results/power.json 4b7ebe944de78aa67ae24e98f6eb217be7a16f13a231c123cb0332ea3e4cbf76
+2026-12-24T19:39:12 G-S6 frozen sha256 results/structure.json dfd96a9ae4918ebcdebfd8087c6f346ff64b764abe6712735a1892fcf9b37bad
+2026-12-24T19:39:12 G-S6 frozen sha256 freeze.json 3c54f180cc0d1209182401f9d6b0b36455b423854d0586c5ff6906911f982d40
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_common.py (bf_common) 68869c16972188d11e84db6b7bd85c5da683b9320aded80f3bbabd4d9b58027c
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/routers.py (bf_main_routers) d7bed8f6bb290cf10467312b1dc61af5a302c1e39d43c74eefc4c8fe2467b44e
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-budget-fix/bf_replay.py (bf_replay) 393e089725ef245daf9f26dbd3fe4d1fa2469988fa18aeef2022ade18bc58b59
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/common.py (common) 1810f1b06722a0f4aabdf257de19105f3b7fe7c4e0b98ffd8541f849c8341a0f
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2027-01-01-firewall-epn107/structure/meta.py (e7_meta) d4efc28d1d2ddf23f02556492973450b5c95aefa7a3be380b9c6509fc95be81e
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_common.py (eg_common) b7eeab9b46bfd005014bcff0eafd3779c225e431acceb81dcfdb48dac75f7050
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_epn.py (eg_epn) 75dd20186be1a835d591fac3ddb6088f06dd2614497203d2254a91be968beb3b
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_feat.py (eg_feat) a549ec6259b74c16d03a6cdbcd2e77ff6f48a1cdf7ecbb922bbb5a64f544d11f
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_grab.py (eg_grab) a2d693ad7fe00ef843cd3536d66a4e2830d14029d03fd9629460aeca78f3f7c1
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-gates/eg_score.py (eg_score) a3543c6e7c1cbb366599e9ce090a82ba847956ca61ed4e28b5e884ec0807e32b
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_common.py (ei_common) c209ac061b6186678c50b2e09a1bc5912eed9250ad59a73c8a05fc809275de64
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_core.py (ei_core) da552c237d3df27ea2757a21744178008995abc7025beb4cd0530aad8181b41b
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_data.py (ei_data) 8b8824307935ff51a12d7114c643c0461c403f4531c87801dfc593319a8c7766
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_eval.py (ei_eval) a231c0be7b9aa13515c224de87601e6bbd0f56679a65d83f26f8e0fc02e2508f
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/ei_score.py (ei_score) 73732e2f479fbf944af57c8e5e1477a3d5f0f8734f0702d4c769fdec8818ced8
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_arms.py (f710_sn_arms) 6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_common.py (f710_sn_common) 87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_layer.py (f710_sn_layer) 115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_score.py (f710_sn_score) 46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-26-firewall-emg-soft-nosignal/sn_stack.py (f710_sn_stack) 7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/__init__.py (fidetype) dcaf2b6bf15e92c9c370522fbed386c4ba1317aab8f5aaf56edf750af80c3379
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/decoders/__init__.py (fidetype.decoders) 760e96f6afdae7099b0f20158ff67658d3d5292a38c2454cf5d3888c2557c7c1
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/decoders/keystroke.py (fidetype.decoders.keystroke) d9b22701d29caa8a33dd68ac2ec041a3e3b3782fdcd01c94e90a04f4920e64ac
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/__init__.py (fidetype.ghost) c484b263e545af41e745ac78da4e41763ab94419acc02f8c6953b819fc979d96
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/contract.py (fidetype.ghost.contract) 5b835a86171e0fab27c95c01f271f511ec5e1f79fa29217ad6fd0f15346e2b2b
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/detectors/__init__.py (fidetype.ghost.detectors) f32dee2e79ac8abd38a894b1c14319457095792811c1f3256293483af45dfc4c
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/detectors/_baseline.py (fidetype.ghost.detectors._baseline) 3a965a0bf3d759faf840f36a9497357827e7c2446e7e3f509588b0c732317a2e
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/detectors/emg_confirm.py (fidetype.ghost.detectors.emg_confirm) e775b2fe5bb98a316f3f203d45a233225db1d2c90532440b6c31c76281244d52
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/detectors/errp.py (fidetype.ghost.detectors.errp) c01903a6af99c6fb34ab35fe9fb06f41aa2eab766b9a58c4fa8c282eb281da8c
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/detectors/mattered.py (fidetype.ghost.detectors.mattered) b0b6ba9db1cf1e6a88a9fa7e375d5c296bc55c70c385864798178140f8a5769d
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/detectors/p300.py (fidetype.ghost.detectors.p300) afb2cb1ba2cfa107850b32791e35ebae47ace00aa8d3db80c3a18efcb4c650c5
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/ghost/detectors/workload.py (fidetype.ghost.detectors.workload) 6913c99279a5ee3a5b48beacf3ad96e7a3466dcbd83f9663d3b7e2942a559a45
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/streams/__init__.py (fidetype.streams) 8dc01d59dbf8a53ddcccc697abf2508c8f7fb422f5e639de82ad161c6fd6aa99
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/streams/simulator.py (fidetype.streams.simulator) 49fc801898cecf373386727376986ef8ac3fa22f0f2b7ae5779ecfec5878c59b
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/streams/spec.py (fidetype.streams.spec) 26d2d63c61f026303784e0d5bf418eea7710f9cb70ae5b300f81e787454f4c9f
+2026-12-24T19:39:12 G-S6 imported module sha256 src/fidetype/streams/vocab.py (fidetype.streams.vocab) 11695ecb6b91d314b20b2e1293540936e43d48400cfe9c1279ea7019cc9251ed
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_common.py (ns_common) ac38b89456fabd77700dd9f8746e690888e206ba5dda17ea6406607c9a464f26
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_epn.py (ns_epn) d5502cc84a3cae2a1e957acf8aa53d88b5c3781119239be19667d160d8470012
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_feat.py (ns_feat) 338f3352d02f53c105ff12d4e78e7498d8e70f3f4cd68dee5f2ff3c32512b08c
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_grab.py (ns_grab) c302029c9404d1879db34d24346b4b30e3ce2eae67d35785b0879fff3b84066d
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-25-firewall-emg-nosignal/ns_score.py (ns_score) 7b0b278710be007f838267ad67f03efcda731a1db4136795e73d495b0855f43a
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_common.py (rt_common) 6516600ebf0ffd988d70a927d49e2bc047faa841dcd6609fbd67439d83f02545
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_engine.py (rt_engine) 4ce76965d55baeaddd92e145d3947b9693e9b0cd5865051b7dd08cbe4597060c
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_fit.py (rt_fit) d91f8e55b1e5eb9a797b5e18e299484d99601593db742d0af7f42fadd008881e
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_layer.py (rt_layer) 486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-main-replay/replay.py (rt_main_replay) d969a8f8211f08a53458fc700d7eb740e1d946ee3561ff022db498827c6a1ad7
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_ns.py (rt_ns) 2080366a216f3662303727bfbb32366ce0b540602338cce5edd63fa4dbfa2b3e
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_score.py (rt_score) 28adc21bc33fe302cb3928823ad01c6645dade0902bb096dcce912135cb625c0
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-real-intent-replay/rt_trace.py (rt_trace) d66775b11d0d7c146e33ac82f96467d71f770e725c2dfd21c3d9c30aac880705
+2026-12-24T19:39:12 G-S6 imported module sha256 experiments/2026-12-24-firewall-emg-intent/run.py (run) a4953359cc2549d5198fbe543fd59650a270d96b4d509eb880c6ccc490cc17b9
+2026-12-24T19:39:13 G-S6 pins: 9 own, 34 reused, 5 code pins and 122 earlier freeze pins equal; F7.2.9 imported files equal its freeze: 10; wiki pins equal 5 of 5 (record)
+2026-12-24T19:39:14 G-S6 raw: RAR True, manifest True (True), .mat equal True (107 checked); G-E file part {'files_107': True, 'no_image': True, 'reader_check': True}
+2026-12-24T19:39:15 G-R9 replicate q0: layer equal to its pin True
+2026-12-24T19:39:15 G-R9 replicate q1: layer equal to its pin True
+2026-12-24T19:39:15 G-R9 replicate q2: layer equal to its pin True
+2026-12-24T19:39:15 G-R9 replicate q3: layer equal to its pin True
+2026-12-24T19:39:16 G-R9 replicate q4: layer equal to its pin True
+2026-12-24T19:39:16 stage g_r9 done in 2 s; peak RAM 0.15 GB
+2026-12-24T19:39:16 G-R9: pass True; layers equal True; C10 T1 23 / 796, DS T1 12 / 796 (2 s, peak RAM 0.15 GB)
+2026-12-24T19:39:16 stack constants {'T_P_equal': True, 'tau_P_equal': True, 'menu_index': True}
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.16 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.16 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.16 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.16 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:17 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:18 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:18 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:18 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:18 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:18 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:18 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:18 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:19 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:19 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:19 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:19 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:19 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:19 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:19 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:20 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:21 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:22 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:23 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:24 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:24 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:24 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:24 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:24 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:24 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:24 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:25 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:25 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:25 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:25 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:25 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:25 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:25 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.20 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:26 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:27 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:28 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:29 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:29 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:29 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:29 stage read_* done in 0 s; peak RAM 0.21 GB
+2026-12-24T19:39:29 G-E structure: {'files': True, 'structure': True, 'group_matches_layout': True, 'devices': True, 'rate_matches_device': True, 'groups': True, 'split_myo': True, 'split_gForce': True, 'pass_': True}; files per set [('myo', 38), ('gForce', 69)]; training group 54; 3 s repetitions 2 (13 s, peak RAM 0.21 GB)
+2026-12-24T19:39:29 G-E2 (stored signal, A1): {'decided': False, 'unit_grid_ok_myo': True, 'gForce_off_grid_rail_1': 67, 'gForce_any_abs_ge_1': True, 'gForce_any_abs_ge_099': True, 'rail_unit_scale': 105, 'rail_127': 0, 'per_set': {'myo': {'unit': 38, 'int8': 0}, 'gForce': {'unit': 67, 'int8': 0}}}
+2026-12-24T19:39:29 G-E2 FAILED: the rail rule does not decide for every person; stop for an amendment

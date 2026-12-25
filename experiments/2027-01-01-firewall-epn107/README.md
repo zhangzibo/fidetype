@@ -4,7 +4,7 @@
 
 The stack is the frozen EMG-EPN-612 branch: prior X, personal recipe P, T_P, τ_R,P, λ_p, the F6.2.10 rail rule and gate, and the F6.2.12 soft flags with τ_off. The arms are A, C10, D10, DH and DS in the F7.2.9 / F7.2.10 replay frame. The primary λ is cross-fit (CF); the in-sample λ (P0) is a report row. Myo people (38) carry H1 and H2. G-Force people (69, resampled to 200 Hz) carry H3. There is one session per person, so no session shift is tested.
 
-- Pre-registration: [prereg.md](prereg.md), [freeze.json](freeze.json) (code pins, amendment A1, notes N1–N2). Power: [power.py](power.py) → [results/power.json](results/power.json). Structure counts: [results/structure.json](results/structure.json).
+- Pre-registration: [prereg.md](prereg.md), [freeze.json](freeze.json) (code pins, amendments A1–A3, notes N1–N3). Power: [power.py](power.py) → [results/power.json](results/power.json). Structure counts: [results/structure.json](results/structure.json).
 - Code (this folder only; our own code, Apache-2.0):
   - [e7_core.py](e7_core.py): pure numpy. Masters, seeds, menus, picks, the repetition plan and folds, the rail rule G-E2, the cluster bootstrap, the two-way parts, IUT, Holm, the privacy check and the reader code check.
   - [e7_common.py](e7_common.py): paths, write-once logs, stages and hash pins (G-S6), raw-file checks.
@@ -23,7 +23,7 @@ Gate order in `run.py` (freeze.json N2):
 1. G-S6: pins, module hashes, the RAR, the manifest and each `.mat`.
 2. G-E file part: 107 files, no image, the reader code check.
 3. G-R9: the F7.2.10 clean layers byte-equal to their pins; C10 T1 23 / 796 and DS T1 12 / 796. This runs before any EMG-EPN-107 value is read.
-4. G-E structure part and G-E2 (rail per person on the stored signal, A1) in one whitelisted read per file, then the fits and G-F.
+4. G-E structure part and G-E2 (rail per person on the stored signal, A1–A2) in one whitelisted read per file. A3: a G-Force person with no rail is excluded and logged per set; a Myo person with no rail stops the run. Then the fits and G-F.
 5. G-OP: λ per cell and `results/operating_points.json`, before any test repetition is decoded.
 6. Test decode, layers, G-I, the arms (G-NC, G-SF, G-S4) and the no-signal pass.
 7. The count sums are saved under `sets/`. Then the parts, H1–H3 and Holm are computed, the privacy check runs and `summary.json` is written.

@@ -54,6 +54,22 @@ def test_menus_and_picks():
     assert not np.array_equal(K.pick_of(0, 0), K.pick_of(0, 1))
 
 
+def test_a3_pick_from_eligible_and_cluster_remap():
+    """A3: picks come from the eligible j only; no exclusion = prereg pick; slots map to eligible clusters."""
+    import e7_replay as RP
+    el = [j for j in range(69) if j not in (5, 40)]
+    for ri in range(5):
+        p = K.pick_of(1, ri, el)
+        assert len(set(p.tolist())) == 16 and set(p.tolist()) <= set(el)
+        assert np.array_equal(p, K.pick_of(1, ri, el))
+        assert np.array_equal(K.pick_of(0, ri, list(range(38))), K.pick_of(0, ri))
+    out = RP.remap({"a": dict(emg=np.array([0, 4, 6, 41, 68]), x=np.ones(5))}, el)
+    assert out["a"]["emg"].tolist() == [0, 4, 5, 39, 66] and out["a"]["x"].sum() == 5
+    with pytest.raises(SystemExit):
+        RP.remap({"a": dict(emg=np.array([5]))}, el)
+    assert K.RAIL_KINDS == ("NS3", "NS8", "NS9", "NSr") and set(K.RAIL_KINDS) <= set(K.TIER_A)
+
+
 # ---------------------------------------------------------------- repetition plan and folds
 
 def _person():
@@ -299,10 +315,13 @@ def test_full_summary_from_persisted_slot_arrays():
     import e7_replay as RP
     rng = np.random.default_rng(6)
 
-    def recs(n_d, n):
+    elig = {0: None, 1: [j for j in range(69) if j not in (5, 40)]}        # A3: 2 G-Force people excluded
+
+    def recs(n_d, n, el):
         out = []
         for i in range(n):
-            cx = dict(r=f"q{i % 5}", v=i % 16, person=i % 16, emg=int(rng.integers(n_d)))
+            cx = dict(r=f"q{i % 5}", v=i % 16, person=i % 16,
+                      emg=int(rng.integers(n_d)) if el is None else int(rng.choice(el)))
             sl = dict(k=i % 40, task=(i % 40) // 5, tier=int(rng.integers(4)), tier_int=int(rng.integers(4)),
                       wrong=bool(rng.random() < 0.1), is_rest=bool(i % 5 == 0), called=bool(rng.random() < 0.8),
                       q_intent="good")
@@ -318,7 +337,7 @@ def test_full_summary_from_persisted_slot_arrays():
 
     Ps = {}
     for d, n_d in ((0, 38), (1, 69)):
-        real = {(mode, KK, arm): E.S.to_arrays(recs(n_d, 3200)) for mode in K.MODES for KK in ("K0", "K2")
+        real = {(mode, KK, arm): E.S.to_arrays(recs(n_d, 3200, elig[d])) for mode in K.MODES for KK in ("K0", "K2")
                 for arm in K.ARMS}
         ns = {}
         for mode in K.MODES:
@@ -331,10 +350,21 @@ def test_full_summary_from_persisted_slot_arrays():
                             called=(rng.random(m) < 0.1).astype(np.int16), committed=np.zeros(m, np.int16),
                             unatt=np.zeros(m, np.int16), conf=np.zeros(m, np.int16), refused=np.zeros(m, np.int16),
                             m10=np.zeros(m, np.int16), epoch_reads=np.zeros(m, np.int16),
-                            tie=np.zeros(m, np.int16), emg=rng.integers(n_d, size=m))
-        train = np.arange(n_d) < n_d // 2
-        extra = _synthetic_P(d, n_d, rng)["extra"]
-        Ps[d] = RP.persist(d, real, ns, train, extra)
+                            tie=np.zeros(m, np.int16),
+                            emg=rng.integers(n_d, size=m) if elig[d] is None else rng.choice(elig[d], size=m))
+        n_e = n_d if elig[d] is None else len(elig[d])
+        train = np.arange(n_e) < n_e // 2
+        extra = _synthetic_P(d, n_e, rng)["extra"]
+        Ps[d] = RP.persist(d, real, ns, train, extra, elig[d])
+    assert Ps[1]["n_d"] == 67
     sc = SC.score_all(Ps, {d: _gates() for d in Ps}, 200, 200)
     doc = SC.summary_doc(sc, dict(run=dict(n_replicates=5, runtime_s=1, peak_ram_gb=0.5)))
     assert K.privacy_path(doc) is None, K.privacy_path(doc)
+
+    def find(x, key):
+        if isinstance(x, dict):
+            return [x[key]] if key in x else [y for v in x.values() for y in find(v, key)]
+        return [y for v in x for y in find(v, key)] if isinstance(x, list) else []
+    rows = find(doc, "leak_DS_without_rail_kinds")
+    assert len(rows) == 1 and "hi_emg" in rows[0]        # G-Force only, report only
+    assert "leak_DS_without_rail_kinds" not in str(sc["holm"])

@@ -130,6 +130,22 @@
     "report-only booleans in the summary (G_E2), no per-person count: did any stored G-Force value (baseline and calibration repetitions) reach |x| >= 1.0, and did any reach |x| >= 0.99"
    ],
    "limitation_H3": "Parity with EMG-EPN-612 is not possible on G-Force. If the true G-Force full scale is below 1.0, real saturation may go unflagged, so the rail features are weaker. With the A1 (c) resampling smear, this lowers the chance that real saturated slots are flagged, which works against passing H3. But the tier-A rail inputs (NS3, NS8, NS9, NS-r) sit at ±1.0, which may be beyond the true G-Force full scale; they may then be easier to catch than real saturation and can flatter the leak part. The report boolean gForce_any_abs_ge_1 shows which case applies (wording corrected at pre-run re-review, before launch)."
+  },
+  {
+   "id": "A3",
+   "date": "2026-12-24",
+   "status": "pre-run",
+   "motivation": "Real run 1 stopped at G-E2 (exit 3) before any fit, replay or outcome: 2 G-Force people fit no G-E2 scale (N3). The change below is motivated only by this stop. No decode, no replay and no outcome exists; N3 used aggregate categories only.",
+   "changes": [
+    "G-Force: a person whose stored signal fits no G-E2 scale (no rail) is excluded as structurally unusable. Expected now: 2 of 69, so 67 eligible (34 training group, 33 testing group)",
+    "Myo: a person with no rail still stops the run (G-E2 = every Myo person decided and on the unit grid); fewer than 16 eligible people in a set also stops the run",
+    "j indexing is kept over all people of a set in the sorted (group, folder) order, so every menu (menu_of(d, j)) is unchanged",
+    "pick for set d, replicate r: eligible[gen('e7_pick', M, (d, r)).choice(n_eligible, 16, replace=False)]; eligible = the sorted j with a rail. With no exclusion in a set (Myo), the pick is the prereg pick",
+    "EMG-person bootstrap: one cluster per eligible person (67 on G-Force); an eligible person with no slot is a zero cluster, as before",
+    "the exclusion count per set is logged in run.log and written to the summary (G_E2.excluded_per_set; counts.excluded per set)",
+    "pre-stated REPORT-ONLY row for G-Force (CF, K0, DS): the leak part recomputed on tier A without the rail-built kinds NS3, NS8, NS9, NS-r (leak_DS_without_rail_kinds, same two-way upper and Clopper-Pearson as the leak part). It does not enter H3, Holm or any gate. The H3 ruled leak line stays as written"
+   ],
+   "limitation_H3": "On G-Force the rail feature is in effect inactive. N3 shows that no stored fit value of the 67 eligible G-Force people reaches 0.99, so the G-Force rail (|x| >= 1.0) never fires on stored data. Real saturation on G-Force is therefore not flagged by the rail, and the tier-A rail inputs (NS3, NS8, NS9, NS-r) at ±1.0 may be easier to catch than real signal and can flatter the H3 leak part. The report row leak_DS_without_rail_kinds shows the leak part without them."
   }
  ],
  "deviations": [],
@@ -144,7 +160,9 @@
     "s3: pass end to end",
     "s4: rerun after N1 / N2 were written into freeze.json; pass end to end, same script hashes",
     "s5 (after amendment A1, S3, S4 and the nits; new tag, so no stage reuse): G-S6, G-E file part, G-R9 (23 / 796, 12 / 796, layers equal) and G-E structure pass; G-E2 (stored signal, A1) does not decide for the G-Force person (stored 1.0 scale, not on the 1/128 grid) and the run stops as A1 states (exit 3); the Myo person decides (rail 127/128). Only the gate booleans and counts were logged; no signal statistic was printed or looked at",
-    "s6 (after amendment A2; new tag): every gate passes end to end (G-S6, G-E file, G-R9 23 / 796 and 12 / 796, G-E structure, G-E2, G-F, G-OP, G-I, G-NC, G-SF, G-S4); summary built and privacy check pass, not written; 5 s, peak RAM 0.20 GB"
+    "s6 (after amendment A2; new tag): every gate passes end to end (G-S6, G-E file, G-R9 23 / 796 and 12 / 796, G-E structure, G-E2, G-F, G-OP, G-I, G-NC, G-SF, G-S4); summary built and privacy check pass, not written; 5 s, peak RAM 0.20 GB",
+    "s7 (after amendment A3; new tag): stopped at the new A3 check 'fewer than 16 eligible people in a set' (the smoke has 1 person per set); fixed: the check runs in the real run only. No other change",
+    "s7b (A3 code; new tag): every gate passes end to end; the G-E2 log shows excluded_per_set myo 0, gForce 0 (both smoke people decided) and the A3 eligible counts; summary built and privacy check pass, not written; 5 s, peak RAM 0.20 GB. The exclusion path itself (pick from the eligible, cluster remap, 67 clusters, the report row without the rail kinds) is covered by the tests"
    ],
    "people": "2 training-group files (the first and the last in sorted order): 1 Myo, 1 G-Force; replicate q0; 3 no-signal slots of one v; 200 bootstrap reps; only gates and counts logged",
    "gates_s3": {
@@ -167,16 +185,16 @@
    "peak_ram_gb": 0.2,
    "ram_claim_rule": "max(2 GB, 0.20 + 0.5 GB) = 2.0 GB; for scale, the F7.2.10 full run peaked at 0.72 GB",
    "script_sha256": {
-    "e7_core.py": "a83697117b2cd51ed83dfdab70716570830c022505231acaa0f5dd1cfcd0e01d",
+    "e7_core.py": "bc81846a75071ad7c3694a07e40a8ea1f4d6c0b5d0528101d6be031ac2a30d86",
     "e7_common.py": "47670ef0e9fb9c96f8ab9ed08f75fe8bb8893a9489472881c3911e91369e1570",
     "e7_read.py": "1108b2b0adcd09e72b598ae527572a27e81d76c1e6ee7044a48d9deb70e00a00",
     "e7_fit.py": "6447e1f39ad0500684db8e9ce1d2219a429785759f41b19a8b434a53ee9d372c",
-    "e7_replay.py": "c230a0819d7e66910e20dd917ecdeef8fc3697305efa029b36270e92c66f1a34",
-    "e7_score.py": "728757834d1912eff8df295661dd1d50e3d524360f01ed8ed954d079f0db579a",
-    "run.py": "823faa23003f535cf4c6c640539cc4d95ca374374e457165a25881c1cdb6ad19",
+    "e7_replay.py": "46fa7f9fd0101d859de989eea47046376ab29a7c31e6b209387233f06178ced2",
+    "e7_score.py": "26b9da9b92a3842270ce4d7784ffce9a9561ad074df123d83cb713ac6d42f65c",
+    "run.py": "d60393d32570bec04a14b611855338ecc4c736bdabc98c0d6b9759eff4270ede",
     "launch.sh": "4a9bdb2e7efc24e20ff9db5eb6f4ea56f5acf771b3bc19a850e05a61b94ece4f"
    },
-   "smoke_folders": "<bci-data>/derived/2027-01-01-firewall-epn107/smoke/s1 to s6 (kept)",
+   "smoke_folders": "<bci-data>/derived/2027-01-01-firewall-epn107/smoke/s1 to s7b (kept)",
    "gates_s5": {
     "G-S6": true,
     "G-E_file": true,
@@ -184,8 +202,22 @@
     "G-E_structure": true,
     "G-E2": "stop: 1 of 2 decided (Myo unit scale on the grid; G-Force unit scale off the 1/128 grid)"
    },
-   "script_sha256_note": "hashes of the s6 run (current code); s1-s5 ran earlier code",
+   "script_sha256_note": "hashes of the s7b run (current code, after A3); s1-s7 ran earlier code",
    "gates_s6": {
+    "G-S6": true,
+    "G-E_file": true,
+    "G-R9": true,
+    "G-E_structure": true,
+    "G-E2": true,
+    "G-F": true,
+    "G-OP": true,
+    "G-I": true,
+    "G-NC": true,
+    "G-SF": true,
+    "G-S4": true,
+    "privacy": true
+   },
+   "gates_s7b": {
     "G-S6": true,
     "G-E_file": true,
     "G-R9": true,
@@ -216,6 +248,46 @@
     "3 s repetitions are counted from the repetition length (median used repetition < 4 s), not from extraInfo, which the reader never opens",
     "the 200 Hz signal of the used repetitions is cached per file under <bci-data>/derived/.../sig/ (no metadata; local only)",
     "per-set count sums (ErrP person and EMG person, per mode, K, arm, kind and group) are saved under sets/ before the scoring; run.py --rescore scores them again without a data read"
+   ]
+  },
+  {
+   "id": "N3",
+   "date": "2026-12-24",
+   "what": "G-E2 stop of the real run (first launch): diagnosis of the 2 undecided G-Force people, aggregate categories only (no per-person value or index in any file or log); no replay ran and no outcome exists",
+   "run": "real run 1 stopped at G-E2 (exit 3): rail decided for 105 of 107 (38 Myo on the 1/128 grid -> 127/128; 67 G-Force off the grid -> 1.0 by A2); 2 G-Force undecided",
+   "script": "a scratch script outside the repo and the data folders (python -I), using e7_read.read_person (whitelist) on the 2 files; sha256 4a52d934090f89e60b36897a6fca4518ade263bbcac7c1dc6f0baab4d5cc1c73",
+   "undecided_2": {
+    "dtype_float64": 2,
+    "integer_valued": 0,
+    "nan_or_inf": 0,
+    "all_zero": 0,
+    "channel_constant": 0,
+    "max_abs_fit_repetitions_in_1_to_1p5": 2,
+    "near_2_7_or_2_11_or_2_15": 0,
+    "samples_above_1_in_fit_repetitions": {
+     "one": 1,
+     "two_to_ten": 1
+    },
+    "fit_repetitions_with_a_sample_above_1": {
+     "one": 1,
+     "two_to_five": 1
+    },
+    "share_of_samples_above_1_below_0p1pct": 2,
+    "rest_of_samples_below_0p99": 2,
+    "on_1_128_grid": 0,
+    "within_int16_range": 2,
+    "within_12bit_range": 2,
+    "training_group": 1,
+    "testing_group": 1,
+    "stored_rate_500": 2
+   },
+   "decided_gForce_67": {
+    "any_stored_fit_value_abs_ge_1": false,
+    "any_stored_fit_value_abs_ge_0p99": false
+   },
+   "reading": [
+    "the 2 people are on the same float 1.0 scale as the other G-Force people; a few isolated samples are just above 1.0 (max in (1, 1.5]); they do not sit on a known integer scale (not integer-valued, far below 127, 2^11 or 2^15)",
+    "the run.log boolean gForce_any_abs_ge_1 = True comes only from these 2; among the 67 decided G-Force people no stored fit value reaches 0.99, so under A2 the G-Force rail (|x| >= 1.0) never fires on stored data (the A2 H3 limit, now seen at set level)"
    ]
   }
  ],
