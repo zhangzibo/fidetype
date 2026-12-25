@@ -1,0 +1,98 @@
+{
+ "card": "F7.2.17",
+ "title": "session shift and recalibration on fresh putEMG people (pre-registration)",
+ "date": "2026-12-24",
+ "status": "written; frozen at the commit after review",
+ "licence": "putEMG is CC BY-NC 4.0: research only. No model, weight, fixture, threshold or file derived from putEMG goes into anything we ship. Our code in this folder is Apache-2.0 and holds no putEMG data.",
+ "masters": {
+  "M": 2027010200,
+  "q0": 2027010201,
+  "q1": 2027010202,
+  "q2": 2027010203,
+  "q3": 2027010204,
+  "q4": 2027010205,
+  "spares": [
+   2027010206,
+   2027010207,
+   2027010208,
+   2027010209
+  ],
+  "git_grep": "2026-12-24: no use of any 20270102xx value and no p17_ purpose in the repo"
+ },
+ "own_pins": {
+  "experiments/2027-01-02-firewall-putemg/prereg.md": "16a85e66aa146567a1e7267bf3db6aff941fa8710c3644246e2d8c4ebf5f7057",
+  "experiments/2027-01-02-firewall-putemg/power.py": "8e1d086ff3712682c4ac77c5f30b1bf176ad96364ffbd85a19208cf9579f3ab8",
+  "experiments/2027-01-02-firewall-putemg/results/power.json": "a62f16fdc435b913eba2e5988bc743c1350549e50545b2aed9a46075ae8d1b5f",
+  "experiments/2027-01-02-firewall-putemg/results/structure.json": "c3489d48a724748acde92075e8e096b025e7ce710b770bdbe26e5d416011dcd1",
+  "experiments/2027-01-02-firewall-putemg/structure/survey.py": "eeab80f27fd5d700eaa4139053195e9363dbb625bd3138451e8f317ef6be220a"
+ },
+ "reused_pins": {
+  "experiments/2026-12-29-firewall-heldout-cause/results/summary.json": "d9fcf168f606ae81077a053e10506371d9d6aeee05d104b93a7c0cf79e70bb39",
+  "experiments/2026-12-31-firewall-recalibration/results/summary.json": "5a592df75bfe4d6e84b942367f82b8895495a86107341096bff2d80c5c7d602b",
+  "experiments/2026-12-31-firewall-recalibration/prereg.md": "7d286da77b90e3f6839985742ccac32729057bf452d55c2ebd9ae33d9754adba",
+  "experiments/2027-01-01-firewall-epn107/results/summary.json": "06b7b9940bd0a0e1d43aa138842c8cc5dce0eae2d4c478efc4008ce72d8def3c",
+  "experiments/2027-01-01-firewall-epn107/results/operating_points.json": "d741fac4b2e36e9551663e0bf6a85540b3ee4de4a16042567ccc3c8d0ef6edea",
+  "experiments/2027-01-01-firewall-epn107/prereg.md": "c939b3f6e1c3e91b08dd6ce9ca2ddacdac48f6734f3ad5cc915c83a17cfda61e",
+  "experiments/2027-01-01-firewall-epn107/freeze.json": "e94b60139c73cd2be8a4400234d0bd5bafa1dfdbaa1f981057b227d882b93202",
+  "experiments/2027-01-01-firewall-epn107/e7_core.py": "bc81846a75071ad7c3694a07e40a8ea1f4d6c0b5d0528101d6be031ac2a30d86",
+  "experiments/2027-01-01-firewall-epn107/e7_common.py": "47670ef0e9fb9c96f8ab9ed08f75fe8bb8893a9489472881c3911e91369e1570",
+  "experiments/2027-01-01-firewall-epn107/e7_read.py": "1108b2b0adcd09e72b598ae527572a27e81d76c1e6ee7044a48d9deb70e00a00",
+  "experiments/2027-01-01-firewall-epn107/e7_fit.py": "6447e1f39ad0500684db8e9ce1d2219a429785759f41b19a8b434a53ee9d372c",
+  "experiments/2027-01-01-firewall-epn107/e7_replay.py": "46fa7f9fd0101d859de989eea47046376ab29a7c31e6b209387233f06178ced2",
+  "experiments/2027-01-01-firewall-epn107/e7_score.py": "26b9da9b92a3842270ce4d7784ffce9a9561ad074df123d83cb713ac6d42f65c",
+  "experiments/2027-01-01-firewall-epn107/run.py": "d60393d32570bec04a14b611855338ecc4c736bdabc98c0d6b9759eff4270ede",
+  "wiki/entities/putemg.md": "e1237822f8a87acfa9f04dd1d6bc9b438bbf1d557bf5a216449e8fd45f4d4fa3"
+ },
+ "raw": {
+  "path": "<bci-data>/raw/putemg/",
+  "files": 264,
+  "checksum_list": "<bci-data>/raw/putemg/SHA256SUMS.local",
+  "checksum_list_sha256": "3cb5e6181a69870b2a9cee9643f094ae4e64c078c126924cae3d0042cb5bccde",
+  "checksum_list_lines": 264,
+  "server_check": "264 / 264 match the server SHA1 and MD5 (<bci-data>/raw/putemg.verify.tsv)",
+  "not_downloaded": "participant csv / xlsx, video, depth, gesture_pics.zip, records.txt, force files"
+ },
+ "amendments": [],
+ "deviations": [],
+ "notes": [
+  {
+   "id": "N0",
+   "date": "2026-12-24",
+   "what": "structure survey before the freeze (prereg 0.3)",
+   "script": "structure/survey.py (read-only h5py, python -I, run from the repo root, outside the data folder)",
+   "claim": "task claim 51c5dca2 (F7.2.17); the survey ran under a chained CPU claim (1 thread, 1 h, 1.5 GB), released",
+   "read": "file names (grouping and session order only; no date printed or written); HDF5 names, shapes, dtypes, attribute names; pandas structural attributes (column names, kinds); category names of type and trajectory; the index time stamps; the TRAJ_1 and TRAJ_GT label values",
+   "not_read": "no EMG value printed, stored, summarised or used (the label columns share one HDF5 array field with EMG; the field was read in chunks and only the 2 label columns kept); never subject, date_time or VIDEO_STAMP; no participant file",
+   "column_parse": "column names parsed from the pandas kind attribute as text; never unpickled",
+   "output": "results/structure.json (aggregates only)"
+  },
+  {
+   "id": "N1",
+   "date": "2026-12-24",
+   "what": "facts taken from the paper and the putemg_examples README before the freeze",
+   "facts": [
+    "3 bands x 8 monopolar electrodes; elbow band 1-8, middle 9-16, wrist 17-24; first electrode over the ulna, clockwise",
+    "MEBA amplifier, 12-bit ADC, gain 200, hardware band-pass 3-900 Hz, raw ADC values stored, nominal 5120 Hz",
+    "gestures: idle, fist, flexion, extension, pinch index, middle, ring, small; -1 marks relax periods and rejected gestures",
+    "TRAJ_1 = the cue shown; TRAJ_GT = median-filtered video-based ground truth",
+    "two sessions at least one week apart; band placement could differ slightly between experiments",
+    "licence CC BY-NC 4.0 (paper abstract and section 2.4; putemg_examples README)"
+   ],
+   "gesture_codes": "Fig. 3 of the paper (caption: the bracketed numbers are the dataset markers): idle (0), fist (1), flexion (2), extension (3), pinch index (6), pinch middle (7), pinch ring (8), pinch small (9). The map 1 fist, 2 flexion, 3 extension, 6 pinch index is taken from Fig. 3; gate G-L checks it against the frozen X on calibration trials",
+   "timing": "the paper text (10 s relax, 1 or 3 s holds) and the files (5.0 s relax runs, 2.0 s cue runs) disagree; the files rule"
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "what": "Fig. 3 check before the freeze (review S1(a))",
+   "source": "MDPI Sensors 19(16):3548, Fig. 3 (public paper figure of gesture photos; no participant data of the dataset)",
+   "handling": "the figure image was saved in a scratch folder outside the repo and viewed; it is not in the repo",
+   "image_sha256": {
+    "full_png": "5639bd25eb8a2f974e3bcc67a51eb134247cdbb4a3fc28b1720e7429ee877403",
+    "web_jpg_550": "716756d2bcd1ab201c506c5726f2edace899d36dc4bb67c8d00f8a395694df18"
+   },
+   "result": "labels under the 8 photos: Idle (0), Fist (1), Flexion (2), Extension (3), Pinch index (6), Pinch middle (7), Pinch ring (8), Pinch small (9); the prereg map agrees"
+  }
+ ],
+ "review_fixes": "2026-12-24, before the freeze: Fig. 3 code map (N2); gate G-L; trim rule and G-E overlap check; timing note (files rule); leak_DS_without_rail_kinds rows for W and S; the 50 Hz notch named a front-end addition; limits on absolute floors and the trajectory order; zero-cluster rule; wording on the shared HDF5 field"
+}
