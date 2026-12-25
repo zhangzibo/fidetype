@@ -51,19 +51,8 @@ def parts(real: dict, ns: dict, people: list[int], ruled: bool, si: int, reps: i
 
 
 def cost_row(real: dict, cand: dict, lam_cells: list[dict]) -> dict:
-    """Prereg 7.4: user time, T1 confirm share and confirms per 100 slots (C10, DS), lambda feasibility count."""
-    out = dict(user_trials_per_session=cand["user_trials_per_session"],
-               user_signal_s_per_session=cand["user_signal_s_per_session"],
-               lambda_T1_infeasible_cells=int(sum(not c["feasible_T1"] for c in lam_cells)),
-               lambda_cells=len(lam_cells))
-    for arm in ("C10", "DS"):
-        a = real[("K0", arm)]
-        t1c = (np.asarray(a["tier"]) == 1) & (np.asarray(a["called"]) > 0)
-        conf = np.asarray(a["conf"], float)
-        out[f"{arm}_T1_called"] = int(t1c.sum())
-        out[f"{arm}_T1_confirmed"] = int((t1c & (conf > 0)).sum())
-        out[f"{arm}_confirms_per_100_slots"] = float(100 * conf.sum() / max(1, len(conf)))
-    return out
+    """Prereg 7.4 cost row: rc_core.cost_row (pure; key names pass the privacy check, deviation D1)."""
+    return H.cost_row(real, cand, lam_cells)
 
 
 def g_n(p: dict) -> dict:

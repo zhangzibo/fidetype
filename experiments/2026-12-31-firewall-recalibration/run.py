@@ -70,6 +70,20 @@ def arrays_equal(a: dict, b: dict) -> bool:
     return all(np.array_equal(np.asarray(a[k]), np.asarray(b[k])) for k in b if isinstance(b[k], np.ndarray))
 
 
+def keep_or_write(name: str, b: bytes, rescore: bool) -> Path:
+    """Write-once; under --rescore (D1) the bytes must equal the file already written and its D1 pin."""
+    if not rescore:
+        return C.write_once(C.RESULTS / name, b)
+    pth = C.RESULTS / name
+    pin = next(d for d in C.freeze()["deviations"] if d["id"] == "D1")["pins"][name]
+    have = C.sha256_file(pth)
+    if not (have == pin == C.sha256_bytes(b)):
+        raise SystemExit(f"D1 rescore: {name} differs from the first run (file {have == pin}, rebuilt "
+                         f"{C.sha256_bytes(b) == pin}); stop")
+    log(f"D1 rescore: {name} rebuilt bytes equal the first-run file and its pin; not rewritten")
+    return pth
+
+
 class Ctx:
     """Per-set data: people, zip, base path rule, menus, session-1 and sessions-2/3 stages, R1 sets."""
 
@@ -99,8 +113,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--smoke-tag", default="")
+    ap.add_argument("--rescore", action="store_true",
+                    help="deviation D1: rerun with the same seeds; operating_points.json and selection.json must "
+                         "equal the files already written (and the pinned hashes); they are not rewritten")
     args = ap.parse_args()
     smoke = args.smoke
+    rescore = args.rescore
+    if rescore and smoke:
+        raise SystemExit("--rescore is for the real run only")
     t_start = time.time()
     logp = C.init_log(smoke, args.smoke_tag if smoke else "")
     C.load_earlier()
@@ -190,7 +210,7 @@ def main() -> None:
     if smoke:
         log(f"G-OP (smoke, not written): sha256 {C.sha256_bytes(ob)}; {len(opj['lam'])} lambda cells")
     else:
-        pth = C.write_once(C.RESULTS / "operating_points.json", ob)
+        pth = keep_or_write("operating_points.json", ob, rescore)
         log(f"G-OP: {pth.name} written sha256 {C.sha256_file(pth)} before any session-2 / 3 trial is decoded")
     # ------------------------------------------------ sessions 2-3 and G-R8 (c)
     t = time.time()
@@ -285,7 +305,7 @@ def main() -> None:
         log(f"G-SEL (smoke, not written): chosen {sel['chosen']} at step {sel['step']}; sha256 {C.sha256_bytes(sb)} "
             f"({time.time() - t:.0f} s)")
     else:
-        pth = C.write_once(C.RESULTS / "selection.json", sb)
+        pth = keep_or_write("selection.json", sb, rescore)
         log(f"G-SEL: {pth.name} written sha256 {C.sha256_file(pth)}; chosen {sel['chosen']} (step {sel['step']}); "
             f"no half-B slot replayed before this line")
     if not all(v for kk, v in gates.items() if isinstance(v, bool)) or gates["ns_nc"] or gates["ns_sf"]:
@@ -318,22 +338,9 @@ def main() -> None:
     infeas = costs["B"][ch]["lambda_T1_infeasible_cells"] / max(1, costs["B"][ch]["lambda_cells"])
     if not all(v for kk, v in gates.items() if isinstance(v, bool)) or gates["ns_nc"] or gates["ns_sf"]:
         raise SystemExit(f"gate failed: {gates}")
-    # report-only rows added after the smoke (pre-run review nits; no ruled line, no selection change)
-    after = {}
-    if infeas > 0:
-        after["confirm_all"] = dict(note="added after the smoke: the chosen candidate has T1 lambda cells that are "
-                                         "infeasible, where every T1 call is confirmed", infeasible_share=infeas)
-    for k in ("A", "B", "Rg"):
-        cf = next((c["id"] for c in H.candidates() if costs[k][c["id"]]["lambda_T1_infeasible_cells"] == 0), None)
-        after[f"cheapest_feasible_{k}"] = dict(id=cf, note="added after the smoke: cheapest candidate with feasible "
-                                                           "lambda in every cell (report only)")
-    summ = dict(card="F7.2.15", estimand="R_t = WU_t / N_t (slots at tier t)", chosen=ch, step=sel["step"],
-                G_S6=raw, G_R8=dict(a=g8a["pass_"], b=g8b, c=g8c, C0_counts=g8a["C0_counts"]),
-                gates={kk: (bool(v) if isinstance(v, bool) else int(v)) for kk, v in gates.items()},
-                G_N=gn, H1=ruled["H1"], H2=ruled["H2"], holm=hol, ruled_parts=ruled,
-                reading=H.reading(hol, ch, infeas), report=dict(half_a=tabA, half_b=tabB, rg=tabR, cost=costs,
-                                                                 added_after_smoke=after),
-                n_replicates=len(reps), runtime_s=round(time.time() - t_start), peak_ram_gb=round(C.peak_gb(), 2))
+    summ = H.summary_doc(sel, raw, dict(a=g8a["pass_"], b=g8b, c=g8c, C0_counts=g8a["C0_counts"]), gates, gn, ruled,
+                         hol, dict(A=tabA, B=tabB, Rg=tabR), costs, infeas, len(reps), time.time() - t_start,
+                         C.peak_gb())
     sj = json.loads(C.jbytes(summ))
     bad = H.privacy_path(sj)
     if bad:

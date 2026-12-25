@@ -2338,3 +2338,10 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - Frozen prereg experiments/2026-12-31-firewall-recalibration (master 2026123100; reused data only; F7.2.13 shaped the design).
 - Candidates R1 cross-fit, R2(k) session-start block (k 1/2/4), R3(k) both; chosen on Flow half A, tested on half B; cost 5k trials per session.
 - H1: C10 and DS T1 margin, M3 <= 1.10, leak <= 0.1 %, lost vs D10; H2: the three safety parts; Holm 0.05. Power: H2 0.87 at 2 %; H1 limited by M3.
+
+## [2026-12-24] query | F7.2.15 results: firewall lambda recalibration for new sessions
+- New page wiki/questions/firewall-recalibration-results.md. Chosen on half A: R2(k=1) (step 3). H1 and H2 pass (Holm) on held-back half B (C10, DS T1 0 / 595), but only by confirming every T1 call: lambda_T1 is infeasible in 10 of 10 cells; cost 44.5 vs 31.4 confirms per 100 slots for P0. Not a calibrated recalibration.
+- H1b 0.820 = confirm ratio 1.025 x completed-task ratio 0.80 (inferred); DS does not confirm less. A labelled post-results pass is planned for per-arm confirms and completed tasks.
+- Report rows, not selected: R2(k=4) feasible lambda, C10 T1 1.51 % (upper 3.20 %; half-A upper 10.3 %); R1 9.24 %; P0 11.76 %.
+- D1: the first run stopped at summary writing (privacy check, key "user_trials_per_session"); key renamed, full-summary privacy test added, deterministic rerun (run_1.log) rebuilt operating_points.json and selection.json byte-equal. D2: three prereg report rows not produced.
+- Independent reviews (pre-run and post-results): no blockers; wording fixes applied.

@@ -140,6 +140,53 @@ def reading(holm: dict, chosen: str, t1_infeasible_share: float) -> list[str]:
     return out
 
 
+# ---------------------------------------------------------------- cost rows and the summary (deviation D1)
+
+def cost_row(real: dict, cand: dict, lam_cells: list[dict]) -> dict:
+    """Prereg 7.4: user cost per new session (items and signal seconds), T1 called and confirmed counts and confirms
+    per 100 slots (C10, DS, K0), lambda feasibility count. D1: the key 'user_trials_per_session' (a trial key the
+    privacy check forbids) is now 'user_cost_items_per_session'; the value is unchanged."""
+    out = dict(user_cost_items_per_session=int(cand["user_trials_per_session"]),
+               user_signal_s_per_session=int(cand["user_signal_s_per_session"]),
+               lambda_T1_infeasible_cells=int(sum(not c["feasible_T1"] for c in lam_cells)),
+               lambda_cells=len(lam_cells))
+    for arm in ("C10", "DS"):
+        a = real[("K0", arm)]
+        t1c = (np.asarray(a["tier"]) == 1) & (np.asarray(a["called"]) > 0)
+        conf = np.asarray(a["conf"], float)
+        out[f"{arm}_T1_called"] = int(t1c.sum())
+        out[f"{arm}_T1_confirmed"] = int((t1c & (conf > 0)).sum())
+        out[f"{arm}_confirms_per_100_slots"] = float(100 * conf.sum() / max(1, len(conf)))
+    return out
+
+
+def after_smoke_rows(costs: dict, chosen: str, infeas: float) -> dict:
+    """Report-only rows added after the smoke (N3): confirm-all note and the cheapest feasible candidate per set."""
+    after = {}
+    if infeas > 0:
+        after["confirm_all"] = dict(note="added after the smoke: the chosen candidate has T1 lambda cells that are "
+                                         "infeasible, where every T1 call is confirmed", infeasible_share=infeas)
+    for k in costs:
+        cf = next((c["id"] for c in candidates() if costs[k][c["id"]]["lambda_T1_infeasible_cells"] == 0), None)
+        after[f"cheapest_feasible_{k}"] = dict(id=cf, note="added after the smoke: cheapest candidate with feasible "
+                                                           "lambda in every cell (report only)")
+    return after
+
+
+def summary_doc(sel: dict, raw: dict, g8: dict, gates: dict, gn: dict, ruled: dict, hol: dict, tabs: dict,
+                costs: dict, infeas: float, n_reps: int, runtime_s: float, peak_gb: float) -> dict:
+    """The summary.json structure (one builder for the run and the synthetic test, deviation D1)."""
+    ch = sel["chosen"]
+    return dict(card="F7.2.15", estimand="R_t = WU_t / N_t (slots at tier t)", chosen=ch, step=sel["step"],
+                G_S6=raw, G_R8=g8,
+                gates={kk: (bool(v) if isinstance(v, bool) else int(v)) for kk, v in gates.items()},
+                G_N=gn, H1=ruled["H1"], H2=ruled["H2"], holm=hol, ruled_parts=ruled,
+                reading=reading(hol, ch, infeas),
+                report=dict(half_a=tabs["A"], half_b=tabs["B"], rg=tabs["Rg"], cost=costs,
+                            added_after_smoke=after_smoke_rows(costs, ch, infeas)),
+                n_replicates=n_reps, runtime_s=round(runtime_s), peak_ram_gb=round(peak_gb, 2))
+
+
 # ---------------------------------------------------------------- privacy (prereg 12; pre-run review rule)
 
 FORBIDDEN = re.compile(r"(^|_)(row|rows|subjects|posterior|prompt|trial|trials|rank|orig|emg_person|errp_person|"

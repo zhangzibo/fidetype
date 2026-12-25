@@ -103,7 +103,47 @@
    "text": "Details the prereg leaves open. (i) R3: lam0 and lam1 are the maxima of R1 and R2(k); the ErrP fields of the lambda fit (lam_e, lam2, lam_alt) come from the R2(k) fit. (ii) Rg uses the frozen 12-channel wrist stack (the F7.2.12 P_w recipe and DSa rule) with the F6.2.8 Rg menus, as F7.2.13 C3-w. (iii) Bootstraps of report rows: gen('rc_boot_report', M, (set_index, 0)) for ErrP persons and (set_index, 1) for EMG persons; the ruled half-B parts of the chosen candidate use rc_boot (0,) and rc_boot_emg (0,). (iv) G-N: if the half-B T1 slots of the chosen candidate are below 300, the two S5 parts are set to not pass, so H1 and H2 are not rejected. (v) The claim RAM follows prereg 11, max(2 GB, smoke peak + 0.5 GB), which also meets the pre-run brief max(peak + 0.5 GB, 1.5 GB)."
   }
  ],
- "deviations": [],
+ "deviations": [
+  {
+   "id": "D1",
+   "date": "2026-12-24",
+   "before_rescore": true,
+   "stop": "The real run (claim ec09449d, run.log) replayed sets A, B and Rg with every gate true (G-S6, G-R8 a-c, G-F, G-OP, G-I, IC1-IC4, G-NC, G-SF, G-S4; no-signal faults 0), wrote operating_points.json and selection.json (G-SEL: chosen R2(k=1), step 3), peak RAM 1.15 GB. It then stopped before summary.json with 'privacy check failed at $.report.cost.A.P0.user_trials_per_session'. No summary.json was written.",
+   "cause": "The cost-row key user_trials_per_session contains 'trial', a key word the summary privacy check forbids. The synthetic tests did not build the full summary, so the smoke (which stops before the summary) and the tests did not see it. Same failure mode as F7.2.14 D1.",
+   "fix": "Key renamed to user_cost_items_per_session (value unchanged); the privacy check is not changed. The cost row, the report-only rows and the summary builder moved to rc_core.py (cost_row, after_smoke_rows, summary_doc); run.py and rc_score.py call them. A test builds the full summary from synthetic arrays with the same builder and checks it with the privacy check; it also checks that the old key is still refused. run.py gains --rescore: G-OP and G-SEL rebuild their bytes and require them equal to the files already written and to the pins below; the files are not rewritten.",
+   "code_sha256_before": {
+    "rc_core.py": "ed9c4686c98e7b92143d6ac6fd8372d219ba638e1cf62beab3ca6d006626e582",
+    "rc_common.py": "3d49cbc8197f7164ac20d7c0e2329052db2721e881eeac627807c5b334eb9b32",
+    "rc_fit.py": "b833595597fddd175c03e3e8df64fb63b2bdd4c363c11fe4c5945544e7c5c349",
+    "rc_replay.py": "3aab22c07f0ef6439586acaf07b59260e4b48d36d272484cefa1687aeb0a1e09",
+    "rc_score.py": "a6acb299e2df5b2e537d8258dd9e33410597a405af9813e11859593504d2dfd7",
+    "run.py": "dac248563f33ecef0de7cf31c4da82e8da16a72b9f50c6737f6f8145f5f92483",
+    "launch.sh": "f889122a965e98f4220c126c286924a60670590ab6463f2ea7c38c8903d59192"
+   },
+   "code_sha256_after": {
+    "rc_core.py": "61ca226637bec2a061ce231bfa1d543ea5bfb0633b64f2170d12a85c9b75fefc",
+    "rc_common.py": "3d49cbc8197f7164ac20d7c0e2329052db2721e881eeac627807c5b334eb9b32",
+    "rc_fit.py": "b833595597fddd175c03e3e8df64fb63b2bdd4c363c11fe4c5945544e7c5c349",
+    "rc_replay.py": "3aab22c07f0ef6439586acaf07b59260e4b48d36d272484cefa1687aeb0a1e09",
+    "rc_score.py": "863dd1980283f8df41ee54893deae4ce4c837ef1b78363e3386d4ea7ae960b3c",
+    "run.py": "ee945ff789bcafba387f5fb26ede26d49e095d4b2e211ae7f10c8ab955ea7bb5",
+    "launch.sh": "f889122a965e98f4220c126c286924a60670590ab6463f2ea7c38c8903d59192"
+   },
+   "outcome_seen": "None. run.log and stdout hold gate booleans, counts, hashes and the half-A choice (R2(k=1), step 3) only. No H1/H2 part, rate, risk, bound, Holm result or reading for half B or Rg was printed or written. selection.json holds the half-A selection table (by design, prereg 5). It was not opened by this deviation, only hashed.",
+   "rescore": "The per-candidate replays were held in memory only (the derived A/B/Rg folders hold the session-1, R1 and sessions-2/3 stages, which are reused under the stage rule), so the full run is repeated with the same code for every replay and selection step, the same seeds and the same inputs, under a new chained claim, with --rescore. It logs to run_1.log. It must rebuild operating_points.json and selection.json byte-equal to the pins; on any difference it stops. Then summary.json is written once.",
+   "pins": {
+    "operating_points.json": "e56b649f349f1572a2cb1f86da74189cf4cb53c25276639d80e768392442e51f",
+    "selection.json": "2be99afc16f9f341a3d2536f182dcaeaa2ad837a174501a87ffe26a63d2d7865"
+   },
+   "rescore_record": "Rescore under CPU claim 33fd167e (2.0 GB, 1 thread, chained claim && run; released), --rescore, log run_1.log, exit 0 after 447 s, peak RAM 1.16 GB. Every gate true again; R2 lambda sha256 c37fdbde... equal to run.log; operating_points.json and selection.json rebuilt byte-equal to the D1 pins (2be99afc... for selection.json) and not rewritten. Wording: the G-SEL line of run_1.log still reads 'written' (fixed log text); the line before it states that the file was not rewritten. summary.json written once, sha256 5a592df75bfe4d6e84b942367f82b8895495a86107341096bff2d80c5c7d602b."
+  },
+  {
+   "id": "D2",
+   "date": "2026-12-24",
+   "found": "after the rescore, while writing the results page",
+   "text": "Prereg 7.4 report rows not produced by the code (report only; no ruled line depends on them): the per-session rows (session 2, session 3), the per-person lambda feasibility row, and 'confirms per task' (the cost row gives confirms per 100 slots and the T1 called / confirmed counts instead; flagged at the pre-run report). They are not added now. If needed they are a separate, labelled post-hoc analysis."
+  }
+ ],
  "notes": [
   {
    "id": "N0",
@@ -137,6 +177,19 @@
    "date": "2026-12-24",
    "when": "pre-run (pre-run review nits), added after the smoke",
    "text": "(i) R1 uses the full-session DSa rule: rule_a of the F7.2.12 session-1 step, set on the active-like trials of all of session 1, including the held-out run; only the P model is cross-fit. (ii) Report-only rows added after the smoke, with no ruled line and no change to the selection rule: summary report.added_after_smoke.confirm_all (a note whenever the chosen candidate has a T1 lambda infeasible share > 0, where every T1 call is confirmed) and cheapest_feasible_<set> (the cheapest candidate with feasible lambda in every cell, sets A, B and Rg). (iii) G-F on calibration layers (S1) was added to run.py before smoke s3."
+  },
+  {
+   "id": "N4",
+   "date": "2026-12-24",
+   "when": "after the run (record)",
+   "text": "Run record. First run: claim ec09449d via launch.sh, run.log, stopped before summary.json (D1). Rescore: run_1.log (D1 rescore_record). Results: summary.json, operating_points.json, selection.json.",
+   "sha256": {
+    "summary.json": "5a592df75bfe4d6e84b942367f82b8895495a86107341096bff2d80c5c7d602b",
+    "operating_points.json": "e56b649f349f1572a2cb1f86da74189cf4cb53c25276639d80e768392442e51f",
+    "selection.json": "2be99afc16f9f341a3d2536f182dcaeaa2ad837a174501a87ffe26a63d2d7865",
+    "run.log": "2cc0db3272ff4696405e8eb43a9771e98a864b4b82294bfdd84a74f8c395fff9",
+    "run_1.log": "be0a15016c89b789ff5027dbb9d826997a2f4008dabe9ae89859b753d3cdaae5"
+   }
   }
  ],
  "post_results_corrections": [],

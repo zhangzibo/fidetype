@@ -138,3 +138,40 @@ def test_boot_weights_and_write_once(tmp_path):
     assert a1.name == "selection.json" and a2.name == "selection_1.json" and a1.read_bytes() == b"1"
     with pytest.raises(AssertionError):
         RC.save(tmp_path / "x.pkl", 1)
+
+
+def _synthetic_parts(rng):
+    def part():
+        return dict(est=float(rng.random()), lo=0.0, hi=0.04, lo_errp=0.0, hi_errp=0.03, lo_emg=0.0, hi_emg=0.04,
+                    p=0.01, p_errp=0.01, p_emg=0.01, p_cp=0.02, cp_hi=0.05, jk_se=0.01, n=10000, n_nan=0,
+                    line=0.05, pass_95=True, wrong_unatt=3, slots=400)
+    t = {n: part() for n in ("a", "b", "c", "d_false_veto_report", "S5_C10", "S5_DS", "T0_C10_report",
+                             "T0_DS_report")}
+    t["H1"] = H.iut(t, H.PARTS_H1)
+    t["H2"] = H.iut(t, H.PARTS_H2)
+    return t
+
+
+def test_full_summary_from_a_synthetic_run_passes_privacy():
+    """Deviation D1: every key the run writes into summary.json, built by the same builder as run.py."""
+    rng = np.random.default_rng(1)
+    n = 500
+    real = {("K0", arm): dict(tier=rng.integers(0, 2, n), called=rng.integers(0, 2, n), conf=rng.integers(0, 2, n))
+            for arm in ("C10", "DS")}
+    cand = {c["id"]: c for c in H.candidates()}
+    cand["P0"] = dict(id="P0", kind="P0", k=0, **H.cost(dict(k=0)))
+    lam_cells = [dict(feasible_T1=bool(i % 3)) for i in range(10)]
+    costs = {k: {cid: H.cost_row(real, cand[cid], lam_cells) for cid in H.ALL_IDS} for k in ("A", "B", "Rg")}
+    assert costs["A"]["R2(k=2)"]["user_cost_items_per_session"] == 10
+    tabs = {k: {cid: _synthetic_parts(rng) for cid in H.ALL_IDS} for k in ("A", "B", "Rg")}
+    ruled = _synthetic_parts(rng)
+    hol = H.holm2(ruled["H1"]["p"], ruled["H2"]["p"])
+    gates = dict(G_I=True, IC=True, G_F_test=True, G_NC_SF_S4=True, ns_nc=0, ns_sf=0)
+    g8 = dict(a=True, b=True, c=True, C0_counts={f"T{t}": dict(wrong_unatt=1, slots=2) for t in (0, 1)})
+    for infeas in (0.0, 0.5):
+        s = H.summary_doc(dict(chosen="R2(k=1)", step=3), dict(grabmyo=True, flow=True), g8, gates,
+                          dict(T1_slots=600, need=300, ok=True), ruled, hol, tabs, costs, infeas, 5, 600.0, 1.15)
+        import json
+        assert H.privacy_path(json.loads(json.dumps(s))) is None
+    assert "confirm_all" in s["report"]["added_after_smoke"]
+    assert H.privacy_path(dict(cost=dict(user_trials_per_session=5))) is not None   # the D1 key stays forbidden
