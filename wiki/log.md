@@ -2345,3 +2345,9 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - Report rows, not selected: R2(k=4) feasible lambda, C10 T1 1.51 % (upper 3.20 %; half-A upper 10.3 %); R1 9.24 %; P0 11.76 %.
 - D1: the first run stopped at summary writing (privacy check, key "user_trials_per_session"); key renamed, full-summary privacy test added, deterministic rerun (run_1.log) rebuilt operating_points.json and selection.json byte-equal. D2: three prereg report rows not produced.
 - Independent reviews (pre-run and post-results): no blockers; wording fixes applied.
+
+## [2026-12-24] setup | F7.2.16 prereg: frozen within-session firewall on 107 fresh EMG-EPN-107 people
+- EMG-EPN-107 .mat files extracted with 7-Zip (photos excluded, 0 .png); structure read only (names, shapes, counts; no personal fields, no signal value). 38 Myo (200 Hz), 69 G-Force (500 Hz), 8 channels; 15 labelled repetitions per class in the training part for all 107. Entity page updated.
+- New prereg experiments/2027-01-01-firewall-epn107/ (master 2027010100): frozen EPN-612 prior X + P, F6.2.10/F6.2.12 flags, F7.2.10 arms; cross-fit lambda primary, P0 report; G-Force resampled to 200 Hz (new-device line). Single session: no session-shift test.
+- H1 (Myo, five parts), H2 (Myo, safety parts), H3 (G-Force, five parts); Holm at 0.05. Power: H2 0.99; H1 0.66 at M3 ratio 1.055.
+- Pre-commit privacy review: survey script refuses repo output paths; one counting script retired; G-R9 inputs pinned.

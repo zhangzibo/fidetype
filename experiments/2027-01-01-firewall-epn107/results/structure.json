@@ -1,0 +1,79 @@
+{
+ "card": "F7.2.16",
+ "what": "structure counts only (no signal value, no person metadata, no per-person row)",
+ "files": 107,
+ "group": {
+  "testing": 53,
+  "training": 54
+ },
+ "device": {
+  "gForce": 69,
+  "myo": 38
+ },
+ "rate_hz": {
+  "200": 38,
+  "500": 69
+ },
+ "device_by_group": {
+  "gForce|testing": 34,
+  "gForce|training": 35,
+  "myo|testing": 19,
+  "myo|training": 19
+ },
+ "time_per_repetition_s": {
+  "gForce|5": 69,
+  "myo|3": 2,
+  "myo|5": 36
+ },
+ "emg_channels": {
+  "8": 107
+ },
+ "emg_dtype": {
+  "float64": 107
+ },
+ "repetitions_per_part": {
+  "(180, 180)": 107
+ },
+ "categories": [
+  "backward",
+  "down",
+  "fist",
+  "forward",
+  "left",
+  "open",
+  "pinch",
+  "relax",
+  "right",
+  "sync",
+  "up",
+  "waveIn",
+  "waveOut"
+ ],
+ "training_part_labels_per_class": {
+  "{\"backward\": 15, \"down\": 15, \"fist\": 15, \"forward\": 15, \"left\": 15, \"open\": 15, \"pinch\": 15, \"relax\": 15, \"right\": 15, \"up\": 15, \"waveIn\": 15, \"waveOut\": 15}": 107
+ },
+ "testing_part_labels": {
+  "{\"<hidden>\": 165, \"relax\": 15}": 53,
+  "{\"backward\": 15, \"down\": 15, \"fist\": 15, \"forward\": 15, \"left\": 15, \"open\": 15, \"pinch\": 15, \"relax\": 15, \"right\": 15, \"up\": 15, \"waveIn\": 15, \"waveOut\": 15}": 54
+ },
+ "ground_truth_on": {
+  "training 165 | testing 0": 53,
+  "training 165 | testing 165": 54
+ },
+ "training_part_blocks_of_15": {
+  "True": 107
+ },
+ "length_samples": {
+  "myo": {
+   "min": 592,
+   "max": 1052
+  },
+  "gForce": {
+   "min": 2256,
+   "max": 5120
+  }
+ },
+ "sync_repetitions": {
+  "5": 107
+ }
+}

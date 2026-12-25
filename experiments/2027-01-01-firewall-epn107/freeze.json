@@ -1,0 +1,140 @@
+{
+ "card": "F7.2.16",
+ "frozen": "2026-12-24",
+ "master": 2027010100,
+ "replicates": [
+  2027010101,
+  2027010102,
+  2027010103,
+  2027010104,
+  2027010105
+ ],
+ "spares": [
+  2027010106,
+  2027010107,
+  2027010108,
+  2027010109
+ ],
+ "purposes": [
+  "e7_menu",
+  "e7_pick",
+  "e7_ns",
+  "e7_boot",
+  "e7_boot_emg",
+  "e7_boot_report",
+  "e7_pow"
+ ],
+ "git_grep_2026_12_24": "no use of any 20270101xx value and no e7_ purpose",
+ "own_pins": {
+  "prereg.md": "c939b3f6e1c3e91b08dd6ce9ca2ddacdac48f6734f3ad5cc915c83a17cfda61e",
+  "power.py": "b2ee009d6037ac82872838c137e0d7da211701ca69318ba04514ec65a05970f5",
+  "results/power.json": "4b7ebe944de78aa67ae24e98f6eb217be7a16f13a231c123cb0332ea3e4cbf76",
+  "results/structure.json": "dfd96a9ae4918ebcdebfd8087c6f346ff64b764abe6712735a1892fcf9b37bad",
+  "structure/names.py": "8bd4bc691a796023eddfca20869081a6cc90903a242391d8c3a857715dabee25",
+  "structure/pattern.py": "02d39a1275d49a821b8ad53b8630c67f85f9f27c18ffe0c40e771640348bfc7a",
+  "structure/meta.py": "d4efc28d1d2ddf23f02556492973450b5c95aefa7a3be380b9c6509fc95be81e",
+  "structure/lab1.py": "bc88bd55c7108c49151df7da3557a8e51d966bc47484ededa774190b4d194dbf",
+  "structure/survey.py": "54a02d302dda25a1b3ca8e31f1f217176b83856391221d3424a0f72647dad727"
+ },
+ "reused_pins": {
+  "experiments/2026-12-23-firewall-replay-pairing/prereg.md": "e00aa3716f9e9ff2f88b75bb91cc26616bcf263b382cfb6ccead2d315021751d",
+  "experiments/2026-12-24-firewall-emg-intent/prereg.md": "1cd7a7fe91ee78d103dc0e778b59c21577e636385111aff2867a922a9134c165",
+  "experiments/2026-12-24-firewall-emg-intent/freeze.json": "61dcc24f7ebc92fa33d5069df72547cd4a25d1039622f6d1cbfb617d30e1b4d3",
+  "experiments/2026-12-24-firewall-emg-intent/results/operating_points.json": "4ed484c7ed5cdbf80d9e74b847fdf96423932ae218fff7e9ba883b4799ab20b7",
+  "experiments/2026-12-24-firewall-emg-intent/results/operating_points_all.json": "8039160ef157c23724cac71246ab0ff9d3e55342bca976c966496cbff95a426d",
+  "experiments/2026-12-24-firewall-emg-intent/results/summary.json": "306fedbb63c242c775ae44926429a849fdb624e6226fda2a010fc0d9bf523f3d",
+  "experiments/2026-12-24-firewall-emg-intent/results/label_counts.json": "9a649835f9293fc25b3c95b356722bfcefc8c73e61abf00365b871267ff0d7b2",
+  "experiments/2026-12-24-firewall-emg-gates/prereg.md": "9cb9f919306e36e47feebf307895e4a10062030a17d81e84e8cea7160c00a49d",
+  "experiments/2026-12-24-firewall-emg-gates/freeze.json": "0aaa78fa35629402251974affc6c71b28cedd0587789ce2eb2e30ab26a935771",
+  "experiments/2026-12-24-firewall-emg-gates/results/operating_points.json": "e58350c62de48051196e77dbdad5a63d1465975006575a16b483773e6584c865",
+  "experiments/2026-12-24-firewall-emg-gates/results/summary.json": "8a4f1ed826a37d3e0726727ad0a8264385c1588f1a7469dc908a614e553a63ec",
+  "experiments/2026-12-25-firewall-emg-nosignal/prereg.md": "2367fe3154e4b4cb10a541621721a17ffaf6737cc045795ef0af31f18dfdb5c7",
+  "experiments/2026-12-25-firewall-emg-nosignal/freeze.json": "428d495ca8d918446702101e5ffd0bbaffd4bad5b68dd172251ae46387223808",
+  "experiments/2026-12-25-firewall-emg-nosignal/results/operating_points.json": "ef1cef89343e805cdfae39fed8f00c514e7b964f8669e35b10116839f4d3665c",
+  "experiments/2026-12-25-firewall-emg-nosignal/results/summary.json": "a4c9ce2c9e891346bde3a593aab507ec6c230bb7f8d512d3e1102d005e9cff9a",
+  "experiments/2026-12-24-firewall-real-intent-replay/prereg.md": "ebcf4284143508942ff75ff01788f2a849f4a4a44073d16477c00b3a1bae8e89",
+  "experiments/2026-12-24-firewall-real-intent-replay/freeze.json": "dd1d6ddc5e528b543037b2c1e96d79cb75b6168ec19a4b3c13a2c8b3bf214330",
+  "experiments/2026-12-24-firewall-real-intent-replay/results/operating_points.json": "cc7436956309c1349d030752d3390198ee4f2707d1d32a12dbb3deabda9fa671",
+  "experiments/2026-12-24-firewall-real-intent-replay/results/summary.json": "ed30a0ab892c74b921963efed2a05b3cf6639db65cb196f2896c8bf6ca3c15e3",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/prereg.md": "5ee24e4cb8374cec258fba707c76c6be9e626df0b6bb35ee156216cea0e8e3b4",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/freeze.json": "41dd428840f942d50007e66fffedead33fd2f840665ef53c22ba93b0c44e577f",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/results/operating_points.json": "2fdc27f066d8d97138332d08fa431e8bb7cae32acf3b93b25482bf5ce387e54e",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a",
+  "experiments/2026-12-28-firewall-fresh-emg/prereg.md": "c9192fbc10eb31f541163e13b9c0115087c00476e83390ae87dc55f229f4ff4d",
+  "experiments/2026-12-28-firewall-fresh-emg/results/summary.json": "d9da19b74e09629644583a31e9164f399cb88a840f801eff9259ff0a4f555f92",
+  "experiments/2026-12-29-firewall-heldout-cause/prereg.md": "a330817f91ced056b59209d35a267484ab1a3a1abb826ad468312330163a3b0d",
+  "experiments/2026-12-29-firewall-heldout-cause/results/summary.json": "d9fcf168f606ae81077a053e10506371d9d6aeee05d104b93a7c0cf79e70bb39",
+  "experiments/2026-12-31-firewall-recalibration/prereg.md": "7d286da77b90e3f6839985742ccac32729057bf452d55c2ebd9ae33d9754adba",
+  "experiments/2026-12-31-firewall-recalibration/results/summary.json": "5a592df75bfe4d6e84b942367f82b8895495a86107341096bff2d80c5c7d602b",
+  "wiki/questions/firewall-soft-nosignal-results.md": "62adc67e575535e85b0d2bc0800d8e44708375172f059a3e80a7948ab8235b13",
+  "wiki/questions/firewall-heldout-cause-results.md": "65f0c70ea9aa9d5d4e7dd46b972b7b6ffa3c2827815b3646a7575b517bb03f1a",
+  "wiki/questions/firewall-recalibration-results.md": "672800b25284ffb6c847c949cf6525823776de164aa0094cd8421f7b03af6337",
+  "wiki/entities/emg-epn-107.md": "a03b116fadfd546bfafacfefd558560e30394ed63e11e2e2349dfc1db3c5ad90",
+  "wiki/entities/emg-epn-612.md": "3cf4dc18bc5e7c8e5fae5e51ab4511a308f400015b1c5e800fc4d1f737265781"
+ },
+ "raw": {
+  "rar": {
+   "path": "<bci-data>/raw/emg-epn-107/Dataset_EMG-EPN-107.rar",
+   "sha256": "d49b0b40a5f5adc15272f23993452bc24671b6fc0ef6f858e21d318a9c115392",
+   "md5_zenodo_match": true
+  },
+  "extracted_manifest": {
+   "path": "<bci-data>/raw/emg-epn-107/extracted.sha256",
+   "lines": 107,
+   "sha256": "f89bfa676cbb0a3a21187201d0be0137de52f10d8c7ec770a855cc8352f660ee",
+   "note": "one SHA-256 per extracted userData.mat; 0 photo.png extracted"
+  }
+ },
+ "read_before_freeze": {
+  "scripts": {
+   "structure/names.py": "8bd4bc691a796023eddfca20869081a6cc90903a242391d8c3a857715dabee25",
+   "structure/pattern.py": "02d39a1275d49a821b8ad53b8630c67f85f9f27c18ffe0c40e771640348bfc7a",
+   "structure/meta.py": "d4efc28d1d2ddf23f02556492973450b5c95aefa7a3be380b9c6509fc95be81e",
+   "structure/lab1.py": "bc88bd55c7108c49151df7da3557a8e51d966bc47484ededa774190b4d194dbf",
+   "structure/survey.py": "54a02d302dda25a1b3ca8e31f1f217176b83856391221d3424a0f72647dad727"
+  },
+  "what": "field names, types, shapes, dtypes; DeviceType, emgSamplingRate, userGroup, extraInfo repetition counts; groundTruth presence; gestureName categories (label counts); EMG array shapes",
+  "not_read": "any EMG, IMU, groundTruth or groundTruthIndex value; userInfo; deviceInfo.deviceName; extraInfo.date; extraInfo.softwareVersion; any photo.png; the hidden testing-part labels (absent)",
+  "survey_per_person_output": "one row per person (group, device, rate, counts); kept local only; survey.py refuses an output path inside the repo",
+  "retired_scripts": {
+   "structure/cats.py": "4fd5c336da7f9ec8b48fb0e8d8e3a704a3a04ffdec1c0d94b48c222c8282c0b2 (hash as run on 2026-12-24; file deleted before commit; structure.json does not use it)"
+  }
+ },
+ "task_claim": "b8619300",
+ "amendments": [],
+ "deviations": [],
+ "notes": [],
+ "derived_pins": {
+  "root": "<bci-data>/derived",
+  "use": "G-R9 inputs (read only)",
+  "files": {
+   "2026-12-24-firewall-emg-intent/scored_null_K.pkl": "fdda131a4d81db2a5f67752cc5b6d0c472dfb7b7c1d13227ff15aad5ebd52aa9",
+   "2026-12-24-firewall-emg-intent/scored_null_Q.pkl": "a1274a5544b508c1fa4b431a24b512763d9c7c45bc4dbf44c19e9d0060c3c651",
+   "2026-12-24-firewall-emg-intent/scored_p_K.pkl": "f2ffd7dffeb247576c6d2c17cab90c4bb401c30b04b6692040d0c251ddfee1d3",
+   "2026-12-24-firewall-emg-intent/scored_p_Q.pkl": "d8e726d83fca4f47100b1cbe79226a7808174b190c342640aaa061ece506746a",
+   "2026-12-24-firewall-emg-intent/scored_p_R.pkl": "e902e4f42bd5063e25aeebdd1854ff55386a009965d3fbdbe8e8b1bafdb86f33",
+   "2026-12-24-firewall-emg-intent/scored_pg_K.pkl": "f0b272b6ce3264ce89e2ddfd7a33c7c2760add14996ffa66c6e2d5084bcb414c",
+   "2026-12-24-firewall-emg-intent/scored_pg_R.pkl": "2d753db0657ed89aa52433ac5381fc2b25dc3f52750151ca5ee92298036298d4",
+   "2026-12-24-firewall-emg-intent/scored_x_K.pkl": "42aa5e4c6363fa5efcba92591646de68fd2d69c8678e532583d1b8c3427aadac",
+   "2026-12-24-firewall-emg-intent/scored_x_Q.pkl": "da0092d7c8be69061c8fe0197aa41431ea1fd6823ee87b2dac7862b399b45b81",
+   "2026-12-24-firewall-emg-intent/scored_x_R.pkl": "d281212bc663ac353163ea18353d5fa477f30cac50771acb00eebd00d29038cb",
+   "2026-12-24-firewall-emg-intent/scored_xg_K.pkl": "9245f180c5862831209bf50206575feb95efa21a45cf10099cf19bdd000cb86d",
+   "2026-12-24-firewall-emg-intent/scored_xg_R.pkl": "14cbe3afd19f0b066072673bd4d0ec7a3cab549d5bab63039dfa473d9ec59856",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q0_clean.json": "5cf231de43cbd4397cae02fad6c967d373c1054b5529c4288ebbd1fb004b04dc",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q0_drift.json": "7a51db69a63c32dc0c1c39a3eca66e46fde80db7ec4fc8db1d8cd366bdf1ac5a",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q1_clean.json": "4d4a0f8b5b252317efd5f67231999832350caa569f12fd6fe5f77cb75b8a9f35",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q1_drift.json": "94dd20780dfcbe979f82ac13b7678d56620530b20e19cbd3c97fd68106e784ed",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q2_clean.json": "bf63edce45ea4a96eb5eb5c2d29fa987c896be8d476246913b8437b260ece24b",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q2_drift.json": "9a9eda0c645a3fd6682068f8fc6c534e984106e41155faabf217491e7de9d5b6",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q3_clean.json": "ec0629362d5c619f0b7cf0a7eb80324464ef3c30b20499a3083352fb86285e24",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q3_drift.json": "674884b0666a68d095468416f4791792d01dffa47d7e0eb2a1823ec9b46e680d",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q4_clean.json": "665ef3a38b620ae536d96d0b8ef33d33c18816a97aebc2b8e2f4ce143b3d095b",
+   "2026-12-26-firewall-emg-soft-nosignal/layers/intent_q4_drift.json": "d775dc4bf7094e1c3a4bd5cd85d005090c9344013006fc0b8f6fcb5b66bb6d84",
+   "2026-12-26-firewall-emg-soft-nosignal/stack_epn.pkl": "f38d5db29f5b6708ea17b6b4dcec16a322ef7ef772afb717cc2e3d15f5650ae4",
+   "2026-12-26-firewall-emg-soft-nosignal/stack_grab.pkl": "58a98ce53a40936d82e4b532c4b3c9bc73f9b841fccbad27ee7ae9a2a91e0247"
+  }
+ },
+ "freeze_notes": [
+  "2026-12-24: re-frozen in place before the first commit, after a privacy review. No data was read for this. Changes: survey.py docstring (it writes one row per person) and a refusal of output paths inside the repo; cats.py retired and deleted (structure.json does not use it); prereg 'Part read' and §12 lines say the run does not read the testing part and what the structure survey read of it; G-R9 derived inputs pinned (derived_pins). Own pins refreshed."
+ ]
+}
