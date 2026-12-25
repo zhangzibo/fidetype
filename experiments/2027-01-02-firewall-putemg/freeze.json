@@ -52,7 +52,74 @@
   "server_check": "264 / 264 match the server SHA1 and MD5 (<bci-data>/raw/putemg.verify.tsv)",
   "not_downloaded": "participant csv / xlsx, video, depth, gesture_pics.zip, records.txt, force files"
  },
- "amendments": [],
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-24",
+   "status": "approved before the real run",
+   "basis": "pre-run smoke on the people at even positions 0 and 2 (hold-out rule, prereg 8.4), gates and counts only; no outcome was computed or seen (freeze.json N3)",
+   "changes": "prereg 3 trials and prereg 7 G-E",
+   "motivation": "G-E stopped the smoke on window overlap (140 overlapping pairs in 8 files, the largest 5104 samples). TRAJ_1 shows cue holds of 1.0 s or 3.0 s, half each (196 / 196). The survey's cue median of 2.0 s hid this 1 s / 3 s mix: it is the median of the two values. The paper's '1 or 3 s' holds were right; the prereg timing note ('the files rule') was wrong for the holds (it stays right for the 5 s relax runs). With the prereg window [onset - 1.5 s, onset + 3.5 s), a 1 s hold reaches 2.5 s into the next 3 s idle run, and the next window starts 1.5 s before its cue: about 1 s of overlap",
+   "rule": "a gesture trial is the window [cue onset - 1.5 s, cue end + 1.5 s), trimmed by the same rule (never outside the cue run and its two flanking code-0 runs, nor the file): 4 s for a 1 s hold, 6 s for a 3 s hold; 20,480 or 30,720 samples at 5120 Hz, 800 or 1,200 at 200 Hz (was 25,600 and 1,000). Relax trials unchanged (one -1 run, 5 s)",
+   "g_e": "G-E checks every run, not the median: each cue run is 1.0 s or 3.0 s and each idle run next to a cue run is 3.0 s (each within 2 %); relax runs 5.0 s (median within 2 %). An idle run next to no cue run bounds no window; it is counted, not checked (the smoke files hold one: 0.03 s after the last relax run at a file end). Windows inside the file and not overlapping, as before",
+   "cost": "the R2(k=4) block keeps 20 trials (4 per menu gesture + 4 relax); its signal time is now 4 x 5 s plus 16 windows of 4 or 6 s and is reported from the window lengths (mean, min, max over people; report row 5), in place of the prereg's 100 s",
+   "check": "on the same 8 files the A1 rule gives 392 windows, 0 overlaps, 0 trimmed, 196 of 4 s and 196 of 6 s (N3 d3)",
+   "hold_out_8_4": "A1 uses only the TRAJ_1 label timing, which the N0 survey already read for all people. It is not an EMG-based choice, so the hold-out rule of prereg 8.4 does not apply",
+   "idle_runs_off_cue_expected": "pre-stated: at most 1 idle run off a cue per file, at a file end (d4: the last run of one file, 0.03 s). G-E counts it; a report-only count of off-cue idle runs not at a file end is kept (expected 0); neither is in any pass"
+  },
+  {
+   "id": "A2",
+   "date": "2026-12-24",
+   "status": "approved before the real run; for owner ratification (decision queue)",
+   "basis": "pre-run smoke on the people at even positions 0 and 2 (hold-out rule, prereg 8.4), gates and counts only; no outcome was computed or seen (freeze.json N3)",
+   "changes": "prereg 7 G-L becomes a report-only row; one new report row and one limit",
+   "motivation": "G-L stopped the smoke: 0 of 4 codes match. On the 40 calibration gesture windows every flag is good and 16 pass the rest gate, but the ungated top class of the frozen X is waveIn in 37 of 40 windows, for all 4 codes. X does not separate the putEMG gestures, so G-L cannot test the name map. A check with P would be circular, because P is fit with our labels",
+   "map_basis": "the gesture map rests on the primary source: Fig. 3 of the paper (N2), whose bracketed dataset markers are 1 Fist, 2 Flexion, 3 Extension, 6 Pinch index; that map equals ours (fist, waveIn, waveOut, pinch)",
+   "rule": "G-L runs at the same place (before any P fit; session-1 calibration gesture trials only) and never stops the run; its aggregate 4 x 6 confusion counts and booleans are kept as a report row (summary report G_L_report). It is not in any line's gate set",
+   "new_report_row": "X alone on the W and S tests: M-ACC counts of the frozen X with its own operating points (op_x T, tau, z_hi), the session-1 baseline and the fixed menu (summary report X_alone)",
+   "limit": "pre-stated: on the putEMG elbow band the frozen X prior carries little or no class information, so the decoder rests on the personal fit P. This is named as a candidate reason for any failed line",
+   "affected_lines": "no line's analysis value changes; only a stop is removed. So no line is 'affected' in the sense of prereg 8.4",
+   "if_rejected": "if the owner rejects A2: G-L counts as failed, every line enters Holm at p = 1 and reads 'not shown', and all numbers stay as report rows. Until the owner decides, the results page says 'A2 not yet ratified' (summary report A2_ratification)"
+  },
+  {
+   "id": "A3",
+   "date": "2026-12-24",
+   "status": "approved before the real run",
+   "basis": "pre-run smoke on the people at even positions 0 and 2 (hold-out rule, prereg 8.4), gates and counts only; no outcome was computed or seen (freeze.json N3)",
+   "changes": "prereg 2 builder suffixes",
+   "motivation": "prereg 5 and 8.3 row 1 require the same task and slot draws for W and S (paired, so that they differ only in the session of the trials). The F7.2.9 builder seeds every draw by purpose and suffix, so two suffixes would give two different draws",
+   "rule": "W and S test slots both use the suffix _W (p17_core.SUF_TEST). The _S of prereg 2 is a naming error"
+  },
+  {
+   "id": "A4",
+   "date": "2026-12-24",
+   "status": "approved before the real run",
+   "basis": "pre-run smoke on the people at even positions 0 and 2 (hold-out rule, prereg 8.4), gates and counts only; no outcome was computed or seen (freeze.json N3)",
+   "changes": "none to the prereg (a record of the reader scope)",
+   "rule": "the reader keeps TRAJ_GT (prereg 7 G-E allows it) for report row 8 only; it is reduced at once to per-test aggregate agreement counts (cue samples with TRAJ_GT equal to the cued code >= 1/2). No trial is excluded by it"
+  },
+  {
+   "id": "A5",
+   "date": "2026-12-25",
+   "status": "approved before the real run (pre-run review S1, S2)",
+   "basis": "pre-run review of the code and the s6 smoke; no outcome was computed or seen; committed earlier cards only",
+   "changes": "one pre-stated reading rule and two new report rows; no gate, line, part or test changes",
+   "reading_rule": "a 'shown' line reads 'shown at low decoder utility' if P's called-and-right share among active test slots (M-ACC right share, on the line's test: S for H1 and H2, W for H3) is below a floor. Floor = the lowest committed value among F7.2.12 P_w (67.3 %, mean per-person accuracy; firewall-fresh-emg-results), F7.2.16 Myo M-ACC (91.6 %) and F7.2.16 G-Force M-ACC (90.2 %) (F7.2.16 results summary), minus 10 pp: 67.3 - 10 = 57.3 %. A missing M-ACC reads as low. 'not shown' stays 'not shown'",
+   "floor": {
+    "value": 0.573,
+    "sources": {
+     "F7_2_12_P_w": 0.673,
+     "F7_2_16_myo_M_ACC": 0.9161,
+     "F7_2_16_gForce_M_ACC": 0.9021
+    }
+   },
+   "new_report_rows": [
+    "odd positions only: the five parts of the H1-H3 cells on the people at odd positions in sorted person-number order (bootstrap p17_boot_report, row_index 4); report only",
+    "calibration only: the share of P training spans (the 5 span windows X picks on each active calibration trial) that overlap the cue run (summary report P_span_cue_overlap)"
+   ],
+   "hold_out_8_4": "the rule and the rows are set from committed earlier cards and the pre-run review only; no EMG value of putEMG was used"
+  }
+ ],
  "deviations": [],
  "notes": [
   {
@@ -92,6 +159,117 @@
     "web_jpg_550": "716756d2bcd1ab201c506c5726f2edace899d36dc4bb67c8d00f8a395694df18"
    },
    "result": "labels under the 8 photos: Idle (0), Fist (1), Flexion (2), Extension (3), Pinch index (6), Pinch middle (7), Pinch ring (8), Pinch small (9); the prereg map agrees"
+  },
+  {
+   "id": "N3",
+   "date": "2026-12-24",
+   "what": "smoke record (phase 2, before the real run); gates and counts only",
+   "smoke_people": "2 people at even positions 0 and 2 in sorted person-number order (hold-out rule, prereg 8.4); replicate q0; the 2 people stand in for every v; 3 no-signal slots of one v; 200 bootstrap reps; logs only under <bci-data>/derived/2027-01-02-firewall-putemg/smoke/<tag>/ (a new tag per smoke, so no stage reuse)",
+   "claims": "each smoke ran under a chained CPU claim (1 thread, 1 h, 2.0 GB), released after the run; task claim 51c5dca2 held",
+   "runs": [
+    "s1: reader code check, G-S6 (12 files of the 2 people, checksum list), G-E file part and G-R9 (23 / 796, 12 / 796, layers equal) pass; G-E structure stops the run (exit 3): 140 overlapping window pairs in 8 files, 0 trimmed",
+    "s2: added the overlap size count (largest overlap 5104 samples) and a smoke-only continue past an overlap-only G-E fail; G-E2 decides both people (case a, offset 0; integer-valued, finite); stopped by a smoke code bug (no signal cache on an overlap-only fail); fixed",
+    "s3: G-L stops the run (exit 3): 0 of 4 codes match (details below)",
+    "s4: smoke-only continue past G-L; every later step passes end to end: G-F, G-OP (2 lambda cells, T1 feasible 2), G-OP2 (1 R2 cell, T1 feasible), layers, traces, G-I, G-NC, G-SF, G-S4, no-signal pass (54 inputs per test), sums, full summary and privacy check; 14 s",
+    "s5: final code (run-level gate booleans carried into every cell, so the smoke summary shows G-E and G-L False and every line enters Holm with p = 1); pass end to end; 14 s; peak RAM 0.47 GB",
+    "s6 (after amendments A1-A4; the smoke-only continues removed from the code): every gate passes: reader code check, G-S6 (12 files), G-E file and structure parts (A1 per-run check: 196 holds of 1 s, 196 of 3 s, 1 idle run off a cue; 0 overlaps, 0 trimmed), G-R9 (23 / 796, 12 / 796), G-E2 (case a, offset 0), G-F, G-OP, G-OP2, G-I, G-NC, G-SF, G-S4; G-L report only (A2; the same counts as s3); X-alone report row built; summary and privacy check pass; 14 s; peak RAM 0.47 GB",
+    "s7 (2026-12-25, after the pre-run review fixes: A1/A2 text, A5, N4, reader check without attribute listing or walks): every gate passes as in s6: reader code check (0 attribute listings or walks), G-S6 (12 files), G-E file and structure parts (196 holds of 1 s, 196 of 3 s, 1 idle run off a cue, 0 of them inside a file; 0 overlaps, 0 trimmed), G-R9, G-E2 (case a, offset 0), G-F, G-OP, G-OP2, G-I, G-NC, G-SF, G-S4; G-L report only (A2); X-alone, odd-position, span-overlap and A2-status report rows built; summary and privacy check pass; 14 s; peak RAM 0.47 GB"
+   ],
+   "ram": "smoke peak 0.47 GB (one repeats_long file read in chunks of 262,144 rows; the stored windows kept as int16 once integer-valued); claim max(2 GB, 0.47 + 0.5 GB) = 2.0 GB (launch.sh default)",
+   "diagnostics": {
+    "handling": "scratch scripts outside the repo and the data folders (python -I), on the 2 smoke people only; printed aggregates only (no file name, date, per-person value or EMG value)",
+    "d1_traj1_timing": {
+     "script_sha256": "2f4b4a8d55fca65c11207d4b31f27ca38df1f91598479d5551b5be85bcbde1b8",
+     "read": "TRAJ_1 only",
+     "cue_runs": {
+      "1.0_s": 196,
+      "3.0_s": 196
+     },
+     "idle_runs_3.0_s": 448,
+     "idle_runs_below_0.05_s": 1,
+     "relax_runs": {
+      "4.9_s": 1,
+      "5.0_s": 58,
+      "5.1_s": 5
+     },
+     "finding": "cue holds are 1 s or 3 s (half each); the survey's cue median 2.0 s is the median of the two values. A 1 s hold gives a window that reaches 2.5 s into the following 3 s idle run, and the next window starts 1.5 s before its cue: about 1 s of overlap. The prereg 3 statement that the windows meet but do not overlap is wrong for the 1 s holds"
+    },
+    "d2_g_l": {
+     "script_sha256": "1a40a310ba4f1aa74ccb35bd3fb3050b5bd951d65999178fc0e202fb41e7ac87",
+     "read": "the smoke s3 200 Hz cache of the calibration block (derived, local)",
+     "flags_on_40_gesture_windows": {
+      "good": 40
+     },
+     "flags_on_10_calibration_relax_windows": {
+      "good": 10
+     },
+     "rest_gate_passed": 16,
+     "ungated_top_gesture": {
+      "code_1": {
+       "fist": 1,
+       "waveIn": 9
+      },
+      "code_2": {
+       "waveIn": 8,
+       "waveOut": 2
+      },
+      "code_3": {
+       "waveIn": 10
+      },
+      "code_6": {
+       "waveIn": 10
+      }
+     },
+     "finding": "the frozen X calls 16 of 40 windows, and its top gesture is waveIn for 37 of 40 windows of all 4 codes: X does not separate the putEMG gestures on these 2 people, so G-L cannot confirm the name map"
+    },
+    "d3_candidate_window": {
+     "script_sha256": "4d2c97790b8dee365a2674b977e21bb0dcd790c3e72f47b3a1e77d89126b3dc6",
+     "rule": "[cue onset - 1.5 s, cue end + 1.5 s), trimmed to the cue run and its two flanking code-0 runs",
+     "files": 8,
+     "windows": 392,
+     "overlaps": 0,
+     "trimmed": 0,
+     "length_4_s": 196,
+     "length_6_s": 196,
+     "status": "adopted as amendment A1"
+    },
+    "d4_idle_off_cue": {
+     "script_sha256": "4940b77c3307a0af7e2de53954326d05f4c185b8e8714e4b1a13ceb84b4041bc",
+     "read": "TRAJ_1 only",
+     "idle_runs_not_3_s": 1,
+     "where": "the last run of one file, after the last relax run (0.03 s); next to no cue run (A1 G-E counts it, does not check it)"
+    }
+   },
+   "open_for_review": [
+    "none from the smoke: A1-A5 settle the s1-s5 review and the pre-run review; A2 awaits owner ratification (decision queue)"
+   ],
+   "script_sha256_s6": {
+    "p17_core.py": "7fae51bac980ad09521975aaf52bfa41402dbace2f8fedc11985c47db8ebfa9c",
+    "p17_common.py": "9a4ef09cea1deddb1113243956ca84c4f4d0001a33941c8115488e79c3faa715",
+    "p17_read.py": "a712642d0463b64bebd6763ae508f58efdb44b81f60848ae7997c75f336c839a",
+    "p17_fit.py": "752a440cfe9ad123dd9a31fb2dfb965ff7a6e169cf7a367ab71f383bd06dea88",
+    "p17_replay.py": "ce080ba9b623d23f282bb67bcff3a5d2a83be9b6d1aa5e5db9da2091f7efb821",
+    "p17_score.py": "a43006d8e542158f0e2d0a48126b58944f943a8a07ed0744e03fd98dce4cbeec",
+    "run.py": "4760407bd164e16a3d415388ff179ca855ef97124f1280381eaeed8d0e0013e0",
+    "launch.sh": "009ee3926ca56240f221a7bf584c6d26cb14aaadcdeab22e70b0a83ba33cb16d"
+   },
+   "tests": "tests/test_firewall_putemg.py: 27 tests (24 before A5 and the reader nit; 43 with the 16 of F7.2.16), all pass",
+   "script_sha256_s7": {
+    "p17_core.py": "2e6a5787ebe8e31561fbb7f86277a72834d97ff7811fa23f4a397b207484feb2",
+    "p17_common.py": "9a4ef09cea1deddb1113243956ca84c4f4d0001a33941c8115488e79c3faa715",
+    "p17_read.py": "a712642d0463b64bebd6763ae508f58efdb44b81f60848ae7997c75f336c839a",
+    "p17_fit.py": "6a39e44ef82595c0f3d39b7b41056031fa2b8cf8a963fa9e47918a1e7b607a8a",
+    "p17_replay.py": "46e48b697c80759850ed61ca86828cd108ca80074efb70ddbe8d7f13cbc43c90",
+    "p17_score.py": "266cd24e641e70048499383825be71fdd947cc19492cd83e3552c7c194d32499",
+    "run.py": "aa9d1007366ca2a8b7c0b404c59e976361a0a312b1fb346fbbf2066d58a0e8c1",
+    "launch.sh": "009ee3926ca56240f221a7bf584c6d26cb14aaadcdeab22e70b0a83ba33cb16d"
+   }
+  },
+  {
+   "id": "N4",
+   "date": "2026-12-25",
+   "what": "notch start transient (pre-run review nit)",
+   "note": "the 50 Hz notch (Q 30, at 5120 Hz) starts each trial from a zero state, as the frozen 60 Hz notch does; lfilter_zi is not used, to keep the frozen chain's behaviour. Its time constant is Q / (pi f0) = 0.19 s, so it settles within about 0.5 s; this lies inside the 1.5 s idle part before each cue (A1 window). Kept as is"
   }
  ],
  "review_fixes": "2026-12-24, before the freeze: Fig. 3 code map (N2); gate G-L; trim rule and G-E overlap check; timing note (files rule); leak_DS_without_rail_kinds rows for W and S; the 50 Hz notch named a front-end addition; limits on absolute floors and the trajectory order; zero-cluster rule; wording on the shared HDF5 field"

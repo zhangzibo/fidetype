@@ -45,6 +45,10 @@ Both latest CG2 research models remain local pending the owner's separate decisi
 
 [P19-20](roadmap-standard.md#p19-20-second-person-or-second-dataset-for-the-emg-path): the only usable multi-speaker set found is CSL-EMG_Array (Uni Bremen, CC BY 4.0, 8 speakers, 8.8 GB; [data check](../../experiments/2026-12-18-p19-20-emg-second-dataset/data-check.md)). Two owner steps: (1) request the download (an e-mail form); (2) approve about 5 GPU h to train a 40-channel front end. Recommended: yes to both, after the preprint 1 audit ends. **Step 2 approved 2026-12-18 (D-53); step 1 (the download request) is still open.**
 
+### F7.2.17 A2: ratify or reject (open, 2026-12-24)
+
+Ratify or reject F7.2.17 amendment A2 (technical; approved by the orchestrator, not the owner). The pre-stated gesture-map stop gate G-L fired in a smoke on 2 people: the frozen general decoder X calls almost every putEMG gesture the same class, so it cannot check the map. A2 makes G-L a report-only row. The map rests instead on the paper's Fig. 3, which lists the dataset markers and matches our map. Made before any outcome (`experiments/2027-01-02-firewall-putemg/freeze.json` A2). It does not block anything.
+
 ### P19-25 waiting note (2026-12-18)
 
 The Kunz inner-speech data (Dryad, CC0, 10.8 GB) need a Dryad account that is at least 3 weeks old: downloads open about 2027-01-08 ([plan](../../experiments/2026-12-17-p19-25-intended-output/plan.md)).
