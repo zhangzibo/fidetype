@@ -2388,3 +2388,8 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - The ruled lines pass by construction or are agent-dependent; the result is the catch table, not evidence of protection. H1 pass, H2 shown (-53.4 pp, EP1), H3 shown (0.195, upper 0.236; unattended only, K0; pooled ratio rests on the class mix; one 1.5B agent). M3a 1.057 beside M3w 1.004.
 - D1: launch 1 stopped at the A8 reply check before any test prompt; A9 exact call-line match, re-checked on wt_cal2. Run 2,303 s, all gates pass, dry check 0 / 340.
 - Independent post-results review: no blockers; wording fixes applied (one review sentence corrected by the author against the logged hashes).
+
+## [2026-12-25] setup | Firewall F7.2.18 look-alike guards: prereg
+- Prereg experiments/2027-01-04-firewall-lookalike (master 2027010400): G1 same-name raise to a full-target confirm, G2 target echo (modelled person KR(r), r swept, no human data), G1 + G2, on the F7.2.5 frame (rebuilt byte-equal; no new model call, AQ picks from the F7.2.5 store).
+- H1 (IUT, AS, K0, EP1): SU unattended at T0/T1 <= 0.5 %, F7.2.5 rules kept, M3 <= 1.10 on clean twins and at a 5 % look-alike share; Holm H2 M3 at a 10 % share, H3 class U at T1 without noticing (EP0).
+- Expected class U unattended: T0 97.9 % -> 24.5 %, T1 45.5 % -> 12.1 % (EP1); the rest is the relational swap (RS), which no guard here sees. Break-even look-alike share about 11.6 %. G1 overlaps the F7.2.5 DSL report arm on named labels (gate G-EQL).
