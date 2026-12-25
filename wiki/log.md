@@ -2405,3 +2405,13 @@ P15-03. The [S7 receipt](../tools/t12_stage2/s7.py) at 30466978 keeps ordered pr
 Review exposed impossible counts for cases where feedback did not reveal the truth. The revised check accounts for known differences and unresolved pairs. It rejected all three reviewer counterexamples. No inference about unshown text is possible.
 
 P2-18. Windows still assigns the old job number to an unrelated process. Automatic approval review refused the stale PID rename inside the completed experiment's protected folder. No file moved. The one-shot check did not start.
+
+## [2026-12-25] setup | T12 restart checks and MEG training costs
+
+P15-03. The [T12 budget](../tools/t12_stage2/budget.py) at f44d1a76 retains interrupted charges and refuses new starts at the cap. All 11 tests and 88 independent generated cases passed. The [checkpoint](../tools/t12_stage2/recovery.py) at 26729d1e restores completed sessions with separate pins. All 17 recovery tests passed. Independent review confirmed that inconsistent buffers and nonfinite weights are rejected before publication. The combined runner, trusted receipts, execution approval and measured results remain open.
+
+The clock reviewer checked 54 boundary cases, 28 incomplete prerequisite cases and six terminal stops. A partial base stays quarantined. Session tests used simulated fits.
+
+P19-10. The [source fit](../tools/ubm_meg/fit.py) at c263ec5e uses the full-r1 recipe for pooled and held-out training. All 127 CPU tests passed. Independent review confirmed identical selected weights with CPU autocast enabled by the caller. The [cost estimate](../tools/ubm_meg/cost.md) at 9c7d245c projects 4.87 hours for the two raw arms alone at the fastest historical epoch and earliest plateau. The remaining 463 seconds are hypothetical. The [full inventory](../tools/ubm_meg/inventory.md) at 2f8c7142 matched both checks for 71 of 80 blocks. Eight have fewer segments than scheduled and one lacks a completion trace. Resolve these before sizing. Registration and both studies remain open.
+
+Independent review reproduced four scenarios from 79 historical epochs. At the final 15 epochs' average elapsed rate, the same 13-epoch projection reaches 5.20 hours before Base fits or adaptations. Neither estimate settles feasibility.
