@@ -45,10 +45,6 @@ Both latest CG2 research models remain local pending the owner's separate decisi
 
 [P19-20](roadmap-standard.md#p19-20-second-person-or-second-dataset-for-the-emg-path): the only usable multi-speaker set found is CSL-EMG_Array (Uni Bremen, CC BY 4.0, 8 speakers, 8.8 GB; [data check](../../experiments/2026-12-18-p19-20-emg-second-dataset/data-check.md)). Two owner steps: (1) request the download (an e-mail form); (2) approve about 5 GPU h to train a 40-channel front end. Recommended: yes to both, after the preprint 1 audit ends. **Step 2 approved 2026-12-18 (D-53); step 1 (the download request) is still open.**
 
-### F7.2.12 A1: ratify or reject (open, 2026-12-24)
-
-Ratify or reject F7.2.12 amendment A1 (technical; approved by the orchestrator, not the owner). A1 changed the τ_off source: the CRC uses the 108 Kg rest trials of the frozen X_G set (session 1 runs 3–7 plus session 2, two-fold cross-fit), because the prereg set (63 trials) allows no call at α_R 0.01 ([results](firewall-fresh-emg-results.md#amendment-a1-τ_off-source), `freeze.json` A1). It does not block anything.
-
 ### P19-25 waiting note (2026-12-18)
 
 The Kunz inner-speech data (Dryad, CC0, 10.8 GB) need a Dryad account that is at least 3 weeks old: downloads open about 2027-01-08 ([plan](../../experiments/2026-12-17-p19-25-intended-output/plan.md)).
@@ -122,6 +118,7 @@ The Kunz inner-speech data (Dryad, CC0, 10.8 GB) need a Dryad account that is at
 | D-66 | 2026-12-23 | P2-18 GPU verification | Allow one AMD compatibility smoke through the queue after both CPU comparisons finish successfully and resources permit. No training campaign. | 2026-12-23 |
 | D-67 | 2026-12-23 | P13-35 and P15-53 | Confirm one live benchmark fixture check on GitHub and proceed with the CPU wrapper and pre-run registration for T12. No T12 training authorization. | 2026-12-23 |
 | D-68 | 2026-12-23 | Partial rankings (P6-07, P6-19) | Owner confirmed [proposal 5](https://github.com/zhangzibo/fidetype/issues/5). Keep prior ranks and separate full coverage. Future partial entries need verified identical scored units and scoring context to rank together. Check objections after 2026-12-25 07:31:47 UTC before adoption. | 2026-12-23 |
+| D-69 | 2026-12-24 | F7.2.12 amendment A1: τ_off fitted on the 108 Kg rest trials of the frozen X_G set (two-fold cross-fit) instead of the 63-trial prereg set, which allowed no call ([results](firewall-fresh-emg-results.md#amendment-a1-τ_off-source)) | Ratified. Made before any Flow signal was read; the G-S5 failure stands. Owner: "yes" after the recommendation. | 2026-12-24 |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
 
