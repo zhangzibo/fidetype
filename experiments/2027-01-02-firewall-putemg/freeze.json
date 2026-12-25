@@ -270,6 +270,24 @@
    "date": "2026-12-25",
    "what": "notch start transient (pre-run review nit)",
    "note": "the 50 Hz notch (Q 30, at 5120 Hz) starts each trial from a zero state, as the frozen 60 Hz notch does; lfilter_zi is not used, to keep the frozen chain's behaviour. Its time constant is Q / (pi f0) = 0.19 s, so it settles within about 0.5 s; this lies inside the 1.5 s idle part before each cue (A1 window). Kept as is"
+  },
+  {
+   "id": "N5",
+   "date": "2026-12-25",
+   "what": "run record (real run 1, after amendments A1-A5 and notes N3-N4)",
+   "run": "launch.sh with claim e6b8ba9b (CPU, 1 thread, 4 h, 2.0 GB, launch.sh default; attached to the job, released after exit); exit 0; 285 s; peak RAM 0.48 GB; log results/run.log",
+   "code": "the script hashes logged at G-S6 in run.log equal N3 script_sha256_s7 (smoke s7)",
+   "gates": "all pass: reader code check, G-S6 (264 files checked against the pinned list), G-E file and structure parts (4,312 holds of 1 s and 4,312 of 3 s; 5 idle runs off a cue, 0 of them inside a file; 0 overlaps, 0 trimmed), G-R9 (C10 23 / 796, DS 12 / 796, layers equal), G-E2 (44 decided, offset 0), G-F, G-OP, G-OP2, G-I, G-NC, G-SF, G-S4; G-N T1 slots S 593, W 594; G-L report only (A2; 0 of 4 codes match)",
+   "sha256": {
+    "summary.json": "4993e5824b68e3940011291c7e12cbc286c04bdb3f5589ce6b229d6e9e7a746c",
+    "operating_points.json": "ede2c5d7586016a4ba261a041a46f9dc258f373bbfb9bd4d562df2a1d4c20967",
+    "operating_points_r2.json": "4caaef6b3856c4f62e24f9d312e122e2d6ff0fdcf7f18d37d36e4dba4744fbaa",
+    "flag_and_lambda": "f1535dbf6703c8a0adcd1c8757e82ddfd02c591ee9007b70003e2db27a8179d4",
+    "run.log": "7271d45c63624f4bc80d1b0c3ced4fc366c3db4a38d0f30b39d879d665a6d019"
+   },
+   "privacy": "summary privacy check pass; the local sums and stage pickles stay under <bci-data>/derived/2027-01-02-firewall-putemg/ and are not committed (CC BY-NC 4.0)",
+   "readings": "H1 not shown, H2 shown at low decoder utility (A5), H3 not shown (as written by the run); A2 not yet ratified",
+   "task_claim": "51c5dca2 released after the results page"
   }
  ],
  "review_fixes": "2026-12-24, before the freeze: Fig. 3 code map (N2); gate G-L; trim rule and G-E overlap check; timing note (files rule); leak_DS_without_rail_kinds rows for W and S; the 50 Hz notch named a front-end addition; limits on absolute floors and the trajectory order; zero-cluster rule; wording on the shared HDF5 field"

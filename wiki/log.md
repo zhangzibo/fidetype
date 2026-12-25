@@ -2367,3 +2367,10 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - putEMG structure survey (read-only h5py, python -I; the shared field was read in chunks; only label aggregates kept): 264 files = 44 people x 2 sessions x 3 trajectories; 24 EMG columns, nominal 5120 Hz; 8 / 6 / 6 cue repetitions per gesture; sessions marked by file-name date, gap 7-82 days (median 14). Gesture markers checked against the paper's Fig. 3. CC BY-NC 4.0, research only.
 - F7.2.17 prereg (experiments/2027-01-02-firewall-putemg/): frozen EPN-612 prior X + personal P on the elbow band, 50 Hz notch (front-end addition), 5120 -> 200 Hz, 12-bit scale rule; flags unchanged. H1 R1 cross-fit on session 2; H2 R2(k=4) session-start block on session 2 (chosen post hoc from F7.2.15 report rows; fresh test here); H3 R1 within session 1 (same-device control). Five parts each; Holm. New stop gate G-L checks the gesture map on session-1 calibration data.
 - Report rows: Delta_shift (S - W), Delta_R2, soft-flag rate, leak without the rail-built kinds. Independent prereg review: no blocker; fixes applied before the freeze.
+
+## [2026-12-25] query | F7.2.17 results: firewall across sessions on fresh putEMG people
+- Run exit 0, 285 s; amendments A1-A5 before the run; no deviation. EMG fresh (44 putEMG people, 2 sessions), ErrP reused; putEMG CC BY-NC 4.0, research only.
+- P is weak on this device (M-ACC 35.6 % S, 39.4 % W, against the 57.3 % floor; X alone about 10 %), so the firewall result is uninformative about drift.
+- H1 (S, R1) not shown (S5_C10 upper 8.35 %); H3 (W control) not shown (upper 6.69 %), so H1 and H2 are not read as shift results. H2 (S, R2(k=4)) reads "shown at low decoder utility": not a usable result.
+- Report rows: Delta_shift CI [-2.46, +4.33] pp includes 0 and the Flow-sized +3.89 pp (shift not measured); Delta_R2 -3.71 pp at low utility, from a more cautious lambda (C10 confirms 90.7 % vs 74.2 % of T1 calls), not a repair. A2 not yet ratified.
+- Independent post-results review: no blockers; wording fixes applied.

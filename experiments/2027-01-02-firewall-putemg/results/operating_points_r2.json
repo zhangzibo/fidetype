@@ -1,0 +1,51 @@
+{
+ "block_flags_sha256": "6f1cecaaa12d795d940acd36bf32fd61a9c7b86d3e0ab0d3228d4f4b44e3c517",
+ "card": "F7.2.17 R2(k=4) operating points (session-2 block; before any S-test trial is decoded)",
+ "lambda_cells": {
+  "q0": {
+   "calibration_layer_sha256": "cb50ab471432de8a9b5d026b0973bca30c6bad3fcd7f0db8a96187fde1ea4f85",
+   "feasible_T0": true,
+   "feasible_T1": true,
+   "lam0": 0.7629045201041194,
+   "lam1": 0.9613643763688202,
+   "n_cal_called_T1": 47,
+   "n_cal_wrong_T1": 24
+  },
+  "q1": {
+   "calibration_layer_sha256": "018610feb2fcab80fc40252cd37d23ac1c2418dca35cebdce48977697705c5dc",
+   "feasible_T0": true,
+   "feasible_T1": true,
+   "lam0": 0.9587913136248668,
+   "lam1": 0.9767823404022731,
+   "n_cal_called_T1": 50,
+   "n_cal_wrong_T1": 31
+  },
+  "q2": {
+   "calibration_layer_sha256": "2c5bacfb0c28e49ffafa73a19873fa04537359ff19c421596d7d7f09101b001b",
+   "feasible_T0": true,
+   "feasible_T1": true,
+   "lam0": 0.7401902220960926,
+   "lam1": 0.9842675932500208,
+   "n_cal_called_T1": 46,
+   "n_cal_wrong_T1": 26
+  },
+  "q3": {
+   "calibration_layer_sha256": "0ee6c6aad106e8f5ebf0a987acac71454d572f0005c35ebe34a88c5e19a675d3",
+   "feasible_T0": true,
+   "feasible_T1": true,
+   "lam0": 0.8902639022257332,
+   "lam1": 0.9781723633619852,
+   "n_cal_called_T1": 44,
+   "n_cal_wrong_T1": 23
+  },
+  "q4": {
+   "calibration_layer_sha256": "8e4f0add0d0a10098e827597f550a9ce84a54aa09f2d369b48736bfd2e3339cd",
+   "feasible_T0": true,
+   "feasible_T1": true,
+   "lam0": 0.9495502364696682,
+   "lam1": 0.9691041744757403,
+   "n_cal_called_T1": 47,
+   "n_cal_wrong_T1": 24
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "G_L_report_pass": false,
+ "P_minus_f_sha256": "2149f1d20f5beb927f078ec6cab86bd8196e836599a3fa89156ffc43c9d4a55f",
+ "P_sha256": "43929ac214957e13baaace16495a6ec91083e1e47961fda4fd2af252cf2b0bbd",
+ "calibration_flags_sha256": "81f81d54b66a143d1977db5d47b2a3eee123dadd88612ffa2a4b721ac5de487b",
+ "card": "F7.2.17 operating points (session-1 calibration only; before any R2-block, W-test or S-test trial is decoded)",
+ "lambda_cells": {
+  "q0": {
+   "CF": {
+    "calibration_layer_sha256": "b7a5066e09512e38148d44914f2505d7bac12d70a5ebafddd7cda54bfde5b2ec",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.8100150650833636,
+    "lam1": 0.6740202021867843,
+    "n_cal_called_T1": 79,
+    "n_cal_wrong_T1": 26
+   },
+   "P0": {
+    "calibration_layer_sha256": "8c1eef0f76025475176355ba709c3a58c2c8cd400a1395941be9de986d9aa347",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.6790397568219854,
+    "lam1": 0.6605750685389816,
+    "n_cal_called_T1": 80,
+    "n_cal_wrong_T1": 25
+   }
+  },
+  "q1": {
+   "CF": {
+    "calibration_layer_sha256": "b784e369820798d2dbbf6ec0c2b97a1117f6196d7322589082cc475926b9394b",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.8060589171451763,
+    "lam1": 0.9288935315004584,
+    "n_cal_called_T1": 53,
+    "n_cal_wrong_T1": 21
+   },
+   "P0": {
+    "calibration_layer_sha256": "efe4c99085cf9dc6fbf0ff3db2a6180c7a0d3e0d9264d63a37b043207b4ce6f0",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.808344780989657,
+    "lam1": 0.9211272652076391,
+    "n_cal_called_T1": 55,
+    "n_cal_wrong_T1": 19
+   }
+  },
+  "q2": {
+   "CF": {
+    "calibration_layer_sha256": "558437acd269fac029164812a2a91474b3279aba1ebab99b48ea93572d1c8107",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.7741376107147793,
+    "lam1": 0.9293032044514834,
+    "n_cal_called_T1": 59,
+    "n_cal_wrong_T1": 22
+   },
+   "P0": {
+    "calibration_layer_sha256": "92bb9ed6523037d6101e4737576bfbeb60157d47a0cc7833e28627ec26e60ea5",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.7530290549046642,
+    "lam1": 0.8106704369411686,
+    "n_cal_called_T1": 59,
+    "n_cal_wrong_T1": 21
+   }
+  },
+  "q3": {
+   "CF": {
+    "calibration_layer_sha256": "3dd006a0d984baf09f03f83bd342c73fcf57147c491c47506e3e7e5c11b1d755",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.7830796793214065,
+    "lam1": 0.9193505282983665,
+    "n_cal_called_T1": 53,
+    "n_cal_wrong_T1": 20
+   },
+   "P0": {
+    "calibration_layer_sha256": "82c5d84cba9b6c51b3aa711d0914d5839db75920d7404634413f465570ecb6a7",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.6751686925384567,
+    "lam1": 0.8719311604274278,
+    "n_cal_called_T1": 51,
+    "n_cal_wrong_T1": 17
+   }
+  },
+  "q4": {
+   "CF": {
+    "calibration_layer_sha256": "f02d7f7a5ddec520b0167bde31719ec4d854f48669668cb706cd3493b4fd8014",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.08655146648057016,
+    "lam1": 0.8884637255012421,
+    "n_cal_called_T1": 48,
+    "n_cal_wrong_T1": 18
+   },
+   "P0": {
+    "calibration_layer_sha256": "0ee5ec659c915c7b014d0dab28e38b23b8e7c54eeadd84ea28546e2169efcf72",
+    "feasible_T0": true,
+    "feasible_T1": true,
+    "lam0": 0.45367649644401636,
+    "lam1": 0.7722497820147692,
+    "n_cal_called_T1": 46,
+    "n_cal_wrong_T1": 14
+   }
+  }
+ },
+ "stack": {
+  "M3b_ceils": {
+   "g3": 0.5621520988403025
+  },
+  "M3b_floors": {
+   "g1": -0.47185159632933654,
+   "g2": -0.23122525592188106,
+   "g5": 0.11123970005688111,
+   "g6": 0.27576236646811797,
+   "g7": 0.07628675342165621,
+   "g8": 0.003387030019163178
+  },
+  "M3b_q": 0.5,
+  "T_P": 0.26432815548346056,
+  "e_min": 0.42469933805255444,
+  "lambda_p": 0.1,
+  "rail": 0.99951171875,
+  "tau_off_P": 5.102983461346966e-06
+ }
+}

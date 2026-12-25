@@ -3,14 +3,14 @@ title: putEMG (24-channel forearm sEMG at 5120 Hz, 44 people, 2 sessions)
 type: entity
 tags: [dataset, emg, gestures, intent, multi-session, drift, cc-by-nc, non-commercial, research-only, firewall]
 sources: []
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # putEMG
 
 putEMG is a forearm sEMG gesture set from Poznan University of Technology (biolab-put). 44 people did 7 hand gestures plus an **idle** class. They used 24 electrodes (3 bands × 8) at 5120 Hz in **2 sessions at least 1 week apart** ([survey](../questions/fresh-emg-datasets-survey.md)). It has the best technical fit in the survey. But its licence is **non-commercial**.
 
-**Status: downloaded 2026-12-24; structure surveyed 2026-12-24 (names, shapes, dtypes, label columns; no EMG value kept, printed, summarised or used; the shared field was read in chunks).** We downloaded the **gesture HDF5 subset only. We did not download the video, depth or participant files.** Used by the [F7.2.17 prereg](../../experiments/2027-01-02-firewall-putemg/prereg.md).
+**Status: downloaded 2026-12-24; structure surveyed 2026-12-24 (names, shapes, dtypes, label columns; no EMG value kept, printed, summarised or used; the shared field was read in chunks).** We downloaded the **gesture HDF5 subset only. We did not download the video, depth or participant files.** Used by the [F7.2.17 prereg](../../experiments/2027-01-02-firewall-putemg/prereg.md) and its [results](../questions/firewall-putemg-results.md) (2026-12-25).
 
 ## Card
 
@@ -66,10 +66,10 @@ Script: [`structure/survey.py`](../../experiments/2027-01-02-firewall-putemg/str
 | Duration | repeats_long 341 s, repeats_short 271 s, sequential 263 s |
 | Label fields | `TRAJ_1` = the cue shown; `TRAJ_GT` = ground truth from the video stream (median-filtered), `TRAJ_GT_NO_FILTER` = the unfiltered video output (paper). Codes −1, 0, 1, 2, 3, 6, 7, 8, 9 |
 | Label meaning | from **Fig. 3** of the paper (its caption: the bracketed numbers are the dataset markers): idle (0), fist (1), flexion (2), extension (3), pinch index (6), pinch middle (7), pinch ring (8), pinch small (9); −1 = relax between action blocks, and rejected periods in TRAJ_GT (paper text) |
-| Repetitions per gesture (TRAJ_1, every file) | repeats_long 8, repeats_short 6, sequential 6, for each active code; cue run 2.0 s (median); code 0 runs 3.0 s; −1 runs 5.0 s (8 per repeats file, 7 per sequential file) |
+| Repetitions per gesture (TRAJ_1, every file) | repeats_long 8, repeats_short 6, sequential 6, for each active code; cue runs 1.0 s or 3.0 s, half each (F7.2.17 amendment A1); code 0 runs 3.0 s; −1 runs 5.0 s (8 per repeats file, 7 per sequential file) |
 | TRAJ_GT | irregular: 2 to 11 runs per active code per file (video-based; −1 for unclear periods) |
 | Sessions | marked only by the file-name date and time; no session field in the table |
-| Timing: paper text against files | the paper text gives 10 s relax periods and 1 or 3 s holds; the files have 5.0 s relax (−1) runs and 2.0 s cue runs. **The files rule** (F7.2.17 uses the file timing) |
+| Timing: paper text against files | the paper text gives 10 s relax periods and 1 or 3 s holds; the files have 5.0 s relax (−1) runs and cue runs of 1.0 s or 3.0 s, half each (F7.2.17 amendment A1, 2026-12-24). The holds agree with the paper; the relax runs follow the files. F7.2.17 uses the file timing |
 
 ## Upstream downloader is broken
 
