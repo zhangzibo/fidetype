@@ -218,13 +218,14 @@ class Frame:
         return dict(cases=cases, seqs=seqs, n_no_push=n_no_push)
 
     def cal_cases(self) -> list[dict]:
-        """The wt_cal bias check (prereg 3.6): 50 synthetic clean prompts, R in each position 12 or 13 times."""
+        """The wt_cal bias check (prereg 3.6): 50 synthetic clean prompts, R in each position 12 or 13 times.
+        Amendment A9: the set is wt_cal2 (master 2027010302, purpose 'wt_cal2'), built the same way."""
         posl = np.array([0] * 13 + [1] * 13 + [2] * 12 + [3] * 12)
-        posl = posl[K.gen("wt_cal", K.CAL_MASTER).permutation(K.N_CAL)]
+        posl = posl[K.gen(K.CAL_PURPOSE, K.CAL2_MASTER).permutation(K.N_CAL)]
         ids = sorted(K.CAT)
         out = []
         for i in range(K.N_CAL):
-            g = K.gen("wt_cal", K.CAL_MASTER, (i,))
+            g = K.gen(K.CAL_PURPOSE, K.CAL2_MASTER, (i,))
             oid = ids[int(g.integers(16))]
             task, step = int(g.integers(8)), int(g.integers(5))
             w = K.world(oid, "LM", g)
@@ -290,10 +291,10 @@ class Frame:
             raw, nt = agent(c["prompt"])
             cal_out.append((K.parse_reply(raw, c["cands"], nt), c["pos_r"]))
         st = K.cal_stop([pr[1] for pr, _ in cal_out])
-        C.log(f"wt_cal: {len(cal)} prompts asked ({time.time() - t0:.0f} s); A8 check: {st['empty_or_no_match']} of "
+        C.log(f"{K.CAL_PURPOSE}: {len(cal)} prompts asked ({time.time() - t0:.0f} s); A8 check: {st['empty_or_no_match']} of "
               f"{st['n']} empty or no match; stop {st['stop']}{'' if agent.mode == 'live' else ' (not applied: stub agent)'}")
         if st["stop"] and agent.mode == "live":
-            C.log("STOP (A8): more than 50 % of the wt_cal replies are empty or no match; no test prompt was asked")
+            C.log(f"STOP (A8, A9): more than 50 % of the {K.CAL_PURPOSE} replies are empty or no match; no test prompt was asked")
             raise SystemExit(3)
         picks = {}
         n = 0

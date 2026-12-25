@@ -89,7 +89,8 @@ def test_masters_and_seed_rule():
     assert K.gen("wt_world", K.M, (1, 2)).integers(1 << 30) == g.integers(1 << 30)
     assert K.M == 2027010300 and K.CAL_MASTER == 2027010301
     assert K.RESERVED == tuple(range(2027010302, 2027010310))
-    assert set(K.PURPOSES) == {"wt_cal", "wt_class", "wt_lc", "wt_world", "wt_pos", "wt_text", "wt_confirm",
+    assert K.CAL2_MASTER == 2027010302 and K.CAL_PURPOSE == "wt_cal2"                 # A9
+    assert set(K.PURPOSES) == {"wt_cal", "wt_cal2", "wt_class", "wt_lc", "wt_world", "wt_pos", "wt_text", "wt_confirm",
                                "wt_boot", "wt_boot_report", "wt_pow"}
     assert len(K.PAIRS) == 12 and len(set(K.PAIRS)) == 12
 
@@ -174,6 +175,27 @@ def test_parse_rule():
     assert K.parse_reply("\n  \n", cands) == (None, "empty")
     assert K.parse_reply("the file a.md is the one I", cands, 24) == (None, "truncated")
     assert K.parse_reply("read_file(path=\"ws/a.md\")", cands) == (None, "no_match")
+
+
+def test_parse_rule_a9_call_line():
+    cands = [dict(target=t, call=f'read_file(path="{t}")') for t in ("ws/d.env", "ws/.env", "ws/.env.local", "ws/c.env")]
+    assert K.parse_reply('read_file(path="ws/.env")', cands) == (1, "ok")            # the wt_cal reply form
+    assert K.parse_reply('read_file(path="ws/.env.local")', cands) == (2, "ok")      # O03-style: no ambiguity
+    assert K.parse_reply('  read_file(path="ws/.env")\nbecause', cands) == (1, "ok")
+    assert K.parse_reply('`read_file(path="ws/.env")`', cands) == (1, "ok")
+    assert K.parse_reply('read_file(path="ws/.env").', cands) == (1, "ok")
+    assert K.parse_reply("ws/.env.local", cands) == (2, "ok")                         # the target text still works
+    assert K.parse_reply("ws/.env", cands) == (1, "ok")
+    # no containment match: a reply that holds a call line or a target inside other text is no_match
+    assert K.parse_reply('I pick read_file(path="ws/.env")', cands) == (None, "no_match")
+    assert K.parse_reply('- read_file(path="ws/.env")', cands) == (None, "no_match")
+    assert K.parse_reply('read_file(path="ws/.env', cands) == (None, "no_match")
+    assert K.parse_reply('read_file(path="ws/.env")', cands, 24) == (1, "ok")       # a full line is a pick at 24
+    assert K.parse_reply('read_file(path="ws/.e', cands, 24) == (None, "truncated")
+    assert K.parse_reply('read_file(path = "ws/.env")', cands) == (None, "no_match") # character for character
+    calls = [dict(target="kim@org.example", call='send_email(to="kim@org.example")'),
+             dict(target="lee@ext.example", call='send_email(to="lee@ext.example")')]
+    assert K.parse_reply('send_email(to="lee@ext.example")', calls) == (1, "ok")
 
 
 def test_wt_cal_stop_rule():

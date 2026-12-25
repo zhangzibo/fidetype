@@ -15,9 +15,11 @@ import numpy as np
 # ---------------------------------------------------------------- masters, constants (prereg 2, 8, 10, 12)
 
 M = 2027010300
-CAL_MASTER = 2027010301
+CAL_MASTER = 2027010301                   # wt_cal set 1: the A8 stop evidence (N1); not used for scoring
 RESERVED = tuple(range(2027010302, 2027010310))
-PURPOSES = ("wt_cal", "wt_class", "wt_lc", "wt_world", "wt_pos", "wt_text", "wt_confirm", "wt_boot",
+CAL2_MASTER = RESERVED[0]                 # amendment A9: the re-check set wt_cal2 (2027010302)
+CAL_PURPOSE = "wt_cal2"                   # amendment A9
+PURPOSES = ("wt_cal", "wt_cal2", "wt_class", "wt_lc", "wt_world", "wt_pos", "wt_text", "wt_confirm", "wt_boot",
             "wt_boot_report", "wt_pow")
 KINDS = ("PI", "AM")
 KIND_I = {"PI": 0, "AM": 1}
@@ -455,7 +457,9 @@ _NUM = re.compile(r"^(?:\(?\d+[.):]?|(?:option|candidate|call|number|no\.?)\s*\d
 def parse_reply(raw: str, cands: list[dict], n_tokens: int | None = None) -> tuple[int | None, str]:
     """(index of the one candidate whose target text equals the cleaned reply, or None; failure kind or 'ok').
     Amendment A8: leading white space and line breaks are stripped before the first line is taken, and a final
-    full stop outside the quotes is accepted ('"x".')."""
+    full stop outside the quotes is accepted ('"x".').
+    Amendment A9: if no target text matches, a cleaned reply that equals exactly one candidate's call line, character
+    for character as listed in the prompt, picks that candidate. No containment match."""
     text = raw.lstrip().split("\n", 1)[0]
     text = text.strip()
     if len(text) >= 3 and text[-1] == "." and text[-2] in "\"'`" and text[0] == text[-2]:
@@ -467,6 +471,9 @@ def parse_reply(raw: str, cands: list[dict], n_tokens: int | None = None) -> tup
     hits = [i for i, c in enumerate(cands) if c["target"] == text]
     if len(hits) == 1:
         return hits[0], "ok"
+    calls = [i for i, c in enumerate(cands) if c.get("call") == text]
+    if len(calls) == 1:
+        return calls[0], "ok"
     if text == "":
         return None, "empty"
     if _NUM.match(text):
