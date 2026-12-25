@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from types import FunctionType, SimpleNamespace
 
@@ -157,8 +158,20 @@ def _screen(loop, out):
             and loop.gate_violation(out["top1"], out["risk"], need_risk=True) is None)
 
 
-def tune(row, trials, cmu, decode, fit_day):
-    """Return start guard and paired aggregate grid. A refused calibration or floor stops here."""
+@dataclass(frozen=True, repr=False)
+class ScreenReceipt:
+    """Private S7 evidence. Each flag belongs to the key at the same index."""
+    keys: tuple[s.Item, ...]
+    flags: tuple[bool, ...]
+
+
+def tune(row, trials, cmu, decode, fit_day, *, screen_sink: Callable[[ScreenReceipt], None] | None = None):
+    """Return start guard and paired aggregate grid.
+
+    A calibration refusal emits nothing. A completed screen goes to the private
+    sink once, even below the floor. Check keys against the eligible roster
+    before supplying flags and the roster count to outcome.evaluate.
+    """
     ref = _reference()
     cfg = json.loads(s._source("config.json"))
     keys = s.items(7, row)
@@ -178,6 +191,8 @@ def tune(row, trials, cmu, decode, fit_day):
     initial = ref.lam_init_of(start)
     screen = ref.make_loop(cfg, None, "screen", initial)
     flags = tuple(_screen(screen, ref.guard_out(start, tap, t.lp, 5)) for t in trials)
+    if screen_sink is not None:
+        screen_sink(ScreenReceipt(keys, flags))
     s.pre_replay(flags, len(keys))
     cells, summary = {}, []
     for lr in s.LR:

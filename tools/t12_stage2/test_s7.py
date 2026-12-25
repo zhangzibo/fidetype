@@ -107,6 +107,64 @@ def test_screen_and_no_fit_on_failure(guard, monkeypatch):
         m.tune(ROW, stream(), CMU, decode, None)
 
 
+@pytest.mark.parametrize("passes", [False, True])
+def test_private_screen_before_floor(guard, monkeypatch, passes):
+    # Spread 44 commits across partitions. The final item decides the floor.
+    flags = (True, False, True) * 22 + (False,) * 4 + (passes,)
+    trials = tuple(replace(t, lp=matrix(2 if flag else 4))
+                   for t, flag in zip(stream(), flags, strict=True))
+    receipts, decoded = [], []
+    before = m.s.pre_replay
+
+    def counted(lp):
+        decoded.append(int(lp[0].argmax()))
+        return decode(lp)
+
+    def check(decisions, count):
+        receipt, = receipts
+        assert vars(receipt) == dict(keys=KEYS, flags=flags)
+        assert receipt.flags is decisions and len(receipt.keys) == count
+        assert decoded == [2 if flag else 4 for flag in flags]
+        before(decisions, count)
+
+    def fit(*args, **kwargs):
+        assert passes and len(receipts) == 1
+        return None
+
+    with monkeypatch.context() as patch:
+        patch.setattr(m.s, "pre_replay", check)
+        with nullcontext() if passes else pytest.raises(ValueError, match="insufficient calibration commits"):
+            _, result = m.tune(ROW, trials, CMU, counted, fit, screen_sink=receipts.append)
+    assert len(receipts) == 1
+    if passes:
+        trace = decoded.copy()
+        decoded.clear()
+        _, baseline = m.tune(ROW, trials, CMU, counted, fit)
+        assert decoded == trace and result == baseline and result["start_commits"] == 45
+    else:
+        assert len(decoded) == len(KEYS)
+
+
+def test_screen_sink_failure_stops_before_fit(guard):
+    def fail(receipt):
+        assert sum(receipt.flags) >= m.s.MIN_COMMITS
+        raise RuntimeError("receipt failed")
+
+    with pytest.raises(RuntimeError, match="receipt failed"):
+        m.tune(ROW, stream(), CMU, decode, lambda *a, **kw: pytest.fail("unexpected fit"), screen_sink=fail)
+
+
+def test_calibration_refusal_has_no_screen(guard, monkeypatch):
+    def refuse(*args, **kwargs):
+        raise ValueError("calibration refused")
+
+    monkeypatch.setattr(m, "calibrate", refuse)
+    receipts = []
+    with pytest.raises(ValueError, match="calibration refused"):
+        m.tune(ROW, stream(), CMU, decode, None, screen_sink=receipts.append)
+    assert not receipts
+
+
 def test_rejected_before_calibration(monkeypatch):
     trials = stream()
     monkeypatch.setattr(m, "calibrate", lambda *a, **kw: pytest.fail("unexpected calibration"))
