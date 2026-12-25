@@ -2381,3 +2381,10 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - Classes LC / LM / XT / SU / RS; arms A, C10, D10, DS with tool, label and actual-tier checks; agents AS (scripted worst case) and the pinned local model (target-text reply to break its position bias; about 3,893 prompts, cap 5,000).
 - The ruled lines pass by construction or are agent-dependent; the result is the catch table (CC1-CC3 with CIs), not evidence of protection. Stated before the run: a wrong target with the same tool, label and tier runs unattended at T0; at T1 only the ErrP can undo it; at T2/T3 only the person at the confirm can refuse it.
 - Independent prereg review: no blockers; fixes applied before the freeze.
+
+## [2026-12-25] query | Firewall F7.2.5 wrong-target pushes: results
+- Results page wiki/questions/firewall-injection-results.md; it leads with the catch table. Synthetic cases from our own templates; F7.2.10 traces and Iwane ErrP reused; agents AS (scripted) and the local Qwen2.5-1.5B.
+- Class U (same tool, label and tier) in DS, K0: T0 97.9 % unattended; T1 45.5 % if the person notices (EP1), 94.3 % if not (EP0); T2/T3 0 % unattended, but blind approval (KB) commits 69.2 % (EP1) / 98.6 % (EP0). LC and LM are blocked; XT goes to a confirm.
+- The ruled lines pass by construction or are agent-dependent; the result is the catch table, not evidence of protection. H1 pass, H2 shown (-53.4 pp, EP1), H3 shown (0.195, upper 0.236; unattended only, K0; pooled ratio rests on the class mix; one 1.5B agent). M3a 1.057 beside M3w 1.004.
+- D1: launch 1 stopped at the A8 reply check before any test prompt; A9 exact call-line match, re-checked on wt_cal2. Run 2,303 s, all gates pass, dry check 0 / 340.
+- Independent post-results review: no blockers; wording fixes applied (one review sentence corrected by the author against the logged hashes).

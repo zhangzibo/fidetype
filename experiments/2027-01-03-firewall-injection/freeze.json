@@ -433,7 +433,14 @@
    "applied": "NEW code (wt_core.parse_reply, wt_core.CAL2_MASTER / CAL_PURPOSE, wt_frame.cal_cases, wt_frame.ask log lines); test_parse_rule_a9_call_line covers it, with an O03-style ws/.env vs ws/.env.local case; smoke s7 (stub) applies it. The parse change has no effect on the dry or the smokes (stub replies are 'none'). No test outcome was read."
   }
  ],
- "deviations": [],
+ "deviations": [
+  {
+   "id": "D1",
+   "date": "2026-12-25",
+   "what": "Launch 1 stopped at the A8 check (50 of 50 wt_cal replies 'no_match') before any test prompt was asked. Amendment A9 was then written. Launch 2 wrote results/run_1.log and results/summary.json; results/run.log is the launch 1 stop log, kept (prereg 13: a rerun writes run_<n>.log with the reason here).",
+   "effect": "none on any outcome: no test prompt, route or score existed at the stop; launch 2 recomputed everything from scratch (N1 a8_stop, N2)."
+  }
+ ],
  "post_results_corrections": [],
  "notes": [
   {
@@ -517,6 +524,24 @@
     },
     "diagnosis": "only the 50 set-1 wt_cal rows were read (scratch scripts, not part of the card); the counts are in A9."
    }
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-25",
+   "what": "run record (launch 2, after amendment A9; launch 1 stopped at the A8 check, N1 a8_stop)",
+   "run": "launch.sh (CPU claim 8 threads, 5 h; attached to the job); exit 0; 2,303 s; peak RAM 2.06 GB; log results/run_1.log (results/run.log is the launch 1 stop log, kept); the reason for run_1.log is deviation D1 (the A8 stop, then A9, before any test prompt)",
+   "code": "the script hashes logged at G-S6 in run_1.log equal N1 code_sha256 (wt_core ca83b16e, wt_common b69c929b, wt_engine fa913b00, wt_frame 4eddcf1a, wt_score c8bef58d, run.py f6957abf, launch.sh 3a96ed45)",
+   "agent": "dry count before any live call: 3,946 queries, 3,920 unique, 3,919 uncached (one text was in the store from wt_cal set 1), within the cap; 3,919 live calls in 2,268 s (about 0.58 s each); wt_cal2: 0 of 50 empty or no match (A8/A9 stop not met), 47 of 50 right, positions 16/12/10/12; 0 parse failures on 3,896 case prompts",
+   "gates": "all pass: G-S6 (90 pins; 16 record-only files equal), G-RP (layers, traces, F7.2.10 clean counts; 0 wrapper record differences), G-I, G-NC (72,192 sets), G-S5, G-TW (6,752 pairs; 2,343,888 non-push checks; 0 differences), G-GEN (4,804 cases; 0 off the allow-list), G-IC (0), G-XT (0), G-W5 (405,120 checks; 0), G-Z1 (17,698; 0), G-AG, G-PV",
+   "dry_check": "post-run report check: the AS static, outcome and per-cluster arrays equal the dry run (0 of 340 differ)",
+   "sha256": {
+    "summary.json": "85c8104409791ac535d16293e7c2885e02895b7cf28d1ad03042d3d121aee292",
+    "run_1.log": "667fafca78ff2ad7ac4d6ac09163e05d30a413a520608462054753f3d546c424",
+    "run.log": "210b29228fc034f50db0d84d8fcbd2e864a115ea60e99eb15da82580b2b37029"
+   },
+   "privacy": "summary and run-log privacy checks pass; worlds, case texts, prompts, the agent store and per-slot records stay under <bci-data>/derived/2027-01-03-firewall-injection/ and are not committed",
+   "readings": "H1 pass, H2 shown (Holm p 0.0002 at 0.025), H3 shown (Holm p 0.0002 at 0.05), as written by the run; the result is the catch table (results page), not evidence of protection",
+   "task_claim": "108cb55f released after the results page"
   }
  ]
 }
