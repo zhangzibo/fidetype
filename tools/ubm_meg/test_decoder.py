@@ -1,10 +1,12 @@
-"""Generated U1 roles only. No cache scan, checkpoints or optimizer."""
+"""Generated U1 and U2 source roles only. No cache scan, checkpoints or optimizer."""
 
+from copy import copy
 from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -14,7 +16,7 @@ from fidetype.decoders import sentence_context as sdk  # noqa: E402
 from fidetype.decoders.dataset import KEY_IGNORE, Segment  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.ubm_meg import decoder, study  # noqa: E402
+from tools.ubm_meg import decoder, release, study  # noqa: E402
 
 
 def role():
@@ -140,3 +142,139 @@ def test_reject_unsupported_or_misaligned_inputs():
         decoder.U1Sentences(fold, "val", seg, "ubm", pooled=lambda *a, **k: np.zeros((2, 3072), np.float16))[0]
     with pytest.raises(ValueError):
         decoder.U1Sentences(fold, "val", seg, "raw", signal=lambda _: np.zeros((305, 800), np.float32))[0]
+
+
+@pytest.fixture(scope="module")
+def source_fold():
+    from tools.ubm_meg.test_study import roster
+
+    index, blocks = roster()
+    # Training ties at the left edge, validation at the right edge.
+    def edges(b):
+        first, *middle, val, test = b.trials
+        return replace(b, trials=(replace(first, key_abs=(0, 0)), *middle, replace(val, split="test"),
+                                  replace(test, split="val", end=5000, key_abs=(4998, 4999))))
+
+    blocks = tuple(map(edges, blocks))
+    inventory = release.Inventory(index, blocks, expected=release.inventory_digest(index, blocks))
+    train = inventory.fit("train", "raw").items
+    people = sorted({x.person for x in train})
+    target = max(people, key=lambda p: sum(x.person == p for x in train))
+    aliases = {x.block.npz.split("/")[0] for x in train if x.person == target}
+    assert len(aliases) > 1
+    return inventory, target, aliases, [p for p in people if p != target]
+
+
+def source_release(inventory, target, role, arm):
+    from tools.ubm_meg.test_release import payload
+
+    scope = inventory.fit(role, arm, target=target)
+    rows, refs = payload(scope)
+    # Only the first two items are fetched. Compute their pins independently.
+    for i, item in enumerate(scope.items[:2]):
+        if arm.startswith("ubm"):
+            data = pooled(item, timing=arm.endswith("timing"))
+        else:
+            lo, hi = (-22, 32) if role == "train" else (-20, 30)
+            ticks = np.asarray(item.trial.key_abs)[:, None] + np.arange(lo, hi)
+            ticks = np.clip(ticks, 0, item.block.n_times - 1)
+            block = (signal(item.block) if arm == "raw" else
+                     study.noise_samples(item.ordinal, 0, item.block.n_times, 306, seed=0).T)
+            data = block[:, ticks].transpose(1, 0, 2)
+        refs[i] = replace(refs[i], sha256=hashlib.sha256(data.tobytes()).hexdigest())
+    return dict(target=target, segments=rows[::-1], features=refs, expected=scope.receipt(rows, refs),
+                signal=signal if arm == "raw" else None, pooled=pooled if arm.startswith("ubm") else None)
+
+
+@pytest.mark.parametrize("arm", ["raw", "raw_timing", "ubm", "ubm_timing"])
+@pytest.mark.parametrize("role", ["train", "val"])
+def test_u2_source(source_fold, arm, role):
+    inv, target, aliases, people = source_fold
+    args = source_release(inv, target, role, arm)
+    ds = decoder.U2SourceSentences(inv, role, arm=arm, **args)
+    expected = inv.fit(role, arm, target=target)
+    assert ds.scope == expected.scope and ds.items == expected.items
+    assert ds.subject_map == {p: i for i, p in enumerate(people)}
+    assert ds.model_config.n_subjects == 18 and ds.model_config.n_channels == (1536 if ds.ubm else 306)
+    assert not aliases.intersection(seg.subject for seg in ds.segments)
+    assert (ds.augment is not None) == (role == "train" and not ds.ubm)
+    if role == "val":
+        model = sdk.SentenceContextDecoder(ds.model_config).eval()
+        with torch.inference_mode():
+            _, out = decoder.batch_forward(ds, [0, 1], model)
+        assert out["logits"].shape == out["key_logits"].shape == (2, 2, 27)
+    ds.set_epoch(7)
+    for i in (0, 1):
+        row = ds[i]
+        assert row["subject"] == people.index(ds.items[i].person)
+        if ds.ubm:
+            expected_x, _ = study.decoder_input(pooled(ds.items[i], timing=ds.timing))
+            np.testing.assert_array_equal(row["x"], expected_x)
+        else:
+            # Direct SDK read on the original clock, same seed and manifest index.
+            view = copy(ds)
+            item = ds.items[i]
+            x = (study.noise_samples(item.ordinal, 0, item.block.n_times, 306, seed=0).T
+                 if ds.timing else signal(item.block))
+            view.base = SimpleNamespace(_array=lambda _: x, _sfreq={item.block.npz: 100.})
+            reference = sdk.KeySentences.__getitem__(view, i)
+            assert torch.equal(row["x"], reference["x"])
+            assert torch.equal(row["key_time"], reference["key_time"])
+
+
+def test_u2_role_before_labels_or_features(source_fold, monkeypatch):
+    inv, target, _, people = source_fold
+    args = source_release(inv, target, "val", "raw")
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("unexpected payload access")
+
+    monkeypatch.setattr(release.Inventory, "scoring", forbidden)
+    args["signal"] = forbidden
+    args["segments"][0].key_labels = (3, 4)
+    with pytest.raises(ValueError):
+        decoder.U2SourceSentences(inv, "val", arm="raw", **args)
+    for row in args["segments"]:
+        del row.key_labels
+    for role, change in [("target_train", {}), ("test", {}), ("train", {}),
+                         ("val", dict(target=None)), ("val", dict(target=people[0])),
+                         ("val", dict(expected=replace(args["expected"], manifest="stale"))),
+                         ("val", dict(features=args["features"][::-1]))]:
+        with pytest.raises(ValueError):
+            decoder.U2SourceSentences(inv, role, arm="raw", **dict(args, **change))
+    with pytest.raises(ValueError):
+        decoder.U2SourceSentences(inv, "val", arm="raw_timing", **dict(args, signal=None))
+
+
+def test_u2_rechecks_jitter_context(source_fold):
+    inv, target, *_ = source_fold
+    args = source_release(inv, target, "train", "raw")
+    item = inv.fit("train", "raw", target=target).items[1]
+    block = signal(item.block).copy()
+    args["signal"] = lambda _: block
+    ds = decoder.U2SourceSentences(inv, "train", arm="raw", **args)
+    ds[1]
+    for t in (min(item.trial.key_abs) - 22, max(item.trial.key_abs) + 31):
+        block[0, t] += 1
+        with pytest.raises(ValueError):
+            ds[1]
+        block[0, t] -= 1
+    # Even a separately pinned 50-sample feature cannot cover training jitter.
+    refs = args["features"]
+    refs[1] = replace(refs[1], sha256=hashlib.sha256(study.raw_windows(item, signal=block)).hexdigest())
+    args["expected"] = inv.fit("train", "raw", target=target).receipt(args["segments"], refs)
+    with pytest.raises(ValueError):
+        decoder.U2SourceSentences(inv, "train", arm="raw", **args)[1]
+
+
+@pytest.mark.parametrize("arm", ["ubm", "ubm_timing"])
+def test_u2_rechecks_pooled_bytes(source_fold, arm):
+    inv, target, *_ = source_fold
+    args = source_release(inv, target, "val", arm)
+    x = pooled(inv.fit("val", arm, target=target).items[0], timing=arm == "ubm_timing")
+    args["pooled"] = lambda item, timing: x
+    ds = decoder.U2SourceSentences(inv, "val", arm=arm, **args)
+    ds[0]
+    x[0, 0] += 1
+    with pytest.raises(ValueError):
+        ds[0]
