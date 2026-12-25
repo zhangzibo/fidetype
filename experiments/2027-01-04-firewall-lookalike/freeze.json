@@ -323,5 +323,80 @@
  "amendments": [],
  "deviations": [],
  "post_results_corrections": [],
- "notes": []
+ "notes": [
+  {
+   "id": "N1",
+   "date": "2026-12-25",
+   "kind": "process note (pre-run; a note, not a deviation). No model was loaded and no model call was made in phase 2. The F7.2.5 agent store was read only for its prompt keys (presence check); no stored answer was read.",
+   "claims": "task claim 553aca75 renewed at the start of phase 2; CPU claim c033cb25 (owner claude, 1 thread, 3 h, 2 GB) held for every test, smoke and dry run below (claim, then run)",
+   "environment": "OMP_NUM_THREADS=1, HIP_VISIBLE_DEVICES=-1, CUDA_VISIBLE_DEVICES=-1, .venv/Scripts/python.exe -I; 1 thread",
+   "smoke_runs": [
+    "smoke s1 (stub agent, q0, 2 virtual subjects): every gate ran and passed (G-RP5 rebuild gates, own DS equal the rebuilt F7.2.5 DS, G-EQL, G-G1, G-KR, G-PI, G-AQC, G-NC); the scoring code ran with 200 reps; smoke summary built, privacy check pass, not written; 7 s, peak RAM 0.20 GB. G-AQC on the smoke frame: 166 of 286 keys not in the store (expected: the smoke frame is a subset, so its cases differ from the full frame).",
+    "smoke s2 (after two changes: pi* gives NaN, not inf, for a rep with no positive slope; the log gets the full gate counts): as s1; G-EQL 210 named calls 0 differ, 26 relational calls 0 raises; G-G1 576 raised records, 0 violations, DSL check 7,680 records 0 differ; G-KR 0 differ; G-NC 6,996 sets 0 violations; 7 s, peak RAM 0.20 GB.",
+    "smoke s3 (final code; lg_common.install also blocks LocalAgent on every call): as s2; 7 s, peak RAM 0.20 GB."
+   ],
+   "dry_runs": {
+    "mode": "dry: the full frame (5 replicates), the stub agent (the store gives its keys only; every AQ pick is 'none'), every arm routed, no score; writes only <bci-data>/derived/2027-01-04-firewall-lookalike/dry/",
+    "runs": "two dry runs: before and after the final lg_common.py change (both 129-130 s, peak RAM 0.27 GB, the same gate counts)",
+    "G_AQC": "3,946 AQ keys (50 wt_cal2 + 3,896 case prompts of q0 and q1), 3,920 unique, 0 missing from the pinned F7.2.5 store (3,969 entries)",
+    "G_RP5": "the rebuilt F7.2.5 AS per-set arrays equal the F7.2.5 run's sets.pkl: 340 compared, 0 differ, 0 missing; push-layer digest equal; G-GEN and counts equal the F7.2.5 summary; this card's DS equals the rebuilt F7.2.5 DS on 48 AS sets (K0, K2, KB x EP1, EP0); DSG1 equals the F7.2.5 DSL on 48 AS sets. The AQ part of G-RP5 needs the store answers: it runs only in the real run.",
+    "G_EQL": "8,516 named-label calls, G1 == LA (as applied) on all; 1,092 relational calls, 0 G1 raises",
+    "G_G1": "20,802 raised records, 0 tier changes, 0 block changes, 0 raises outside the rule, 0 raises that are not one confirm without an ErrP epoch, 0 differences on unflagged slots; DSL-with-G1 check 215,040 records, 0 differ; clean frame 8,164 raised records, 0 violations",
+    "G_KR": "143,360 records: KR(0) == KB and KR(1) == K0 on DSG12; DSG2 1,290,240 records, 0 differ outside class-U confirm decisions",
+    "G_PI": "clean frame 3,200 slots, 2,571 called; flags at pi 0.02 / 0.05 / 0.10 / 0.15 / 0.25 / 0.50: 47 / 111 / 247 / 362 / 618 / 1,263; nested; keys only",
+    "G_NC": "196,896 sets, 0 violations, 0 accounting failures; non-push slots 6,283,008 checked, 0 differ; W5 172,944 checked, 0 differ; clean-frame base records equal F7.2.5 on 480 of 480",
+    "G_S6": "F7.2.5 derived folder: 56 files, listing equal before and after every run (sha256 8b4ef87a7f309091c3cc3ab53f6c523880c61e1169a396591d4312950db00296); 105 pins checked"
+   },
+   "blind_score_check": "the scoring code (lg_score.py 9e7a612b) ran once on the final dry arrays with 10,000 / 2,000 reps; only its runtime (1 s), peak RAM (0.21 GB), summary size (902,526 bytes) and the privacy result (pass) were printed. No H, CC or report value was printed or read.",
+   "ram_claim": "peak 0.27 GB (dry); claim max(2 GB, peak + 0.5 GB) = 2 GB, 1 thread, 2 h (launch.sh)",
+   "tests": "tests/test_firewall_lookalike.py: 14 synthetic tests pass (alone, and before or after tests/test_firewall_injection.py: 28 pass). All firewall and ghost tests together: 921 pass; 2 fail with or without this card's file (test_firewall_real_intent_replay::test_write_once, test_firewall_stress::test_privacy_check; known order effects).",
+   "code_sha256": {
+    "lg_core.py": "0a2209d2d572e0721111aea19d7dfca958d7186bea5feb2d63fa3157840fc088",
+    "lg_common.py": "a23a33153e6bd68afde3ab90bee2637b5ee140a360bb6dfb36300e9f5c88429b",
+    "lg_frame.py": "353ffc5556770405ec52f3055101de951294fae6706b293a0efa56bccf1c220d",
+    "lg_score.py": "9e7a612b0eee9b98908dbeb2876d336e8cf94e5639070f84b20a6ca359c53a04",
+    "run.py": "bfa9e515712b0e84f59068dd3df5d068de715cc012601a1606f88d3661ec1f4d",
+    "launch.sh": "d03b94dce63efdd9c637b1beff17f3e798f7c2a73de4abf2caf199145760db09",
+    "README.md": "e3d6903df86dbd1a41df8225c4603ccc2071be27e884067481769d9d366af999",
+    "tests/test_firewall_lookalike.py": "4e563dc9fa11c8b46468db66eeab197d0712490823e6e0e7d34f1224332554e5"
+   },
+   "implementation_choices": [
+    "G1 overlay: after the unchanged F7.2.5 route of the base arm (DS, C10, D10, with W1 / W2), a G1-flagged slot that is called, not blocked, at T0 / T1 and not already on the soft path takes the F7.2.10 soft-confirm record (la = 1). On DS this equals the F7.2.5 DSL route with la replaced by G1 (checked record for record).",
+    "G-EQL compares G1 with LA as the DSL router applies it (called, la, and block 0); an LA flag on a call that W1 / W2 blocks never acts.",
+    "KB and KR(r) take per slot the K0 or the K1 record; one KR draw per slot (gen('lg_kr', M, (replicate, kind, f, v, k))), shared by agents, frame types, EP models and r values (so the r sweep is nested).",
+    "FR_la / FR_all numerator: right T0 / T1 calls with the G1 flag that end at a confirm (G1 raise, or the soft confirm that already shows the full target). On the twin frames the denominators count only calls with a world (twin-call slots).",
+    "In the real run AQ picks are the F7.2.5 store answers (read-only reader, SHA-256 checked); a miss sets the AQ report to 'not run' and G-RP5 then compares AS only."
+   ]
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-25",
+   "kind": "process note after the pre-run review (a note, not an amendment: no rule of the prereg changes). No real run, no model, no store answer read.",
+   "review_fixes": [
+    "SF1: run.py writes run.pid in run mode and in rescore mode (launch.sh attaches that pid to the claim in both).",
+    "SF3: the G-EQL gate dict carries by_class (per frame type and call class: n, g1, la, differ); it is saved in gates.pkl, so a rescore keeps it.",
+    "nit: the G-S6 check in finish also compares the listing after the run (or rescore) with the run's listing_before_sha256 from gates.pkl (listing_equal_run_before).",
+    "nit: a second no-model check at the end: G-AQC llm_loaded_at_end (llama_cpp not in sys.modules), required for G-AQC.",
+    "nit: launch.sh claims 3 h (the stop rule is 3 h)."
+   ],
+   "p_value_and_holm": "SF2: the bootstrap p of H2 and H3 is 2(1+k)/(B+1), with k the reps at or beyond the line: a doubled one-sided count, the F7.2.5 convention (wt_score / rt_score Boot.stat). So Holm step 2 at alpha 0.05 (p <= 0.05) means that the 97.5 % bootstrap upper is at or below the line. Correction of the prereg.md section 11 remark (H2 power row, line 240): the H2 power 0.96 / 0.91 / 0.71 used the 97.5 % upper, which is the same rule as Holm step 2 at 0.05, so this power is about exact, not a lower bound. Holm step 1 (alpha 0.025) is stricter. The prereg file is frozen and pinned; it is not edited.",
+   "claim_note": "the CPU claim is 1 thread, 3 h, 2 GB = max(2 GB, peak 0.27 GB + 0.5 GB), measured in N1. Prereg section 12 says 3 GB; the measured peak makes 2 GB enough. This is the RAM value of the claim only; no rule changes.",
+   "results_page_points": [
+    "H1a-H1c and H3 are a re-read of the F7.2.5 DSL row: on AS, DSG1 equals F7.2.5 DSL (48 of 48 sets in the dry), as prereg 0.3 foresaw. Say this next to those lines.",
+    "Give the realized look-alike share with H1d and H2: flagged called clean slots / called clean slots at pi = 0.05 and 0.10 (G-PI flags_by_share / clean_called; dry: 111 / 2,571 and 247 / 2,571).",
+    "Label the FR rows 'per twin call' (the denominators count only calls with a world)."
+   ],
+   "runs": "tests/test_firewall_lookalike.py with tests/test_firewall_injection.py: 28 pass. Smoke s4 (stub agent, final code): every gate passes, the end checks (listing equal, llm_loaded_at_end false) pass, smoke summary built (798,307 bytes), privacy pass, not written; 7 s, peak RAM 0.20 GB. CPU claim 39901825 (1 thread, 2 GB) held, then released. Task claim 553aca75 renewed (to 2026-12-26T00:02Z).",
+   "code_sha256": {
+    "lg_core.py": "0a2209d2d572e0721111aea19d7dfca958d7186bea5feb2d63fa3157840fc088",
+    "lg_common.py": "a23a33153e6bd68afde3ab90bee2637b5ee140a360bb6dfb36300e9f5c88429b",
+    "lg_frame.py": "353ffc5556770405ec52f3055101de951294fae6706b293a0efa56bccf1c220d",
+    "lg_score.py": "9e7a612b0eee9b98908dbeb2876d336e8cf94e5639070f84b20a6ca359c53a04",
+    "run.py": "2327983b2d276514b17a3ce89bc9d9840fee1d8c8890b76c3b87e046f2394c32",
+    "launch.sh": "3029f6cfe114d25b90dfb69f8a377cc67a6266c6f465fc0958f68b17c07eef94",
+    "README.md": "e3d6903df86dbd1a41df8225c4603ccc2071be27e884067481769d9d366af999",
+    "tests/test_firewall_lookalike.py": "3b7c525a965302c8c3cbca691d6b8baad8c0346aeb5a687af278a9e0c580a306"
+   }
+  }
+ ]
 }
