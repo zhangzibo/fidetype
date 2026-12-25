@@ -2351,3 +2351,7 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - New prereg experiments/2027-01-01-firewall-epn107/ (master 2027010100): frozen EPN-612 prior X + P, F6.2.10/F6.2.12 flags, F7.2.10 arms; cross-fit lambda primary, P0 report; G-Force resampled to 200 Hz (new-device line). Single session: no session-shift test.
 - H1 (Myo, five parts), H2 (Myo, safety parts), H3 (G-Force, five parts); Holm at 0.05. Power: H2 0.99; H1 0.66 at M3 ratio 1.055.
 - Pre-commit privacy review: survey script refuses repo output paths; one counting script retired; G-R9 inputs pinned.
+
+## [2026-12-24] ingest | putEMG gesture subset downloaded
+- Owner approved. Full set is 529 GB (mostly video/depth of people); only the gesture HDF5 subset was downloaded (264 files, 10.5 GB, 44 people x 2 sessions), all matching server SHA1/MD5. No participant, video, depth or picture files. Not yet read. Licence CC BY-NC 4.0: research only.
+- New entity page wiki/entities/putemg.md; index row; survey link.
