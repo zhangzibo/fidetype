@@ -2393,3 +2393,15 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 - Prereg experiments/2027-01-04-firewall-lookalike (master 2027010400): G1 same-name raise to a full-target confirm, G2 target echo (modelled person KR(r), r swept, no human data), G1 + G2, on the F7.2.5 frame (rebuilt byte-equal; no new model call, AQ picks from the F7.2.5 store).
 - H1 (IUT, AS, K0, EP1): SU unattended at T0/T1 <= 0.5 %, F7.2.5 rules kept, M3 <= 1.10 on clean twins and at a 5 % look-alike share; Holm H2 M3 at a 10 % share, H3 class U at T1 without noticing (EP0).
 - Expected class U unattended: T0 97.9 % -> 24.5 %, T1 45.5 % -> 12.1 % (EP1); the rest is the relational swap (RS), which no guard here sees. Break-even look-alike share about 11.6 %. G1 overlaps the F7.2.5 DSL report arm on named labels (gate G-EQL).
+
+## [2026-12-25] setup | MEG alignment, adaptation and T12 evidence
+
+P19-10. The [Base processor check](../tools/ubm_meg/alignment.md) at 8ee034a7 passed independent replay with 918 channel peaks and 48 onsets in three synthetic recordings. The [adaptation code](../tools/ubm_meg/adapt.py) at 252508a9 passed eight generated tests. Independent checks verified all 19 zero-budget folds and matched all 90 model tensors at two positive budgets. The [source dataset](../tools/ubm_meg/decoder.py) at 9dfd13a7 passed 20 tests. Independent checks matched 136 U2 rows and 72 U1 rows, including recording edges and all five jitter offsets. Real inputs, source fits, resource sizing, registration and U1/U2 results remain open.
+
+The CPU reviewer found duration differences of -1, -1 and 0 samples after conversion. The two positive adaptation checks used raw timing with five sentences and pooled features with 50. All 18 source affine rows stayed fixed. These tests do not show a change in decoder accuracy on people.
+
+P15-03. The [S7 receipt](../tools/t12_stage2/s7.py) at 30466978 keeps ordered private flags, including below the floor. All 16 tests and eight independent checks passed. The [outcome table](../tools/t12_stage2/outcome.py) at a9683390 binds the same replay evidence to the endpoint analysis and the ledger audit. It passed 19 generated tests. The independent reviewer checked all 24 configurations, three cap cases and the S7 receipt connection. No training or study replay on recordings.
+
+Review exposed impossible counts for cases where feedback did not reveal the truth. The revised check accounts for known differences and unresolved pairs. It rejected all three reviewer counterexamples. No inference about unshown text is possible.
+
+P2-18. Windows still assigns the old job number to an unrelated process. Automatic approval review refused the stale PID rename inside the completed experiment's protected folder. No file moved. The one-shot check did not start.
