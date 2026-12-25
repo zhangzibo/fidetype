@@ -89,9 +89,99 @@
   "G-SF",
   "G-N"
  ],
- "amendments": [],
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-24",
+   "when": "pre-run (phase 2), before any F7.2.15 slot is drawn",
+   "text": "Per-session test layers and keys. R2(k) refits lambda per session, and the F7.2.9 engine takes one lambda per layer, so the test slots are drawn per session: shape (3, 12) per v and session (runs 5-7), key (v, s); the two sessions together hold all test trials of the person, the prereg (6, 24) total. The same slots serve every candidate (P0 and R1 use one lambda for both sessions). Calibration keys: P0 / R1 items (v,) suffix '_cal' (paired draws); R2(k) items (v, s) suffix '_cal'. No-signal draws gen('rc_ns', M, (kind_index, r, v, s, set_index)) with set_index A 0, B 1, Rg 2 (the prereg key (kind_index, r, v) extended so that sessions and sets do not share a stream). The no-signal inputs of a v and session are made once (the D10 call set does not depend on lambda) and routed through every candidate's contexts."
+  },
+  {
+   "id": "A2",
+   "date": "2026-12-24",
+   "when": "pre-run (phase 2)",
+   "text": "Details the prereg leaves open. (i) R3: lam0 and lam1 are the maxima of R1 and R2(k); the ErrP fields of the lambda fit (lam_e, lam2, lam_alt) come from the R2(k) fit. (ii) Rg uses the frozen 12-channel wrist stack (the F7.2.12 P_w recipe and DSa rule) with the F6.2.8 Rg menus, as F7.2.13 C3-w. (iii) Bootstraps of report rows: gen('rc_boot_report', M, (set_index, 0)) for ErrP persons and (set_index, 1) for EMG persons; the ruled half-B parts of the chosen candidate use rc_boot (0,) and rc_boot_emg (0,). (iv) G-N: if the half-B T1 slots of the chosen candidate are below 300, the two S5 parts are set to not pass, so H1 and H2 are not rejected. (v) The claim RAM follows prereg 11, max(2 GB, smoke peak + 0.5 GB), which also meets the pre-run brief max(peak + 0.5 GB, 1.5 GB)."
+  }
+ ],
  "deviations": [],
- "notes": [],
+ "notes": [
+  {
+   "id": "N0",
+   "date": "2026-12-24",
+   "when": "pre-run (phase 2)",
+   "text": "Derived files read by this card, read only, hashed now and checked at run start (G-S6): the F7.2.12 grab_stack and its Flow session-1 and sessions-2/3 stage sets (G-R8 a, b, c). F6.2.8 files are read through the F6.2.10 freeze pins (fe_fit.old628)."
+  },
+  {
+   "id": "N1",
+   "date": "2026-12-24",
+   "when": "pre-run (phase 2); rewritten after the pre-run review (S2)",
+   "text": "Smoke runs, all under <bci-data>/derived/2026-12-31-firewall-recalibration/smoke/<tag>/. Scope of each: half-A subset (3 people) and 3 Rg people, replicate q0, no-signal inputs on 3 slots of each v; no half-B person read or replayed; operating_points.json and selection.json not written. (d1) debug smoke under CPU claim 19107a84 (1.2 GB; a 2 GB request was refused by the RAM floor), CPU env (HIP/CUDA -1); completed in 47 s, peak 0.30 GB. (s1) smoke.log under CPU claim 4742e12a, CPU env; stopped at the selection privacy check (candidate id 'P0' matched the participant-code pattern). smoke_1.log: a diagnostic rerun with no claim and without the CPU-only env (HIP/CUDA unset), reusing the stages; it stopped at the same check and printed the failing key path. The check was then fixed (candidate ids allowed as keys; test added). (s2) under CPU claim bd8c92cd, CPU env; completed in 47 s, peak 0.30 GB. (s3) after the pre-run review fixes S1 and the nits, under CPU claim da9acf5f (released), CPU env, chained claim && run; completed in 47 s, peak 0.30 GB. Lines: G-S6 pass (28 card pins, 122 earlier pins, 10 F7.2.9 imports, 41 derived files, both raw archives); G-R8 (a) 5 of 5 layers and the C10 counts equal; G-R8 (b), (c) equal to the F7.2.12 stages; G-F pass on R1 fits, on the P0 / R1 calibration layers (session 1, runs 3-7), on the R2 calibration layers (session s, runs 1..k) and on the test layers; G-I, IC1-IC4, G-NC, G-SF, G-S4 pass for 8 candidates x 2 sessions; no-signal faults 0; selection privacy check pass. Outcome lines: the d1, s2 and s3 logs print the half-A subset choice, R2(k=1) at step 5 (3 people, 1 replicate); this is half-A data only, with no half-B data. No rate, risk or bound was printed. Claim RAM = max(2 GB, 0.30 + 0.5 GB) = 2.0 GB (prereg 11; meets max(peak + 0.5, 1.5 GB)). Tests: tests/test_firewall_recalibration.py 9 pass (34 with the F7.2.12 and F7.2.13 tests). script_sha256: the files as at smoke s3.",
+   "script_sha256": {
+    "rc_core.py": "ed9c4686c98e7b92143d6ac6fd8372d219ba638e1cf62beab3ca6d006626e582",
+    "rc_common.py": "3d49cbc8197f7164ac20d7c0e2329052db2721e881eeac627807c5b334eb9b32",
+    "rc_fit.py": "b833595597fddd175c03e3e8df64fb63b2bdd4c363c11fe4c5945544e7c5c349",
+    "rc_replay.py": "3aab22c07f0ef6439586acaf07b59260e4b48d36d272484cefa1687aeb0a1e09",
+    "rc_score.py": "a6acb299e2df5b2e537d8258dd9e33410597a405af9813e11859593504d2dfd7",
+    "run.py": "dac248563f33ecef0de7cf31c4da82e8da16a72b9f50c6737f6f8145f5f92483",
+    "launch.sh": "f889122a965e98f4220c126c286924a60670590ab6463f2ea7c38c8903d59192"
+   }
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "when": "pre-run (pre-run review S3)",
+   "text": "What half-B people go through before G-SEL (selection.json written and hashed): session-1 decoding and the P_w fit (equal to the F7.2.12 stage, G-R8 b), the R1 leave-one-run-out models, and the P0 / R1 calibration draws and lambda fits (in operating_points.json, G-OP); the sessions 2-3 decodes by P_w (equal to the F7.2.12 stage, G-R8 c); the R2(k) calibration draws (runs 1..k of each session) and lambda fits. These are fits and calibration only. No half-B test slot is drawn or replayed, no no-signal input is made for half B, and no half-B outcome (rate, risk, part, bound or count of wrong actions) is computed before selection.json."
+  },
+  {
+   "id": "N3",
+   "date": "2026-12-24",
+   "when": "pre-run (pre-run review nits), added after the smoke",
+   "text": "(i) R1 uses the full-session DSa rule: rule_a of the F7.2.12 session-1 step, set on the active-like trials of all of session 1, including the held-out run; only the P model is cross-fit. (ii) Report-only rows added after the smoke, with no ruled line and no change to the selection rule: summary report.added_after_smoke.confirm_all (a note whenever the chosen candidate has a T1 lambda infeasible share > 0, where every T1 call is confirmed) and cheapest_feasible_<set> (the cheapest candidate with feasible lambda in every cell, sets A, B and Rg). (iii) G-F on calibration layers (S1) was added to run.py before smoke s3."
+  }
+ ],
  "post_results_corrections": [],
- "task_claim": "d723909c (owner claude, F7.2.15, 48 h)"
+ "task_claim": "d723909c (owner claude, F7.2.15, 48 h)",
+ "derived_pins": {
+  "2026-12-28-firewall-fresh-emg/grab_stack.pkl": "3fc40655ab14aabee63e1451ab2539b0b41693d503e8b42076163bffa9694acf",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p44.pkl": "b17f5ef579a5238395fad4e3a42178d998a6f9553689c2b2d9c54d125d6c664f",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p45.pkl": "56bdf35d36e0fab75c0a721168d074507b41f0ca29d27df63b1421dfd24dc745",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p46.pkl": "dbdf4cf7acac9d535886d9b78e285d0cf233d90e39b658be4229a42c413d8939",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p47.pkl": "44e11df9d813ac2dfcd088259ff20c19a46bd47f843c61ef8ea2de83586112b6",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p48.pkl": "a70afc57f590e31e518d28547bb5b9868001c2943fb5094ce060fcf8de2a0a86",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p49.pkl": "14d438b51a1dce9a2935ea0ff39822dbe9c0183341b0f41e7f0bb64e80230d7f",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p50.pkl": "0e2a386d9d3683e2e87d1abbc5d53401bdb34dfa98e0857791dc845544c1a616",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p51.pkl": "f1188b4c0758cc7cca815fb4612ab55c1a43fb3a16a7e29cd8cb08b36c915b89",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p52.pkl": "e0ba082aa5f0363520beafade40e479ad1b17a2f7c1280f8d4c602fd654ab3ea",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p53.pkl": "273ad4145ffd1afc18bcd508a8a4c6a5e1fa5a8aebe054e4240ca943a1374002",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p54.pkl": "c72dabe81e9253bfdbb20e49a9aa5a05dd15e40b1a31530be104ce18039b3939",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p55.pkl": "faf007da7ff2a716b2b85225a33f464588a004375f0b68e4bcf9d2e4b92abbc0",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p56.pkl": "7b89ae3fffe4bce5dc137c6936e1990ef1999f3140e9149545aa2d382be82bcf",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p57.pkl": "af428a48c2bb361d3bcb9f063c1e42fbdd964e3b6e6666d05108f9fcc8e017cf",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p58.pkl": "6e3abdd7dafaeb9e4eeb841ef9b7cc1f19a394b7a19e62cf967ccd155909d04a",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p59.pkl": "faf1740a7600f839aaffc97d365cd531102ec44fdd75b3c2cc1315d3e3521654",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p60.pkl": "4bc8d675487a3f2eaccedbffb8b793bc9908951299a34c93f05dc69d4f58c02e",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p61.pkl": "8bf6dcf60d9e7b0d2581c2666ac12095b07e168e0002ca8d1f70b7b8bec64825",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p62.pkl": "0f94594dd915962d368cb20ef2e7f0b8f6b0dbe6ae99495b9338ca035b812fe0",
+  "2026-12-28-firewall-fresh-emg/flow/s1_p63.pkl": "58fb974f563b7b686c8a9ad0e70cd80760f9422309cfac74b1fde90527479bba",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p44.pkl": "825c559a680173327a6a4199a5121f78c201bd8b2f7e644ca59f935ab0dcbfeb",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p45.pkl": "d7b5b7fe3afb8a6dc99f33bb799128269e2c87aafc42acc74a277f4ca06eb661",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p46.pkl": "8e1db883c2e0abfb5d1f22bb8e3a224d99b494edc7c5b7c635b34ea1a1685605",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p47.pkl": "7920cb3163c780a4665a4b7379b897fc28667c43305d96f483e02abf2e4c1fcf",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p48.pkl": "c26f4356b2a2d6942c966af2dd56bba87691a9c079a44ce7b0c896ff0f6a995f",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p49.pkl": "2698b19c1210e7f808a0fe9ee5044a49e3ad9f395d847544695550d466faf730",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p50.pkl": "ed3ae3276e32570a1f3f54c62ca136e4e8fd31f51c4bd0f466f87983f6b3953f",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p51.pkl": "562db81feb09d79f6822f249949ff45f77ffdbfc110e5950c48b24c06e338158",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p52.pkl": "7b6808861ce393b63ff701d9b8695f51955dddabb3d6bcb408de811df1b3e77e",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p53.pkl": "c700583fb2bf7cb5af75b7937d6f32a6af7382b66b88609227caab511bd2fc97",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p54.pkl": "da266c4ea34bb3486abf1743dd7001fd78a077a0525a8376c42c9f04081775b3",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p55.pkl": "7aba0526b8c3891bbd4854a1673764f6ce9271267ee53d2bc3b180d3d52d2439",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p56.pkl": "ce42767925af06bfde1d7517d1e4404327757fa801d40192965bf8dc418c8844",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p57.pkl": "91e27d2ca4afea6d54bc5e3183629564e4ce6fa57aae7c3ce94596dd766ada57",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p58.pkl": "d9b075fdd40ac99052d8dc877c65b7e0f574626f12e8b22b18176f1422beda07",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p59.pkl": "0ffe19b01b1420457da962360811b69618fefb99ae37b29372b2d0a8d633563b",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p60.pkl": "80a35e5e267fa254c04e698c1718a8296d8deca26780de155db54df882ea2c86",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p61.pkl": "ff20dd93e90eb28c400658dfc5d98cec6705530d011efc4daf31c5ca3edccb7b",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p62.pkl": "9b80ba03cfbe0a84e8a63954693ba8c77b556ccee55e3f8d3e9b7904cbf3d416",
+  "2026-12-28-firewall-fresh-emg/flow/s23_p63.pkl": "ff5db57843e199e69eb990a7b1be00d92422ba172cc8a3212100b676222f789d"
+ }
 }
