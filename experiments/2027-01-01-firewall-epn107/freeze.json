@@ -101,9 +101,124 @@
   }
  },
  "task_claim": "b8619300",
- "amendments": [],
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-24",
+   "status": "pre-run",
+   "motivation": "From code review, not from data. The smoke runs logged gates and counts only; no rate, bound or rail outcome of a person informed this change. (1) The prereg applies G-E2 to the resampled G-Force signal; resample_poly ringing can move a stored value off the grid and past +-1, so the rule could stop the run for a reason that is an artefact of the resampler. (2) At the stored 1.0 scale a rail of 1.0 counts only the negative extreme (-128/128) as railed, while +127/128 is not; EMG-EPN-612 rail 127 is two-sided (|x| >= 127 covers +127 and -128).",
+   "changes": [
+    "(a) G-E2 runs on the STORED signal of the person's baseline and calibration repetitions, before any resampling (run.read_one); the rail is then passed to the fits and to every decode, also on the resampled G-Force signal",
+    "(b) at the stored 1.0 scale (every |x| <= 1) the rail is 127/128, two-sided, for parity with EMG-EPN-612 rail 127; G-E2 also checks that every stored value x 128 is an integer (the 1/128 grid), else no rail and the run stops; NS3, NS8, NS9 and NS-r then sit at +-127/128, on the data grid; NS5q / NS6q are unchanged (round(x * 128), clip +-127, / 128)",
+    "(b) the same rule applies to G-Force on its stored scale, as the prereg defines G-E2 for both devices: 1.0 scale -> 1/128 grid check and rail 127/128; integers in [-128, 127] -> rail 127; anything else stops the run for an amendment",
+    "(c) limitation for H3: resampling 500 -> 200 Hz smears a stored rail run (a run of samples at the rail no longer stays at the rail after the filter of resample_poly), so the rail features (share, run length, constant run) are weaker on G-Force than on Myo; a railed G-Force repetition is less likely to be flagged railed"
+   ],
+   "also": [
+    "S3: a hypothesis that does not pass (a part, a gate or G-N) enters Holm with p = 1 (its parts' p is kept as p_parts, a report field)",
+    "S4: the .mat parse is whole-file (scipy.io.loadmat parses every field of userData; it cannot skip one); the whitelist is enforced on access; reader_check also flags a parsed struct indexed by a non-constant key and any computed string subscript",
+    "G-E also checks the per-set group split: Myo 19 / 19, G-Force 35 / 34"
+   ]
+  },
+  {
+   "id": "A2",
+   "date": "2026-12-24",
+   "status": "pre-run",
+   "motivation": "The s5 smoke stopped at G-E2 (gate booleans only): a G-Force person is stored on the 1.0 scale but off the 1/128 grid, so A1 (b) gives no rail. The rule below is fixed without any further look at the data.",
+   "changes": [
+    "G-Force: stored signal on the 1.0 scale and off the 1/128 grid -> rail 1.0, the prereg value (|x| >= 1.0 counts as railed). On the grid -> A1 (b) (127/128). Integers in [-128, 127] -> 127",
+    "Myo: the A1 (b) rule is kept (off the grid -> no rail -> stop)",
+    "report-only booleans in the summary (G_E2), no per-person count: did any stored G-Force value (baseline and calibration repetitions) reach |x| >= 1.0, and did any reach |x| >= 0.99"
+   ],
+   "limitation_H3": "Parity with EMG-EPN-612 is not possible on G-Force. If the true G-Force full scale is below 1.0, real saturation may go unflagged, so the rail features are weaker. With the A1 (c) resampling smear, this lowers the chance that real saturated slots are flagged, which works against passing H3. But the tier-A rail inputs (NS3, NS8, NS9, NS-r) sit at ±1.0, which may be beyond the true G-Force full scale; they may then be easier to catch than real saturation and can flatter the leak part. The report boolean gForce_any_abs_ge_1 shows which case applies (wording corrected at pre-run re-review, before launch)."
+  }
+ ],
  "deviations": [],
- "notes": [],
+ "notes": [
+  {
+   "id": "N1",
+   "date": "2026-12-24",
+   "what": "smoke record (phase 2, before the real run)",
+   "runs": [
+    "s1: scoring stopped on a 0-cluster report bootstrap (testing group absent in the smoke); fixed (groups with no person are skipped)",
+    "s2: the privacy check stopped the summary at a gate key with the word folder; key renamed group_matches_layout; the synthetic full-summary test now builds the run-level gate dicts with run.py's own functions",
+    "s3: pass end to end",
+    "s4: rerun after N1 / N2 were written into freeze.json; pass end to end, same script hashes",
+    "s5 (after amendment A1, S3, S4 and the nits; new tag, so no stage reuse): G-S6, G-E file part, G-R9 (23 / 796, 12 / 796, layers equal) and G-E structure pass; G-E2 (stored signal, A1) does not decide for the G-Force person (stored 1.0 scale, not on the 1/128 grid) and the run stops as A1 states (exit 3); the Myo person decides (rail 127/128). Only the gate booleans and counts were logged; no signal statistic was printed or looked at",
+    "s6 (after amendment A2; new tag): every gate passes end to end (G-S6, G-E file, G-R9 23 / 796 and 12 / 796, G-E structure, G-E2, G-F, G-OP, G-I, G-NC, G-SF, G-S4); summary built and privacy check pass, not written; 5 s, peak RAM 0.20 GB"
+   ],
+   "people": "2 training-group files (the first and the last in sorted order): 1 Myo, 1 G-Force; replicate q0; 3 no-signal slots of one v; 200 bootstrap reps; only gates and counts logged",
+   "gates_s3": {
+    "G-S6": true,
+    "G-E_file": true,
+    "G-R9": "pass (C10 T1 23 / 796, DS T1 12 / 796; all 5 layers byte-equal to their pins)",
+    "G-E_structure": true,
+    "G-E2": "decided for both (rail 1.0)",
+    "G-F": true,
+    "G-OP": true,
+    "G-I": true,
+    "G-NC": true,
+    "G-SF": true,
+    "G-S4": true,
+    "privacy": "pass (summary built, not written)"
+   },
+   "claim": "chained CPU claim, 1 thread, 1.2 GB, released after each smoke",
+   "env": "OMP_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1, .venv/Scripts/python.exe -I",
+   "runtime_s": 5,
+   "peak_ram_gb": 0.2,
+   "ram_claim_rule": "max(2 GB, 0.20 + 0.5 GB) = 2.0 GB; for scale, the F7.2.10 full run peaked at 0.72 GB",
+   "script_sha256": {
+    "e7_core.py": "a83697117b2cd51ed83dfdab70716570830c022505231acaa0f5dd1cfcd0e01d",
+    "e7_common.py": "47670ef0e9fb9c96f8ab9ed08f75fe8bb8893a9489472881c3911e91369e1570",
+    "e7_read.py": "1108b2b0adcd09e72b598ae527572a27e81d76c1e6ee7044a48d9deb70e00a00",
+    "e7_fit.py": "6447e1f39ad0500684db8e9ce1d2219a429785759f41b19a8b434a53ee9d372c",
+    "e7_replay.py": "c230a0819d7e66910e20dd917ecdeef8fc3697305efa029b36270e92c66f1a34",
+    "e7_score.py": "728757834d1912eff8df295661dd1d50e3d524360f01ed8ed954d079f0db579a",
+    "run.py": "823faa23003f535cf4c6c640539cc4d95ca374374e457165a25881c1cdb6ad19",
+    "launch.sh": "4a9bdb2e7efc24e20ff9db5eb6f4ea56f5acf771b3bc19a850e05a61b94ece4f"
+   },
+   "smoke_folders": "<bci-data>/derived/2027-01-01-firewall-epn107/smoke/s1 to s6 (kept)",
+   "gates_s5": {
+    "G-S6": true,
+    "G-E_file": true,
+    "G-R9": true,
+    "G-E_structure": true,
+    "G-E2": "stop: 1 of 2 decided (Myo unit scale on the grid; G-Force unit scale off the 1/128 grid)"
+   },
+   "script_sha256_note": "hashes of the s6 run (current code); s1-s5 ran earlier code",
+   "gates_s6": {
+    "G-S6": true,
+    "G-E_file": true,
+    "G-R9": true,
+    "G-E_structure": true,
+    "G-E2": true,
+    "G-F": true,
+    "G-OP": true,
+    "G-I": true,
+    "G-NC": true,
+    "G-SF": true,
+    "G-S4": true,
+    "privacy": true
+   }
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-24",
+   "what": "implementation details the prereg leaves open; fixed in code before the smoke, then exercised by the smoke (2 training-group people, gates and counts only); no rule of the prereg changes (the rail rule changes only by amendment A1)",
+   "items": [
+    "kind_index (e7_ns key) = position in NS1..NS9, NS-r, NS11, NS12, NS13..NS16, NS5q, NS6q (the F6.2.10 NEW_KINDS order, then the F6.2.11 adversarial order)",
+    "person order: sorted (group folder, person folder) strings, so the testing group comes first; j counts inside each set in that order",
+    "EMG-person bootstrap: all n_d people of the set are clusters (38 or 69, prereg 8); a person not picked in any replicate is a zero cluster. Expected people with slots: Myo 38 x (1 - (22/38)^5) = about 36 of 38; G-Force 69 x (1 - (53/69)^5) = about 51 of 69",
+    "report bootstraps: e7_boot_report row_index 0 ErrP person, 1 EMG person (all), 2 EMG person (training group), 3 EMG person (testing group); the same weights for every arm and mode",
+    "gate order: G-E file part (counts, no image, reader code check) before G-R9; the G-E structure part and G-E2 (one whitelisted read per file, on the stored signal, A1) after G-R9, so that G-R9 runs before any EMG-EPN-107 value is read",
+    "flags: the F6.2.10 hard flags with the F6.2.12 soft flags, as F7.2.10 (z_hi,P of F6.2.8 is not used there either); DSb and DSa are not arms here, so no hard_b and no person floors",
+    "NS5q / NS6q at the 1.0 scale: ns_feat.adv_input with gain 128, base 0 and clip 127 (= round(x * 128), clip +-127, / 128); at rail 127: unchanged ns_epn.ns_input (checked equal in the tests)",
+    "1.0-scale devices: dataclasses.replace of the F6.2.8 EMG-EPN-612 device and the F6.2.10 gate device with rail 127/128 (A1); nothing else changes",
+    "3 s repetitions are counted from the repetition length (median used repetition < 4 s), not from extraInfo, which the reader never opens",
+    "the 200 Hz signal of the used repetitions is cached per file under <bci-data>/derived/.../sig/ (no metadata; local only)",
+    "per-set count sums (ErrP person and EMG person, per mode, K, arm, kind and group) are saved under sets/ before the scoring; run.py --rescore scores them again without a data read"
+   ]
+  }
+ ],
  "derived_pins": {
   "root": "<bci-data>/derived",
   "use": "G-R9 inputs (read only)",
@@ -136,5 +251,13 @@
  },
  "freeze_notes": [
   "2026-12-24: re-frozen in place before the first commit, after a privacy review. No data was read for this. Changes: survey.py docstring (it writes one row per person) and a refusal of output paths inside the repo; cats.py retired and deleted (structure.json does not use it); prereg 'Part read' and §12 lines say the run does not read the testing part and what the structure survey read of it; G-R9 derived inputs pinned (derived_pins). Own pins refreshed."
- ]
+ ],
+ "code_pins": {
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/sn_common.py": "87d3119ae883fcec5ab13f346fd536a2f75f958a5d06c6f912afa7bb01ec89bf",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/sn_stack.py": "7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/sn_layer.py": "115dda385b84a15998143258181c44c0b3f6682d71e6489fadd65f3a9cdea050",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/sn_arms.py": "6621aac028f8077c4798715199dec9fe0cb65a7f33af08949f322211d7ff0f8c",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/sn_score.py": "46375284722502f657118e27b0c0e4ead0ef12c336487d25aabff0147e4902fb"
+ },
+ "code_pins_note": "2026-12-24 (phase 2, before any EMG-EPN-107 value is read): the F7.2.10 modules this card loads by path. Each SHA-256 equals the value the F7.2.10 run logged at G-S6 (its results/run.log); the F7.2.10 freeze pins the deeper F7.2.9, F6.2.11 and F6.2.10 files, and run.py checks those pins too."
 }
