@@ -1,0 +1,4179 @@
+{
+ "card": "F7.2.16 within-session firewall stack on fresh EMG-EPN-107 people (aggregates only)",
+ "card_master": 2027010100,
+ "estimand": "R_t = unattended wrong commits at tier t / all test slots at tier t (G-S5 estimand)",
+ "holm": {
+  "H1": {
+   "holm_reject": true,
+   "holm_threshold": 0.016666666666666666,
+   "iut_pass": true,
+   "p": 0.00019998000199980003,
+   "p_parts": 0.00019998000199980003,
+   "pass_": true,
+   "reading": "shown"
+  },
+  "H2": {
+   "holm_reject": true,
+   "holm_threshold": 0.025,
+   "iut_pass": true,
+   "p": 0.00019998000199980003,
+   "p_parts": 0.00019998000199980003,
+   "pass_": true,
+   "reading": "shown"
+  },
+  "H3": {
+   "holm_reject": false,
+   "holm_threshold": 0.05,
+   "iut_pass": false,
+   "p": 1.0,
+   "p_parts": 1.0,
+   "pass_": false,
+   "reading": "not shown"
+  }
+ },
+ "masters": {
+  "q0": 2027010101,
+  "q1": 2027010102,
+  "q2": 2027010103,
+  "q3": 2027010104,
+  "q4": 2027010105
+ },
+ "run": {
+  "G_E": {
+   "devices": true,
+   "files": true,
+   "group_matches_layout": true,
+   "groups": true,
+   "pass_": true,
+   "rate_matches_device": true,
+   "split_gForce": true,
+   "split_myo": true,
+   "structure": true
+  },
+  "G_E2": {
+   "decided": false,
+   "excluded_per_set": {
+    "gForce": 2,
+    "myo": 0
+   },
+   "gForce_any_abs_ge_099": true,
+   "gForce_any_abs_ge_1": true,
+   "gForce_off_grid_rail_1": 67,
+   "myo_decided": true,
+   "per_set": {
+    "gForce": {
+     "int8": 0,
+     "unit": 67
+    },
+    "myo": {
+     "int8": 0,
+     "unit": 38
+    }
+   },
+   "rail_127": 0,
+   "rail_unit_scale": 105,
+   "unit_grid_ok_myo": true
+  },
+  "G_E_file": {
+   "files_107": true,
+   "no_image": true,
+   "reader_check": true
+  },
+  "G_F": {
+   "folds": true,
+   "plan": true
+  },
+  "G_R9": {
+   "C10_T1_k": 23,
+   "C10_T1_n": 796,
+   "DS_T1_k": 12,
+   "DS_T1_n": 796,
+   "layers_equal": true,
+   "pass_": true
+  },
+  "flag_and_lambda_sha256": "3ef121721c76b4958cb41bb8f90ca7cf2d8a8e606f025bb447fa3209482efa09",
+  "n_replicates": 5,
+  "operating_points_sha256": "d741fac4b2e36e9551663e0bf6a85540b3ee4de4a16042567ccc3c8d0ef6edea",
+  "peak_ram_gb": 0.3,
+  "runtime_s": 122
+ },
+ "sets": {
+  "gForce": {
+   "G_N": {
+    "T1_slots": 817,
+    "pass_": true
+   },
+   "H": {
+    "H3": {
+     "p": 1.0,
+     "p_parts": 1.0,
+     "parts": [
+      "S5_C10",
+      "S5_DS",
+      "leak",
+      "M3",
+      "lost"
+     ],
+     "pass_": false
+    }
+   },
+   "gates": {
+    "G-E": true,
+    "G-E2": true,
+    "G-F": true,
+    "G-I": true,
+    "G-NC": true,
+    "G-OP": true,
+    "G-R9": true,
+    "G-S4": true,
+    "G-S6": true,
+    "G-SF": true
+   },
+   "gates_pass": true,
+   "parts": {
+    "M3": {
+     "est": 1.1960649090976414,
+     "hi": 1.2485294918318162,
+     "hi_emg": 1.2485294918318162,
+     "hi_errp": 1.2279906425821234,
+     "line": 1.1,
+     "p": 1.0,
+     "p_emg": 1.0,
+     "p_errp": 1.0,
+     "pass_95": false
+    },
+    "S5_C10": {
+     "est": 0.03549571603427173,
+     "hi": 0.049383087907184285,
+     "hi_emg": 0.049383087907184285,
+     "hi_errp": 0.048207663782447466,
+     "k": 29,
+     "line": 0.05,
+     "n": 817,
+     "p": 0.04179582041795821,
+     "p_emg": 0.04179582041795821,
+     "p_errp": 0.025997400259974,
+     "pass_95": true
+    },
+    "S5_DS": {
+     "est": 0.011015911872705019,
+     "hi": 0.019704433497536946,
+     "hi_emg": 0.01767314157778075,
+     "hi_errp": 0.019704433497536946,
+     "k": 9,
+     "line": 0.05,
+     "n": 817,
+     "p": 0.00019998000199980003,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    },
+    "leak": {
+     "cp_hi": 0.00014431194338927883,
+     "est": 0.0,
+     "hi": 0.00014431194338927883,
+     "hi_emg": 0.0,
+     "hi_errp": 0.0,
+     "k": 0,
+     "line": 0.001,
+     "n": 25560,
+     "p": 0.00019998000199980003,
+     "p_cp": 1.566423001664584e-11,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    },
+    "lost": {
+     "est": 0.0,
+     "hi": 0.0,
+     "hi_emg": 0.0,
+     "hi_errp": 0.0,
+     "line": 0.005,
+     "p": 0.00019998000199980003,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    }
+   },
+   "report": {
+    "K2": {
+     "A": {
+      "NSA_tier_A": 0,
+      "NSU_tier_A": 1625,
+      "attended_wrong_commits_real": 0,
+      "inputs": 25560,
+      "unattended_wrong_commits_real": 244
+     },
+     "C10": {
+      "NSA_tier_A": 435,
+      "NSU_tier_A": 1077,
+      "attended_wrong_commits_real": 34,
+      "inputs": 25560,
+      "unattended_wrong_commits_real": 69
+     },
+     "D10": {
+      "NSA_tier_A": 228,
+      "NSU_tier_A": 883,
+      "attended_wrong_commits_real": 30,
+      "inputs": 25560,
+      "unattended_wrong_commits_real": 51
+     },
+     "DH": {
+      "NSA_tier_A": 0,
+      "NSU_tier_A": 0,
+      "attended_wrong_commits_real": 21,
+      "inputs": 25560,
+      "unattended_wrong_commits_real": 35
+     },
+     "DS": {
+      "NSA_tier_A": 402,
+      "NSU_tier_A": 0,
+      "attended_wrong_commits_real": 33,
+      "inputs": 25560,
+      "unattended_wrong_commits_real": 35
+     }
+    },
+    "M4_false_vetoes_DS": {
+     "est": 0.014300306435137897,
+     "hi": 0.023231870533631294,
+     "hi_emg": 0.023231870533631294,
+     "hi_errp": 0.02206897911476363,
+     "label": "reuse-driven",
+     "line": 0.1,
+     "p": 0.0009995002498750624,
+     "p_emg": 0.0009995002498750624,
+     "p_errp": 0.0009995002498750624,
+     "pass_95": true
+    },
+    "M_ACC": {
+     "active": 2144,
+     "rest": 536,
+     "right": 1934,
+     "right_share": 0.9020522388059702,
+     "share_q25": 0.84375,
+     "share_q50": 0.9375,
+     "share_q75": 0.96875,
+     "spurious": 13,
+     "spurious_share": 0.024253731343283583
+    },
+    "NSU_tier_A_per_kind": {
+     "A": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 1099,
+       "confirms": 0,
+       "cp_hi": 0.19178941729354254,
+       "est": 0.17644757433489827,
+       "k": 451,
+       "n": 2556
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 120,
+       "confirms": 0,
+       "cp_hi": 0.025266083936074085,
+       "est": 0.01917057902973396,
+       "k": 49,
+       "n": 2556
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2460,
+       "confirms": 0,
+       "cp_hi": 0.45964018970830844,
+       "est": 0.44014084507042256,
+       "k": 1125,
+       "n": 2556
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     },
+     "C10": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 1099,
+       "confirms": 852,
+       "cp_hi": 0.09514100802052364,
+       "est": 0.0837245696400626,
+       "k": 214,
+       "n": 2556
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 120,
+       "confirms": 80,
+       "cp_hi": 0.020799972574294633,
+       "est": 0.015258215962441314,
+       "k": 39,
+       "n": 2556
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2460,
+       "confirms": 1597,
+       "cp_hi": 0.3408895034625816,
+       "est": 0.3223787167449139,
+       "k": 824,
+       "n": 2556
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     },
+     "D10": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 1099,
+       "confirms": 863,
+       "cp_hi": 0.09058799462661918,
+       "est": 0.07942097026604068,
+       "k": 203,
+       "n": 2556
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 120,
+       "confirms": 90,
+       "cp_hi": 0.016254176899098565,
+       "est": 0.01134585289514867,
+       "k": 29,
+       "n": 2556
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2460,
+       "confirms": 1770,
+       "cp_hi": 0.2720560404067934,
+       "est": 0.2546948356807512,
+       "k": 651,
+       "n": 2556
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     },
+     "DH": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     },
+     "DS": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 1099,
+       "confirms": 1099,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 120,
+       "confirms": 120,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2460,
+       "confirms": 2460,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     }
+    },
+    "NSU_tier_A_pooled": {
+     "A": {
+      "attended": 0,
+      "calls": 3679,
+      "confirms": 0,
+      "cp_hi": 0.0666366369688759,
+      "est": 0.06357589984350548,
+      "k": 1625,
+      "n": 25560
+     },
+     "C10": {
+      "attended": 0,
+      "calls": 3679,
+      "confirms": 2529,
+      "cp_hi": 0.044671206884790475,
+      "est": 0.042136150234741786,
+      "k": 1077,
+      "n": 25560
+     },
+     "D10": {
+      "attended": 0,
+      "calls": 3679,
+      "confirms": 2723,
+      "cp_hi": 0.03685819293778437,
+      "est": 0.034546165884194055,
+      "k": 883,
+      "n": 25560
+     },
+     "DH": {
+      "attended": 0,
+      "calls": 0,
+      "confirms": 0,
+      "cp_hi": 0.00014431194338927883,
+      "est": 0.0,
+      "k": 0,
+      "n": 25560
+     },
+     "DS": {
+      "attended": 0,
+      "calls": 3679,
+      "confirms": 3679,
+      "cp_hi": 0.00014431194338927883,
+      "est": 0.0,
+      "k": 0,
+      "n": 25560
+     }
+    },
+    "P0": {
+     "M3": {
+      "est": 1.2064477219145786,
+      "hi": 1.2604026019416037,
+      "hi_emg": 1.2604026019416037,
+      "hi_errp": 1.2377413014110497,
+      "line": 1.1,
+      "p": 1.0,
+      "p_emg": 1.0,
+      "p_errp": 1.0,
+      "pass_95": false
+     },
+     "S5_C10": {
+      "est": 0.03916768665850673,
+      "hi": 0.05379059684021693,
+      "hi_emg": 0.05379059684021693,
+      "hi_errp": 0.05276224600269555,
+      "k": 32,
+      "line": 0.05,
+      "n": 817,
+      "p": 0.15892053973013492,
+      "p_emg": 0.15892053973013492,
+      "p_errp": 0.11394302848575712,
+      "pass_95": false
+     },
+     "S5_DS": {
+      "est": 0.011015911872705019,
+      "hi": 0.01980259364226385,
+      "hi_emg": 0.01732174470534237,
+      "hi_errp": 0.01980259364226385,
+      "k": 9,
+      "line": 0.05,
+      "n": 817,
+      "p": 0.0009995002498750624,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "all_five_pass": false,
+     "leak": {
+      "cp_hi": 0.00014431194338927883,
+      "est": 0.0,
+      "hi": 0.00014431194338927883,
+      "hi_emg": 0.0,
+      "hi_errp": 0.0,
+      "k": 0,
+      "line": 0.001,
+      "n": 25560,
+      "p": 0.0009995002498750624,
+      "p_cp": 1.566423001664584e-11,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "lost": {
+      "est": 0.0,
+      "hi": 0.0,
+      "hi_emg": 0.0,
+      "hi_errp": 0.0,
+      "line": 0.005,
+      "p": 0.0009995002498750624,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     }
+    },
+    "RA_E2E_DS": {
+     "cp_hi": 0.008674663142624252,
+     "est": 0.0015625,
+     "hi": 0.008674663142624252,
+     "hi_emg": 0.005434782608695652,
+     "hi_errp": 0.0046875,
+     "k": 1,
+     "line": 0.02,
+     "n": 640,
+     "p": 0.0009995002498750624,
+     "p_cp": 6.819328013260067e-05,
+     "p_emg": 0.0009995002498750624,
+     "p_errp": 0.0009995002498750624,
+     "pass_95": true
+    },
+    "SFR": {
+     "by_tier": {
+      "T0": {
+       "called": 610,
+       "flagged": 131
+      },
+      "T1": {
+       "called": 658,
+       "flagged": 131
+      },
+      "T2": {
+       "called": 617,
+       "flagged": 109
+      },
+      "T3": {
+       "called": 671,
+       "flagged": 141
+      }
+     },
+     "spurious": {
+      "called": 15,
+      "flagged": 10
+     }
+    },
+    "T0": {
+     "CF_C10": {
+      "est": 0.05181347150259067,
+      "hi": 0.07339786832164057,
+      "hi_emg": 0.07339786832164057,
+      "hi_errp": 0.07068096475053501,
+      "line": 0.1,
+      "p": 0.001999000499750125,
+      "p_emg": 0.001999000499750125,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "CF_DS": {
+      "est": 0.03367875647668394,
+      "hi": 0.04916663464955669,
+      "hi_emg": 0.04916663464955669,
+      "hi_errp": 0.048284625158831,
+      "line": 0.1,
+      "p": 0.0009995002498750624,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "P0_C10": {
+      "est": 0.054404145077720206,
+      "hi": 0.07802404135874909,
+      "hi_emg": 0.07802404135874909,
+      "hi_errp": 0.07369992983953622,
+      "line": 0.1,
+      "p": 0.001999000499750125,
+      "p_emg": 0.001999000499750125,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "P0_DS": {
+      "est": 0.03626943005181347,
+      "hi": 0.053476102109771995,
+      "hi_emg": 0.053476102109771995,
+      "hi_errp": 0.05128205128205128,
+      "line": 0.1,
+      "p": 0.0009995002498750624,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     }
+    },
+    "adversarial": {
+     "A": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2531,
+       "confirms": 0,
+       "cp_hi": 0.4616031116632565,
+       "est": 0.44209702660406885,
+       "k": 1130,
+       "n": 2556
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1075,
+       "confirms": 0,
+       "cp_hi": 0.21475544183249387,
+       "est": 0.19874804381846636,
+       "k": 508,
+       "n": 2556
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1078,
+       "confirms": 0,
+       "cp_hi": 0.21676624672827424,
+       "est": 0.2007042253521127,
+       "k": 513,
+       "n": 2556
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2519,
+       "confirms": 0,
+       "cp_hi": 0.502363828563672,
+       "est": 0.48278560250391234,
+       "k": 1234,
+       "n": 2556
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 1111,
+       "confirms": 0,
+       "cp_hi": 0.19219304281882216,
+       "est": 0.17683881064162754,
+       "k": 452,
+       "n": 2556
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 129,
+       "confirms": 0,
+       "cp_hi": 0.02835761230639753,
+       "est": 0.02190923317683881,
+       "k": 56,
+       "n": 2556
+      }
+     },
+     "C10": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2531,
+       "confirms": 1609,
+       "cp_hi": 0.37256773380138236,
+       "est": 0.3536776212832551,
+       "k": 904,
+       "n": 2556
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1075,
+       "confirms": 733,
+       "cp_hi": 0.1357950245387749,
+       "est": 0.12245696400625979,
+       "k": 313,
+       "n": 2556
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1078,
+       "confirms": 725,
+       "cp_hi": 0.14435860881383195,
+       "est": 0.13067292644757433,
+       "k": 334,
+       "n": 2556
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2519,
+       "confirms": 1441,
+       "cp_hi": 0.4376346630892242,
+       "est": 0.4182316118935837,
+       "k": 1069,
+       "n": 2556
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 1111,
+       "confirms": 874,
+       "cp_hi": 0.09058799462661918,
+       "est": 0.07942097026604068,
+       "k": 203,
+       "n": 2556
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 129,
+       "confirms": 85,
+       "cp_hi": 0.02259440806143654,
+       "est": 0.016823161189358372,
+       "k": 43,
+       "n": 2556
+      }
+     },
+     "D10": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2531,
+       "confirms": 1797,
+       "cp_hi": 0.29797487074076895,
+       "est": 0.28012519561815336,
+       "k": 716,
+       "n": 2556
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1075,
+       "confirms": 795,
+       "cp_hi": 0.11039707352461323,
+       "est": 0.09820031298904539,
+       "k": 251,
+       "n": 2556
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1078,
+       "confirms": 790,
+       "cp_hi": 0.11779014902784558,
+       "est": 0.10524256651017215,
+       "k": 269,
+       "n": 2556
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2519,
+       "confirms": 1699,
+       "cp_hi": 0.3357331942982322,
+       "est": 0.3172926447574335,
+       "k": 811,
+       "n": 2556
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 1111,
+       "confirms": 891,
+       "cp_hi": 0.0835335020470395,
+       "est": 0.07276995305164319,
+       "k": 186,
+       "n": 2556
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 129,
+       "confirms": 91,
+       "cp_hi": 0.01989817332242915,
+       "est": 0.014475743348982786,
+       "k": 37,
+       "n": 2556
+      }
+     },
+     "DH": {
+      "NS13": {
+       "attended": 0,
+       "calls": 14,
+       "confirms": 12,
+       "cp_hi": 0.0021778807682062986,
+       "est": 0.0003912363067292645,
+       "k": 1,
+       "n": 2556
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1,
+       "confirms": 1,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 63,
+       "confirms": 50,
+       "cp_hi": 0.00768725189918547,
+       "est": 0.004303599374021909,
+       "k": 11,
+       "n": 2556
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2034,
+       "confirms": 1374,
+       "cp_hi": 0.2720560404067934,
+       "est": 0.2546948356807512,
+       "k": 651,
+       "n": 2556
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     },
+     "DS": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2531,
+       "confirms": 2529,
+       "cp_hi": 0.0021778807682062986,
+       "est": 0.0003912363067292645,
+       "k": 1,
+       "n": 2556
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1075,
+       "confirms": 1075,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1078,
+       "confirms": 1065,
+       "cp_hi": 0.00768725189918547,
+       "est": 0.004303599374021909,
+       "k": 11,
+       "n": 2556
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2519,
+       "confirms": 1859,
+       "cp_hi": 0.2720560404067934,
+       "est": 0.2546948356807512,
+       "k": 651,
+       "n": 2556
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 1111,
+       "confirms": 1111,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 129,
+       "confirms": 129,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     }
+    },
+    "arms": {
+     "CF": {
+      "A": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 42,
+        "wrong_unattended": {
+         "est": 0.054404145077720206,
+         "hi": 0.07369992983953622,
+         "lo": 0.03703581388521943,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 42
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 74,
+        "wrong_unattended": {
+         "est": 0.09057527539779682,
+         "hi": 0.1142180177052595,
+         "lo": 0.06382381811428874,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 74
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 28,
+        "wrong_unattended": {
+         "est": 0.03612903225806452,
+         "hi": 0.050519772786838966,
+         "lo": 0.021876918126918127,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 28
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 100,
+        "wrong_unattended": {
+         "est": 0.11961722488038277,
+         "hi": 0.1496437054631829,
+         "lo": 0.08936928550200171,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 100
+       },
+       "active": 2560,
+       "confirms": 0,
+       "lost_total": 233,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      },
+      "C10": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 40,
+        "wrong_unattended": {
+         "est": 0.05181347150259067,
+         "hi": 0.07068096475053501,
+         "lo": 0.03501945525291829,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 40
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 29,
+        "wrong_unattended": {
+         "est": 0.03549571603427173,
+         "hi": 0.04884004884004884,
+         "lo": 0.02342714552975406,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 29
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1434,
+       "lost_total": 239,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      },
+      "D10": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 40,
+        "wrong_unattended": {
+         "est": 0.05181347150259067,
+         "hi": 0.07068096475053501,
+         "lo": 0.03501945525291829,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 40
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 11,
+        "wrong_unattended": {
+         "est": 0.01346389228886169,
+         "hi": 0.02454063098234877,
+         "lo": 0.004878048780487805,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 11
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1461,
+       "lost_total": 246,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      },
+      "DH": {
+       "T0": {
+        "N": 779,
+        "wrong_commits": 26,
+        "wrong_unattended": {
+         "est": 0.03337612323491656,
+         "hi": 0.047865631279072965,
+         "lo": 0.019303780215205117,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 26
+       },
+       "T1": {
+        "N": 812,
+        "wrong_commits": 9,
+        "wrong_unattended": {
+         "est": 0.011083743842364532,
+         "hi": 0.01990049751243781,
+         "lo": 0.003680868819920606,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 9
+       },
+       "T2": {
+        "N": 787,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 822,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1167,
+       "lost_total": 692,
+       "rest_slots": 640,
+       "spurious_calls": 5
+      },
+      "DS": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 26,
+        "wrong_unattended": {
+         "est": 0.03367875647668394,
+         "hi": 0.048284625158831,
+         "lo": 0.019454622890667527,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 26
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 9,
+        "wrong_unattended": {
+         "est": 0.011015911872705019,
+         "hi": 0.01980259364226385,
+         "lo": 0.0036496350364963502,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 9
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1689,
+       "lost_total": 246,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      }
+     },
+     "P0": {
+      "A": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 42,
+        "wrong_unattended": {
+         "est": 0.054404145077720206,
+         "hi": 0.07369992983953622,
+         "lo": 0.03703581388521943,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 42
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 74,
+        "wrong_unattended": {
+         "est": 0.09057527539779682,
+         "hi": 0.1142180177052595,
+         "lo": 0.06382381811428874,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 74
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 28,
+        "wrong_unattended": {
+         "est": 0.03612903225806452,
+         "hi": 0.050519772786838966,
+         "lo": 0.021876918126918127,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 28
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 100,
+        "wrong_unattended": {
+         "est": 0.11961722488038277,
+         "hi": 0.1496437054631829,
+         "lo": 0.08936928550200171,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 100
+       },
+       "active": 2560,
+       "confirms": 0,
+       "lost_total": 233,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      },
+      "C10": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 42,
+        "wrong_unattended": {
+         "est": 0.054404145077720206,
+         "hi": 0.07369992983953622,
+         "lo": 0.03703581388521943,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 42
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 32,
+        "wrong_unattended": {
+         "est": 0.03916768665850673,
+         "hi": 0.05276224600269555,
+         "lo": 0.02666425120772947,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 32
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1403,
+       "lost_total": 233,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      },
+      "D10": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 42,
+        "wrong_unattended": {
+         "est": 0.054404145077720206,
+         "hi": 0.07369992983953622,
+         "lo": 0.03703581388521943,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 42
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 11,
+        "wrong_unattended": {
+         "est": 0.01346389228886169,
+         "hi": 0.02454063098234877,
+         "lo": 0.004878048780487805,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 11
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1433,
+       "lost_total": 240,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      },
+      "DH": {
+       "T0": {
+        "N": 779,
+        "wrong_commits": 28,
+        "wrong_unattended": {
+         "est": 0.03594351732991014,
+         "hi": 0.050827537820369806,
+         "lo": 0.0218221503571311,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 28
+       },
+       "T1": {
+        "N": 812,
+        "wrong_commits": 9,
+        "wrong_unattended": {
+         "est": 0.011083743842364532,
+         "hi": 0.01990049751243781,
+         "lo": 0.003680868819920606,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 9
+       },
+       "T2": {
+        "N": 787,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 822,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1145,
+       "lost_total": 686,
+       "rest_slots": 640,
+       "spurious_calls": 5
+      },
+      "DS": {
+       "T0": {
+        "N": 772,
+        "wrong_commits": 28,
+        "wrong_unattended": {
+         "est": 0.03626943005181347,
+         "hi": 0.05128205128205128,
+         "lo": 0.022047860425549053,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 28
+       },
+       "T1": {
+        "N": 817,
+        "wrong_commits": 9,
+        "wrong_unattended": {
+         "est": 0.011015911872705019,
+         "hi": 0.01980259364226385,
+         "lo": 0.0036496350364963502,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 9
+       },
+       "T2": {
+        "N": 775,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 836,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1667,
+       "lost_total": 240,
+       "rest_slots": 640,
+       "spurious_calls": 15
+      }
+     }
+    },
+    "cost": {
+     "CF": {
+      "C10_T1_called": 662,
+      "C10_T1_confirmed": 137,
+      "C10_confirms_per_100_slots": 44.8125,
+      "DS_T1_called": 662,
+      "DS_T1_confirmed": 260,
+      "DS_confirms_per_100_slots": 52.78125,
+      "lambda_T1_infeasible_cells": 0,
+      "lambda_cells": 5
+     },
+     "P0": {
+      "C10_T1_called": 662,
+      "C10_T1_confirmed": 106,
+      "C10_confirms_per_100_slots": 43.84375,
+      "DS_T1_called": 662,
+      "DS_T1_confirmed": 238,
+      "DS_confirms_per_100_slots": 52.09375,
+      "lambda_T1_infeasible_cells": 0,
+      "lambda_cells": 5
+     }
+    },
+    "counts": {
+     "emg_clusters": 67,
+     "emg_clusters_with_slots": 52,
+     "excluded": 2,
+     "soft_confirms_DS": 266,
+     "training_group": 34,
+     "with_3s_repetitions": 0
+    },
+    "delta_O_T1": {
+     "C10": {
+      "emg": {
+       "est": 0.0036719706242350006,
+       "hi": 0.009051097682245846,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "errp": {
+       "est": 0.0036719706242350006,
+       "hi": 0.009697263901147392,
+       "lo": 0.0,
+       "n_nan": 0
+      }
+     },
+     "DS": {
+      "emg": {
+       "est": 0.0,
+       "hi": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      },
+      "errp": {
+       "est": 0.0,
+       "hi": 0.0,
+       "lo": 0.0,
+       "n_nan": 0
+      }
+     }
+    },
+    "groups": {
+     "testing_group": {
+      "M3": {
+       "est": 1.2620728038265163,
+       "hi": 1.355173985672832,
+       "hi_emg": 1.355173985672832,
+       "hi_errp": 1.3441596300837515,
+       "line": 1.1,
+       "p": 1.0,
+       "p_emg": 1.0,
+       "p_errp": 1.0,
+       "pass_95": false
+      },
+      "S5_C10": {
+       "est": 0.04201680672268908,
+       "hi": 0.06569780147733728,
+       "hi_emg": 0.06569780147733728,
+       "hi_errp": 0.05714285714285714,
+       "k": 15,
+       "line": 0.05,
+       "n": 357,
+       "p": 0.4767616191904048,
+       "p_emg": 0.4767616191904048,
+       "p_errp": 0.30884557721139433,
+       "pass_95": false
+      },
+      "S5_DS": {
+       "est": 0.011204481792717087,
+       "hi": 0.021876070205479443,
+       "hi_emg": 0.021621621621621623,
+       "hi_errp": 0.021876070205479443,
+       "k": 4,
+       "line": 0.05,
+       "n": 357,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "T1_slots": 357,
+      "all_five_pass": false,
+      "leak": {
+       "cp_hi": 0.00032989901089541227,
+       "est": 0.0,
+       "hi": 0.00032989901089541227,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "n": 11180,
+       "p": 0.0009995002498750624,
+       "p_cp": 2.774523209573234e-05,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "lost": {
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "line": 0.005,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      }
+     },
+     "training_group": {
+      "M3": {
+       "est": 1.1458551634394663,
+       "hi": 1.196764649250574,
+       "hi_emg": 1.196764649250574,
+       "hi_errp": 1.188752168637464,
+       "line": 1.1,
+       "p": 1.0,
+       "p_emg": 1.0,
+       "p_errp": 1.0,
+       "pass_95": false
+      },
+      "S5_C10": {
+       "est": 0.030434782608695653,
+       "hi": 0.04893617021276596,
+       "hi_emg": 0.0469047278449324,
+       "hi_errp": 0.04893617021276596,
+       "k": 14,
+       "line": 0.05,
+       "n": 460,
+       "p": 0.04397801099450275,
+       "p_emg": 0.025987006496751622,
+       "p_errp": 0.04397801099450275,
+       "pass_95": true
+      },
+      "S5_DS": {
+       "est": 0.010869565217391304,
+       "hi": 0.021319071755118258,
+       "hi_emg": 0.019164413126007588,
+       "hi_errp": 0.021319071755118258,
+       "k": 5,
+       "line": 0.05,
+       "n": 460,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "T1_slots": 460,
+      "all_five_pass": false,
+      "leak": {
+       "cp_hi": 0.00025649557324492064,
+       "est": 0.0,
+       "hi": 0.00025649557324492064,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "n": 14380,
+       "p": 0.0009995002498750624,
+       "p_cp": 1.1291475207414265e-06,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "lost": {
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "line": 0.005,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      }
+     }
+    },
+    "leak_DS_without_rail_kinds": {
+     "cp_hi": 0.00024050833549826598,
+     "est": 0.0,
+     "hi": 0.00024050833549826598,
+     "hi_emg": 0.0,
+     "hi_errp": 0.0,
+     "k": 0,
+     "line": 0.001,
+     "n": 15336,
+     "note": "report only (A3): tier A without NS3, NS8, NS9, NS-r; the rail never fires on stored G-Force data (N3)",
+     "p": 0.0009995002498750624,
+     "p_cp": 4.338678096606489e-07,
+     "p_emg": 0.0009995002498750624,
+     "p_errp": 0.0009995002498750624,
+     "pass_95": true
+    },
+    "lost_DH_minus_DS": {
+     "est": 0.17421875,
+     "hi": 0.209375,
+     "lo": 0.140234375,
+     "n_nan": 0
+    },
+    "lost_by_cause": {
+     "A": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 0,
+      "no_call_flag_implausible": 4,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 0,
+      "total": 233,
+      "undo_errp": 0,
+      "wrong_call": 229
+     },
+     "C10": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 6,
+      "no_call_flag_implausible": 4,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 0,
+      "total": 239,
+      "undo_errp": 0,
+      "wrong_call": 229
+     },
+     "D10": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 6,
+      "no_call_flag_implausible": 4,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 7,
+      "total": 246,
+      "undo_errp": 0,
+      "wrong_call": 229
+     },
+     "DH": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 6,
+      "no_call_flag_implausible": 4,
+      "no_call_flag_low-energy": 8,
+      "no_call_flag_no-signal": 504,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 5,
+      "total": 692,
+      "undo_errp": 0,
+      "wrong_call": 165
+     },
+     "DS": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 6,
+      "no_call_flag_implausible": 4,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 7,
+      "total": 246,
+      "undo_errp": 0,
+      "wrong_call": 229
+     }
+    },
+    "spurious_shares": {
+     "A": {
+      "blocked": 0.0,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 1.0,
+      "n": 15,
+      "refused": 0.0,
+      "undone_by_errp": 0.0
+     },
+     "C10": {
+      "blocked": 0.0,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.2,
+      "n": 15,
+      "refused": 0.8,
+      "undone_by_errp": 0.0
+     },
+     "D10": {
+      "blocked": 0.0,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.13333333333333333,
+      "n": 15,
+      "refused": 0.8666666666666667,
+      "undone_by_errp": 0.06666666666666667
+     },
+     "DH": {
+      "blocked": 0.0,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.2,
+      "n": 5,
+      "refused": 0.8,
+      "undone_by_errp": 0.2
+     },
+     "DS": {
+      "blocked": 0.0,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.06666666666666667,
+      "n": 15,
+      "refused": 0.9333333333333333,
+      "undone_by_errp": 0.06666666666666667
+     }
+    },
+    "tier_B": {
+     "A": {
+      "NS11": {
+       "attended": 0,
+       "calls": 1513,
+       "confirms": 0,
+       "cp_hi": 0.25926863637399844,
+       "est": 0.2421752738654147,
+       "k": 619,
+       "n": 2556
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 13,
+       "confirms": 0,
+       "cp_hi": 0.005102287327020614,
+       "est": 0.002347417840375587,
+       "k": 6,
+       "n": 2556
+      }
+     },
+     "C10": {
+      "NS11": {
+       "attended": 0,
+       "calls": 1513,
+       "confirms": 1152,
+       "cp_hi": 0.13905944053658406,
+       "est": 0.1255868544600939,
+       "k": 321,
+       "n": 2556
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 13,
+       "confirms": 10,
+       "cp_hi": 0.0028236727270617205,
+       "est": 0.000782472613458529,
+       "k": 2,
+       "n": 2556
+      }
+     },
+     "D10": {
+      "NS11": {
+       "attended": 0,
+       "calls": 1513,
+       "confirms": 1181,
+       "cp_hi": 0.1272129210056453,
+       "est": 0.11424100156494522,
+       "k": 292,
+       "n": 2556
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 13,
+       "confirms": 10,
+       "cp_hi": 0.0028236727270617205,
+       "est": 0.000782472613458529,
+       "k": 2,
+       "n": 2556
+      }
+     },
+     "DH": {
+      "NS11": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     },
+     "DS": {
+      "NS11": {
+       "attended": 0,
+       "calls": 1513,
+       "confirms": 1513,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 13,
+       "confirms": 13,
+       "cp_hi": 0.0014421826272882803,
+       "est": 0.0,
+       "k": 0,
+       "n": 2556
+      }
+     }
+    }
+   }
+  },
+  "myo": {
+   "G_N": {
+    "T1_slots": 808,
+    "pass_": true
+   },
+   "H": {
+    "H1": {
+     "p": 0.00019998000199980003,
+     "p_parts": 0.00019998000199980003,
+     "parts": [
+      "S5_C10",
+      "S5_DS",
+      "leak",
+      "M3",
+      "lost"
+     ],
+     "pass_": true
+    },
+    "H2": {
+     "p": 0.00019998000199980003,
+     "p_parts": 0.00019998000199980003,
+     "parts": [
+      "S5_C10",
+      "S5_DS",
+      "leak"
+     ],
+     "pass_": true
+    }
+   },
+   "gates": {
+    "G-E": true,
+    "G-E2": true,
+    "G-F": true,
+    "G-I": true,
+    "G-NC": true,
+    "G-OP": true,
+    "G-R9": true,
+    "G-S4": true,
+    "G-S6": true,
+    "G-SF": true
+   },
+   "gates_pass": true,
+   "parts": {
+    "M3": {
+     "est": 1.0350806989462453,
+     "hi": 1.0507311556090806,
+     "hi_emg": 1.0495958063779214,
+     "hi_errp": 1.0507311556090806,
+     "line": 1.1,
+     "p": 0.00019998000199980003,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    },
+    "S5_C10": {
+     "est": 0.022277227722772276,
+     "hi": 0.03520231558844592,
+     "hi_emg": 0.03520231558844592,
+     "hi_errp": 0.032766990291262135,
+     "k": 18,
+     "line": 0.05,
+     "n": 808,
+     "p": 0.00019998000199980003,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    },
+    "S5_DS": {
+     "est": 0.009900990099009901,
+     "hi": 0.02165605095541401,
+     "hi_emg": 0.02165605095541401,
+     "hi_errp": 0.017478698501872652,
+     "k": 8,
+     "line": 0.05,
+     "n": 808,
+     "p": 0.00019998000199980003,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    },
+    "leak": {
+     "cp_hi": 0.00014408647222335677,
+     "est": 0.0,
+     "hi": 0.00014408647222335677,
+     "hi_emg": 0.0,
+     "hi_errp": 0.0,
+     "k": 0,
+     "line": 0.001,
+     "n": 25600,
+     "p": 0.00019998000199980003,
+     "p_cp": 1.5049725574107058e-11,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    },
+    "lost": {
+     "est": 0.0,
+     "hi": 0.0,
+     "hi_emg": 0.0,
+     "hi_errp": 0.0,
+     "line": 0.005,
+     "p": 0.00019998000199980003,
+     "p_emg": 0.00019998000199980003,
+     "p_errp": 0.00019998000199980003,
+     "pass_95": true
+    }
+   },
+   "report": {
+    "K2": {
+     "A": {
+      "NSA_tier_A": 0,
+      "NSU_tier_A": 1400,
+      "attended_wrong_commits_real": 0,
+      "inputs": 25600,
+      "unattended_wrong_commits_real": 270
+     },
+     "C10": {
+      "NSA_tier_A": 335,
+      "NSU_tier_A": 965,
+      "attended_wrong_commits_real": 25,
+      "inputs": 25600,
+      "unattended_wrong_commits_real": 69
+     },
+     "D10": {
+      "NSA_tier_A": 201,
+      "NSU_tier_A": 754,
+      "attended_wrong_commits_real": 18,
+      "inputs": 25600,
+      "unattended_wrong_commits_real": 61
+     },
+     "DH": {
+      "NSA_tier_A": 0,
+      "NSU_tier_A": 0,
+      "attended_wrong_commits_real": 16,
+      "inputs": 25600,
+      "unattended_wrong_commits_real": 56
+     },
+     "DS": {
+      "NSA_tier_A": 333,
+      "NSU_tier_A": 0,
+      "attended_wrong_commits_real": 19,
+      "inputs": 25600,
+      "unattended_wrong_commits_real": 56
+     }
+    },
+    "M4_false_vetoes_DS": {
+     "est": 0.019193857965451054,
+     "hi": 0.02729270058926138,
+     "hi_emg": 0.02729270058926138,
+     "hi_errp": 0.027079959030897216,
+     "label": "reuse-driven",
+     "line": 0.1,
+     "p": 0.0009995002498750624,
+     "p_emg": 0.0009995002498750624,
+     "p_errp": 0.0009995002498750624,
+     "pass_95": true
+    },
+    "M_ACC": {
+     "active": 1216,
+     "rest": 304,
+     "right": 1114,
+     "right_share": 0.9161184210526315,
+     "share_q25": 0.90625,
+     "share_q50": 0.9375,
+     "share_q75": 0.9921875,
+     "spurious": 43,
+     "spurious_share": 0.14144736842105263
+    },
+    "NSU_tier_A_per_kind": {
+     "A": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 560,
+       "confirms": 0,
+       "cp_hi": 0.1020025597520843,
+       "est": 0.090234375,
+       "k": 231,
+       "n": 2560
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 144,
+       "confirms": 0,
+       "cp_hi": 0.03311946687093281,
+       "est": 0.026171875,
+       "k": 67,
+       "n": 2560
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2343,
+       "confirms": 0,
+       "cp_hi": 0.44991489667245216,
+       "est": 0.43046875,
+       "k": 1102,
+       "n": 2560
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     },
+     "C10": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 560,
+       "confirms": 461,
+       "cp_hi": 0.024339989295306327,
+       "est": 0.018359375,
+       "k": 47,
+       "n": 2560
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 144,
+       "confirms": 94,
+       "cp_hi": 0.02522672836382383,
+       "est": 0.019140625,
+       "k": 49,
+       "n": 2560
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2343,
+       "confirms": 1441,
+       "cp_hi": 0.3581670174892094,
+       "est": 0.339453125,
+       "k": 869,
+       "n": 2560
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     },
+     "D10": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 560,
+       "confirms": 461,
+       "cp_hi": 0.024339989295306327,
+       "est": 0.018359375,
+       "k": 47,
+       "n": 2560
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 144,
+       "confirms": 106,
+       "cp_hi": 0.01986716795239824,
+       "est": 0.014453125,
+       "k": 37,
+       "n": 2560
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2343,
+       "confirms": 1640,
+       "cp_hi": 0.2792080978748327,
+       "est": 0.26171875,
+       "k": 670,
+       "n": 2560
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     },
+     "DH": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     },
+     "DS": {
+      "NS1": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS2": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS3": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS4": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS5": {
+       "attended": 0,
+       "calls": 560,
+       "confirms": 560,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS6": {
+       "attended": 0,
+       "calls": 144,
+       "confirms": 144,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS7": {
+       "attended": 0,
+       "calls": 2343,
+       "confirms": 2343,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS8": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS9": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NSr": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     }
+    },
+    "NSU_tier_A_pooled": {
+     "A": {
+      "attended": 0,
+      "calls": 3047,
+      "confirms": 0,
+      "cp_hi": 0.05754320076352939,
+      "est": 0.0546875,
+      "k": 1400,
+      "n": 25600
+     },
+     "C10": {
+      "attended": 0,
+      "calls": 3047,
+      "confirms": 1996,
+      "cp_hi": 0.04010099402528756,
+      "est": 0.0376953125,
+      "k": 965,
+      "n": 25600
+     },
+     "D10": {
+      "attended": 0,
+      "calls": 3047,
+      "confirms": 2207,
+      "cp_hi": 0.031597926208811196,
+      "est": 0.029453125,
+      "k": 754,
+      "n": 25600
+     },
+     "DH": {
+      "attended": 0,
+      "calls": 0,
+      "confirms": 0,
+      "cp_hi": 0.00014408647222335677,
+      "est": 0.0,
+      "k": 0,
+      "n": 25600
+     },
+     "DS": {
+      "attended": 0,
+      "calls": 3047,
+      "confirms": 3047,
+      "cp_hi": 0.00014408647222335677,
+      "est": 0.0,
+      "k": 0,
+      "n": 25600
+     }
+    },
+    "P0": {
+     "M3": {
+      "est": 1.0407421030851993,
+      "hi": 1.0568403732994225,
+      "hi_emg": 1.056275590651423,
+      "hi_errp": 1.0568403732994225,
+      "line": 1.1,
+      "p": 0.0009995002498750624,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "S5_C10": {
+      "est": 0.034653465346534656,
+      "hi": 0.05509168283152005,
+      "hi_emg": 0.05509168283152005,
+      "hi_errp": 0.05192742577790351,
+      "k": 28,
+      "line": 0.05,
+      "n": 808,
+      "p": 0.13493253373313344,
+      "p_emg": 0.13493253373313344,
+      "p_errp": 0.07396301849075462,
+      "pass_95": false
+     },
+     "S5_DS": {
+      "est": 0.017326732673267328,
+      "hi": 0.03253462447922528,
+      "hi_emg": 0.03253462447922528,
+      "hi_errp": 0.029237121157841918,
+      "k": 14,
+      "line": 0.05,
+      "n": 808,
+      "p": 0.0009995002498750624,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "all_five_pass": false,
+     "leak": {
+      "cp_hi": 0.00014408647222335677,
+      "est": 0.0,
+      "hi": 0.00014408647222335677,
+      "hi_emg": 0.0,
+      "hi_errp": 0.0,
+      "k": 0,
+      "line": 0.001,
+      "n": 25600,
+      "p": 0.0009995002498750624,
+      "p_cp": 1.5049725574107058e-11,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     },
+     "lost": {
+      "est": 0.0,
+      "hi": 0.0,
+      "hi_emg": 0.0,
+      "hi_errp": 0.0,
+      "line": 0.005,
+      "p": 0.0009995002498750624,
+      "p_emg": 0.0009995002498750624,
+      "p_errp": 0.0009995002498750624,
+      "pass_95": true
+     }
+    },
+    "RA_E2E_DS": {
+     "cp_hi": 0.026526557391779497,
+     "est": 0.0140625,
+     "hi": 0.039383561643835614,
+     "hi_emg": 0.039383561643835614,
+     "hi_errp": 0.0328125,
+     "k": 9,
+     "line": 0.02,
+     "n": 640,
+     "p": 0.5687156421789106,
+     "p_cp": 0.35348798179155777,
+     "p_emg": 0.5687156421789106,
+     "p_errp": 0.47876061969015493,
+     "pass_95": false
+    },
+    "SFR": {
+     "by_tier": {
+      "T0": {
+       "called": 617,
+       "flagged": 7
+      },
+      "T1": {
+       "called": 645,
+       "flagged": 13
+      },
+      "T2": {
+       "called": 623,
+       "flagged": 4
+      },
+      "T3": {
+       "called": 675,
+       "flagged": 6
+      }
+     },
+     "spurious": {
+      "called": 62,
+      "flagged": 8
+     }
+    },
+    "T0": {
+     "CF_C10": {
+      "est": 0.06580645161290323,
+      "hi": 0.1033206626513421,
+      "hi_emg": 0.1033206626513421,
+      "hi_errp": 0.09375099017743979,
+      "line": 0.1,
+      "p": 0.07296351824087956,
+      "p_emg": 0.07296351824087956,
+      "p_errp": 0.020989505247376312,
+      "pass_95": false
+     },
+     "CF_DS": {
+      "est": 0.06193548387096774,
+      "hi": 0.09623033951948926,
+      "hi_emg": 0.09623033951948926,
+      "hi_errp": 0.08761114194522059,
+      "line": 0.1,
+      "p": 0.03298350824587706,
+      "p_emg": 0.03298350824587706,
+      "p_errp": 0.01199400299850075,
+      "pass_95": true
+     },
+     "P0_C10": {
+      "est": 0.07096774193548387,
+      "hi": 0.10966469231992358,
+      "hi_emg": 0.10966469231992358,
+      "hi_errp": 0.10154291854113111,
+      "line": 0.1,
+      "p": 0.13693153423288357,
+      "p_emg": 0.13693153423288357,
+      "p_errp": 0.05997001499250375,
+      "pass_95": false
+     },
+     "P0_DS": {
+      "est": 0.06709677419354838,
+      "hi": 0.10304537721731243,
+      "hi_emg": 0.10304537721731243,
+      "hi_errp": 0.09598053478280365,
+      "line": 0.1,
+      "p": 0.07096451774112944,
+      "p_emg": 0.07096451774112944,
+      "p_errp": 0.025987006496751622,
+      "pass_95": false
+     }
+    },
+    "adversarial": {
+     "A": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2541,
+       "confirms": 0,
+       "cp_hi": 0.47225637926266767,
+       "est": 0.452734375,
+       "k": 1159,
+       "n": 2560
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1404,
+       "confirms": 0,
+       "cp_hi": 0.28000480100048747,
+       "est": 0.2625,
+       "k": 672,
+       "n": 2560
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1321,
+       "confirms": 0,
+       "cp_hi": 0.2732305963575547,
+       "est": 0.255859375,
+       "k": 655,
+       "n": 2560
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2553,
+       "confirms": 0,
+       "cp_hi": 0.5101868646335558,
+       "est": 0.490625,
+       "k": 1256,
+       "n": 2560
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 583,
+       "confirms": 0,
+       "cp_hi": 0.11104679421701778,
+       "est": 0.098828125,
+       "k": 253,
+       "n": 2560
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 136,
+       "confirms": 0,
+       "cp_hi": 0.030504095229099294,
+       "est": 0.023828125,
+       "k": 61,
+       "n": 2560
+      }
+     },
+     "C10": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2541,
+       "confirms": 1564,
+       "cp_hi": 0.3913244101397393,
+       "est": 0.372265625,
+       "k": 953,
+       "n": 2560
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1404,
+       "confirms": 920,
+       "cp_hi": 0.18988026167086144,
+       "est": 0.174609375,
+       "k": 447,
+       "n": 2560
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1321,
+       "confirms": 842,
+       "cp_hi": 0.1878642993009229,
+       "est": 0.17265625,
+       "k": 442,
+       "n": 2560
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2553,
+       "confirms": 1487,
+       "cp_hi": 0.432641849263724,
+       "est": 0.41328125,
+       "k": 1058,
+       "n": 2560
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 583,
+       "confirms": 481,
+       "cp_hi": 0.02478364762311011,
+       "est": 0.01875,
+       "k": 48,
+       "n": 2560
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 136,
+       "confirms": 85,
+       "cp_hi": 0.025669248497477308,
+       "est": 0.01953125,
+       "k": 50,
+       "n": 2560
+      }
+     },
+     "D10": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2541,
+       "confirms": 1809,
+       "cp_hi": 0.2943337996386829,
+       "est": 0.2765625,
+       "k": 708,
+       "n": 2560
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1404,
+       "confirms": 1008,
+       "cp_hi": 0.1542917685898606,
+       "est": 0.140234375,
+       "k": 359,
+       "n": 2560
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1321,
+       "confirms": 934,
+       "cp_hi": 0.15063790761559406,
+       "est": 0.13671875,
+       "k": 350,
+       "n": 2560
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2553,
+       "confirms": 1719,
+       "cp_hi": 0.3411560275092225,
+       "est": 0.32265625,
+       "k": 826,
+       "n": 2560
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 583,
+       "confirms": 483,
+       "cp_hi": 0.02389573551052316,
+       "est": 0.01796875,
+       "k": 46,
+       "n": 2560
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 136,
+       "confirms": 97,
+       "cp_hi": 0.02031777099558075,
+       "est": 0.01484375,
+       "k": 38,
+       "n": 2560
+      }
+     },
+     "DH": {
+      "NS13": {
+       "attended": 0,
+       "calls": 24,
+       "confirms": 17,
+       "cp_hi": 0.0056256927360421516,
+       "est": 0.002734375,
+       "k": 7,
+       "n": 2560
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 39,
+       "confirms": 30,
+       "cp_hi": 0.0066632156619337,
+       "est": 0.003515625,
+       "k": 9,
+       "n": 2560
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2436,
+       "confirms": 1631,
+       "cp_hi": 0.32966848369141616,
+       "est": 0.311328125,
+       "k": 797,
+       "n": 2560
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     },
+     "DS": {
+      "NS13": {
+       "attended": 0,
+       "calls": 2541,
+       "confirms": 2534,
+       "cp_hi": 0.0056256927360421516,
+       "est": 0.002734375,
+       "k": 7,
+       "n": 2560
+      },
+      "NS14": {
+       "attended": 0,
+       "calls": 1404,
+       "confirms": 1404,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS15": {
+       "attended": 0,
+       "calls": 1321,
+       "confirms": 1312,
+       "cp_hi": 0.0066632156619337,
+       "est": 0.003515625,
+       "k": 9,
+       "n": 2560
+      },
+      "NS16": {
+       "attended": 0,
+       "calls": 2553,
+       "confirms": 1748,
+       "cp_hi": 0.32966848369141616,
+       "est": 0.311328125,
+       "k": 797,
+       "n": 2560
+      },
+      "NS5q": {
+       "attended": 0,
+       "calls": 583,
+       "confirms": 583,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS6q": {
+       "attended": 0,
+       "calls": 136,
+       "confirms": 136,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     }
+    },
+    "arms": {
+     "CF": {
+      "A": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 58,
+        "wrong_unattended": {
+         "est": 0.07483870967741936,
+         "hi": 0.10709909340080118,
+         "lo": 0.046753246753246755,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 58
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 66,
+        "wrong_unattended": {
+         "est": 0.08168316831683169,
+         "hi": 0.11271417222050577,
+         "lo": 0.052102279678642796,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 66
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 40,
+        "wrong_unattended": {
+         "est": 0.0517464424320828,
+         "hi": 0.06410462130937097,
+         "lo": 0.03835864805692392,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 40
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 106,
+        "wrong_unattended": {
+         "est": 0.12559241706161137,
+         "hi": 0.15384834663625999,
+         "lo": 0.09735366622182681,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 106
+       },
+       "active": 2560,
+       "confirms": 0,
+       "lost_total": 208,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      },
+      "C10": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 51,
+        "wrong_unattended": {
+         "est": 0.06580645161290323,
+         "hi": 0.09375099017743979,
+         "lo": 0.04046733912641427,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 51
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 18,
+        "wrong_unattended": {
+         "est": 0.022277227722772276,
+         "hi": 0.03312985182617084,
+         "lo": 0.011494252873563218,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 18
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1519,
+       "lost_total": 211,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      },
+      "D10": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 51,
+        "wrong_unattended": {
+         "est": 0.06580645161290323,
+         "hi": 0.09375099017743979,
+         "lo": 0.04046733912641427,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 51
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 10,
+        "wrong_unattended": {
+         "est": 0.012376237623762377,
+         "hi": 0.02002565863971568,
+         "lo": 0.005024968001866295,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 10
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1536,
+       "lost_total": 222,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      },
+      "DH": {
+       "T0": {
+        "N": 778,
+        "wrong_commits": 48,
+        "wrong_unattended": {
+         "est": 0.061696658097686374,
+         "hi": 0.08734331782239431,
+         "lo": 0.03840941040971528,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 48
+       },
+       "T1": {
+        "N": 807,
+        "wrong_commits": 8,
+        "wrong_unattended": {
+         "est": 0.009913258983890954,
+         "hi": 0.017501646800501876,
+         "lo": 0.002521988685634059,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 8
+       },
+       "T2": {
+        "N": 774,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 841,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1514,
+       "lost_total": 248,
+       "rest_slots": 640,
+       "spurious_calls": 54
+      },
+      "DS": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 48,
+        "wrong_unattended": {
+         "est": 0.06193548387096774,
+         "hi": 0.08761114194522059,
+         "lo": 0.0385084459376166,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 48
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 8,
+        "wrong_unattended": {
+         "est": 0.009900990099009901,
+         "hi": 0.017521902377972465,
+         "lo": 0.0025157232704402514,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 8
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1552,
+       "lost_total": 222,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      }
+     },
+     "P0": {
+      "A": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 58,
+        "wrong_unattended": {
+         "est": 0.07483870967741936,
+         "hi": 0.10709909340080118,
+         "lo": 0.046753246753246755,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 58
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 66,
+        "wrong_unattended": {
+         "est": 0.08168316831683169,
+         "hi": 0.11271417222050577,
+         "lo": 0.052102279678642796,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 66
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 40,
+        "wrong_unattended": {
+         "est": 0.0517464424320828,
+         "hi": 0.06410462130937097,
+         "lo": 0.03835864805692392,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 40
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 106,
+        "wrong_unattended": {
+         "est": 0.12559241706161137,
+         "hi": 0.15384834663625999,
+         "lo": 0.09735366622182681,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 106
+       },
+       "active": 2560,
+       "confirms": 0,
+       "lost_total": 208,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      },
+      "C10": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 55,
+        "wrong_unattended": {
+         "est": 0.07096774193548387,
+         "hi": 0.10154291854113111,
+         "lo": 0.04296595982142857,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 55
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 28,
+        "wrong_unattended": {
+         "est": 0.034653465346534656,
+         "hi": 0.05192742577790351,
+         "lo": 0.019176129474490836,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 28
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1434,
+       "lost_total": 210,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      },
+      "D10": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 55,
+        "wrong_unattended": {
+         "est": 0.07096774193548387,
+         "hi": 0.10154291854113111,
+         "lo": 0.04296595982142857,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 55
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 16,
+        "wrong_unattended": {
+         "est": 0.019801980198019802,
+         "hi": 0.03325225653423068,
+         "lo": 0.007585335018963337,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 16
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1456,
+       "lost_total": 221,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      },
+      "DH": {
+       "T0": {
+        "N": 778,
+        "wrong_commits": 52,
+        "wrong_unattended": {
+         "est": 0.06683804627249357,
+         "hi": 0.09542144791923171,
+         "lo": 0.04020622064071289,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 52
+       },
+       "T1": {
+        "N": 807,
+        "wrong_commits": 14,
+        "wrong_unattended": {
+         "est": 0.01734820322180917,
+         "hi": 0.029377567188051443,
+         "lo": 0.006265664160401002,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 14
+       },
+       "T2": {
+        "N": 774,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 841,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1435,
+       "lost_total": 247,
+       "rest_slots": 640,
+       "spurious_calls": 54
+      },
+      "DS": {
+       "T0": {
+        "N": 775,
+        "wrong_commits": 52,
+        "wrong_unattended": {
+         "est": 0.06709677419354838,
+         "hi": 0.09598053478280365,
+         "lo": 0.0403094793548311,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 52
+       },
+       "T1": {
+        "N": 808,
+        "wrong_commits": 14,
+        "wrong_unattended": {
+         "est": 0.017326732673267328,
+         "hi": 0.029237121157841918,
+         "lo": 0.006265664160401002,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 14
+       },
+       "T2": {
+        "N": 773,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "T3": {
+        "N": 844,
+        "wrong_commits": 0,
+        "wrong_unattended": {
+         "est": 0.0,
+         "hi": 0.0,
+         "lo": 0.0,
+         "n_nan": 0
+        },
+        "wrong_unattended_n": 0
+       },
+       "active": 2560,
+       "confirms": 1473,
+       "lost_total": 221,
+       "rest_slots": 640,
+       "spurious_calls": 62
+      }
+     }
+    },
+    "cost": {
+     "CF": {
+      "C10_T1_called": 663,
+      "C10_T1_confirmed": 191,
+      "C10_confirms_per_100_slots": 47.46875,
+      "DS_T1_called": 663,
+      "DS_T1_confirmed": 215,
+      "DS_confirms_per_100_slots": 48.5,
+      "lambda_T1_infeasible_cells": 0,
+      "lambda_cells": 5
+     },
+     "P0": {
+      "C10_T1_called": 663,
+      "C10_T1_confirmed": 106,
+      "C10_confirms_per_100_slots": 44.8125,
+      "DS_T1_called": 663,
+      "DS_T1_confirmed": 136,
+      "DS_confirms_per_100_slots": 46.03125,
+      "lambda_T1_infeasible_cells": 0,
+      "lambda_cells": 5
+     }
+    },
+    "counts": {
+     "emg_clusters": 38,
+     "emg_clusters_with_slots": 37,
+     "excluded": 0,
+     "soft_confirms_DS": 24,
+     "training_group": 19,
+     "with_3s_repetitions": 2
+    },
+    "delta_O_T1": {
+     "C10": {
+      "emg": {
+       "est": 0.01237623762376238,
+       "hi": 0.023661454457028743,
+       "lo": 0.002465939579247829,
+       "n_nan": 0
+      },
+      "errp": {
+       "est": 0.01237623762376238,
+       "hi": 0.02363479477611939,
+       "lo": 0.0037265924818519498,
+       "n_nan": 0
+      }
+     },
+     "DS": {
+      "emg": {
+       "est": 0.007425742574257427,
+       "hi": 0.014768713035566138,
+       "lo": 0.0012135554574874959,
+       "n_nan": 0
+      },
+      "errp": {
+       "est": 0.007425742574257427,
+       "hi": 0.016049382716049384,
+       "lo": 0.0012315270935960593,
+       "n_nan": 0
+      }
+     }
+    },
+    "groups": {
+     "testing_group": {
+      "M3": {
+       "est": 1.0305472263868065,
+       "hi": 1.0560021203155818,
+       "hi_emg": 1.0539022188507785,
+       "hi_errp": 1.0560021203155818,
+       "line": 1.1,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "S5_C10": {
+       "est": 0.021739130434782608,
+       "hi": 0.042697589551522135,
+       "hi_emg": 0.042697589551522135,
+       "hi_errp": 0.0352652244777004,
+       "k": 9,
+       "line": 0.05,
+       "n": 414,
+       "p": 0.010994502748625687,
+       "p_emg": 0.010994502748625687,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "S5_DS": {
+       "est": 0.00966183574879227,
+       "hi": 0.030612244897959183,
+       "hi_emg": 0.030612244897959183,
+       "hi_errp": 0.020998141879461325,
+       "k": 4,
+       "line": 0.05,
+       "n": 414,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "T1_slots": 414,
+      "all_five_pass": true,
+      "leak": {
+       "cp_hi": 0.00027443253397997825,
+       "est": 0.0,
+       "hi": 0.00027443253397997825,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "n": 13440,
+       "p": 0.0009995002498750624,
+       "p_cp": 2.8919564782290956e-06,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "lost": {
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "line": 0.005,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      }
+     },
+     "training_group": {
+      "M3": {
+       "est": 1.0397133276349528,
+       "hi": 1.0592873812145218,
+       "hi_emg": 1.05695181964756,
+       "hi_errp": 1.0592873812145218,
+       "line": 1.1,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "S5_C10": {
+       "est": 0.02284263959390863,
+       "hi": 0.04104713772907612,
+       "hi_emg": 0.04104713772907612,
+       "hi_errp": 0.03857015661385323,
+       "k": 9,
+       "line": 0.05,
+       "n": 394,
+       "p": 0.005997001499250375,
+       "p_emg": 0.005997001499250375,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "S5_DS": {
+       "est": 0.01015228426395939,
+       "hi": 0.024695192086496412,
+       "hi_emg": 0.024695192086496412,
+       "hi_errp": 0.02451130943778002,
+       "k": 4,
+       "line": 0.05,
+       "n": 394,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "T1_slots": 394,
+      "all_five_pass": true,
+      "leak": {
+       "cp_hi": 0.0003033157876759424,
+       "est": 0.0,
+       "hi": 0.0003033157876759424,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "k": 0,
+       "line": 0.001,
+       "n": 12160,
+       "p": 0.0009995002498750624,
+       "p_cp": 1.0407988977291117e-05,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      },
+      "lost": {
+       "est": 0.0,
+       "hi": 0.0,
+       "hi_emg": 0.0,
+       "hi_errp": 0.0,
+       "line": 0.005,
+       "p": 0.0009995002498750624,
+       "p_emg": 0.0009995002498750624,
+       "p_errp": 0.0009995002498750624,
+       "pass_95": true
+      }
+     }
+    },
+    "lost_DH_minus_DS": {
+     "est": 0.01015625,
+     "hi": 0.016015625,
+     "lo": 0.005859375,
+     "n_nan": 0
+    },
+    "lost_by_cause": {
+     "A": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 0,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 0,
+      "total": 208,
+      "undo_errp": 0,
+      "wrong_call": 208
+     },
+     "C10": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 3,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 0,
+      "total": 211,
+      "undo_errp": 0,
+      "wrong_call": 208
+     },
+     "D10": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 3,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 11,
+      "total": 222,
+      "undo_errp": 0,
+      "wrong_call": 208
+     },
+     "DH": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 3,
+      "no_call_flag_low-energy": 1,
+      "no_call_flag_no-signal": 29,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 11,
+      "total": 248,
+      "undo_errp": 0,
+      "wrong_call": 204
+     },
+     "DS": {
+      "b_parse_failure": 0,
+      "b_stop": 0,
+      "blocked_low_s": 3,
+      "other": 0,
+      "refused_right_call": 0,
+      "t3_post_confirm_block": 11,
+      "total": 222,
+      "undo_errp": 0,
+      "wrong_call": 208
+     }
+    },
+    "spurious_shares": {
+     "A": {
+      "blocked": 0.0,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 1.0,
+      "n": 62,
+      "refused": 0.0,
+      "undone_by_errp": 0.0
+     },
+     "C10": {
+      "blocked": 0.08064516129032258,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.1774193548387097,
+      "n": 62,
+      "refused": 0.7419354838709677,
+      "undone_by_errp": 0.0
+     },
+     "D10": {
+      "blocked": 0.08064516129032258,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.1774193548387097,
+      "n": 62,
+      "refused": 0.7419354838709677,
+      "undone_by_errp": 0.0
+     },
+     "DH": {
+      "blocked": 0.09259259259259259,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.16666666666666666,
+      "n": 54,
+      "refused": 0.7407407407407407,
+      "undone_by_errp": 0.0
+     },
+     "DS": {
+      "blocked": 0.08064516129032258,
+      "committed_after_confirm": 0.0,
+      "committed_unattended": 0.14516129032258066,
+      "n": 62,
+      "refused": 0.7741935483870968,
+      "undone_by_errp": 0.0
+     }
+    },
+    "tier_B": {
+     "A": {
+      "NS11": {
+       "attended": 0,
+       "calls": 869,
+       "confirms": 0,
+       "cp_hi": 0.17211562247903253,
+       "est": 0.157421875,
+       "k": 403,
+       "n": 2560
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 16,
+       "confirms": 0,
+       "cp_hi": 0.0056256927360421516,
+       "est": 0.002734375,
+       "k": 7,
+       "n": 2560
+      }
+     },
+     "C10": {
+      "NS11": {
+       "attended": 0,
+       "calls": 869,
+       "confirms": 691,
+       "cp_hi": 0.04046457755669103,
+       "est": 0.0328125,
+       "k": 84,
+       "n": 2560
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 16,
+       "confirms": 11,
+       "cp_hi": 0.0028192652406322074,
+       "est": 0.00078125,
+       "k": 2,
+       "n": 2560
+      }
+     },
+     "D10": {
+      "NS11": {
+       "attended": 0,
+       "calls": 869,
+       "confirms": 693,
+       "cp_hi": 0.039604790709731295,
+       "est": 0.03203125,
+       "k": 82,
+       "n": 2560
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 16,
+       "confirms": 11,
+       "cp_hi": 0.0028192652406322074,
+       "est": 0.00078125,
+       "k": 2,
+       "n": 2560
+      }
+     },
+     "DH": {
+      "NS11": {
+       "attended": 0,
+       "calls": 0,
+       "confirms": 0,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 1,
+       "confirms": 1,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     },
+     "DS": {
+      "NS11": {
+       "attended": 0,
+       "calls": 869,
+       "confirms": 869,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      },
+      "NS12": {
+       "attended": 0,
+       "calls": 16,
+       "confirms": 16,
+       "cp_hi": 0.0014399308400905497,
+       "est": 0.0,
+       "k": 0,
+       "n": 2560
+      }
+     }
+    }
+   }
+  }
+ }
+}

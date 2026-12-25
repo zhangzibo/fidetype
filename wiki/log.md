@@ -2355,3 +2355,10 @@ The audit recheck covers external proposal rules, reconstruction of eligible tra
 ## [2026-12-24] ingest | putEMG gesture subset downloaded
 - Owner approved. Full set is 529 GB (mostly video/depth of people); only the gesture HDF5 subset was downloaded (264 files, 10.5 GB, 44 people x 2 sessions), all matching server SHA1/MD5. No participant, video, depth or picture files. Not yet read. Licence CC BY-NC 4.0: research only.
 - New entity page wiki/entities/putemg.md; index row; survey link.
+
+## [2026-12-24] query | Firewall F7.2.16: frozen stack on fresh EMG-EPN-107 people, results
+- Run 1 stopped at the rail gate (G-E2) before any outcome; amendment A3 excluded 2 of 69 G-Force people as structurally unusable. Run 2 exit 0, 122 s, all gates pass (G-R9 from run 1, reused); privacy check pass.
+- H1 and H2 shown on Myo (38 probably fresh people; Holm): DS T1 0.99 % (upper 2.17 %), leak 0 / 25,600, M3 1.035 (upper 1.051).
+- H3 not shown on G-Force (67 eligible): only M3 fails (1.196, upper 1.249 > 1.10); soft no-signal flags fire on 20 % of real G-Force calls (Myo 1.2 %); cause is a candidate (device, resampling, inactive rail scale). C10 T1 upper 4.94 % (narrow); the G-Force testing group fails S5_C10 (upper 6.57 %).
+- Report: leak without the rail-built kinds 0 / 15,336; in-sample lambda (P0) fails S5_C10 on both sets. Within-session only, single dataset; EMG fresh (EPN-612 overlap not ruled out), ErrP reused. Consistent with F7.2.12 and F7.2.13 (confounded differences).
+- Independent post-results review: no blockers; wording fixes applied.

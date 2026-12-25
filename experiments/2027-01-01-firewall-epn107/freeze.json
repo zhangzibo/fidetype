@@ -289,6 +289,28 @@
     "the 2 people are on the same float 1.0 scale as the other G-Force people; a few isolated samples are just above 1.0 (max in (1, 1.5]); they do not sit on a known integer scale (not integer-valued, far below 127, 2^11 or 2^15)",
     "the run.log boolean gForce_any_abs_ge_1 = True comes only from these 2; among the 67 decided G-Force people no stored fit value reaches 0.99, so under A2 the G-Force rail (|x| >= 1.0) never fires on stored data (the A2 H3 limit, now seen at set level)"
    ]
+  },
+  {
+   "id": "N4",
+   "date": "2026-12-24",
+   "what": "run record (real run 2, after amendment A3)",
+   "run_1": "claim b339a016 (CPU, 1 thread, 4 h, 2.0 GB, launch.sh default); stopped at G-E2 with exit 3 before any fit (N3); log results/run.log",
+   "run_2": "claim 99bd0cd1 (CPU, 1 thread, 4 h, 2.0 GB, launch.sh default; released); exit 0; 122 s; peak RAM 0.30 GB; log results/run_1.log",
+   "code": "the script hashes logged at G-S6 in run_1.log equal N1 script_sha256 (the s7b smoke, after A3)",
+   "reuse": "run 2 reused two stage kinds of run 1 (stage pickles by name): G-R9 (g_r9, computed in run 1; its code is identical in both runs) and the read stages (the rail is stored in each read info, and A3 changes only the pick and the exclusion). Every later stage ran fresh in run 2",
+   "gates": "all pass on both sets: G-S6 (107 .mat files checked), G-E file and structure, G-R9 (C10 23 / 796, DS 12 / 796, layers equal), G-E2 (excluded_per_set myo 0, gForce 2; eligible 38 and 67), G-F, G-OP (20 lambda cells, 20 T1 feasible), G-I, G-NC, G-SF, G-S4; G-N T1 slots myo 808, gForce 817",
+   "sha256": {
+    "summary.json": "06b7b9940bd0a0e1d43aa138842c8cc5dce0eae2d4c478efc4008ce72d8def3c",
+    "operating_points.json": "d741fac4b2e36e9551663e0bf6a85540b3ee4de4a16042567ccc3c8d0ef6edea",
+    "flag_and_lambda": "3ef121721c76b4958cb41bb8f90ca7cf2d8a8e606f025bb447fa3209482efa09",
+    "run.log": "f3cbb0e654f917ef1a68b728834271a62b48004991ed42616f8633b80ac88bdf",
+    "run_1.log": "f11c32f4479940f03df5e620ad4d8f8902b3af442619e18b8b5890af4333b5f0",
+    "sets_myo_local": "33e83fe49d5f7ec1ece73541489452063029065d204549f2dd9d9425cb06df9f",
+    "sets_gForce_local": "f4ed143b2adbe714662f923bcac11ab307012a3dcc089e0936bc6eea05f6f9c1"
+   },
+   "privacy": "summary privacy check pass; the local sums (sets/, top.pkl) stay under <bci-data> and are not committed",
+   "readings": "H1 shown, H2 shown, H3 not shown (as written by the run)",
+   "task_claim": "b8619300 released after the results page"
   }
  ],
  "derived_pins": {

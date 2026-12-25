@@ -92,6 +92,13 @@ So every person has 15 labelled repetitions of each class in the `training` part
 | Rate ≥ 1 kHz | **no** (500 Hz G-Force; 200 Hz Myo) | Useful as a middle rate step |
 | Licence | CC BY 4.0 | Commercial-safe |
 
+## Post-run note (2026-12-24, F7.2.16)
+
+- The F7.2.16 run read the `training` part of all 107 people (EMG and gesture labels only). It never read the `testing` part, a photo or any person metadata.
+- 2 of the 69 G-Force people fit no rail scale (a few samples just above 1.0). Amendment A3 excludes them as structurally unusable, so 67 G-Force people are eligible.
+- On the 67 eligible G-Force people, no stored fit value reaches 0.99, so the G-Force rail never fires on stored data (freeze.json N3).
+- The person overlap with EMG-EPN-612 is still not ruled out. The results label the EMG side as probably fresh. See the [F7.2.16 results](../questions/firewall-epn107-results.md).
+
 ## Related
 
-[EMG-EPN-612](emg-epn-612.md) · [GRABMyo](grabmyo.md) · [Ozdemir 4-ch sEMG](ozdemir-semg-2022.md) · [Fresh sEMG survey](../questions/fresh-emg-datasets-survey.md) · [Firewall EMG input checks results](../questions/firewall-emg-gates-results.md) · [F7.2.16 prereg](../../experiments/2027-01-01-firewall-epn107/prereg.md)
+[EMG-EPN-612](emg-epn-612.md) · [GRABMyo](grabmyo.md) · [Ozdemir 4-ch sEMG](ozdemir-semg-2022.md) · [Fresh sEMG survey](../questions/fresh-emg-datasets-survey.md) · [Firewall EMG input checks results](../questions/firewall-emg-gates-results.md) · [F7.2.16 prereg](../../experiments/2027-01-01-firewall-epn107/prereg.md) · [F7.2.16 results](../questions/firewall-epn107-results.md)
