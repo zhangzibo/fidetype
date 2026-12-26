@@ -6,6 +6,9 @@ the callback factory for s7.tune. For replay create ReplayOptimizer per run,
 use live.model for A, call begin before B, then finish after C with the
 gate-selected live version. A run owns its models and advances them in place.
 A broken version has no callable model. Abandon this instance on interruption.
+Optional observe(dict) receives private per-attempt timing snapshots (see timing.py).
+If terminal reporting also fails during a fit error, the original exception
+propagates with the secondary exception attached as timing_error.
 """
 from __future__ import annotations
 
@@ -13,16 +16,16 @@ import copy
 from dataclasses import dataclass
 import json
 import math
-import time
 
 import numpy as np
 
 if __package__:
-    from . import labels, s7, stage2 as s
+    from . import labels, s7, stage2 as s, timing
 else:
     import labels
     import s7
     import stage2 as s
+    import timing
 
 
 @dataclass(frozen=True, eq=False, repr=False)
@@ -76,7 +79,7 @@ def _signal(signal, key, bins):
     return x
 
 
-def _fit(start, fit, d, mode, seed, lr, *, torch, feed, signal, record, stop):
+def _fit(start, fit, d, mode, seed, lr, *, torch, feed, signal, record, stop, observe=None):
     """The E2 synchronous step with v2 frames, native forward and fit-only dropout."""
     s.require(mode in ("day", "nightly") and (8 <= d < 24 or (d == 7 and mode == "day" and seed == 0)),
               "unregistered fit")
@@ -85,11 +88,30 @@ def _fit(start, fit, d, mode, seed, lr, *, torch, feed, signal, record, stop):
     key = (seed, d, 0, 2 if night else 1)
     touched = start.trained_on | fit.trained_on
     s.require(touched.isdisjoint(x.key for x in fit.validation), "validation contamination")
-    if start.broken or not fit.examples:
-        record(dict(mode=mode, seed=key, status="inherited_broken" if start.broken else "empty",
-                    requested_steps=steps, completed_steps=0, windows=[], s_per_step_median=None))
-        return Version(copy.deepcopy(start.model), touched)
-    data = [(x.key[0], _signal(signal, x.key, x.bins), np.asarray(x.phones, np.int64)) for x in fit.examples]
+    attempt = timing.Attempt(mode, key, lr, steps, observe=observe)
+    try:
+        if start.broken or not fit.examples:
+            result = Version(copy.deepcopy(start.model), touched)
+            status = "inherited_broken" if start.broken else "empty"
+        else:
+            attempt.notify("starting")
+            result = _optimize(start, fit.examples, touched, d, night, steps, key, lr, attempt,
+                               torch=torch, feed=feed, signal=signal, stop=stop)
+            status = "broken" if result.broken else "done"
+    except BaseException as primary:
+        status = "paused" if isinstance(primary, (InterruptedError, KeyboardInterrupt)) else "error"
+        try:
+            attempt.finish(status, record)
+        except BaseException as secondary:
+            primary.timing_error = secondary
+            primary.add_note(f"Terminal fit timing also failed ({type(secondary).__name__}).")
+        raise
+    attempt.finish(status, record)
+    return result
+
+
+def _optimize(start, examples, touched, d, night, steps, key, lr, attempt, *, torch, feed, signal, stop):
+    data = [(x.key[0], _signal(signal, x.key, x.bins), np.asarray(x.phones, np.int64)) for x in examples]
     model = copy.deepcopy(start.model)
     days = [model.day_W, model.day_b]
     extra = [p for name, p in model.named_parameters() if night and name.startswith(("grus.4.", "out."))]
@@ -107,23 +129,15 @@ def _fit(start, fit, d, mode, seed, lr, *, torch, feed, signal, record, stop):
     torch.manual_seed(int(rng.integers(2 ** 31)))
     F = torch.nn.functional
 
-    def clock():
-        if torch.device(dev).type == "cuda":
-            torch.cuda.synchronize(dev)
-        return time.perf_counter()
-
     def dropout(module, args):
         return (F.dropout(args[0], p=.2, training=module.training), *args[1:])
 
-    windows, losses = [], []
-    status = "error"
     model.train()
     hook = model.grus[0].register_forward_pre_hook(dropout)
     try:
-        tick = clock()
+        attempt.start(torch, dev)
         for step in range(steps):
             if step % 25 == 0 and stop():
-                status = "paused"
                 raise InterruptedError("fit interrupted")
             batch = data if len(data) <= 32 else [data[j] for j in rng.choice(len(data), 32, replace=False)]
             aug = np.random.default_rng((*key, step))
@@ -137,43 +151,29 @@ def _fit(start, fit, d, mode, seed, lr, *, torch, feed, signal, record, stop):
                 weight = len(chunk) / len(batch)
                 total += float(loss.detach()) * weight
                 if not math.isfinite(total):
-                    status = "broken"
                     return Version(None, touched)
                 (loss * weight).backward()
             for p in days:
                 p.grad[:d].zero_()
                 p.grad[d + 1:].zero_()
             if not math.isfinite(float(torch.nn.utils.clip_grad_norm_(params, 10.))):
-                status = "broken"
                 return Version(None, touched)
             opt.step()
-            losses.append(total)
-            if len(losses) % 25 == 0 or len(losses) == steps:
-                end = clock()
-                n = step % 25 + 1
-                windows.append(dict(end_step=step + 1, steps=n, s_per_step=(end - tick) / n))
-                tick = end
+            attempt.completed(total)
         with torch.no_grad():
             for p, original in zip(days, (start.model.day_W, start.model.day_b)):
                 p[:d].copy_(original[:d])
                 p[d + 1:].copy_(original[d + 1:])
             if not all(bool(torch.isfinite(p).all()) for p in params):
-                status = "broken"
                 return Version(None, touched)
-        status = "done"
         return Version(model, touched)
     finally:
         hook.remove()
         opt.zero_grad(set_to_none=True)
         model.eval()
-        rates = [w["s_per_step"] for w in windows]
-        record(dict(mode=mode, seed=key, lr=lr, status=status, requested_steps=steps,
-                    completed_steps=len(losses), windows=windows,
-                    mean_loss=float(np.mean(losses)) if losses else None,
-                    s_per_step_median=float(np.median(rates[1:] or rates)) if rates else None))
 
 
-def s7_fit_day(base, row, bins, *, torch, signal, record, stop):
+def s7_fit_day(base, row, bins, *, torch, signal, record, stop, observe=None):
     """bins maps eligible S7 keys to lengths. Only training signals are read during fit."""
     keys = s.items(7, row)
     start = _extend(base, torch, True)
@@ -186,7 +186,7 @@ def s7_fit_day(base, row, bins, *, torch, signal, record, stop):
         s.require(all(x.phones and labels._fits(x) and all(type(t) is int and 1 <= t <= 40 for t in x.phones)
                       for x in rows), "invalid S7 fit")
         ch = _fit(start, labels.Fit(rows, ()), 7, "day", 0, lr, torch=torch, feed=feed,
-                  signal=signal, record=record, stop=stop)
+                  signal=signal, record=record, stop=stop, observe=observe)
         if ch.broken:
             return None
 
@@ -202,11 +202,11 @@ def s7_fit_day(base, row, bins, *, torch, signal, record, stop):
 
 
 class ReplayOptimizer:
-    def __init__(self, base, arm, seed, cmu, lr, *, torch, signal, record, stop):
+    def __init__(self, base, arm, seed, cmu, lr, *, torch, signal, record, stop, observe=None):
         s.require(lr in s.LR, "unregistered LR")
         self.labels = labels.ReplayLabels(arm, seed, cmu)
         self.lr = lr
-        self.kw = dict(torch=torch, signal=signal, record=record, stop=stop, feed=_feed(torch))
+        self.kw = dict(torch=torch, signal=signal, record=record, stop=stop, feed=_feed(torch), observe=observe)
         self.live = _extend(base, torch, False)
         _advance(self.live, 8, torch)  # phase A needs the new row before feedback exists
         self.night = self.challenger = None
