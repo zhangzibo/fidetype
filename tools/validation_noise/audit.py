@@ -25,6 +25,9 @@ CHECKPOINT = {
     "t12": "5317b0600a5cbfc6679116d2c47f4da1007a1544a63962d8dbdf9308f1063787",
 }
 T12 = "2026-11-13-confirmatory-t12-v2"
+# Whole logprobs.npz file, published at 1f6936fb, b11d8336 and f7a9ff4d.
+T12_ARCHIVE_SHA256 = "db858561bc5cce1d671b8ef75b4cc9b18dec882ed463f341830b98cb801b1cbe"
+T12_ARCHIVE_LIMIT = 32 * 1024 * 1024
 T15 = "m4-01-02-lookahead"
 M4_MODEL = dict(n_in=512, n_out=41, n_sessions=45, hidden=768, layers=5, patch=14, stride=4,
                 smooth_sd=2., la_max=25, la_proj=64, dropout=.4)
@@ -165,20 +168,38 @@ def _upstream(folder, sessions, groups, approved):
     return pins
 
 
-def audit(decoder, *, signal_sha256=None):
+def _historical_snapshot(path):
+    """Authenticate the raw container before exposing any bytes to ZipFile."""
+    _require(path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1)
+    with path.open("rb") as stream:
+        info = os.fstat(stream.fileno())
+        _require(info.st_nlink == 1 and info.st_size <= T12_ARCHIVE_LIMIT)
+        raw = stream.read(T12_ARCHIVE_LIMIT + 1)
+    _require(len(raw) == info.st_size and sha256(raw).hexdigest() == T12_ARCHIVE_SHA256)
+    return raw
+
+
+def audit(decoder, *, signal_sha256=None, historical_archive=False):
     """Use approved validation bindings only. Expose aggregate counts or a fixed failure stage."""
-    stage = "validation roster or upstream feature headers unavailable or invalid"
+    stage = "invalid validation binding mode"
     try:
+        _require(type(historical_archive) is bool and
+                 (not historical_archive or (decoder == "t12" and signal_sha256 is None)))
         root = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser() / "derived"
+        directory, filename, sidecar = CACHE[decoder]
+        folder = root / directory
+        path = folder / filename
+        if historical_archive:
+            stage = "historical T12 archive unavailable or invalid"
+            snapshot = _historical_snapshot(path)
+        stage = "validation roster or upstream feature headers unavailable or invalid"
         sessions = _sessions(root, decoder)
         doc, pin, groups = _roster(root, decoder, sessions)
         entries = [entry for group in groups for entry in group]
         stage = "validation cache, provenance or inventory unavailable or invalid"
-        directory, filename, sidecar = CACHE[decoder]
-        folder = root / directory
-        path = folder / filename
-        _require(not path.is_symlink() and path.stat().st_nlink == 1)
-        with ZipFile(path) as z:
+        if not historical_archive:
+            _require(not path.is_symlink() and path.stat().st_nlink == 1)
+        with ZipFile(BytesIO(snapshot) if historical_archive else path) as z:
             names = _names(z)
             _provenance(_json((folder / sidecar).read_bytes()), decoder, len(entries), len(names))
             # Use only the central directory for non-validation entries.
@@ -188,8 +209,12 @@ def audit(decoder, *, signal_sha256=None):
             else:
                 selected = {k for k in names if "|val_select|" in k}
             _require(selected == {name for name, _, _ in entries})
-            for name, _, frames in entries:
-                _array(z, name, frames=frames)
+            if historical_archive:
+                signal_sha256 = {key: check._digest(_array(z, name, frames=frames, read=True))
+                                 for name, key, frames in entries}
+            else:
+                for name, _, frames in entries:
+                    _array(z, name, frames=frames)
 
             stage = "independent signal bindings unavailable or invalid"
             if decoder == "m413":
@@ -206,16 +231,19 @@ def audit(decoder, *, signal_sha256=None):
 
 
 def main(args):
-    if len(args) != 2 or args[0] not in CACHE or args[1] != "--pins-stdin":
-        sys.exit("expected a validation decoder with --pins-stdin")
+    if tuple(args) == ("t12", "--historical-archive"):
+        binding = dict(historical_archive=True)
+    elif len(args) == 2 and args[0] in CACHE and args[1] == "--pins-stdin":
+        try:
+            raw = sys.stdin.buffer.read(131073)
+            _require(len(raw) <= 131072)
+            binding = dict(signal_sha256=_json(raw))
+        except Exception:
+            sys.exit("invalid private signal bindings")
+    else:
+        sys.exit("expected a validation decoder with --pins-stdin or t12 --historical-archive")
     try:
-        raw = sys.stdin.buffer.read(131073)
-        _require(len(raw) <= 131072)
-        pins = _json(raw)
-    except Exception:
-        sys.exit("invalid private signal bindings")
-    try:
-        print(json.dumps(audit(args[0], signal_sha256=pins)))
+        print(json.dumps(audit(args[0], **binding)))
     except ValueError as exc:
         sys.exit(str(exc))
 

@@ -19,6 +19,7 @@ on stdin. Keep the dictionary outside the checkout and out of reports.
 Get-Content -Raw -LiteralPath $approvedSessionPins | .venv\Scripts\python.exe -I -B tools/validation_noise/audit.py m413 --pins-stdin
 Get-Content -Raw -LiteralPath $approvedFixedPins | .venv\Scripts\python.exe -I -B tools/validation_noise/audit.py t15 --pins-stdin
 Get-Content -Raw -LiteralPath $approvedPoolPins | .venv\Scripts\python.exe -I -B tools/validation_noise/audit.py t12 --pins-stdin
+.venv\Scripts\python.exe -I -B tools/validation_noise/audit.py t12 --historical-archive
 ```
 
 ## Evidence required before replay
@@ -27,7 +28,7 @@ Get-Content -Raw -LiteralPath $approvedPoolPins | .venv\Scripts\python.exe -I -B
 |---|---|---|
 | `m413` | 722 `val_select` entries | [CPU decoder](../../experiments/2026-11-17-trust-reruns-m4-13/decode_cpu.py) merged archive checked against its original checkpoint-specific session parts |
 | `t15` | 722 `val_select` entries | [M2-19 fixed0](../../experiments/2026-11-15-m2-19-trust-retune/decode.py) mixed archive, external pins required |
-| `t12` | 480 `pool` entries from `fit_a` and `calibration` | [Confirmatory v2](../../experiments/2026-11-13-confirmatory-t12-v2/decode.py) mixed archive, external pins required |
+| `t12` | 480 `pool` entries from `fit_a` and `calibration` | [Confirmatory v2](../../experiments/2026-11-13-confirmatory-t12-v2/decode.py) mixed archive, external member pins or the published whole-file digest |
 
 Checkpoint identifiers come from M4-12 fixed0 accuracy, M4-13 evaluation and
 the confirmatory v2 configuration at `1cd06a71`. The adapter verifies the
@@ -44,13 +45,37 @@ archives before opening the merged candidate for replay. Check the original
 producer, checkpoint, run history, order, and custody. Current part hashes
 alone do not authenticate an earlier decode. Keep all pins out of Git.
 
-The other modes use the existing `signal_sha256` dictionary. Hash the UTF-8
+For `t15` and `t12` with `--pins-stdin`, use the existing `signal_sha256` dictionary. Hash the UTF-8
 string `mode:checkpoint_sha256:member` for each key, using the original member
 name without `.npy`. Values hash little-endian float32 score bytes in C order.
 Both hashes are lowercase SHA-256 hex. Require a trusted prior inventory or
-independently verified source. Never compute pins from the submitted archive.
+independently verified source. Never compute pins from an unchecked archive.
 Verify the origin of the session parts before relying on them. The comparison
 detects merge drift and cannot establish that the original decode was correct.
+
+## T12 historical archive
+
+Use `t12 --historical-archive` only with permission to read the complete
+mixed container as raw bytes. This mode accepts no stdin pins, alternate
+digest or archive path argument. Three committed records agree on the SHA-256
+of the original `logprobs.npz` file.
+
+| Published record | Immutable commit | Line |
+|---|---|---|
+| [Commit guard v2 plan](../../experiments/2026-12-04-commit-guard-v2/plan.md) | `1f6936fb66a0aaea64d69928584d57eafd898fa6` | 251 |
+| [Commit guard v2 configuration](../../experiments/2026-12-04-commit-guard-v2/config.json) | `b11d83362125a5b3bbfdf66204f10af6a611ff8e` | 84 |
+| [Input controls plan](../../experiments/2026-12-17-input-controls/plan.md) | `f7a9ff4d9b34367b757e50e773c2d8748c3b9ceb` | 142 |
+
+The audit reads one immutable snapshot of at most 32 MiB and checks the
+SHA-256 of every raw byte before any ZIP parsing. This includes bytes
+outside validation. The same snapshot supplies the ZIP directory, the
+validation member hashes and the replay inputs. Only the 480 roster members
+are opened. No held-out array is extracted or parsed. The existing
+checkpoint, provenance, roster, order, draw and frame checks still apply.
+This establishes byte identity with the historical file. It cannot establish
+whether the original decoder was correct.
+
+## Completion criteria
 
 Require complete membership, matching provenance, all three byte-exact guard
 inputs and complete replay for every trial. Success prints aggregate counts

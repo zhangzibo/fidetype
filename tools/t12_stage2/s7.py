@@ -18,8 +18,9 @@ import re
 import subprocess
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import FunctionType, SimpleNamespace
+from uuid import uuid4
 
 import numpy as np
 
@@ -29,7 +30,7 @@ from fidetype.lm import CharNgramLM, ctc_prefix_beam_search
 from fidetype.lm.phoneme_words import PhonemeWordDecoder, PronLexicon, unigram_logprobs
 from fidetype.streams.spec import NeuralTextStream
 from fidetype.trust.adaptive import FeedbackUser, GuardedUpdateLoop
-from fidetype.trust.dropin import TrustGuard, calibrate
+from fidetype.trust.dropin import TrustGuard, _decode_fn_for, calibrate
 from fidetype.trust.provenance import ProvenanceLedger
 from fidetype.trust.update_hooks import TrustGuardUpdater
 
@@ -165,13 +166,120 @@ class ScreenReceipt:
     flags: tuple[bool, ...]
 
 
-def tune(row, trials, cmu, decode, fit_day, *, screen_sink: Callable[[ScreenReceipt], None] | None = None):
+def _digest(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _weights(model, *, replay=False):
+    """Hash the seven frozen rows and all other weights. Check the fresh replay extension."""
+    from torch import nn
+
+    # State dictionaries omit module settings. Generated fixtures reduce the
+    # input and hidden widths, which are bound by the tensor shapes below.
+    hidden = model.out.in_features
+    s.require(all(m.training is False for m in model.modules()), "expected recursive evaluation mode")
+    s.require((model.patch, model.stride) == (32, 4) and type(model.grus) is nn.ModuleList
+              and len(model.grus) == 5 and type(model.drop) is nn.Dropout and model.drop.p == .4
+              and not model.drop.inplace and type(model.out) is nn.Linear and model.out.out_features == 41
+              and model.n_in == model.day_b.shape[1]
+              and all(type(g) is nn.GRU and g.mode == "GRU" and g.batch_first is True
+                      and not g.bidirectional and g.bias and g.num_layers == 1 and g.dropout == 0
+                      and g.input_size == (hidden if i else model.n_in * model.patch)
+                      and g.hidden_size == hidden for i, g in enumerate(model.grus)),
+              "changed frozen architecture")
+    state = model.state_dict()
+    h = hashlib.sha256(_digest((model.patch, model.stride, len(model.grus), model.drop.p)).encode())
+    s.require({"day_W", "day_b"} <= state.keys(), "missing base layers")
+    for name, tensor in sorted(state.items()):
+        a = tensor.detach().numpy()
+        s.require(np.isfinite(a).all(), "nonfinite base")
+        if name in ("day_W", "day_b"):
+            s.require(len(a) == (24 if replay else 7), "wrong base layers")
+            if replay:
+                empty = np.eye(a.shape[-1], dtype=a.dtype) if name == "day_W" else 0
+                s.require(np.array_equal(a[8], a[6]) and np.all(a[7] == empty)
+                          and np.all(a[9:] == empty), "wrong replay extension")
+            a = a[:7]
+        h.update(_digest((name, a.dtype.str, a.shape)).encode())
+        h.update(np.ascontiguousarray(a))
+    return h.hexdigest()
+
+
+def _captures(fn, constructor):
+    """Only inspect the SDK's own nested functions. Fail closed on wrapper changes."""
+    s.require(type(fn) is FunctionType and any(fn.__code__ is c for c in constructor.__code__.co_consts),
+              "unrecognized SDK guard route")
+    return dict(zip(fn.__code__.co_freevars, (c.cell_contents for c in fn.__closure__ or ()), strict=True))
+
+
+@dataclass(frozen=True, repr=False, eq=False, slots=True)
+class RegisteredRoute:
+    """Register the independently authenticated callable once, before tuning.
+
+    Retain this object separately from the selection. A new registration
+    always gets a new identity, even for the same callable.
+    """
+    decode: Callable
+    identity: str = field(init=False, default_factory=lambda: uuid4().hex)
+    tap_type: type = field(init=False, default_factory=lambda: _reference().NBestTap)
+
+    def check(self, guard):
+        tap = guard._user_decode
+        s.require(type(guard) is TrustGuard and guard._layer is not None
+                  and type(tap) is self.tap_type and tap.inner is self.decode,
+                  "changed replay inputs or guard route")
+        # The SDK captures its decoder at construction. Reassigning the
+        # public-facing tap later does not replace that captured callable.
+        for layer in (guard._layer, guard._nocommit_layer):
+            if layer is not None:
+                s.require(layer.incremental is None, "incremental decoder overrides registered guard route")
+                capture = _captures(layer.decode_fn, TrustGuard.__init__)
+                inner = _captures(capture.get("decode"), _decode_fn_for)
+                s.require(capture.get("self") is guard and inner.get("user_fn") is tap,
+                          "changed effective guard route")
+
+
+@dataclass(frozen=True, repr=False)
+class Selection:
+    """Private S7 result. Retain pin() independently with the reviewed aggregate."""
+    grid: str
+    model: str
+    guard: str
+    inputs: str
+    trials: str
+    route_id: str
+
+    def pin(self, *, base, assets, status, metrics):
+        return _digest(("t12-s7-v2", self.route_id, self.grid, self.model, self.guard, self.inputs, self.trials,
+                        base, assets, status, metrics))
+
+
+def _inputs(row, receipt, cmu):
+    return _digest((s.fingerprint((row,)), receipt.keys, receipt.flags, cmu))
+
+
+def _trials(trials):
+    return _digest([(t.key, t.bins, t.words, t.phones, t.lp.dtype.str, t.lp.shape,
+                     hashlib.sha256(np.ascontiguousarray(t.lp)).hexdigest()) for t in trials])
+
+
+def tune(row, trials, cmu, decode, fit_day, *, screen_sink: Callable[[ScreenReceipt], None] | None = None,
+         base=None, route=None, selection_sink: Callable[[Selection], None] | None = None):
     """Return start guard and paired aggregate grid.
 
     A calibration refusal emits nothing. A completed screen goes to the private
     sink once, even below the floor. Check keys against the eligible roster
-    before supplying flags and the roster count to outcome.evaluate.
+    before supplying flags and the roster count to outcome.evaluate. For Batch,
+    supply the frozen seven-day model and independent RegisteredRoute. Only a
+    completed paired grid emits a private selection. Neither sink grants admission.
     """
+    s.require((base is None) == (route is None) == (selection_sink is None),
+              "expected base, route and selection sink together")
+    if selection_sink is not None:
+        s.require(type(route) is RegisteredRoute and route.decode is decode and callable(decode),
+                  "wrong registered route")
+        model = _weights(base)
     ref = _reference()
     cfg = json.loads(s._source("config.json"))
     keys = s.items(7, row)
@@ -182,17 +290,24 @@ def tune(row, trials, cmu, decode, fit_day, *, screen_sink: Callable[[ScreenRece
                   and all(type(i) is int and 1 <= i <= 40 for i in t.phones)
                   and _phones(t.words, cmu) == t.phones, "S7 reference mismatch")
         _checked(t.lp, t.bins)
-    tap = ref.NBestTap(decode)
+    if selection_sink is not None:
+        trial_id = _trials(trials)
+    tap = (route.tap_type if route is not None else ref.NBestTap)(decode)
     start = calibrate([t.lp for t in trials], [t.words for t in trials],
                       stream_texts=[B.phonemes_to_symbols([B.VOCAB[i] for i in t.phones]) for t in trials],
                       vocab=list(B.SYMBOL_VOCAB), blank=0, frame_period=0.08, input_scale="log_probs",
                       modality="intracortical", decoder_name="p15-03-e2-t12", name="t12-start-guard",
                       alpha=0.05, delta=0.1, seed=0, null_trials=300, offer_control="warn", decode_fn=tap)
+    if route is not None:
+        route.check(start)
     initial = ref.lam_init_of(start)
     screen = ref.make_loop(cfg, None, "screen", initial)
     flags = tuple(_screen(screen, ref.guard_out(start, tap, t.lp, 5)) for t in trials)
+    receipt = ScreenReceipt(keys, flags)
+    if selection_sink is not None:
+        inputs, guard = _inputs(row, receipt, cmu), _digest(start.to_dict())
     if screen_sink is not None:
-        screen_sink(ScreenReceipt(keys, flags))
+        screen_sink(receipt)
     s.pre_replay(flags, len(keys))
     cells, summary = {}, []
     for lr in s.LR:
@@ -226,7 +341,7 @@ def tune(row, trials, cmu, decode, fit_day, *, screen_sink: Callable[[ScreenRece
             truths.append(trials[j].words if fb.truth_known else None)
             rejected.append(None if fb.truth_known else offered)
         check = trials[24:69]
-        base = [t.lp for t in check]
+        champion = [t.lp for t in check]
         common = dict(check_ids=keys[24:69], session="S7", check_rejected=rejected)
         if broken:
             loop.start_session("S7")
@@ -235,9 +350,9 @@ def tune(row, trials, cmu, decode, fit_day, *, screen_sink: Callable[[ScreenRece
             accepted = False
         else:
             accepted = up.propose(ref.copy_guard(start), [challenger(t) for t in check], truths,
-                                  champion_inputs=base, trained_on=trained, version="day", **common).accepted
+                                  champion_inputs=champion, trained_on=trained, version="day", **common).accepted
         if not accepted:
-            up.propose(ref.copy_guard(start), base, truths, version="recalibration", **common)
+            up.propose(ref.copy_guard(start), champion, truths, version="recalibration", **common)
 
         scores = {}
         for j, t in enumerate(trials[69:], 69):
@@ -255,4 +370,11 @@ def tune(row, trials, cmu, decode, fit_day, *, screen_sink: Callable[[ScreenRece
         summary.append(dict(lr=lr, accepted=bool(accepted), broken=broken, labels=len(trained),
                             edits=sum(e for e, _ in scores.values()), words=sum(n for _, n in scores.values())))
     lr, steps = s.choose_grid(cells, len(keys))
-    return start, dict(lr=lr, nightly_steps=steps, start_commits=sum(flags), by_lr=summary)
+    grid = dict(lr=lr, nightly_steps=steps, start_commits=sum(flags), by_lr=summary)
+    if selection_sink is not None:
+        s.require(_weights(base) == model and _trials(trials) == trial_id and _inputs(row, receipt, cmu) == inputs
+                  and _digest(start.to_dict()) == guard and start._user_decode.inner is decode,
+                  "changed S7 inputs")
+        route.check(start)
+        selection_sink(Selection(_digest(grid), model, guard, inputs, trial_id, route.identity))
+    return start, grid

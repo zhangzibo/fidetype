@@ -55,12 +55,15 @@ class Job:
         self._scratch.cleanup()
 
     def attempt(self, events: tuple[budget.Receipt, ...], *, expected_events: int, resume: Checkpoint | None,
-                elapsed, record_clock, retain, fresh, inputs, predict, read_clock=None, read_checkpoint=None):
+                elapsed, record_clock, retain, fresh, inputs, predict, read_clock=None, read_checkpoint=None,
+                prepare=None):
         """Return completed Sessions and closed Budget, or (None, Budget) at the cap.
 
         inputs(day) supplies just that day's row and checks. Retry unfinished
         work with a new open. After a lost close, supply the closed journal
         and final checkpoint to collect the result without another start.
+        Optional prepare(launch) runs between the preliminary and final
+        admission checks. Both sample elapsed("start") on the same clock.
         """
         name = self._pins.name
         state = budget.reconcile(self._entry, self._config, events, expected_events=expected_events)
@@ -111,7 +114,15 @@ class Job:
             # At the exact admission instant retain a tick instead of a blocked start.
             if action == "start":
                 tick = replace(event, action="tick", part=None)
-                if check(tick).stop == "cap":
+                blocked = check(tick).stop == "cap"
+                if not blocked and prepare is not None:
+                    prepare(launch)
+                    now = elapsed("start")
+                    s.require(type(now) is int and now >= tick.elapsed_ns, "regressing preparation clock")
+                    event = replace(event, elapsed_ns=now)
+                    tick = replace(tick, elapsed_ns=now)
+                    blocked = check(tick).stop == "cap"
+                if blocked:
                     event = tick
             checked = check(event)
             self._pending_clock = event

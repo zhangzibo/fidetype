@@ -24,11 +24,12 @@ class CacheChecks(unittest.TestCase):
         self.enterContext(patch.dict(audit.PREP))
         self.enterContext(patch.dict(audit.check.metadata.SPLITS))
 
-    def fixture(self, decoder):
+    def fixture(self, decoder, *, full_pool=False):
         self.decoder = decoder
         small = decoder == "t12"
         split, _, roles = audit.check.metadata.SPLITS[decoder]
-        audit.check.metadata.SPLITS[decoder] = (split, 3, roles)
+        if not full_pool:
+            audit.check.metadata.SPLITS[decoder] = (split, 3, roles)
         kind = "pool" if small else "val_select"
         folder = audit.T12 if small else audit.T15
         features = self.root / folder
@@ -45,12 +46,12 @@ class CacheChecks(unittest.TestCase):
         self.keys, self.pins, self.signals, rows = [], {}, {}, []
         self.allowed = set()
         for j, s in enumerate(sessions):
-            count = 2 - j
+            count = 240 if full_pool else 2 - j
             rows.append(dict(session=s, role=("fit_a", "calibration")[j], n_pool=count,
                              n_val_select=count, n_val_select_oov=0))
             inputs, part = {}, {}
             for i in range(count):
-                bins = ([7, 36, 39] if small else [14, 18, 21])[len(self.keys)]
+                bins = ([7, 36, 39] if small else [14, 18, 21])[min(len(self.keys), 2)]
                 x = np.zeros((bins, 512), dtype=np.float16)
                 inputs[f"{kind}_X{i}"] = np.asfortranarray(x) if small else x
                 raw = f"{s}|{kind}|{i}" + ("" if small else "|L0")
@@ -78,7 +79,8 @@ class CacheChecks(unittest.TestCase):
         audit.PREP[folder] = (features, sha256(raw).hexdigest())
         self.meta = dict(checkpoint_sha256=audit.CHECKPOINT[decoder])
         if small:
-            self.meta.update(config=dict(audit.T12_MODEL), parts=["val", "pool"], n_streams=5, epoch=102)
+            self.meta.update(config=dict(audit.T12_MODEL), parts=["val", "pool"],
+                             n_streams=len(self.signals), epoch=102)
         else:
             cfg = dict(audit.M4_MODEL)
             self.meta.update(model_config=cfg, lookahead_bins=[0])
@@ -123,6 +125,79 @@ class CacheChecks(unittest.TestCase):
                 audit.audit(decoder)
             self.pins.popitem()
             self.reject("independent")
+
+    def historical_fixture(self, *, full_pool=False):
+        self.fixture("t12", full_pool=full_pool)
+        pin = sha256(self.cache.read_bytes()).hexdigest()
+        self.enterContext(patch.object(audit, "T12_ARCHIVE_SHA256", pin))
+
+    def test_historical_cli_uses_only_authenticated_validation_members(self):
+        self.historical_fixture(full_pool=True)
+        original, opened = ZipFile.open, []
+
+        def verify(z, item, *args, **kwargs):
+            if z.mode == "r":
+                self.assertIn(item.filename, self.allowed)
+                if isinstance(z.fp, io.BytesIO):
+                    opened.append((id(z), item.filename))
+            return original(z, item, *args, **kwargs)
+
+        out = io.StringIO()
+        with (patch("sys.stdin", None), redirect_stdout(out), patch.object(ZipFile, "open", verify),
+              patch.object(audit.check, "check", wraps=audit.check.check) as check):
+            audit.main(["t12", "--historical-archive"])
+        self.assertEqual(len({z for z, _ in opened}), 1)
+        self.assertEqual([name for _, name in opened], [k + ".npy" for k in self.keys] * 2)
+        self.assertEqual(check.call_args.kwargs["signal_sha256"], self.pins)
+        self.assertEqual(json.loads(out.getvalue()), dict(paired_rows=480, frames_per_track=959, matrices_checked=1440))
+
+    def test_historical_tamper_before_any_zip_parsing(self):
+        self.historical_fixture()
+        for key in ("excluded|pool|0", "synthetic-Z|val|0", self.keys[0]):
+            with self.subTest(key=key):
+                self.signals[key].flat[0] += 1
+                self.save()
+                self.signals[key].flat[0] -= 1
+                with patch.object(audit, "ZipFile") as parse:
+                    with self.assertRaisesRegex(ValueError, "historical T12 archive"):
+                        audit.audit("t12", historical_archive=True)
+                    parse.assert_not_called()
+
+    def test_historical_snapshot_survives_path_replacement(self):
+        self.historical_fixture()
+        sessions = audit._sessions
+
+        def swap(*args):
+            self.cache.write_bytes(b"replacement")
+            return sessions(*args)
+
+        with patch.object(audit, "_sessions", swap):
+            report = audit.audit("t12", historical_archive=True)
+        self.assertEqual(report["matrices_checked"], 9)
+        with self.assertRaisesRegex(ValueError, "historical T12 archive"):
+            audit.audit("t12", historical_archive=True)
+
+    def test_historical_size_bound_and_provenance(self):
+        self.historical_fixture()
+        self.assertEqual(audit.T12_ARCHIVE_LIMIT, 32 * 1024 * 1024)
+        with patch.object(audit, "T12_ARCHIVE_LIMIT", self.cache.stat().st_size - 1):
+            with self.assertRaisesRegex(ValueError, "historical T12 archive"):
+                audit.audit("t12", historical_archive=True)
+        self.sidecar.write_text(json.dumps(dict(self.meta, epoch=101)))
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            audit.audit("t12", historical_archive=True)
+
+    def test_historical_mode_is_exclusive(self):
+        flag = "--historical-archive"
+        with patch.object(audit, "audit") as run, patch("sys.stdin", None):
+            for args in (["t15", flag], ["m413", flag], ["t12", flag, "--pins-stdin"],
+                         ["t12", "--pins-stdin", flag], ["t12", flag, "0"*64], ["t12", flag, flag]):
+                with self.assertRaisesRegex(SystemExit, "expected a validation decoder"):
+                    audit.main(args)
+            run.assert_not_called()
+        for decoder, pins in (("t15", None), ("m413", None), ("t12", {})):
+            with self.assertRaisesRegex(ValueError, "binding mode"):
+                audit.audit(decoder, historical_archive=True, signal_sha256=pins)
 
     def test_no_self_binding_on_same_shape_swap(self):
         for decoder in ("t15", "m413", "t12"):

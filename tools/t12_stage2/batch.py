@@ -1,7 +1,10 @@
 """Generated replay grid only. No launcher, measured clock or input loader.
 
 Keep one Batch context across attempts. The caller authenticates the preparation
-evidence and pins. read_clock and read_checkpoints each return the complete
+evidence and pins. pins.grid is the independently retained Selection.pin for
+the reviewed S7 grid, base checkpoint and assets manifest. Supply the actual
+grid returned by tune and the independently retained RegisteredRoute.
+read_clock and read_checkpoints each return the complete
 ordered tuple and its independent count. Open a reservation externally before
 each attempt, retaining interrupted charges. fresh(pins, launch) binds new
 callbacks including external fit records and timing observers for that launch.
@@ -12,21 +15,22 @@ from copy import deepcopy
 from dataclasses import replace
 
 if __package__:
-    from . import budget, outcome, recovery, schedule, stage2 as s
+    from . import budget, outcome, recovery, s7, schedule, stage2 as s
 else:
     import budget
     import outcome
     import recovery
+    import s7
     import schedule
     import stage2 as s
 
 
 class Batch:
     def __init__(self, entry, pins, *, config, e2, status, metrics, s7_session, receipt, roster, cmu,
-                 read_clock, read_checkpoints):
+                 grid, selection, route, read_clock, read_checkpoints):
         order = budget.reconcile(entry, config, (), expected_events=0).pending
         s.require(type(pins) is tuple and len(pins) == len(order) == 24
-                  and all(type(p) is recovery.Pins and p == replace(pins[0], name=name)
+                  and all(type(p) is recovery.Pins and type(p.lr) is float and p == replace(pins[0], name=name)
                           for p, name in zip(pins, order)), "expected registered grid pins")
         s.check_terminal(status, metrics)
         s.require(type(s7_session) is s.Session and type(receipt) is outcome.s7.ScreenReceipt,
@@ -37,6 +41,15 @@ class Batch:
                           for k in receipt.keys)
                   and type(receipt.flags) is tuple, "wrong S7 screen")
         s.pre_replay(receipt.flags, len(keys))
+        pin = pins[0]
+        s.require(type(selection) is s7.Selection and type(grid) is dict
+                  and type(route) is s7.RegisteredRoute and route.identity == selection.route_id
+                  and selection.pin(base=pin.base, assets=pin.assets, status=status, metrics=metrics) == pin.grid
+                  and selection.inputs == s7._inputs(s7_session, receipt, cmu)
+                  and selection.grid == s7._digest(grid) and grid["lr"] == pin.lr
+                  and grid["nightly_steps"] == 150 and grid["start_commits"] == sum(receipt.flags),
+                  "unverified S7 selection")
+        self._selection, self._route = selection, route
         roster = tuple((row, tuple(checks)) for row, checks in roster)
         s.require(len(roster) == 16, "incomplete replay roster")
         self._evidence = deepcopy(dict(config=config, e2=e2, status=status, metrics=metrics, cmu=cmu,
@@ -112,17 +125,34 @@ class Batch:
             self._receipts += (receipt,)
             self._offered = None
 
-        def create():
-            r = fresh(pins, events[-1].launch)
-            s.require(r.b.run.labels.cmu == self._evidence["cmu"], "changed replay lexicon")
-            s.require(self._initial is None or recovery._initial(r.b) == self._initial,
+        # Job checks the clock first. Validate the exact object it will use
+        # before publishing a start, including on the first arm and on resume.
+        prepared = None
+
+        def checked():
+            b, selected = prepared.b, self._selection
+            s.require(b.name == name and b.run.lr == pins.lr and b.live is b.run.live
+                      and not b.live.trained_on and not b.live.broken
+                      and b.run.labels.cmu == self._evidence["cmu"]
+                      and s7._weights(b.live.model, replay=True) == selected.model
+                      and all(s7._digest(g.to_dict()) == selected.guard for g in (b.start, b.up.guard)),
+                      "changed replay inputs")
+            for guard in (b.start, b.up.guard):
+                self._route.check(guard)
+            return prepared
+
+        def prepare(launch):
+            nonlocal prepared
+            prepared = fresh(pins, launch)
+            checked()
+            s.require(self._initial is None or recovery._initial(prepared.b) == self._initial,
                       "changed initial model or guard")
-            return r
 
         latest = self._receipts[-1] if self._receipts and self._receipts[-1].name == name else None
         run, closed = self._job.attempt(
             events, expected_events=len(events), resume=latest, elapsed=elapsed, record_clock=record_clock,
-            retain=publish, fresh=create, inputs=lambda d: self._evidence["roster"][d-8], predict=predict,
+            prepare=prepare,
+            retain=publish, fresh=checked, inputs=lambda d: self._evidence["roster"][d-8], predict=predict,
             read_clock=self._read_clock, read_checkpoint=lambda: latest)
         events, state = self._history()
         pending = self._order[len(self._runs) + int(run is not None):]
