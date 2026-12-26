@@ -2427,3 +2427,17 @@ P15-69. The [capture worker](../tools/blank_bias/capture.py) at 86ce5c04 and [ev
 Review caught a second split that could substitute validation examples and a negative loss that could change the trained flag. The revised worker checks the consumed split before normalization and rejects a negative loss before backpropagation. Independent initialization checks used the frozen F3 trunk, target_spec and init_target for scratch R on CPU. Each model contained 72 tensors and 8,694,946 entries. Only head.bias[0] changed. The generated grid used test doubles, with 1,800 validation records and all 60 repeat attempts refused.
 
 P19-10. The [trace check](../tools/ubm_meg/inventory.md) at 7f134526 linked the one missing completion record to the archived test run. All six logged launches skipped that block. Independent review confirmed the header match. The missing source record and the eight schedule count differences remain unresolved.
+
+## [2026-12-25] setup | Replay grid, validation recovery and MEG readout
+
+P15-03. The [grid runner](../tools/t12_stage2/batch.py) at de3b5651 checked all 24 generated runs through the outcome table. A cap after four complete runs left exactly 20 unrun. The [restart test](../tools/t12_stage2/test_restart_parity.py) at 691e0719 exercised 775 CPU optimizer steps on generated inputs. Both restored model states and all retry losses matched uninterrupted execution. Measured execution remains unauthorized.
+
+The grid used simulated fits. The separate restart test used a reduced five-layer GRU and fixed predictions. Independent instrumentation counted 31 timing windows. All 25 steps before interruption and 250 retry steps reproduced their reference losses. Review found a clock rollback after a preparation cap, a lost interrupt acknowledgement and a mismatch in the S7 partition type. The revised checks cover all three. Eight batch tests passed.
+
+P15-69. The [validation worker](../tools/blank_bias/resume.py) at 36a975f5 resumes an authenticated cooperative pause once. A generated 500-step run paused at steps 137 and 200. Its final weights, random draws, losses and validation results matched uninterrupted execution. This does not recover unverified crashes. Independent source pins, a registered run budget and execution approval remain open.
+
+Review caught a checkpoint substitution before logging finished and an optimizer counter that stopped advancing at 256. The worker now hashes the submitted bytes during serialization and verifies the step counter type. Independent review passed 54 checks and reproduced exact continuation through five pauses. The supervisor must keep each new receipt outside the slot and reject rollback.
+
+P19-10. The [MEG readout](../tools/ubm_meg/readout.py) at 2b2316b9 connects both decoder heads to greedy and beam target CER. All 1,280 independent SDK comparisons matched. The paired scorer accepted 7,680 generated rows from 384 roles. No recordings or released model were used. Nine blocks need source evidence before sizing. Registration and both comparisons remain open.
+
+The reviewer verified the pinned beam settings and rejected 22 corruption cases before decoding. The check used synthetic logits and a substitute language model. It gives no estimate of decoder performance.
