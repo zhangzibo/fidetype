@@ -19,6 +19,21 @@ authenticate the bytes or establish alignment. Separately, 57 blocks
 report a key match fraction of one. The remaining 23 stay in the inventory.
 A partial match alone does not imply a missing completion record.
 
+## Why one trace is missing
+
+The [original report](../../experiments/2026-11-08-m1a-data/results.md)
+at `d327596e` describes a block produced by a separate test run with
+the same configuration version. The block without a completion trace
+matches that report. It has 66 segments, full key matching and the only
+header without a peak memory field.
+
+The [launcher](../data/preprocess_spanishbcbl.py) skips cached blocks.
+All six starts in the main log list this block as cached. None records
+its completion. The three nonempty preprocessing console captures also
+report a cache hit and no completion. These captures may repeat the
+same launches. The report explains the gap but draws on the same cache,
+so it cannot independently establish the block's origin.
+
 ## Reproduction
 
 At revision `c263ec5e`, use the [metadata readers](../meg_personalization/cohort.py)
