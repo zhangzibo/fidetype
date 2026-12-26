@@ -2647,3 +2647,9 @@ P15-09. The KT [wrong-line summary](../experiments/2026-12-01-p4-31-preset-valid
 - Omit either of the pair and the other contributes at least 385 - 2 x 180 = 25 seconds, or six windows. That leaves at least 158 + 6 = 164. Omitting any other candidate removes at most 21 from the bound, leaving at least 187.
 
 Independent review confirmed these aggregate lower bounds. Duration alone clears 150 even with any one candidate held out. Eligibility, continuity, exact window counts, permissions, a chronological split and an eligible later test remain open.
+
+## [2026-12-25] setup | Toronto fitting and F3 source sampling
+
+- P11-06. The [Toronto fit](../tools/causal_emg/toronto_fit.py) at `34523e18` checks training pins in order, freezes RMS before label access, releases raw buffers and fits from scratch. All 13 focused tests passed. Independent review passed 101 adverse checks and a one-step fit over 985 generated training recordings followed by replay of all 490 test recordings. None of the 493 calibration recordings were accessed. Day two stays closed.
+- P15-67. Both modules passed independent review at `8aa5efe1`. The [sampler](../tools/f3_outcomes/session_sampler.py) retained original session indices and passed 21 tests. The author matched frozen P11-01 (`f22fb254`) payloads byte for byte across 256 batches, 16,384 windows and 1,036 layers. Independent checks matched 512 draws and all 13 jitter offsets. [Normalization](../tools/f3_outcomes/session_moments.py) uses only generic training sums and squares from before quantization, in preparation order. It passed 19 tests and 108 independent boundary probes after tightening float32 endpoints.
+- Generated CPU inputs only. No recorded data, GPU use or real training. Both tasks remain open.

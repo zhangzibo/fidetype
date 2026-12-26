@@ -2755,6 +2755,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **Done when:** Cross-subject pretraining followed by per-user fine-tuning has results for both MEG and EMG.
 
 #### P11-06 Licence-clean causal ConvCTC on KT-sEMG and Toronto
+- **2026-12-25.** The [Toronto fit](../../tools/causal_emg/toronto_fit.py) at `34523e18` passed independent review and 13 generated CPU tests. It checks ordered training pins and fixes RMS before reading labels. Day two stays closed.
 - **2026-12-25.** The [Toronto clock](../../tools/causal_emg/toronto_clock.py) at `dae57ab3` passed independent review and 46 generated tests. Day-one metadata matched all 985 SDK training entries in order across 19 groups. Verify source bytes, events, sample zero and lag residual units before replay. Day two stays closed.
 - **2026-12-25.** The [Toronto converter](../../tools/causal_emg/toronto.py) and [scorer](../../tools/causal_emg/toronto_eval.py) at `3d799f0d` passed independent review and 91 combined generated CPU tests. Replay sealed all 490 generated recording outputs before reading labels and resampled the 19 participant groups. Recorded data, training, licence evidence and real-source streaming remain open.
 - **2026-12-25.** The [Toronto audit](../../tools/causal_emg/toronto.md) found 29,824 historical windows against 29,520 nominal presses. All 19 participants occur in each recording split. A recording-level test needs independent alignment and observed labels. Confirm target coverage and KT units before registration.
@@ -5314,6 +5315,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** every tested arm's negative transfer has a label; D is reported for the core arms and for all arms; a CPU test maps every H / neg / C2 combination to a named label.
 
 #### P15-67 EMG trunk with per-session input layers for the F3 small-data test
+- **2026-12-25.** The [session sampler](../../tools/f3_outcomes/session_sampler.py) and [generic training moments](../../tools/f3_outcomes/session_moments.py) passed independent review at `8aa5efe1`. All 21 sampler tests and 19 normalization tests passed on generated inputs. Generated batches matched P11-01 byte for byte across 1,036 session layers.
 - **Gap:** 260 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
 - **Status:** `in_progress`. **Update 2026-11-28:** stays open; kept out of Plan B (`d7b699b`).
 - **R-107 (2026-12-17)** `9a51c632`. Session split, retry and arm-specific C2 checks added. Source training and registered E/E0 versus R comparisons remain.
