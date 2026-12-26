@@ -2634,3 +2634,16 @@ The earlier 52-file publication reached main at 7e0d8015. After the new scoped c
 - `tools/causal_emg/test_causal_toronto.py` f17d14be237a
 - `tools/causal_emg/toronto_eval.py` 8d0c2f1966d7
 - `tools/causal_emg/test_causal_toronto_eval.py` 31d9d8be95e8
+
+## [2026-12-25] setup | Toronto clock and KT training duration
+
+P11-06. The [Toronto clock](../tools/causal_emg/toronto_clock.py) at `dae57ab3` joins session events in exact microseconds and rejects missing or ambiguous evidence. All 46 generated tests passed. Independent review checked 2,000 generated events across 400 recordings in 100 sessions and 320 boundary cases.
+
+Separately, the orchestrator checked day-one `T1/Data/*.rhd` sizes in [SDK order](../src/fidetype/benchmark/tracks.py#L453-L469). [LocalUnit.entry](../src/fidetype/benchmark/tracks.py#L326-L340) matched 985/985 training entries in order across 19 groups by identity, role and file-size fingerprint. Sizes also showed 19 nonempty keylogs and 19 nonempty lag sidecars. No signal or sidecar contents were read. Original byte authentication, verified events, sample-zero alignment and lag residual units remain open. Day two stays closed. No training or clearance.
+
+P15-09. The KT [wrong-line summary](../experiments/2026-12-01-p4-31-preset-validation/results/summary.json#L656-L660) totals 385 seconds across three runs. The producer [counts complete seconds](../experiments/2026-12-01-p4-31-preset-validation/validate.py#L321-L358), [measures input duration](../experiments/2026-12-01-p4-31-preset-validation/validate.py#L235-L236) and [sums runs capped at 180 seconds each](../experiments/2026-12-01-p4-31-preset-validation/validate.py#L605-L634). Two runs are among the 16 candidates outside the [protected pool](../experiments/2026-12-17-kt-order-offers/plan.md#L25-L36).
+
+- Together they contribute at least 385 - 180 = 205 seconds. Keeping tails separate gives at least floor(205 / 4) - 1 = 50 complete windows. Replacing their two one-window contributions in the earlier [burst counts](../tests/test_kt_count_items.py#L75-L88) gives 160 - 2 + 50 = 208, or 140 - 2 + 50 = 188 without the last candidate by run number.
+- Omit either of the pair and the other contributes at least 385 - 2 x 180 = 25 seconds, or six windows. That leaves at least 158 + 6 = 164. Omitting any other candidate removes at most 21 from the bound, leaving at least 187.
+
+Independent review confirmed these aggregate lower bounds. Duration alone clears 150 even with any one candidate held out. Eligibility, continuity, exact window counts, permissions, a chronological split and an eligible later test remain open.
