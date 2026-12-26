@@ -2659,3 +2659,9 @@ Independent review confirmed these aggregate lower bounds. Duration alone clears
 - At `6803bed8`, the [source](../tools/f3_outcomes/source_admission.py) and [H2](../tools/f3_outcomes/h2_admission.py) checks passed independent review. All 40 source tests and 25 H2 tests passed on generated inputs. Checks covered role isolation, 1,036 generic sessions, 2,072 file descriptors, 120 training lengths, three pools and all 45 possible C2 permutations.
 - Only the separate overlap audit saw generated test references. Across 50 test trials it reproduced 0, 0 and 1 repeats at budgets 3, 12 and 24 respectively.
 - The [combined report](../tools/f3_outcomes/stage_zero.py) at `358304eb` added one test, bringing the total to 66 passing generated CPU tests. Independent review verified all 180 slots including conditional slots, 15 adverse cases and no private data in the report. No real data, admission, training or execution approval.
+
+## [2026-12-26] setup | P15-67 controls and paired reporting
+
+- At `26ea07d2`, [controls](../tools/f3_outcomes/session_controls.py) and [classification](../tools/f3_outcomes/session_verdict.py) passed independent review and 56 tests (30 + 26). The coverage function passed all 2,097,152 combinations. All 32 complete cases per transfer cell passed (192 across six cells). Missing evidence or instability blocks the full study outcome.
+- At `460e8b75`, [pairing](../tools/f3_outcomes/session_pair.py) and [reporting](../tools/f3_outcomes/session_report.py) passed independent review and 63 tests (31 + 32). All six generated comparisons matched the frozen references with 10,000 bootstrap draws. A pre-commit fix separated raw statistical direction from the classified verdict. Independent recheck confirmed all 48 verdicts across eight generated studies, including `unstable` and `invalid-win`.
+- All 119 CPU tests used generated inputs. No real data access, training, study result or clearance.
