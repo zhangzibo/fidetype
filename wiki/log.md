@@ -2441,3 +2441,183 @@ Review caught a checkpoint substitution before logging finished and an optimizer
 P19-10. The [MEG readout](../tools/ubm_meg/readout.py) at 2b2316b9 connects both decoder heads to greedy and beam target CER. All 1,280 independent SDK comparisons matched. The paired scorer accepted 7,680 generated rows from 384 roles. No recordings or released model were used. Nine blocks need source evidence before sizing. Registration and both comparisons remain open.
 
 The reviewer verified the pinned beam settings and rejected 22 corruption cases before decoding. The check used synthetic logits and a substitute language model. It gives no estimate of decoder performance.
+
+## [2026-12-25] setup | T12 selection and validation clock
+
+P15-03. The [T12 grid](../tools/t12_stage2/batch.py) now checks the selected S7 rate, screen, frozen weights, start guard and lexicon before replay. The 51 generated CPU checks passed before the final decoder fix. Five targeted checks passed after it. Local review passed. The input manifests, measured approval and both-dataset evaluation remain open.
+
+Review found that preparation could cross the time cap. Admission now samples the clock again after preparation. The replay checks the decoder captured by the SDK, the recurrent layers and evaluation mode on every module. An incremental decoder could override the selected decoder. Both guard layers now reject that override. Independent review passed six focused tests. The alternate decoder had zero calls, and a normal replay completed 16 sessions. Retain the registered decoder independently for retries. These generated checks establish no performance result on recordings.
+
+P15-69. The [validation schedule](../tools/blank_bias/grid.py) accounts for interrupted and resumed work against an external cap. The generated grid covered 60 slots and 48,000 simulated steps. All 23 focused tests passed. Local review passed. The allocation, supervisor, input authorization and measured comparison remain open.
+
+A clock failure after 59 completed slots could hide a reservation. The worker now records intent before reading the clock. Independent review confirmed six clock failure cases, rejected truncated history and blocked a summary after the failed reservation. No actual allocation or measurements.
+
+Reviewed locally against f3ad0230. Local files and Git blob prefixes follow.
+
+- `tools/t12_stage2/batch.py` 86470eba0e69
+- `tools/t12_stage2/s7.py` 29c416565b84
+- `tools/t12_stage2/test_batch.py` ab0b7f612121
+- `tools/t12_stage2/schedule.py` 1188187d98e3
+- `tools/blank_bias/grid.py` 094e3ee1d60e
+- `tools/blank_bias/test_grid.py` cccca0421989
+
+## [2026-12-25] setup | Validation sources and stream extensions
+
+P15-63. Three historical records agree on the T12 archive digest. The [validation reader](../tools/validation_noise/audit.md#t12-historical-archive) passed 42 generated checks and independent review. Feature headers yielded 480 T12 rows and 35,277 frames, plus 722 T15 rows and 162,111 frames. The T12 archive hash requires a whole-file read. Fixed0 still needs independent validation digests. Scoring and cards remain open.
+
+Only validation feature headers and roster metadata were used for frame counts. The reader reconstructs draws before using scores. No score archive was opened. The historical T12 digest covers validation and excluded bytes. The existing validation-only scope does not clearly permit hashing the entire mixed file. Independent review verified all three historical references, checked 13 refusal cases and observed 1,440 ordered calls on 480 generated validation rows. The original M4-12 decode covers val_eval only. It cannot authenticate the M2-19 val_select scores. No guard performance or card result.
+
+P1-01. Drafts cover [training provenance](proposals/decoder-provenance.md), [parallel frame heads](proposals/parallel-frame-heads.md) and [clock mapping](proposals/clock-domain-map.md). Each local reader passed ten compatibility cases. These test old-reader behavior only. RC5 stays unchanged. Adoption and two-host evidence remain open.
+
+I checked the two public issues and five pull requests. The [SDK release discussion](https://github.com/zhangzibo/fidetype/pull/2) reports supersession. The [EEG proposal](https://github.com/zhangzibo/fidetype/pull/7) had no comments or reviews. Silence supplies no outside adoption evidence. The original readiness assessment remains in [RC5 scope](progress/rc5-scope.md).
+
+Python, TypeScript and the existing local Rust binary each matched eight accepts and two rejections. Temporary JSON Lines cases used the V02 primary frames, the draft provenance metadata and the two-head example. They covered an omitted block, three malformed extension values ignored by old readers, both extensions together, a wrong major and a wrong primary width. The Rust check uses the older local build. These checks do not implement the proposed rules. The clock example maps 20 seconds to 60.0002 and gives an offset of 0.0058 with uncertainty 0.00400002 seconds. Independent review found no issues with the training provenance or frame drafts.
+
+Local file identities against f3ad0230.
+
+- `tools/validation_noise/audit.py` 5ed1768c1c80
+- `tools/validation_noise/test_audit.py` d09bce2142cb
+- `tools/validation_noise/audit.md` d8d2729c63d5
+- `wiki/proposals/clock-domain-map.md` a95a5ac290d7
+- `wiki/proposals/parallel-frame-heads.md` 4a55679f2542
+- `wiki/proposals/decoder-provenance.md` 225f92f5e193
+
+## [2026-12-25] setup | Handwriting and T15 coverage
+
+P14-12. The [handwriting preparation](../tools/handwriting_track/README.md) routes all 967 trial IDs in the frozen split. Six tests passed. Independent generated checks accessed all 527 training cuts and zero other cuts. They matched all 3,840 buffer values. The three sessions without training rows use pooled training statistics. This does not change 81/254 coverage or the earlier guard refusal. Source verification, clean retraining and evaluation remain open.
+
+The v0.2 split reserves 62 validation, 124 calibration and 254 test rows. Independent review confirmed that four malformed rosters failed before any feature request. Changing one training session affected its own moments and the three fallback rows. The historical decoder saw 193 test trials in training and 34 in validation. The [27-trial overlap](../experiments/2026-12-17-input-controls/plan.md#L77-L89) cannot support a full score.
+
+P6-09. The [training comparison](../tools/t15_coverage/README.md#repeated-prompts-in-the-proposed-split) found 81 of 701 candidate units (11.55%) with a matching reference fingerprint among 8,065 eligible training labels. They cover 70 distinct matching fingerprints. The earlier zero physical trial matches still stand. These counts do not prove historical sampling. Adoption and migration of both entries remain open.
+
+Review initially found that the T15 comparison accepted nested duplicate trees and replacement sessions with unchanged counts. The fix checks the published ZIP digest and compares all 45 training members with their extracted files before processing labels. No validation or test members were opened. The 23 focused tests passed. Independent review verified 52 generated length comparisons across the two trainers. The 8,072 original training labels included seven dictionary exclusions. No additional trial failed the length filter. The candidate contains 690 distinct fingerprints. Six groups accounted for 17 rows and 11 excess occurrences. The historical fingerprint uses only 64 bits. The [ranking proposal](proposals/future-benchmark-comparisons.md) treats text and trial matches separately.
+
+Local file identities against f3ad0230.
+
+- `tools/handwriting_track/prepare.py` 30f4dd4d3e3b
+- `tools/handwriting_track/test_prepare.py` 17b9b57625c4
+- `tools/handwriting_track/README.md` 02fdbfd7b19d
+- `tools/t15_coverage/repeats.py` 157de99335c4
+- `tools/t15_coverage/test_repeats.py` c57ea9a21b82
+- `tools/t15_coverage/README.md` 3ff2a532270b
+
+## [2026-12-25] setup | Handwriting boundaries and transfer readers
+
+P14-12. The [boundary check](../tools/handwriting_track/boundaries.md) failed. Training windows entered the pre-go delays in six validation pairs and 11 excluded pairs. The 100-bin tails caused all 478 overlapping pairs. No model was fit. The earlier result still covers 81 of 254 test trials. A different window rule needs separate review and registration.
+
+The ten file digests matched the historical combined pin. The reader used only seven timing, exclusion and block vectors and array headers. All 1,000 writing lengths matched the clock intervals. Independent review tested 300 generated layouts and separately reproduced the counts. It attributed 47,632 overlapping bins to the extra second after writing, including 600 bins inside validation delays. The other 461 pairs were between training trials. No writing interval touched another delay. No feature values were evaluated. A shape check cannot confirm the signal type or scale.
+
+P15-09. The [EMG readers](../tools/transfer_tracks/windows.md) bind the approved windows to each benchmark role. Both generated comparisons ran through the full baseline, yielding 12 clean and 18 research-only rows. All 17 focused tests passed. Input verification, clock alignment, intended-use review and measured comparisons remain open.
+
+Seven new tests exercise 4 s windows, 20 ms RMS frames and access boundaries. The readers retain silence, reject missing generic windows and reserve validation sessions. Independent review passed 18 precision cases, 15 event checks and eight failure paths. Its integration checks substituted initialization for fitting. The author also ran the original fits on generated inputs. No recorded EMG, weights or target outcomes were used.
+
+Local file identities against f3ad0230.
+
+- `tools/handwriting_track/windows.py` d8b37fc138ff
+- `tools/handwriting_track/test_windows.py` 50ab90616231
+- `tools/transfer_tracks/windows.py` 2f869cb2b3cf
+- `tools/transfer_tracks/test_transfer_windows.py` 4086b511dd00
+- `tools/transfer_tracks/windows.md` 977e2302f7de
+- `tools/handwriting_track/boundaries.md` f36d3bcf1c62
+
+## [2026-12-25] setup | Writing-only proposal and implant training inputs
+
+P14-12. The [writing-only draft](../tools/handwriting_track/writing_only.md) omits every post-writing tail. It proposes a new fit on 527 training trials with 62 for diagnostics, 124 for calibration and 254 for test. The earlier cuts remain blocked. Implementation, registration and approval are pending. Coverage remains 81/254.
+
+Independent review passed 11 generated checks of the SDK vocabulary, decoder callback, calibration arithmetic and control limits. The nonfinite stop exempts only the documented positive-infinity threshold of a vacuous guard. No new data inspection. The proposal was informed by the earlier timing overlaps and partial result. Verify all cuts, implementation parity and resource limits before registration. No authorization for fitting or evaluation.
+
+P15-09. The [implant training reader](../tools/transfer_tracks/implants.md) now connects both sources to the EMG benchmark. All 23 generated tests passed. Both simulated comparisons completed with 12 clean and 18 research-only rows. Real comparisons need independent rosters, verified cuts and timing, registration and intended-use review.
+
+Six new tests cover training-only access, complete sentence windows and labels. The author exercised both full fits on generated inputs. Independent review passed 62 pre-load refusals, 48 pair sums, 12 transcript comparisons, 20 CTC checks and both simulated lane integrations with fitting stubbed. A new source rule discards only the last unpaired writing bin when summing 10 ms pairs. The reader cannot verify omitted trials, delays or provenance. No recordings used.
+
+Local file identities against f3ad0230.
+
+- `tools/handwriting_track/writing_only.md` d277ea1d43fe
+- `tools/transfer_tracks/implants.py` 2e0696994f0c
+- `tools/transfer_tracks/test_transfer_implants.py` a8b9220d1c1f
+- `tools/transfer_tracks/implants.md` 3e986704c1c3
+
+## [2026-12-25] setup | Writing-only word correction and calibration
+
+P14-12. The [word decoder](../tools/handwriting_track/word_lm.py) and [guard adapter](../tools/handwriting_track/word_guard.py) passed 35 generated checks together. Calibration uses the 124 pinned roles in order. On refusal the decoder still reports text but no action. The cut verifier, new fit and measured comparison remain open. Coverage remains 81/254.
+
+Independent review found two problems. Incremental sums broke lexical ties at the ten-candidate cutoff. Masked inputs and overflowing scores could pass silently. Both fixes passed re-review across 131 parser lines, 160 decoding cases, four exhaustive rankings, four masked inputs and one overflow case. The final checks include 28 word readout and seven guard tests.
+
+The independent guard review confirmed 21 pre-access refusals and 18 invalid payload refusals. SDK calibration split the generated set 31/47/46 and enforced a limit of 15 commits per 300 control trials. Generated examples exercised refusal and vacuity. The feasible SDK example used a synthetic callback. No recordings, real transcripts, training or empirical guard claims. The trial payloads and corpus still need independent authentication.
+
+Local file identities against f3ad0230.
+
+- `tools/handwriting_track/word_lm.py` 8ca753299a07
+- `tools/handwriting_track/test_handwriting_word_lm.py` 9e71ad9aa08f
+- `tools/handwriting_track/word_guard.py` 60e25bec657f
+- `tools/handwriting_track/test_handwriting_word_guard.py` 553ba6978542
+
+## [2026-12-25] setup | Writing-only boundaries and sealed replay
+
+P14-12. The [writing-only verifier](../tools/handwriting_track/cuts.py) and [replay scorer](../tools/handwriting_track/replay.py) passed 28 generated tests. A synthetic run sealed 762 readouts before releasing references. The prior failed cuts remain blocked. A new fit and measured replay are still needed. Coverage remains 81/254.
+
+Independent review of the verifier checked 1,225 boundary pairs and 967 generated roster entries. The loader saw 527 training cuts and no held inputs. The separate scorer review rejected all 254 test identity substitutions before loading and checked five scoring comparisons including the 12 versus 13 null-commit boundary. Four late failures stopped before truth release.
+
+An integrated generated probe used 50,000 generated words, the SDK guard on 124 calibration examples and a fixed synthetic decoder output across 254 examples in each condition. The guard refused. Replay kept decoder scores and reported null commits as unavailable. This checks the refusal path only. No recorded signals, real timing vectors, private text or fitting. Independent input authentication, code for the new fit, resource limits, registration and approval remain open.
+
+Local file identities against f3ad0230.
+
+- `tools/handwriting_track/cuts.py` 614ddb0207fe
+- `tools/handwriting_track/test_handwriting_cuts.py` defe3823a605
+- `tools/handwriting_track/replay.py` 7a91ed02178e
+- `tools/handwriting_track/test_handwriting_replay.py` e6ca5b2cdee2
+
+## [2026-12-25] setup | Writing-only CPU fit and resource estimate
+
+P14-12. The [CPU fit core](../tools/handwriting_track/fit.py) passed eight generated tests. Independent review reproduced seven E1 updates and ten inference comparisons. The [resource proposal](../tools/handwriting_track/resources.md) uses historical GPU timings. No full fit ran. The benchmark still covers 81/254.
+
+The fit uses independently verified training identities and count digests. It preserves the SDK pause character. Infinite CTC loss triggers a stop. The author and independent reviewer used a CPU build of PyTorch with small generated examples. All eight fit tests ran in that environment. The combined handwriting suite passed 95 tests and 24 subtests. Without PyTorch only the stop-before-load test runs. The independent checks compared parameters, optimizer state and random draws through warmup and cosine decay, and exercised five stop or handoff cases. No recordings or weights were read.
+
+The separate resource review verified 948 inference examples, 770 calibration decoder calls and 762 locked readouts. Historical GPU fit and CPU decision rates imply a planning estimate of 2.96 hours, or 8.65 hours when downstream computation takes four times as long. The proposed 11-hour ceiling requires a future reviewed GPU binding and supervised execution. It cannot authorize or bound a run of the current CPU code. Source and cut authentication, parity, actual peak and rate measurements, registration, explicit approval and queue admission remain outstanding.
+
+Local file identities against f3ad0230.
+
+- `tools/handwriting_track/fit.py` cfe525184751
+- `tools/handwriting_track/test_handwriting_fit.py` 546525384f43
+- `tools/handwriting_track/resources.md` e7905ad072ab
+
+## [2026-12-25] setup | Generated handwriting replay and KT timing
+
+P14-12. The [writing-only pipeline](../tools/handwriting_track/pipeline.py) now links fitting, validation, calibration and sealed replay. It passed 19 generated tests and a separate small CPU integration check. No measured run. Coverage remains 81/254 pending authenticated releases, registration, resource approval and a complete fit.
+
+Independent review found that test permission expiring on the final decision could still release truth. The revised pipeline rechecks after readout 762 before asking for truth access. The independent reproduction and six additional boundary checks passed on re-review. The 19 tests stub fitting. A separate check ran one real optimizer update on a generated width-eight, one-block model, loaded 967 unique generated inputs and completed 62 validation, 124 calibration and 762 replay calls before truth release. The guard was vacuous and controls failed. This exercises the wiring only. No recordings, measured training or accuracy evidence.
+
+P15-09. The [KT clock reader](../tools/transfer_tracks/kt_clock.md) maps integer microseconds to 2,000 Hz sample bins and opens test clocks only at evaluation. All 30 generated transfer tests passed. The clean simulation returned 12 rows. Real comparisons still need verified clocks and splits, permissions, registration and research-use review.
+
+Independent review checked all 27 candidate UTC offsets, 135 boundary mappings and 18 provenance substitutions. It also checked 150 adaptation windows before evaluation. The reader requires every key event inside the run, which is stricter than the SDK. Verify event completeness and drift upstream. No real recordings, logs or timestamps used.
+
+Local file identities against f3ad0230.
+
+- `tools/handwriting_track/pipeline.py` d8ccbbfb9ea9
+- `tools/handwriting_track/test_handwriting_pipeline.py` 11329f8949bf
+- `tools/transfer_tracks/kt_clock.py` 45e49d8f78cd
+- `tools/transfer_tracks/test_transfer_kt_clock.py` 820271116778
+- `tools/transfer_tracks/kt_clock.md` 365b78119f38
+
+## [2026-12-25] setup | Toronto targets and KT duration bounds
+
+P11-06. The [Toronto audit](../tools/causal_emg/toronto.md) found 29,824 historical windows against 29,520 nominal presses. All 19 participants occur in each recording split. A recording-level test needs independent alignment and observed labels. Confirm target coverage and KT units before registration.
+
+Checked the SDK split and the two cross-fitted prediction counts against published totals. The 985 training, 493 calibration and 490 test recordings share participants. The proposed endpoint counts observed key sequences per recording, without reconstructing natural sentences. The reuse bound for composed prompts is conditional on matching the historical window inventory.
+
+P15-09. Historical burst counts imply at least 160 complete four-second windows in 16 KT training recordings outside the protected pool. Leaving the last of those recordings aside by run number lowers that bound to 140. The target is 150. Exact sample counts, chronological approval and an eligible later test remain open.
+
+Independently reproduced from [historical counts](../tests/test_kt_count_items.py#L75-L88), [protected calibration sources](../experiments/2026-12-17-kt-order-offers/plan.md#L25-L36) and [burst segmentation](../src/fidetype/adapters/kt_semg.py#L352-L379). Four of 20 training recordings overlap the protected pool. The other 16 contain 341 counted bursts. In a run with b bursts, there are at least b minus one gaps exceeding two seconds. Summing floor((b - 1) / 2) per run gives 160 complete windows, or 640 seconds, without joining runs. The 140-window sensitivity bound does not establish a shortfall. All six [historical test recordings](../experiments/2026-12-17-kt-causal/plan.md#L7-L15) have prior exposure. No sessions selected or opened. Verify raw counts, drift, continuity, labels and permissions before a measured comparison.
+
+Local file identity against f3ad0230.
+
+- `tools/causal_emg/toronto.md` 798a45089436
+
+## [2026-12-25] setup | Reviewed engineering batches
+
+The owner confirmed publication after the automatic approval refusal. The orchestrator matched all 45 files to the reviewed Git objects and kept the seven project records separate. No roadmap status changed.
+
+- `e0715a7e` T12 selection, validation and T15 overlap
+- `8f15a18d` Handwriting preparation, fitting and replay
+- `189ace16` Transfer readers and Toronto label coverage
+- `610ee779` Three stream proposals pending adoption
