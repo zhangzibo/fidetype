@@ -2755,6 +2755,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **Done when:** Cross-subject pretraining followed by per-user fine-tuning has results for both MEG and EMG.
 
 #### P11-06 Licence-clean causal ConvCTC on KT-sEMG and Toronto
+- **2026-12-25.** The [Toronto converter](../../tools/causal_emg/toronto.py) and [scorer](../../tools/causal_emg/toronto_eval.py) at `3d799f0d` passed independent review and 91 combined generated CPU tests. Replay sealed all 490 generated recording outputs before reading labels and resampled the 19 participant groups. Recorded data, training, licence evidence and real-source streaming remain open.
 - **2026-12-25.** The [Toronto audit](../../tools/causal_emg/toronto.md) found 29,824 historical windows against 29,520 nominal presses. All 19 participants occur in each recording split. A recording-level test needs independent alignment and observed labels. Confirm target coverage and KT units before registration.
 - **2026-12-23.** [Causal decoder](../../tools/causal_emg/README.md) at c0c39d8c trains on generated inputs and emits scores at each 20 ms frame end. No future samples. All eight simulated streams met SDK trust-ready format checks. No real accuracy or delay measurement. Resolve units and label coverage, then lock and review the plan before any approved training. Held-out results and product-use licence evidence for the weights remain open.
 - **Gap:** 86 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P11-01). Follow-up of P11-01.

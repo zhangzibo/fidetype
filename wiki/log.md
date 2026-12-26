@@ -2621,3 +2621,16 @@ The owner confirmed publication after the automatic approval refusal. The orches
 - `8f15a18d` Handwriting preparation, fitting and replay
 - `189ace16` Transfer readers and Toronto label coverage
 - `610ee779` Three stream proposals pending adoption
+
+## [2026-12-25] setup | Causal Toronto replay
+
+P11-06. The [Toronto converter](../tools/causal_emg/toronto.py) and [scorer](../tools/causal_emg/toronto_eval.py) passed independent review and 91 combined generated CPU tests. Replay sealed all 490 generated recording outputs before reading labels and resampled the 19 participant groups. Recorded data, training, licence evidence and real-source streaming remain open.
+
+Conversion checks the 2 kHz sample counter and discards incomplete 40-sample tails. An observed key in that suffix stops scoring. Independent review matched 1,390 timing boundaries, 2,178 CTC cases and four streaming comparisons. The second review matched all 40 possible suffix lengths, the pooled edit counts and 2,000 participant bootstrap draws. All 628 negative probes passed. This establishes generated behavior only. No participant signal, label or trained artifact was used.
+
+The earlier 52-file publication reached main at 7e0d8015. After the new scoped commit was rejected, the owner authorized publication of these four files, progress records and future independently reviewed roadmap work. The orchestrator committed the Toronto files at `3d799f0d`.
+
+- `tools/causal_emg/toronto.py` 2f7fcd450738
+- `tools/causal_emg/test_causal_toronto.py` f17d14be237a
+- `tools/causal_emg/toronto_eval.py` 8d0c2f1966d7
+- `tools/causal_emg/test_causal_toronto_eval.py` 31d9d8be95e8
