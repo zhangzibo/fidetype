@@ -15,13 +15,13 @@ from copy import deepcopy
 from dataclasses import replace
 
 if __package__:
-    from . import budget, outcome, recovery, s7, schedule, stage2 as s
+    from . import budget, recovery, s7, schedule, secondary, stage2 as s
 else:
     import budget
-    import outcome
     import recovery
     import s7
     import schedule
+    import secondary
     import stage2 as s
 
 
@@ -33,7 +33,7 @@ class Batch:
                   and all(type(p) is recovery.Pins and type(p.lr) is float and p == replace(pins[0], name=name)
                           for p, name in zip(pins, order)), "expected registered grid pins")
         s.check_terminal(status, metrics)
-        s.require(type(s7_session) is s.Session and type(receipt) is outcome.s7.ScreenReceipt,
+        s.require(type(s7_session) is s.Session and type(receipt) is s7.ScreenReceipt,
                   "expected S7 session and receipt")
         keys = s.items(7, s7_session)
         s.require(len(set(keys)) == len(keys) and type(receipt.keys) is tuple and receipt.keys == keys
@@ -195,8 +195,8 @@ class Batch:
                   and (prep_only or events == (self._job._clock if self._job else self._clock)),
                   "unverified replay suffix")
         self._clock = events
-        report = outcome.evaluate_with_screen(self._runs, ledgers=self._ledgers, anchors=self._anchors,
-                                              capped=capped, **self._evidence)
+        report = secondary.evaluate(self._runs, ledgers=self._ledgers, anchors=self._anchors,
+                                    capped=capped, **self._evidence)
         s.require(tuple(report["unrun"]) == pending and tuple(report["runs"]) == tuple(self._runs),
                   "outcome does not match clock")
         return report

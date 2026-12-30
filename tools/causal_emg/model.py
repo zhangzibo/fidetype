@@ -1,7 +1,11 @@
 """NumPy causal ConvCTC on non-overlapping 20 ms RMS frames (40 samples at 2 kHz)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from hashlib import sha256
+import json
 from math import fsum
+import re
 from string import ascii_lowercase
 
 import numpy as np
@@ -124,6 +128,21 @@ class ConvCTC:
         return self.logits(x)[:, [TOKENS.index(token) for token in vocab]]
 
 
+class FitInterrupted(Exception):
+    """A checkpoint callback requested a stop. No model is returned."""
+
+
+def _call_checkpoint(callback, *args):
+    try:
+        return callback(*args)
+    except FitInterrupted:
+        failure = FitInterrupted("fit interrupted")
+    except Exception:
+        failure = ValueError("checkpoint callback failed")
+    # Raise outside the handler to discard private messages and exception chains.
+    raise failure
+
+
 def fit(
     examples: list[tuple[Matrix, Target]],
     *,
@@ -131,8 +150,26 @@ def fit(
     classes: int,
     steps: int = 20,
     seed: int = 0,
+    identity_sha256: str | None = None,
+    checkpoint: Callable[[int, int, bytes, str], None] | None = None,
+    checkpoint_due: Callable[[int, int], bool] | None = None,
+    resume: bytes | None = None,
+    expected_sha256: str | None = None,
 ) -> ConvCTC:
-    """Train the three-frame convolution and pointwise head by full-batch Adam."""
+    """Fit by full-batch Adam, optionally with private in-memory checkpoints.
+
+    Checkpoint mode requires an independent identity_sha256 binding arm,
+    roster, code and recipe. It also binds seed and a private copy of the
+    ordered arrays and targets. Default fits do no checkpoint work.
+    checkpoint(completed, cursor, payload, digest) runs after each example
+    and update unless checkpoint_due(completed, cursor) declines that save.
+    Cursor counts examples accumulated since the last update. Zero marks
+    a finished update, including the final one. Either callback can raise
+    FitInterrupted to stop. Other callback exceptions abort with ValueError.
+
+    Resume requires the latest independently retained expected_sha256. The
+    caller owns persistence, rollback protection, supervision and admission.
+    """
     if not all(_integer(n) for n in (channels, classes, steps, seed)):
         raise ValueError("expected integer dimensions, step count and seed")
     channels, classes, steps, seed = map(int, (channels, classes, steps, seed))
@@ -141,6 +178,53 @@ def fit(
     if not isinstance(examples, (list, tuple)) or not examples or steps < 1 or seed < 0:
         raise ValueError("need examples, positive steps and a nonnegative seed")
 
+    checkpointing = checkpoint is not None or resume is not None
+    if ((resume is None) != (expected_sha256 is None)
+            or (checkpoint is not None and not callable(checkpoint))
+            or (checkpoint_due is not None and (checkpoint is None or not callable(checkpoint_due)))
+            or (identity_sha256 is not None) != checkpointing):
+        raise ValueError("invalid checkpoint arguments")
+
+    # Catch overflow even when a later operation (e.g. tanh) masks it.
+    # Unreachable CTC states deliberately use -inf inside the recurrence.
+    try:
+        with np.errstate(over="raise", divide="raise", invalid="raise"):
+            return _fit(examples, channels, classes, steps, seed, identity_sha256,
+                        checkpoint, checkpoint_due, resume, expected_sha256)
+    except FloatingPointError as exc:
+        raise ValueError("nonfinite fit arithmetic") from exc
+
+
+def _finite(*values):
+    if not all(np.isfinite(x).all() for x in values):
+        raise ValueError("nonfinite fit state")
+
+
+def _bound_examples(examples, identity, seed, channels, steps):
+    """Freeze once so a callback cannot change later inputs under the same pin."""
+    if type(identity) is not str or not re.fullmatch("[0-9a-f]{64}", identity):
+        raise ValueError("invalid fit identity")
+    h = sha256(f"fit-v1:{identity}:{seed}:".encode())
+    frozen = []
+    for x, labels in examples:
+        if (type(x) is not np.ndarray or x.ndim != 2 or x.shape[1] != channels or not len(x)
+                or x.dtype.kind not in "fiu" or type(labels) is not tuple
+                or any(not _integer(k) or not 0 < k < len(TOKENS) for k in labels)
+                or len(labels) + sum(a == b for a, b in zip(labels, labels[1:])) > len(x)):
+            raise ValueError("invalid checkpoint example")
+        labels = tuple(map(int, labels))
+        x = x.copy(order="K")
+        if (_matrix(x) < 0).any():
+            raise ValueError("negative checkpoint input")
+        x.setflags(write=False)
+        h.update(json.dumps([x.shape, x.dtype.str, x.strides, labels]).encode())
+        h.update(x.tobytes())
+        frozen.append((x, labels))
+    return frozen, dict(identity_sha256=h.hexdigest(), channels=channels, steps=steps,
+                        frame_counts=tuple(len(x) for x, _ in frozen))
+
+
+def _initial(channels, classes, seed):
     rng = np.random.default_rng(seed)
     width = 32
     model = ConvCTC(
@@ -152,26 +236,73 @@ def fit(
     )
     # Start blank slightly lower to discourage all-blank greedy paths on short fits.
     model.offset[0] = -1.0
-    params = (model.kernel, model.bias, model.head, model.offset)
-    m = [np.zeros_like(p) for p in params]
-    v = [np.zeros_like(p) for p in params]
-    for step in range(1, steps + 1):
-        total_frames = 0
+    return model
+
+
+def _fit(examples, channels, classes, steps, seed, identity, checkpoint, due, resume, expected):
+    if identity is not None:
+        from . import fit_state
+
+        examples, cfg = _bound_examples(examples, identity, seed, channels, steps)
+
+    if resume is None:
+        model = _initial(channels, classes, seed)
+        params = (model.kernel, model.bias, model.head, model.offset)
+        m = [np.zeros_like(p) for p in params]
+        v = [np.zeros_like(p) for p in params]
+        _finite(*params, *m, *v)
         grads = [np.zeros_like(p) for p in params]
-        for x, labels in examples:
+        completed = cursor = total_frames = 0
+    else:
+        state = fit_state.restore(resume, expected_sha256=expected, **cfg)
+        completed, cursor, total_frames, params, m, v, grads = state
+        model = ConvCTC(channels, *params)
+
+    def save(done, position):
+        if due is not None:
+            wanted = _call_checkpoint(due, done, position)
+            if type(wanted) is not bool:
+                raise ValueError("expected a checkpoint decision")
+            if not wanted:
+                return
+        state = fit_state.State(done, position, total_frames, params, m, v, grads)
+        _call_checkpoint(checkpoint, done, position, *fit_state.capture(state, **cfg))
+
+    for step in range(completed + 1, steps + 1):
+        for index in range(cursor, len(examples)):
+            x, labels = examples[index]
             windows = _windows(x, channels)
+            _finite(windows)
             total_frames += len(windows)
             hidden, z = model._forward(windows)
-            _, dz = ctc_loss_grad(z, labels)
+            _finite(hidden, z)
+            loss, dz = ctc_loss_grad(z, labels)
+            _finite(loss, dz)
             dh = (dz @ model.head.T) * (1 - hidden**2)
+            _finite(dh)
             grads[0] += windows.T @ dh
             grads[1] += dh.sum(axis=0)
             grads[2] += hidden.T @ dz
             grads[3] += dz.sum(axis=0)
+            _finite(*grads)
+            if checkpoint is not None:
+                save(step - 1, index + 1)
         for i, (p, g) in enumerate(zip(params, grads)):
             g /= total_frames
             m[i] = 0.9 * m[i] + 0.1 * g
             v[i] = 0.999 * v[i] + 0.001 * g**2
-            rms = np.sqrt(v[i] / (1 - 0.999**step))
-            p -= 0.03 * (m[i] / (1 - 0.9**step)) / (rms + 1e-8)
+            _finite(m[i], v[i])
+            v_hat = v[i] / (1 - 0.999**step)
+            rms = np.sqrt(v_hat)
+            m_hat = m[i] / (1 - 0.9**step)
+            _finite(v_hat, rms, m_hat)
+            update = 0.03 * m_hat / (rms + 1e-8)
+            _finite(update)
+            p -= update
+            _finite(p)
+        cursor = total_frames = 0
+        for g in grads:
+            g.fill(0.)
+        if checkpoint is not None:
+            save(step, 0)
     return model

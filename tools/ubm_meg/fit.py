@@ -8,7 +8,7 @@ as a unit before adaptation. Sizing, admission and the study clock are external.
 from collections.abc import Callable, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
-from hashlib import sha1
+from hashlib import sha1, sha256
 import json
 import math
 import random
@@ -41,6 +41,32 @@ class Result:
     best_epoch: int
     best: float
     lr_reductions: int
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Trace:
+    arm: str
+    train_scope: str
+    val_scope: str
+    typed_cer: tuple[float, ...]
+    best_epoch: int
+    best_sha256: str
+    stop_reason: str
+    steps: int
+
+
+def _trace(result, arm, train, val, history, cfg):
+    check(0 < result.epochs == len(history) <= cfg["optim"]["epochs"]
+          and (result.stop_reason == "early_stop" or
+               result.stop_reason == "epochs_done" and result.epochs == cfg["optim"]["epochs"])
+          and result.steps == result.epochs * math.ceil(len(train) / cfg["data"]["batch_size"])
+          and 0 <= result.best_epoch < result.epochs and history[result.best_epoch] == result.best)
+    # Same private decoder identity as selected._snapshot, after best-weight restoration.
+    hashes = {name: [tuple(p.shape), sha256(p.detach().numpy().astype("<f4", copy=False).tobytes()).hexdigest()]
+              for name, p in result.model.named_parameters()}
+    pin = release._digest(["ubm-decoder-v1", result.model.cfg, result.subject_map, hashes])
+    return Trace(arm, train.scope, val.scope, tuple(history), result.best_epoch, pin,
+                 result.stop_reason, result.steps)
 
 
 def _recipe():
@@ -82,7 +108,7 @@ def _datasets(inventory, arm, target, train, val):
     return tr, va
 
 
-def _train(train, val, cfg):
+def _train(train, val, cfg, *, history=None):
     """Fresh synchronous train_sentence._train loop (4dd073b9), CPU float32."""
     oc, tc = cfg["optim"], cfg["train"]
     device = torch.device("cpu")
@@ -120,12 +146,16 @@ def _train(train, val, cfg):
         epochs += 1
         # The unsmoothed participant mean selects the model. Only the trend
         # controls LR and stopping. LambdaLR sees reductions on the next step.
-        metric = sdk.evaluate(model, val, cfg, device, False)[tc["early_stop_metric"]]
+        scores = sdk.evaluate(model, val, cfg, device, False)
+        metric = scores[tc["early_stop_metric"]]
         check(math.isfinite(metric) and metric >= 0)
         if metric < best - 1e-4:
             best, best_epoch, weights = metric, ep, deepcopy(model.state_dict())
         update = sdk.plateau_update(trend, metric, oc, tc)
         timer.tick()
+        if history is not None:
+            check(type(metric) is float and type(scores.get("n")) is int and scores["n"] == len(val))
+            history.append(metric)
         if update["stop"]:
             reason = "early_stop"
             break
@@ -137,12 +167,19 @@ def _train(train, val, cfg):
     return model.eval(), reason, epochs, steps, best_epoch, best, trend["lr_reductions"]
 
 
-def fit(inventory: release.Inventory, *, arm, train: Inputs, val: Inputs, target=None):
+def fit(inventory: release.Inventory, *, arm, train: Inputs, val: Inputs, target=None,
+        observe: Callable[[Trace], None] | None = None):
     """Fit a new model. A time stop is incomplete and never produces an adaptation source.
 
     Epochs are completed epochs, best_epoch is zero-based. As in the SDK, a
     cap before any evaluation leaves the current model and best_epoch = -1.
+
+    observe(trace) runs once after a complete fit, outside the timed loop.
+    A cap or interrupted fit publishes nothing. Observer errors propagate.
+    Independently retain the trace for selected.Evidence, adding U2 adaptation
+    evidence separately. A trace alone proves neither custody nor authorization.
     """
+    check(observe is None or (callable(observe) and type(arm) is str))
     check(torch.get_default_device().type == "cpu" and torch.get_default_dtype() == torch.float32)
     cfg = _recipe()
     tr, va = _datasets(inventory, arm, target, train, val)
@@ -154,11 +191,15 @@ def fit(inventory: release.Inventory, *, arm, train: Inputs, val: Inputs, target
             random.seed(seed)
             np.random.seed(seed)
             torch.random.default_generator.manual_seed(seed)
-            model, reason, *stats = _train(tr, va, cfg)
+            history = [] if observe is not None else None
+            model, reason, *stats = _train(tr, va, cfg, history=history)
+            source = None
+            if target is not None and reason != "max_minutes":
+                source = adapt.Source(model, tr.subject_map.copy(), tr.scope, va.scope)
+            result = Result(model, tr.subject_map.copy(), source, reason, *stats)
+            if observe is not None and reason != "max_minutes":
+                observe(_trace(result, arm, tr, va, history, cfg))
+            return result
     finally:
         random.setstate(py_state)
         np.random.set_state(np_state)
-    source = None
-    if target is not None and reason != "max_minutes":
-        source = adapt.Source(model, tr.subject_map.copy(), tr.scope, va.scope)
-    return Result(model, tr.subject_map.copy(), source, reason, *stats)

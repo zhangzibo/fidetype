@@ -4,6 +4,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -100,6 +101,19 @@ def grid(sources, build, tiny, monkeypatch):
         yield batch, attempt, order, clock, receipts, records, observations, pins, args
 
 
+def terminal_report(batch):
+    # Observe the real reporting path without evaluating the evidence twice.
+    primary = m.secondary.outcome
+    with patch.object(m.secondary, "evaluate", wraps=m.secondary.evaluate) as supplement, \
+            patch.object(primary, "evaluate", wraps=primary.evaluate) as table:
+        report = batch.evaluate()
+    assert supplement.call_count == table.call_count == 1
+    payload = json.dumps(report, allow_nan=False)
+    assert all(key not in payload for key in ('"events"', '"truth"', '"top1"', '"offered"', '"unit"',
+                                               '"two"', '"ledger_id"', '"attempt_id"', '"trained_on"'))
+    return report
+
+
 @pytest.mark.parametrize("count", [4, 24])
 def test_registered_grid(grid, count):
     batch, attempt, order, clock, receipts, records, observations, _, _ = grid
@@ -130,9 +144,18 @@ def test_registered_grid(grid, count):
     assert [(launch, r["status"]) for launch, r in retry] == [(2, "paused"), (3, "done")]
     assert retry[0][1]["seed"] == retry[1][1]["seed"]
     assert [r for r in observations if r["status"] != "starting"] == [r for _, _, r in records]
-    report = batch.evaluate()
+    report = terminal_report(batch)
     assert tuple(report["runs"]) == order[:count] and tuple(report["unrun"]) == order[count:]
     assert "attempt_id" not in json.dumps(report)
+    for name, run in report["runs"].items():
+        summary = run["secondary"]
+        assert summary["all"]["n_items"] == run["p2b"]["items"] == 16
+        assert summary["last_third"]["n_items"] == 5
+        assert summary["all"]["commits"] == run["p2b"]["commits"]
+        assert summary["all"]["live"]["wer"] == summary["all"]["live"]["per"] == 0
+        assert sum(summary["labels_by_phase_source"].values()) == 16 * 70
+        if name.startswith("F-"):
+            assert summary["last_third"]["learning_view"]["wer"] is None
     if count == 24:
         assert batch.next_name is report["stop"] is None and labels(report) == ("B", "B")
     else:
@@ -172,7 +195,7 @@ def test_no_partial_credit_at_cap(grid, stage):
         assert clock[-1].action == "interrupt" and [r.day for r in receipts] == [8]
     with pytest.raises(ValueError):
         attempt(fresh=forbidden)
-    report = batch.evaluate()
+    report = terminal_report(batch)
     assert not report["runs"] and tuple(report["unrun"]) == order
     assert labels(report) == ("N", "N")
     if stage == "grid":
