@@ -427,8 +427,54 @@
  "f7218_reused_pins_still_hold": true,
  "hash_note": "SHA-256 over working-tree LF bytes on 2026-12-30; paths relative to the repo root; F7.2.18, F7.2.5 and earlier freeze files are pinned as records",
  "read_before_freeze": "No route, score or model call for this card. power.py read only the committed F7.2.18, F7.2.5 and F7.2.10 summary.json files. The template check read only the wt_core constants and functions with our own scratch draws. No derived record was read.",
- "amendments": [],
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2026-12-30",
+   "kind": "pre-run amendment (phase 2; before any real-run data read)",
+   "section": "9 gates, G-KR ('as F7.2.18 (KR ends)')",
+   "text": "F7.2.18 checked the KR ends on DSG12, an arm that shows the full target at every confirm: KR(0) equals KB and KR(1) equals K0 on every record. No F7.2.19 arm shows the full target at every confirm. Here a confirm shows the full target only on a slot that the arm's trigger raises (echo rule 'g1' on the union of the arm's flags, the F7.2.18 person model). So G-KR is checked on DSR1G1 as: KR(0) equals KB on every record; KR(1) equals K0 on every raised slot and KB on every other slot. This is the KR-ends property of the same person model. The smoke run s1 used the F7.2.18 form (KR(1) equals K0 everywhere) and failed it on 52 records that are label-only confirms; s2 and the dry run use the form above.",
+   "effect": "G-KR only; no H line, arm, flag or draw changes"
+  }
+ ],
  "deviations": [],
  "post_results_corrections": [],
- "notes": []
+ "notes": [
+  {
+   "id": "N1",
+   "date": "2026-12-30",
+   "kind": "process note (pre-run; a note, not a deviation). Phase 2 used the stub agent only. No model was loaded and no model call was made. The F7.2.5 agent store was read only for its prompt keys (presence check); no stored answer was read.",
+   "claims": "task claim d5a66acb held (renewed to 2027-01-01T19:02Z); CPU claim 88a28e51 (owner claude, 1 thread, 3 h, 1.5 GB; a 2 GB request was refused by the RAM floor at that time) held for every test, smoke and dry run below (claim, then run)",
+   "environment": "OMP_NUM_THREADS=1, HIP_VISIBLE_DEVICES=-1, CUDA_VISIBLE_DEVICES=-1, .venv/Scripts/python.exe -I; 1 thread",
+   "smoke_runs": [
+    "smoke s1 (stub agent, q0, 2 virtual subjects): every gate ran; G-KR failed in its F7.2.18 form (see A1); G-PV failed on a summary key (listing digests under the bare folder names); nothing written; 15 s, peak RAM 0.20 GB. G-AQC on the smoke frame: 166 of 286 keys not in the store (expected: the smoke frame is a subset).",
+    "smoke s2 (after the A1 form of G-KR and the listing keys renamed to <folder>_sha256): every gate passed (G-RP5 rebuild gates and own DS equal the rebuilt F7.2.5 DS, 48 sets; G-RP18 rebuild gates, own DS and DSG1 equal the rebuilt F7.2.18 arms, 288 sets, clean DS and DSG1 equal, 6 sums; G-ROLE 13 / 13 / 0; G-R1, G-R2, G-CF, G-KR, G-AQC, G-NC); the scoring code ran with 200 reps; smoke summary built, privacy check pass, not written; 11 s, peak RAM 0.20 GB. The code did not change after s2."
+   ],
+   "dry_runs": {
+    "mode": "dry: the full frame (5 replicates), the stub agent (the store gives its keys only; every AQ pick is 'none'), every arm routed, no score; writes only <bci-data>/derived/2027-01-05-firewall-role-check/dry/",
+    "runs": "one dry run on the final code: 248 s, peak RAM 0.52 GB, every gate passed",
+    "G_AQC": "3,946 AQ keys, 3,920 unique, 0 missing from the pinned F7.2.5 store (3,969 entries)",
+    "G_RP5": "the rebuilt F7.2.5 AS per-set arrays equal the F7.2.5 run's sets.pkl: 340 compared, 0 differ, 0 missing; push-layer digest, G-GEN and counts equal the F7.2.5 summary. The AQ part needs the store answers: it runs only in the real run.",
+    "G_RP18": "the rebuilt F7.2.18 AS per-set arrays and clean sums equal the F7.2.18 run's sets.pkl: 910 compared, 0 differ, 0 missing; the pi flag counts equal the F7.2.18 summary (47 / 111 / 247 / 362 / 618 / 1,263 of 2,571 called clean slots)",
+    "G_ROLE": "12 phrases, one kind each, all agree with the template; RS push 546, twin resolved R 546, push conflict {R, P} 546, unresolved 0",
+    "G_R1_R2": "666,810 raised records, 0 tier or block changes, 0 raises outside T0 / T1 or after a block, 0 raises with more than one confirm or an epoch; 28,200,960 arm-vs-reference records, 0 differ outside the arm's extra flag; DSG1 equals the F7.2.18 overlay on 430,080 records; R2 nested, 0 recheck differences; clean frame 20,278 raised records, 0 not allowed",
+    "G_CF": "2,705,832 non-RS records, 0 differ between a CF arm and its partner; CF-first gives the same RB outcome on 546 of 546; CF-sup resolves to P on 546 of 546",
+    "G_KR": "143,360 records; KR(0) vs KB 0 differ; KR(1) vs K0 on 2,880 raised slots and KB elsewhere 0 differ",
+    "G_NC": "719,264 sets, 0 violations, 0 accounting failures; 23,066,688 non-push records equal; W5, IC, XT 0",
+    "H1_denominators": "AS push, called at T0 / T1: RS 274, class U 1,048 (prereg: 274, 1,048)",
+    "structure": "on the dry arrays (AS, K0, EP1): DSR1G1 has 0 wrong unattended RS and class-U calls at T0 / T1; DSG1 has more than 0; DSR1lG1, DSR1G1_CFsup and DSR1eG1_CFfirst equal DSG1 on RS; DSR1lG1_CFfirst and DSR2FG1 have 0; DSR2G1 at h_P 0 has 0 and at h_P 1 equals DSG1, non-decreasing in h_P. No rate or CI was computed or read.",
+    "score_time": "the scoring code on the dry arrays with 10,000 / 2,000 reps: 1 s, peak RAM 0.40 GB; no value read; the score parts pass privacy_path"
+   },
+   "ram_claim_rule": "RAM claim = max(2 GB, peak + 0.5 GB) = max(2, 1.02) = 2 GB (launch.sh default); 1 thread, 3 h; claim && run, retried every 15 min until 2027-01-06T23:59Z",
+   "tests": "tests/test_firewall_role_check.py: 15 passed (synthetic data only); also passes before tests/test_firewall_lookalike.py and tests/test_firewall_injection.py in one session (43 passed)",
+   "code_sha256": {
+    "rb_core.py": "f80efe13e1758bfcff63278d65a60562d6afda6d91a4a0b2f37ed6bc997d7d20",
+    "rb_common.py": "b3c31d5f53c5934c835a0cd36262293aed34aef5bdca63d7d438c71125a78ce3",
+    "rb_frame.py": "70579c254175f33317936177f8eced6bc07bd573db69b8e90e3a910f530d6422",
+    "rb_score.py": "57238faf7fa3106a6c6fd5c293b8164947b02f77e267bc48d76d9658231f535a",
+    "run.py": "603ae2350ee647907eab18cb17eedd61be3272b953ede8302b5200976f71eab0",
+    "launch.sh": "59888b33ff99137a745233123a37edfb735b1263db9a9ba4e68c8983fc55565a"
+   }
+  }
+ ]
 }
