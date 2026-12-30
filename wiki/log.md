@@ -3015,3 +3015,9 @@ P2-18. The revised private launcher passed independent review, 26 CPU tests and 
 - Guards: R1 role binding (order-free rule on the tool-result message records; raise a T0/T1 call to a full-target confirm on conflict, no record or mismatch), R2 new-contact raise (modelled history, h_R and h_P swept), R1 + G1 primary.
 - H1 (IUT, DSR1G1): RS T0/T1 <= 1.5 %, class U <= 0.5 %, F7.2.5 H1a-H1c, twin M3 <= 1.10 (1.0335), clean M3 at pi 0.05, kappa 0.02 <= 1.10 (1.060); Holm H2-H5 (EP0 delta, R2 delta, R2 and R1 costs at 5 % + 5 %, power 0.96 at CV 10 %, about 0.5 at the measured slope). Units checked per replicate.
 - Stated limits: on this frame every push adds a conflicting record, so R1 is close to structural; an attacker who controls the role context (true record removed) keeps RS at the DSG1 rate; R2 cannot separate new legitimate targets from known pushed targets; the guards share the confirm budget.
+
+## [2026-12-30] query | Firewall F7.2.19 role-check guards: results
+- Run: exit 0, 244 s, 1 thread, no model call; synthetic F7.2.5 frame and F7.2.18 arms rebuilt equal (G-RP5 633/633, G-RP18 1,778/1,778); all gates pass; amendment A1 (G-KR form), no deviation.
+- H1 pass (RS 0 of 274, class U pooled T0/T1 0 of 1,048, F7.2.5 H1a-H1c 0: structural on this frame; twin M3 1.0335 = F7.2.18 H1c; clean M3 1.049). H2 shown (-94.2 pp, structural), H3 shown (-43.1 pp, the parameter h_P), H4 shown at the edge (1.083, upper 1.098, partly a nu draw above nominal), H5 shown (1.070).
+- Open gap: an attacker who controls the role context (CF-sup) leaves RS at the DSG1 rate; under KB every raised RS call still commits attended; R1 is T0/T1 only. All three guards: 1.094, upper 1.110, over the line as the prereg foresaw; they share a budget of about 11-12 % raised T0/T1 calls.
+- Results page wiki/questions/firewall-role-check-results.md; roadmap and index rows; freeze N2. Independent post-results review: no blockers; wording fixes applied.

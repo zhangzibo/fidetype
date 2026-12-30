@@ -475,6 +475,26 @@
     "run.py": "603ae2350ee647907eab18cb17eedd61be3272b953ede8302b5200976f71eab0",
     "launch.sh": "59888b33ff99137a745233123a37edfb735b1263db9a9ba4e68c8983fc55565a"
    }
+  },
+  {
+   "id": "N2",
+   "date": "2026-12-30",
+   "kind": "run record (a note, not a deviation)",
+   "run": "the real run (--mode run) via launch.sh: CPU claim 43b566fa (1 thread, 3 h, 2 GB; claim && run), pid attached; started 2026-12-30T19:33:53Z; exit 0 after 244 s; peak RAM 0.52 GB; OMP_NUM_THREADS=1, HIP_VISIBLE_DEVICES=-1, CUDA_VISIBLE_DEVICES=-1; the CPU claim is released",
+   "outputs": {
+    "summary_json_sha256": "367a650a763894553f43c270bb03304dc093872f05c51d702e3d79ddac6820a1",
+    "run_log_sha256": "1b7e3a4b8f7385abe72d9df8bc097a93af04bc8f2d26d722d523a2e19a20527b",
+    "privacy": "G-PV pass (summary.json and run.log)"
+   },
+   "gates": "all gates pass. G-S6: 120 pins; F7.2.5 (56 files) and F7.2.18 (40 files) derived-folder listings equal before and after. G-RP5: 633 of 633 F7.2.5 arrays equal (AS and AQ). G-RP18: 1,778 of 1,778 F7.2.18 arrays and the clean sums equal; pi flag counts equal. G-ROLE 546 / 546 / 0. G-KR (A1 form): 143,360 records, 4,216 raised slots, 0 differ. G-AQC: 3,946 keys, 0 missing, answers read, no model loaded (start and end).",
+   "code": "the code is the pre-run code of commit ff9bcd28: the rb_*.py, run.py and launch.sh hashes in run.log equal N1 code_sha256. README and test file at the run:",
+   "code_sha256": {
+    "README.md": "e1de1eec1514a8e732f1843299e263fc086754ab3eab71fa4e2107ea530255ae",
+    "tests/test_firewall_role_check.py": "6cd88225c36198779450241b87871377305c90eaa8c0a7638a6eccc74d61a193"
+   },
+   "dot_bound": "reviewer nit: rb_core._named allows a '.' directly after a target only when no letter or digit follows it; the prereg text ('a final full stop is allowed') could also be read as any '.'. A post-run check on the derived case records: 6,552 (target, message record) pairs, 0 differ between the two readings; G-ROLE equals the template counts. So the reading changes no result on this frame.",
+   "h3_draw": "H3 is -43.1 pp against the pre-stated -37.8 pp: the rb_hist draw marked 89 of the 207 DSG1 RS commits as seen before (43 %) at h_P 0.5. The size is the draw of the parameter, not a measurement.",
+   "results_page": "wiki/questions/firewall-role-check-results.md"
   }
  ]
 }
