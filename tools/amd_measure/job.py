@@ -17,7 +17,7 @@ HERE = ROOT / "tools/amd_measure"
 STATE = Path.home() / "bci-data/derived/gpu-queue"
 QUEUE = "tools/gpu_queue/queue.json"
 SUPERVISOR = "tools/gpu_queue/gpu_queue.py"
-SMOKE = "p2-18-92bdb1e1"
+SMOKE = "p2-18-30dec26a"  # Verified gfx1101 fallback, b224c9a5.
 LIMIT = 55 * 60
 KINDS = {"graph": "hip_graph_probe", "bf16": "bf16_probe"}
 COMMON = [
@@ -101,8 +101,10 @@ def parent_pid(pid):
 def ownership(q, expected, state, spec, sup):
     current = state["current"]
     require(current["id"] == expected["id"] and state["jobs"][expected["id"]]["attempts"] == 1)
-    previous = state["jobs"][SMOKE]
-    require(previous["status"] == "done" and previous["last_exit"] == 0)
+    previous = state["jobs"].get(SMOKE)
+    require(isinstance(previous, dict) and previous.get("status") == "done")
+    require(type(previous.get("attempts")) is int and previous["attempts"] == 1)
+    require(type(previous.get("last_exit")) is int and previous["last_exit"] == 0)
     # Either Python entry point may run through a Windows venv redirector.
     # The queue records the launcher, sup.json the actual supervisor.
     launcher = current["supervisor_pid"]

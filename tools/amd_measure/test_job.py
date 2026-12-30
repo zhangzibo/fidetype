@@ -34,11 +34,14 @@ def test_no_manually_started_payload(monkeypatch):
 
 @pytest.mark.parametrize("fault", ["none", "prior", "retry", "interpreter", "wrong_job", "supervisor",
                                    "changed_command", "timeout", "path", "dead", "missing_identity",
-                                   "redirect", "wrong_parent", "reused", "orphan"])
+                                   "redirect", "wrong_parent", "reused", "orphan", "old_only",
+                                   "pending_smoke", "retried_smoke", "false_exit", "bool_attempts"])
 def test_receipts(fault, monkeypatch):
     row = j.job("graph", PIN)
     state = dict(current=dict(id=row["id"], supervisor_pid=5, supervisor_ident=4),
-                 jobs={j.SMOKE: dict(status="done", last_exit=0), row["id"]: dict(attempts=1)})
+                 jobs={"p2-18-30dec26a": dict(status="done", attempts=1, last_exit=0),
+                       "p2-18-92bdb1e1": dict(status="failed", attempts=1, last_exit=None),
+                       row["id"]: dict(attempts=1)})
     spec = dict(row, cwd=str(j.ROOT), state_dir=str(j.STATE))
     for k in ("log", "pause_file", "output_dir"):
         spec[k] = str(Path(spec[k]).expanduser())
@@ -54,6 +57,16 @@ def test_receipts(fault, monkeypatch):
     if fault in ("none", "redirect"):
         j.ownership(mock, row, state, spec, sup)
         return
+    if fault == "old_only":
+        state["jobs"]["p2-18-92bdb1e1"] = state["jobs"].pop("p2-18-30dec26a")
+    if fault == "pending_smoke":
+        state["jobs"][j.SMOKE]["status"] = "running"
+    if fault == "retried_smoke":
+        state["jobs"][j.SMOKE]["attempts"] = 2
+    if fault == "false_exit":
+        state["jobs"][j.SMOKE]["last_exit"] = False
+    if fault == "bool_attempts":
+        state["jobs"][j.SMOKE]["attempts"] = True
     if fault == "prior":
         state["jobs"][j.SMOKE]["last_exit"] = 5
     if fault == "retry":
