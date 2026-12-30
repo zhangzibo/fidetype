@@ -3038,3 +3038,9 @@ P2-18. The revised private launcher passed independent review, 26 CPU tests and 
 ## [2026-12-30] setup | AMD graph and precision proposals verified
 
 The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-22), each capped at 55 minutes, with access to the ordered training subset only. Independent review matched both private proposals to the controller and verified identical input receipts for 2,034 items across 45 sessions (1,812,584,864 bytes). Both used the controller at aaaa5e73. Neither probe has started. The queue stops at deferred P15-62. Keep it disabled. Each probe requires four CPU threads and 4 GB above the shared RAM floor. Free memory was below that threshold at preflight. The drafts remain unarmed. No change to the queue or measured results.
+
+## [2026-12-30] setup | Firewall F7.2.21 prereg: loosen-only person floors for the soft no-signal flag
+- Prereg only. Masters 2027010700, replicates 01-05, spares 06-09. F7.2.16 code reused read-only and hash-pinned.
+- Shape check only of the unread EMG-EPN-107 testing part for the training-group people (34 G-Force, 19 Myo). Lines are labelled "fresh repetitions, seen people, same session", not a fresh-device result.
+- PF (min(pooled, own) floors with admission-battery fallback) is primary; G1 group refit is the comparison; R3 and OWN are report arms. H1 cost; H2 and H3 safety, with per-person leak and a held-out battery. G-SUB is the Myo no-harm gate.
+- No fresh non-Myo device on the data disk fits. The Long-term 3DC read is pre-stated (prereg section 15) and externally blocked on IEEE access. Decision D-70 ratifies F7.2.17 A2.

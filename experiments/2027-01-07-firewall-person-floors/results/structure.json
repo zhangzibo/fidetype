@@ -1,0 +1,40 @@
+{
+ "block_order": {
+  "gForce|relax,waveIn,waveOut,fist,open,pinch,up,down,left,right,forward,backward": 35,
+  "myo|relax,waveIn,waveOut,fist,open,pinch,up,down,left,right,forward,backward": 19
+ },
+ "card": "F7.2.21",
+ "device_rate_group": {
+  "gForce|500|training": 35,
+  "myo|200|training": 19
+ },
+ "emg_channels": {
+  "gForce|(8,)": 35,
+  "myo|(8,)": 19
+ },
+ "emg_dtype": {
+  "gForce|('float64',)": 35,
+  "myo|('float64',)": 19
+ },
+ "files": 54,
+ "ground_truth_on_of_n": {
+  "gForce|165/180": 35,
+  "myo|165/180": 19
+ },
+ "images_found": 0,
+ "label_counts": {
+  "gForce|{\"backward\": 15, \"down\": 15, \"fist\": 15, \"forward\": 15, \"left\": 15, \"open\": 15, \"pinch\": 15, \"relax\": 15, \"right\": 15, \"up\": 15, \"waveIn\": 15, \"waveOut\": 15}": 35,
+  "myo|{\"backward\": 15, \"down\": 15, \"fist\": 15, \"forward\": 15, \"left\": 15, \"open\": 15, \"pinch\": 15, \"relax\": 15, \"right\": 15, \"up\": 15, \"waveIn\": 15, \"waveOut\": 15}": 19
+ },
+ "length_samples": {
+  "gForce": {
+   "max": 4928,
+   "min": 2256
+  },
+  "myo": {
+   "max": 1044,
+   "min": 592
+  }
+ },
+ "what": "shape of the EMG-EPN-107 testing part of the training-group people; aggregates only (no signal value, no person metadata, no per-person row)"
+}

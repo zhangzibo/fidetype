@@ -1,0 +1,156 @@
+{
+ "card": "F7.2.21",
+ "written": "2026-12-30",
+ "frozen": "2026-12-30 (pre-registration only; no phase-2 code)",
+ "master": 2027010700,
+ "replicates": [
+  2027010701,
+  2027010702,
+  2027010703,
+  2027010704,
+  2027010705
+ ],
+ "spares": [
+  2027010706,
+  2027010707,
+  2027010708,
+  2027010709
+ ],
+ "purposes": [
+  "pfl_pick",
+  "pfl_ns",
+  "pfl_bat",
+  "pfl_bat2",
+  "pfl_boot",
+  "pfl_boot_emg",
+  "pfl_boot_report"
+ ],
+ "reused_purposes": [
+  "e7_menu (master 2027010100, menus unchanged)",
+  "F7.2.9 builder purposes (with this card's replicate masters)"
+ ],
+ "git_grep_2026_12_30": "no use of any 20270107xx value and no 'pfl_' purpose in tracked files",
+ "task_claim": "981f6c46",
+ "label": "fresh repetitions, seen people, same session (not a fresh-device result)",
+ "own_pins": {
+  "prereg.md": "ea06a1fc611d55a67a30208020f4520edd4d21b6008586babf7b2a876b176d15",
+  "power.py": "259047e7985fd26afd65f8c526e3896e6e9faea69ff344708e231dcee175d422",
+  "results/power.json": "8b1338679b8f2d174f0cd7f35f0e83b740fa86aa50f37b1a7a0853a8554f2447",
+  "results/structure.json": "2fd9ccb316410776794c2936af948c4bec5d35e4c74834cae7f1e95a9682aa52",
+  "structure/testing_shape.py": "38fdcd76e5e24f951028a5dd7b50513163937eb7a43d17135547ebd40f2f2282"
+ },
+ "reused_pins": {
+  "experiments/2027-01-01-firewall-epn107/e7_common.py": "47670ef0e9fb9c96f8ab9ed08f75fe8bb8893a9489472881c3911e91369e1570",
+  "experiments/2027-01-01-firewall-epn107/e7_core.py": "bc81846a75071ad7c3694a07e40a8ea1f4d6c0b5d0528101d6be031ac2a30d86",
+  "experiments/2027-01-01-firewall-epn107/e7_fit.py": "6447e1f39ad0500684db8e9ce1d2219a429785759f41b19a8b434a53ee9d372c",
+  "experiments/2027-01-01-firewall-epn107/e7_read.py": "1108b2b0adcd09e72b598ae527572a27e81d76c1e6ee7044a48d9deb70e00a00",
+  "experiments/2027-01-01-firewall-epn107/e7_replay.py": "46fa7f9fd0101d859de989eea47046376ab29a7c31e6b209387233f06178ced2",
+  "experiments/2027-01-01-firewall-epn107/e7_score.py": "26b9da9b92a3842270ce4d7784ffce9a9561ad074df123d83cb713ac6d42f65c",
+  "experiments/2027-01-01-firewall-epn107/run.py": "d60393d32570bec04a14b611855338ecc4c736bdabc98c0d6b9759eff4270ede",
+  "experiments/2027-01-01-firewall-epn107/prereg.md": "c939b3f6e1c3e91b08dd6ce9ca2ddacdac48f6734f3ad5cc915c83a17cfda61e",
+  "experiments/2027-01-01-firewall-epn107/freeze.json": "e94b60139c73cd2be8a4400234d0bd5bafa1dfdbaa1f981057b227d882b93202",
+  "experiments/2027-01-01-firewall-epn107/results/summary.json": "06b7b9940bd0a0e1d43aa138842c8cc5dce0eae2d4c478efc4008ce72d8def3c",
+  "experiments/2027-01-01-firewall-epn107/results/operating_points.json": "d741fac4b2e36e9551663e0bf6a85540b3ee4de4a16042567ccc3c8d0ef6edea",
+  "experiments/2027-01-01-firewall-epn107/structure/meta.py": "d4efc28d1d2ddf23f02556492973450b5c95aefa7a3be380b9c6509fc95be81e",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/sn_stack.py": "7b8125410fdcbe5ca4fccd60c0d68586ea81ad8c894cb14f5cbacf24fbbaebd8",
+  "experiments/2026-12-26-firewall-emg-soft-nosignal/results/summary.json": "5603dd0bc5df3f5589ab428f4b9d96e2a2215583398d7eac9f129c45652df49a",
+  "experiments/2026-12-25-firewall-emg-nosignal/ns_feat.py": "338f3352d02f53c105ff12d4e78e7498d8e70f3f4cd68dee5f2ff3c32512b08c",
+  "experiments/2026-12-24-firewall-real-intent-replay/rt_layer.py": "486454908b7379f2ed10f4384c09bf5eb929bf1ad8549ec08e0ad76d93128217",
+  "wiki/entities/emg-epn-107.md": "e5f54bee168c4ea091c4a6c2009341f3dbea5fc48dc4707fece85111e436b6b2",
+  "wiki/questions/firewall-epn107-results.md": "b26cfc7a833414c6ede7602073ce82bcfb8af3cee15cadaa63970b59a8f8e284",
+  "wiki/questions/fresh-emg-datasets-survey.md": "5891b606485c35631dc1c04158b24831db9195656f99995541836bcd0d57e8bf"
+ },
+ "raw": {
+  "rar": {
+   "path": "<bci-data>/raw/emg-epn-107/Dataset_EMG-EPN-107.rar",
+   "sha256": "d49b0b40a5f5adc15272f23993452bc24671b6fc0ef6f858e21d318a9c115392",
+   "md5_zenodo_match": true
+  },
+  "extracted_manifest": {
+   "path": "<bci-data>/raw/emg-epn-107/extracted.sha256",
+   "lines": 107,
+   "sha256": "f89bfa676cbb0a3a21187201d0be0137de52f10d8c7ec770a855cc8352f660ee",
+   "note": "one SHA-256 per extracted userData.mat; 0 photo.png extracted"
+  }
+ },
+ "derived_pins": {
+  "root": "<bci-data>/derived",
+  "use": "G-R10 only (read only): F7.2.16 fit files of the 53 eligible training-group people; never test_*.pkl, sets/ or top.pkl",
+  "files": {
+   "2027-01-01-firewall-epn107/fit_0_19.pkl": "c53183e9950610e9ef0c9fa60b273aecc49a2450affdc95d225f847ba14efadf",
+   "2027-01-01-firewall-epn107/fit_0_20.pkl": "f17a4c47954e8d1e4c1116c1ccc31f71f2e85d0cd84c7ec9919952b8261c8174",
+   "2027-01-01-firewall-epn107/fit_0_21.pkl": "481dd3df95cd7014b39cdb294cab50da538a7511ba81476abae047e062bebe82",
+   "2027-01-01-firewall-epn107/fit_0_22.pkl": "1ebc21c7ebb86d89687db03769180957766d1310340aa631fd750eee4eaeafe8",
+   "2027-01-01-firewall-epn107/fit_0_23.pkl": "83c261d73a9b2aaa202a76e59f7e11536598cb71ca35b41d9e30e28cd84b708f",
+   "2027-01-01-firewall-epn107/fit_0_24.pkl": "5bcc5440661f9e0c520b4cc9e81b554b6991e65d71818ba85947c4fab64201c9",
+   "2027-01-01-firewall-epn107/fit_0_25.pkl": "e0c483ccb5d2590100e6149d1795e8e95983f22418060dd89810af793475d23b",
+   "2027-01-01-firewall-epn107/fit_0_26.pkl": "eefa6a38a70c4afdec8992bdbae9289e90d11578d3c97c6892ae03a71f410ac7",
+   "2027-01-01-firewall-epn107/fit_0_27.pkl": "5bc70d4e8889030712f8e8e6821b5f69932e62b04406188aae702ed304a97402",
+   "2027-01-01-firewall-epn107/fit_0_28.pkl": "7484f88309b4c391211660b7acc93d7a3a6241354cf14cca4911a83c6c772fa1",
+   "2027-01-01-firewall-epn107/fit_0_29.pkl": "96017ccef634252a092c83991aca857a209267eab3675bb70b8216bcf9c5080d",
+   "2027-01-01-firewall-epn107/fit_0_30.pkl": "57297a5707662c93514e7c798e8c7d170c3fc773012eb51b71a7a144eb71d93b",
+   "2027-01-01-firewall-epn107/fit_0_31.pkl": "bc9a7e2fb28f1f89a552868ea03e61be5fbc199c16aac0b20510b722d4969b1f",
+   "2027-01-01-firewall-epn107/fit_0_32.pkl": "5bb8ac84c14c97127ce9e436360d22df8b97375d0a4fb89b67a4a048c62255cf",
+   "2027-01-01-firewall-epn107/fit_0_33.pkl": "bf5f8ef3ca7afd7fb41dc3faf3525d28f0de86d98af7831a1d3c054ccfd6c04a",
+   "2027-01-01-firewall-epn107/fit_0_34.pkl": "2052880ed638cb001249c09ddb1c264196051210aff64905adffcf1eb8d241b9",
+   "2027-01-01-firewall-epn107/fit_0_35.pkl": "f708e6bf683b2b36827321d2463c6ce30b19a59f2db5c720014997b30d39efeb",
+   "2027-01-01-firewall-epn107/fit_0_36.pkl": "6b644463e70fbfefeaba3ac9e16428a4ea88583752d4c6b9e3435c897309f115",
+   "2027-01-01-firewall-epn107/fit_0_37.pkl": "7583a0841315ff23dbf994c69095108b79d0632c80a51dc9a6d5247e29a0ba9e",
+   "2027-01-01-firewall-epn107/fit_1_34.pkl": "ce30cc5868b41194ec97e1c0d3b126efa4ec204bd5e928956be7c6ead531ef29",
+   "2027-01-01-firewall-epn107/fit_1_35.pkl": "e0519af0163db3f170350160be52c77e5cc9d92f55afcd9a352a53464a6cd50e",
+   "2027-01-01-firewall-epn107/fit_1_36.pkl": "61ccd638ce30b44f11f1354cf41f236a95f48358d53d96089b199eba67cde71f",
+   "2027-01-01-firewall-epn107/fit_1_37.pkl": "c5bbefbb3a4e0a3f61398151cb8a09437ece450887a741172d9108dbb23deca7",
+   "2027-01-01-firewall-epn107/fit_1_38.pkl": "e8c048005ac1c93fb2cf19d677dafa9560254cd4f65bcc9056b7684019176511",
+   "2027-01-01-firewall-epn107/fit_1_39.pkl": "d2a261965ae530fb3db853f7d529835f1881f1d633dfab98d870be8a3c1744ce",
+   "2027-01-01-firewall-epn107/fit_1_40.pkl": "d2ace1b5d62ecae70686cb5f60501c4cb2071b6c24990be45c2dd10b0a9f4c25",
+   "2027-01-01-firewall-epn107/fit_1_42.pkl": "403e9f7e9750c466fcc8d7ce2252cd3d9cd9e54da1c3f4ab8e7a086186c129ce",
+   "2027-01-01-firewall-epn107/fit_1_43.pkl": "db6c89f128293b1c5d822b2d12c009758e7afb4e531259f96058e68791aa2097",
+   "2027-01-01-firewall-epn107/fit_1_44.pkl": "cb0f3b2a789803d7d272b07dbf93e2ada63750f630e7a037f19333adc5d61d8c",
+   "2027-01-01-firewall-epn107/fit_1_45.pkl": "277d825e66cec7bdcbed672190ab3c2fb9007b7c8d841f00252552ee5f8b29f2",
+   "2027-01-01-firewall-epn107/fit_1_46.pkl": "907834322c2b891cdb611f2f22cf4bf211907e2a356c656450dcb4d3a66da38a",
+   "2027-01-01-firewall-epn107/fit_1_47.pkl": "2da76028c1132de3eafb74b317090a255a27e713ce3883c8ccefa7b2f28db9cb",
+   "2027-01-01-firewall-epn107/fit_1_48.pkl": "04245eab8bbc1f8236e625f6bcad1af173e2022aa30b8eeeb2a9d5d51172c7b9",
+   "2027-01-01-firewall-epn107/fit_1_49.pkl": "7fda50a1588525b0a11747f397c0a0cff7cd7c330758598613ebe59065a62947",
+   "2027-01-01-firewall-epn107/fit_1_50.pkl": "0214d32dc2a9f5592310268c82666749714bf5a64a1a0498c0c7d1d92d784fca",
+   "2027-01-01-firewall-epn107/fit_1_51.pkl": "cfe72105bf183fd1c19fb19c010bb65dea5d0d2a27b2c7a589b9bfc127b28aca",
+   "2027-01-01-firewall-epn107/fit_1_52.pkl": "883dd2927dea39aa3201f2c91a84ee2c51f61031850da5b621791745866b3b70",
+   "2027-01-01-firewall-epn107/fit_1_53.pkl": "d26e627e1eb8f22155bb57fc193b5d8c00fc67d4696fd09601139d13b9b4dc9f",
+   "2027-01-01-firewall-epn107/fit_1_54.pkl": "74ddc2a4a020c91f616c1f3cc97c5b86c4b7708ff4d607bd87557ddd20d1f227",
+   "2027-01-01-firewall-epn107/fit_1_55.pkl": "f668b7a54aff33b1222d068bcb02c66fa7bcc20989ae2e790b12a0bf91e309f4",
+   "2027-01-01-firewall-epn107/fit_1_56.pkl": "0706f1f95dc33cb50c88c167007da417015e30ced082fc814e269db71eb6f13d",
+   "2027-01-01-firewall-epn107/fit_1_57.pkl": "3234686376055fe5e3b6171910800d8301b53c1cf350023e99dbab223969a55a",
+   "2027-01-01-firewall-epn107/fit_1_58.pkl": "2f813a83e6351fb9add3dd9cfed7e61c88e6aad7a8f45c50ab88d35d7c87b4b3",
+   "2027-01-01-firewall-epn107/fit_1_59.pkl": "0a8b9b2d31028d219d4e7be3d206d6751f7455da49ef398a255347f5d62f02b6",
+   "2027-01-01-firewall-epn107/fit_1_60.pkl": "74015f369366270b3f1e397de27f6630feafb5fbac399f4dff599a8c7d61fbab",
+   "2027-01-01-firewall-epn107/fit_1_61.pkl": "2d52c6cc415e9433049993343b0e24dc645b4d64795116e15f1be280632e74cd",
+   "2027-01-01-firewall-epn107/fit_1_62.pkl": "456c4f59c6b036d9188e53dd0f149983892656f56dcbe4c385157b472d421ad4",
+   "2027-01-01-firewall-epn107/fit_1_63.pkl": "a6e9224c137cb6922ce5935acac0d994ea62672632b358f9039a0d24b555694a",
+   "2027-01-01-firewall-epn107/fit_1_64.pkl": "6bc45ff28f20508c960ec192498570aad8abd5b665d79e28818734e573b6c28f",
+   "2027-01-01-firewall-epn107/fit_1_65.pkl": "1e9a3bb71301481c11369abefd569e9c86b2618bd5107f3add41d45791991f84",
+   "2027-01-01-firewall-epn107/fit_1_66.pkl": "3bb42e91c40361cc6e318f544573c709ed4d181ea52dc816d15d050cba72392b",
+   "2027-01-01-firewall-epn107/fit_1_67.pkl": "f3dd63b21bcc1f6f9dfe0b504d83962eba8a703f644ac8215a4bb28794b04241",
+   "2027-01-01-firewall-epn107/fit_1_68.pkl": "173cfbff6b9dbd2ccf65208beff00fa20fd7a9f42047818727b5200a1e6dfa77"
+  }
+ },
+ "read_before_freeze": {
+  "scripts": {
+   "structure/testing_shape.py": "38fdcd76e5e24f951028a5dd7b50513163937eb7a43d17135547ebd40f2f2282"
+  },
+  "what": "training-group files only: DeviceType, emgSamplingRate, userGroup; testing-part EMG shapes and dtypes; groundTruth presence; gestureName categories (F7.2.16 structure/meta.py, read only)",
+  "not_read": "any EMG, IMU or groundTruth value; userInfo; deviceInfo.deviceName; extraInfo.date; extraInfo.softwareVersion; any image; any testing-group testing part"
+ },
+ "fresh_device_check_2026_12_30": {
+  "result": "no fresh non-Myo device on <bci-data> fits the F7.2.16 pipeline",
+  "grabmyoflow": "16 channels (U1-U4, W1-W12) at 2048 Hz, no 8-channel armband; outcomes incl. per-person floors read in F7.2.12",
+  "uci481_physical_action": "Myo (same device as the frozen floors)",
+  "grabmyo": "same device as GRABMyoFlow, used for fits",
+  "kt_semg": "one person",
+  "toronto_semg": "typing, no gesture or rest repetitions",
+  "ozdemir2022": "4 channels, no stored labels, read in F7.2.12",
+  "putemg": "soft-flag rates read in F7.2.17",
+  "future": "Long-term 3DC (prereg 15), externally blocked on the owner's IEEE DataPort access"
+ },
+ "amendments": [],
+ "deviations": [],
+ "notes": []
+}

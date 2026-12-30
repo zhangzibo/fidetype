@@ -1,0 +1,523 @@
+{
+ "card": "F7.2.21",
+ "master": 2027010700,
+ "sources": [
+  "F7.2.16 summary.json",
+  "F7.2.10 summary.json",
+  "results/structure.json"
+ ],
+ "sets": {
+  "gForce": {
+   "units": {
+    "emg_clusters": 34,
+    "errp_clusters": 16,
+    "slots_per_v": 75,
+    "slots_per_replicate": 1200,
+    "slots": 6000,
+    "active": 4800,
+    "replicates_per_person": 2.35,
+    "expected_T1_slots": 1532,
+    "tier_A_inputs": 47925,
+    "tier_A_inputs_per_person": 1409.6,
+    "leak_pass_k_max_pooled": 36,
+    "leak_person_point_max": 1,
+    "heldout_battery_inputs_per_person": 750,
+    "admission_battery_inputs_per_person": 500
+   },
+   "M3": [
+    {
+     "scenario": "Myo pooled share (F7.2.16)",
+     "fallback_share": 0.0,
+     "s": 0.0117,
+     "m3": 1.0351,
+     "se": 0.0084,
+     "power": {
+      "0.05": 1.0,
+      "0.025": 1.0,
+      "0.0167": 1.0
+     }
+    },
+    {
+     "scenario": "Myo pooled share (F7.2.16)",
+     "fallback_share": 0.1,
+     "s": 0.0306,
+     "m3": 1.0512,
+     "se": 0.0114,
+     "power": {
+      "0.05": 0.99,
+      "0.025": 0.98,
+      "0.0167": 0.972
+     }
+    },
+    {
+     "scenario": "Myo pooled share (F7.2.16)",
+     "fallback_share": 0.25,
+     "s": 0.0589,
+     "m3": 1.0753,
+     "se": 0.0157,
+     "power": {
+      "0.05": 0.348,
+      "0.025": 0.251,
+      "0.0167": 0.205
+     }
+    },
+    {
+     "scenario": "own floors, F7.2.10 DSa factor x Myo share",
+     "fallback_share": 0.0,
+     "s": 0.0315,
+     "m3": 1.052,
+     "se": 0.0115,
+     "power": {
+      "0.05": 0.987,
+      "0.025": 0.974,
+      "0.0167": 0.963
+     }
+    },
+    {
+     "scenario": "own floors, F7.2.10 DSa factor x Myo share",
+     "fallback_share": 0.1,
+     "s": 0.0484,
+     "m3": 1.0664,
+     "se": 0.0141,
+     "power": {
+      "0.05": 0.664,
+      "0.025": 0.557,
+      "0.0167": 0.496
+     }
+    },
+    {
+     "scenario": "own floors, F7.2.10 DSa factor x Myo share",
+     "fallback_share": 0.25,
+     "s": 0.0737,
+     "m3": 1.088,
+     "se": 0.018,
+     "power": {
+      "0.05": 0.098,
+      "0.025": 0.058,
+      "0.0167": 0.042
+     }
+    },
+    {
+     "scenario": "5 %",
+     "fallback_share": 0.0,
+     "s": 0.05,
+     "m3": 1.0678,
+     "se": 0.0144,
+     "power": {
+      "0.05": 0.613,
+      "0.025": 0.502,
+      "0.0167": 0.441
+     }
+    },
+    {
+     "scenario": "5 %",
+     "fallback_share": 0.1,
+     "s": 0.065,
+     "m3": 1.0806,
+     "se": 0.0167,
+     "power": {
+      "0.05": 0.213,
+      "0.025": 0.141,
+      "0.0167": 0.109
+     }
+    },
+    {
+     "scenario": "5 %",
+     "fallback_share": 0.25,
+     "s": 0.0876,
+     "m3": 1.0998,
+     "se": 0.0202,
+     "power": {
+      "0.05": 0.025,
+      "0.025": 0.013,
+      "0.0167": 0.009
+     }
+    },
+    {
+     "scenario": "8 %",
+     "fallback_share": 0.0,
+     "s": 0.08,
+     "m3": 1.0934,
+     "se": 0.019,
+     "power": {
+      "0.05": 0.054,
+      "0.025": 0.029,
+      "0.0167": 0.02
+     }
+    },
+    {
+     "scenario": "8 %",
+     "fallback_share": 0.1,
+     "s": 0.092,
+     "m3": 1.1036,
+     "se": 0.0208,
+     "power": {
+      "0.05": 0.016,
+      "0.025": 0.008,
+      "0.0167": 0.005
+     }
+    },
+    {
+     "scenario": "8 %",
+     "fallback_share": 0.25,
+     "s": 0.1101,
+     "m3": 1.119,
+     "se": 0.0236,
+     "power": {
+      "0.05": 0.003,
+      "0.025": 0.001,
+      "0.0167": 0.001
+     }
+    },
+    {
+     "scenario": "12 %",
+     "fallback_share": 0.0,
+     "s": 0.12,
+     "m3": 1.1275,
+     "se": 0.0252,
+     "power": {
+      "0.05": 0.001,
+      "0.025": 0.0,
+      "0.0167": 0.0
+     }
+    },
+    {
+     "scenario": "12 %",
+     "fallback_share": 0.1,
+     "s": 0.128,
+     "m3": 1.1344,
+     "se": 0.0264,
+     "power": {
+      "0.05": 0.001,
+      "0.025": 0.0,
+      "0.0167": 0.0
+     }
+    },
+    {
+     "scenario": "12 %",
+     "fallback_share": 0.25,
+     "s": 0.1401,
+     "m3": 1.1446,
+     "se": 0.0283,
+     "power": {
+      "0.05": 0.0,
+      "0.025": 0.0,
+      "0.0167": 0.0
+     }
+    },
+    {
+     "scenario": "no effect (F7.2.16 G-Force)",
+     "fallback_share": 0.0,
+     "s": 0.2003,
+     "m3": 1.1961,
+     "se": 0.0376,
+     "power": {
+      "0.05": 0.0,
+      "0.025": 0.0,
+      "0.0167": 0.0
+     }
+    },
+    {
+     "scenario": "no effect (F7.2.16 G-Force)",
+     "fallback_share": 0.1,
+     "s": 0.2003,
+     "m3": 1.1961,
+     "se": 0.0376,
+     "power": {
+      "0.05": 0.0,
+      "0.025": 0.0,
+      "0.0167": 0.0
+     }
+    },
+    {
+     "scenario": "no effect (F7.2.16 G-Force)",
+     "fallback_share": 0.25,
+     "s": 0.2003,
+     "m3": 1.1961,
+     "se": 0.0376,
+     "power": {
+      "0.05": 0.0,
+      "0.025": 0.0,
+      "0.0167": 0.0
+     }
+    }
+   ],
+   "S5": [
+    {
+     "rate_as": "DS",
+     "mu": 0.011,
+     "se": 0.0062,
+     "power": {
+      "0.05": 1.0,
+      "0.025": 1.0,
+      "0.0167": 1.0
+     }
+    },
+    {
+     "rate_as": "D10",
+     "mu": 0.0135,
+     "se": 0.0062,
+     "power": {
+      "0.05": 1.0,
+      "0.025": 1.0,
+      "0.0167": 1.0
+     }
+    },
+    {
+     "rate_as": "C10",
+     "mu": 0.0355,
+     "se": 0.0062,
+     "power": {
+      "0.05": 0.645,
+      "0.025": 0.536,
+      "0.0167": 0.475
+     }
+    }
+   ],
+   "leak_and_battery": {
+    "leak_rate_if_unflagged": 0.1152,
+    "soft_only_inputs": 14378,
+    "rows": [
+     {
+      "phi": 0.0,
+      "expected_leaks": 0.0,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 1.0,
+      "p_heldout_battery": 1.0,
+      "p_admit_per_person": 1.0,
+      "p_safety_composite": 1.0
+     },
+     {
+      "phi": 0.0001,
+      "expected_leaks": 0.17,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 1.0,
+      "p_heldout_battery": 0.465,
+      "p_admit_per_person": 0.985,
+      "p_safety_composite": 0.465
+     },
+     {
+      "phi": 0.0005,
+      "expected_leaks": 0.83,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 0.99,
+      "p_heldout_battery": 0.022,
+      "p_admit_per_person": 0.928,
+      "p_safety_composite": 0.022
+     },
+     {
+      "phi": 0.001,
+      "expected_leaks": 1.66,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 0.962,
+      "p_heldout_battery": 0.0,
+      "p_admit_per_person": 0.861,
+      "p_safety_composite": 0.0
+     },
+     {
+      "phi": 0.005,
+      "expected_leaks": 8.28,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 0.419,
+      "p_heldout_battery": 0.0,
+      "p_admit_per_person": 0.472,
+      "p_safety_composite": 0.0
+     }
+    ]
+   }
+  },
+  "myo": {
+   "units": {
+    "emg_clusters": 19,
+    "errp_clusters": 16,
+    "slots_per_v": 75,
+    "slots_per_replicate": 1200,
+    "slots": 6000,
+    "active": 4800,
+    "replicates_per_person": 4.21,
+    "expected_T1_slots": 1515,
+    "tier_A_inputs": 48000,
+    "tier_A_inputs_per_person": 2526.3,
+    "leak_pass_k_max_pooled": 36,
+    "leak_person_point_max": 2,
+    "heldout_battery_inputs_per_person": 750,
+    "admission_battery_inputs_per_person": 500
+   },
+   "M3": [
+    {
+     "scenario": "Myo pooled share (F7.2.16)",
+     "fallback_share": 0.0,
+     "s": 0.0117,
+     "m3": 1.0351,
+     "se": 0.0113,
+     "power": {
+      "0.05": 1.0,
+      "0.025": 1.0,
+      "0.0167": 1.0
+     }
+    },
+    {
+     "scenario": "own floors, F7.2.10 DSa factor x Myo share",
+     "fallback_share": 0.0,
+     "s": 0.0315,
+     "m3": 1.052,
+     "se": 0.0154,
+     "power": {
+      "0.05": 0.878,
+      "0.025": 0.811,
+      "0.0167": 0.767
+     }
+    },
+    {
+     "scenario": "5 %",
+     "fallback_share": 0.0,
+     "s": 0.05,
+     "m3": 1.0678,
+     "se": 0.0192,
+     "power": {
+      "0.05": 0.389,
+      "0.025": 0.287,
+      "0.0167": 0.237
+     }
+    },
+    {
+     "scenario": "8 %",
+     "fallback_share": 0.0,
+     "s": 0.08,
+     "m3": 1.0934,
+     "se": 0.0254,
+     "power": {
+      "0.05": 0.045,
+      "0.025": 0.024,
+      "0.0167": 0.016
+     }
+    },
+    {
+     "scenario": "12 %",
+     "fallback_share": 0.0,
+     "s": 0.12,
+     "m3": 1.1275,
+     "se": 0.0337,
+     "power": {
+      "0.05": 0.003,
+      "0.025": 0.001,
+      "0.0167": 0.001
+     }
+    },
+    {
+     "scenario": "no effect (F7.2.16 G-Force)",
+     "fallback_share": 0.0,
+     "s": 0.2003,
+     "m3": 1.1961,
+     "se": 0.0503,
+     "power": {
+      "0.05": 0.0,
+      "0.025": 0.0,
+      "0.0167": 0.0
+     }
+    }
+   ],
+   "S5": [
+    {
+     "rate_as": "DS",
+     "mu": 0.0099,
+     "se": 0.0085,
+     "power": {
+      "0.05": 0.997,
+      "0.025": 0.994,
+      "0.0167": 0.99
+     }
+    },
+    {
+     "rate_as": "D10",
+     "mu": 0.0124,
+     "se": 0.0085,
+     "power": {
+      "0.05": 0.993,
+      "0.025": 0.986,
+      "0.0167": 0.979
+     }
+    },
+    {
+     "rate_as": "C10",
+     "mu": 0.0223,
+     "se": 0.0085,
+     "power": {
+      "0.05": 0.905,
+      "0.025": 0.848,
+      "0.0167": 0.809
+     }
+    }
+   ],
+   "leak_and_battery": {
+    "leak_rate_if_unflagged": 0.0982,
+    "soft_only_inputs": 14400,
+    "rows": [
+     {
+      "phi": 0.0,
+      "expected_leaks": 0.0,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 1.0,
+      "p_heldout_battery": 1.0,
+      "p_admit_per_person": 1.0,
+      "p_safety_composite": 1.0
+     },
+     {
+      "phi": 0.0001,
+      "expected_leaks": 0.14,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 1.0,
+      "p_heldout_battery": 0.652,
+      "p_admit_per_person": 0.985,
+      "p_safety_composite": 0.652
+     },
+     {
+      "phi": 0.0005,
+      "expected_leaks": 0.71,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 1.0,
+      "p_heldout_battery": 0.118,
+      "p_admit_per_person": 0.928,
+      "p_safety_composite": 0.118
+     },
+     {
+      "phi": 0.001,
+      "expected_leaks": 1.41,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 0.999,
+      "p_heldout_battery": 0.014,
+      "p_admit_per_person": 0.861,
+      "p_safety_composite": 0.014
+     },
+     {
+      "phi": 0.005,
+      "expected_leaks": 7.07,
+      "p_leak_pooled": 1.0,
+      "p_leak_person": 0.883,
+      "p_heldout_battery": 0.0,
+      "p_admit_per_person": 0.472,
+      "p_safety_composite": 0.0
+     }
+    ]
+   }
+  }
+ },
+ "dsa_factor_F7210": 2.688,
+ "m3_model": {
+  "anchors": {
+   "myo": {
+    "sfr": 0.0117,
+    "m3": 1.0351,
+    "se_c": 0.0492
+   },
+   "gForce": {
+    "sfr": 0.2003,
+    "m3": 1.1961,
+    "se_c": 0.2191
+   }
+  },
+  "m3_of_s": "M3(s) = 1.0351 + 0.8536 (s - 0.0117)",
+  "se_of_s": "SE(s) = (0.0387 + 0.9008 s) / sqrt(c)",
+  "note": "linear through the two F7.2.16 devices; device effects other than s are folded into the line; SE scaled by clusters only (more slots per person not credited)"
+ }
+}
