@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 # Roadmap now: open items
 
-This page lists only the open items of the [full roadmap](roadmap-standard.md): 51 in progress, 16 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (130 of 171). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-30T10:56:00-08:00.
+This page lists only the open items of the [full roadmap](roadmap-standard.md): 50 in progress, 16 to do, 76 externally blocked, 28 parked. Done items are not listed. The ID links to the item in the full roadmap when it has a section there (129 of 170). Where the last session stopped: [HANDOFF.md](../../HANDOFF.md). Tracker snapshot: 2026-12-30T11:57:00-08:00.
 
 ## In progress
 
@@ -43,7 +43,6 @@ This page lists only the open items of the [full roadmap](roadmap-standard.md): 
 
 | ID | Title |
 |---|---|
-| [P2-18](roadmap-standard.md#p2-18-miopen-batchnorm-kernel-on-gfx1101) | Environment note: the MIOpen BatchNorm kernel does not compile on this ROCm build (gfx1101) |
 | [P2-19](roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race) | No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress) |
 | [P2-20](roadmap-standard.md#p2-20-hip-graphs-probe-for-the-gru-step-on-windows-rocm) | Probe HIP graphs for the GRU training step on Windows ROCm |
 | [P2-22](roadmap-standard.md#p2-22-bf16-out-of-memory-error-in-the-speed-bench) | bf16 autocast: diagnose the out-of-memory error in the speed bench |

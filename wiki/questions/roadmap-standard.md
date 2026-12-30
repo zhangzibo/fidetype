@@ -493,7 +493,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **2026-12-24.** D-66 stopped before GPU authorization. Both CPU comparisons finished. An independent check found no launch record. A separate read-only check reproduced the other-Python-worker refusal. The precise original stop reason was not logged. Preserve the one-shot attempt. No hardware result or automatic retry.
 - **2026-12-23.** D-66. One AMD smoke check is armed after successful completion of both P14-24 CPU comparisons, subject to shared queue and resource checks. No hardware result yet.
 - **Gap:** 249 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P16-07, M0-14.
-- **Status:** `in_progress` 2026-12-16 ([6b9fc4d2](../questions/compute-setup.md)). Toronto now restores the MIOpen setting after training. Both BatchNorm trainers are covered. The gfx1101 hardware smoke remains pending. Earlier record. (2026-12-15). The 6eff744a mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
+- **Status:** `done` 2026-12-30 (b224c9a5). The [hardware check](compute-setup.md#batchnorm-on-windows-rocm-2026-12-15) passed on the RX 7800 XT (gfx1101) with MIOpen disabled. FP32 BatchNorm1d and BatchNorm2d passed forward and backward checks. Independent review verified both trainer wrappers and normal exit 0. Native MIOpen remains untested.
+- **Earlier status:** 2026-12-16 ([6b9fc4d2](../questions/compute-setup.md)). Toronto now restores the MIOpen setting after training. Both BatchNorm trainers are covered. The gfx1101 hardware smoke remains pending. Earlier record. (2026-12-15). The 6eff744a mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
 - **Serves:** contributors with AMD GPUs.
 - **Depends on:** CPU and a short GPU smoke.
 - **Source:** A1 fix (`5f51e28`): the MIOpen BatchNorm kernel does not compile on gfx1101; any BatchNorm model needs `torch.backends.cudnn.enabled = False`.
@@ -510,6 +511,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** a fixed no-sync feed passes the GPU loss-curve check of the bench against `A_base` (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.
 
 #### P2-20 HIP graphs probe for the GRU step on Windows ROCm
+- **2026-12-30.** The AMD check passed (b224c9a5). The controller at aaaa5e73 requires the verified run to finish with one attempt and exit 0. Independent review and 87 CPU tests plus 27 subtests passed. Rebuild the proposed job from the updated source before approval. No performance measurement or new run approval.
 - **2026-12-24.** The [bounded AMD controller](../../tools/amd_measure/README.md) at 90702b06 passed 64 generated CPU tests and 27 subtests plus an independent Windows handoff. Both unapproved proposals matched 2,034 training items in 45 sessions (1,812,584,864 bytes). Wait for the CPU handoff, verified AMD smoke and separate queue approval. No capture or timing result yet.
 - **2026-12-24.** [HIP graph probe](../../tools/hip_graph_probe/README.md) at 840b02a1. Compare a frequent GRU shape with eager execution after output, gradient and loss checks. 22 generated tests passed. Requires queue integration and an approved hardware run. No speed result.
 - **Gap:** 275 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
@@ -530,6 +532,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** the MIOpen GRU passes the bench grad check and loss-curve check in some supported setup (for example WSL2 + Linux ROCm, or a later nightly), and the [compute-setup](compute-setup.md) page records the setup; or a recorded reason says why we stop trying.
 
 #### P2-22 bf16 out-of-memory error in the speed bench
+- **2026-12-30.** The AMD check passed (b224c9a5). The controller at aaaa5e73 requires the verified run to finish with one attempt and exit 0. Independent review and 87 CPU tests plus 27 subtests passed. Rebuild the proposed job from the updated source before approval. No performance measurement or new run approval.
 - **2026-12-24.** The [bounded AMD controller](../../tools/amd_measure/README.md) at 90702b06 passed 64 generated CPU tests and 27 subtests plus an independent Windows handoff. Both unapproved proposals matched 2,034 training items in 45 sessions (1,812,584,864 bytes). Wait for the CPU handoff, verified AMD smoke and separate queue approval. No bf16 measurement or memory diagnosis yet.
 - **2026-12-24.** [Synchronous bf16 probe](../../tools/bf16_probe/README.md) at edb956a7. Separate control and candidate processes check gradients, loss, time and peak memory. 18 generated tests passed. Queue integration and a fresh hardware run remain open. The earlier memory error remains unexplained.
 - **Gap:** 277 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
