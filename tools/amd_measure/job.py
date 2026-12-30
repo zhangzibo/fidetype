@@ -123,12 +123,101 @@ def ownership(q, expected, state, spec, sup):
         require(Path(spec[key]) == Path(expected[key]).expanduser())
 
 
+LOCAL_QUEUE = STATE.parent / "amd-measure" / "queue.json"
+
+
+def probe_queue(q, public, expected, state):
+    """Accept only the two owner-approved insertions before deferred P15-62."""
+    require(q.git_committed(ROOT, QUEUE)[0])
+    jobs = public["jobs"]
+    require(jobs[-1]["id"] == "p15-62" and jobs[-1]["approved"] is False)
+    require(all(state["jobs"].get(row["id"], {}).get("status") == "done" for row in jobs[:-1]))
+    deferred = state["jobs"].get("p15-62", {})
+    require(deferred.get("status", "pending") == "pending")
+    require(type(deferred.get("attempts", 0)) is int and deferred.get("attempts", 0) == 0)
+    local = q.read_json(LOCAL_QUEUE)
+    require(not q.validate_queue(local))
+    pair = local["jobs"][-3:-1]
+    require(len(pair) == 2)
+    checked = []
+    for kind, row in zip(("graph", "bf16"), pair):
+        proposal = job(kind, row["command"][-1])
+        checked.append(dict(proposal, approved=proposal == expected))
+    require(sum(x["approved"] for x in checked) == 1)
+    # Include every PID guard, resource, predecessor and unapproved successor.
+    require(digest(local) == digest(dict(public, jobs=jobs[:-1] + checked + jobs[-1:])))
+    # A different source pin must never give an interrupted probe a new attempt.
+    for name in state["jobs"]:
+        if name.startswith(("amd-graph-", "amd-bf16-")):
+            require(name in {x["id"] for x in checked})
+    if checked[0]["approved"]:
+        require(checked[1]["id"] not in state["jobs"])
+    if checked[1]["approved"]:
+        first = state["jobs"].get(checked[0]["id"], {})
+        require(first.get("status") == "done" and type(first["last_exit"]) is int and first["last_exit"] == 0)
+        require(type(first["attempts"]) is int and first["attempts"] == 1)
+        require(Path(checked[0]["done_marker"]).expanduser().is_file())
+    return local
+
+
+def dispatch_receipt(q, config, current, pid):
+    launcher = current["supervisor_pid"]
+    started = current["supervisor_ident"]
+    require(started and q.is_alive(launcher, started) and parent_pid(launcher) == pid)
+    identity = q.proc_identity(pid)
+    require(identity and identity <= started and q.is_alive(pid, identity))
+    return dict(queue=digest(config), supervisor=launcher, started=started,
+                run=current["run_dir"], operator=pid, identity=identity)
+
+
+def dispatch(q, expected):
+    """Use the stock tick and keep its Windows launcher alive through supervised exit."""
+    require(os.name == "nt" and Path.cwd() == ROOT)
+    require(not any(k in os.environ for k in ("FIDETYPE_GPU_QUEUE_STATE", "FIDETYPE_CLAIMS")))
+    receipt = LOCAL_QUEUE.with_name(expected["id"] + ".dispatch")
+    require(not receipt.exists() and not receipt.with_suffix(".dispatch.pending").exists())
+    public = q.read_json(ROOT / QUEUE)
+    require(not q.validate_queue(public))
+
+    class OnlyExpected(q.Runner):
+        def start(self, row):
+            # Additional veto under the stock tick lock, after its admission checks.
+            require(row == dict(expected, approved=True))
+            require(row["id"] not in self.state["jobs"])
+            require(digest(self.queue) == digest(probe_queue(q, public, expected, self.state)))
+            require(not any((STATE / "runs").glob("amd-" + row["command"][-2] + "-*")))
+            require(not any(Path(row[k]).expanduser().exists() for k in ("output_dir", "log", "pause_file")))
+            # Do not consume the attempt if memory is already below the claim threshold.
+            free, total = runpy.run_path(str(ROOT / "tools/session/claims.py"))["ram_gb"]()
+            require(free >= max(8., total * .25) + 4)
+            super().start(row)
+
+    runner = OnlyExpected(LOCAL_QUEUE, STATE)
+    require(not runner.state.get("current") and expected["id"] not in runner.state["jobs"])
+    require(digest(runner.queue) == digest(probe_queue(q, public, expected, runner.state)))
+    require(runner.tick() == 0)
+    cur = runner.state.get("current")
+    require(cur and cur["id"] == expected["id"])
+    proof = dispatch_receipt(q, runner.queue, cur, os.getpid())
+    staged = receipt.with_suffix(".dispatch.pending")
+    with staged.open("x", encoding="utf-8") as f:
+        json.dump(proof, f)
+    staged.rename(receipt)
+    deadline = time.monotonic() + LIMIT + 45
+    while q.is_alive(cur["supervisor_pid"], cur["supervisor_ident"]):
+        require(time.monotonic() < deadline)
+        time.sleep(0.5)
+    result = q.read_json(Path(cur["run_dir"]) / "exit.json")
+    require(result["source"] == "process" and type(result["code"]) is int and result["code"] == 0)
+    require(Path(expected["done_marker"]).expanduser().is_file())
+    return 0
+
+
 def admitted(q, expected):
     require(os.name == "nt" and in_job() and Path.cwd() == ROOT)
     require(not any(k in os.environ for k in ("FIDETYPE_GPU_QUEUE_STATE", "FIDETYPE_CLAIMS")))
     config = q.read_json(ROOT / QUEUE)
     require(not q.validate_queue(config))
-    require([x for x in config["jobs"] if x["id"] == expected["id"]] == [dict(expected, approved=True)])
     cfg = q.resources_cfg(config)
     for key in ("start_ram_floor_gb", "start_ram_floor_frac", "watch_ram_floor_gb", "watch_ram_floor_frac",
                 "start_out_disk_floor_gb", "start_system_disk_floor_gb", "watch_out_disk_floor_gb",
@@ -142,10 +231,15 @@ def admitted(q, expected):
             run = Path(cur["run_dir"])
             require(run.parent == STATE / "runs" and run.name.startswith(expected["id"] + "-"))
             sup = q.read_json(run / "sup.json", {})
-            if "job_pid" in sup:
+            receipt = LOCAL_QUEUE.with_name(expected["id"] + ".dispatch")
+            if "job_pid" in sup and receipt.is_file():
                 spec = q.read_json(run / "job.json")
                 ownership(q, expected, state, spec, sup)
+                approved = probe_queue(q, config, expected, state)
+                require([x for x in approved["jobs"] if x["id"] == expected["id"]] == [dict(expected, approved=True)])
                 require(spec["resources"] == cfg)
+                proof = q.read_json(receipt)
+                require(proof == dispatch_receipt(q, approved, cur, proof["operator"]))
                 return cfg
         time.sleep(0.1)
     raise ValueError("missing queue receipt")
@@ -191,7 +285,7 @@ def supervise(q, kind, pin, snapshot, run):
 
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("mode", choices=("draft", "supervised"))
+    parser.add_argument("mode", choices=("draft", "supervised", "dispatch"))
     parser.add_argument("kind", choices=KINDS)
     parser.add_argument("pin", nargs="?")
     args = parser.parse_args()
@@ -211,6 +305,8 @@ def main():
             require(not q.validate_queue(dict(jobs=[row])))
             print(json.dumps(dict(train=data, job=row), allow_nan=False))
             return 0
+        if args.mode == "dispatch":
+            return dispatch(q, job(args.kind, args.pin))
         from worker import run
         return supervise(q, args.kind, args.pin, snapshot, run)
     except Exception:

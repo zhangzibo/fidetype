@@ -135,3 +135,100 @@ def test_supervision(tmp_path, monkeypatch, fault):
         assert calls == ["cpu", "release"]
     else:
         assert calls == ["cpu", "worker", "release"]
+
+
+@pytest.mark.parametrize("kind", ["graph", "bf16"])
+@pytest.mark.parametrize("fault", ["none", "uncommitted", "pid", "memory", "deferred", "unapproved", "timeout",
+                                   "both", "order", "stale", "predecessor", "other", "old_attempt"])
+def test_private_order(monkeypatch, tmp_path, kind, fault):
+    import copy
+    monkeypatch.setitem(q.validate_queue.__globals__, "IS_WIN", True)
+    base = dict(jobs=[dict(j.job("graph", "b" * 64), id="previous", approved=True),
+                      dict(j.job("graph", "c" * 64), id="p15-62")],
+                guard_pid_files=["prior.pid"], resources=dict(start_ram_floor_gb=8))
+    state = {"jobs": {"previous": {"status": "done"}}}
+    local = copy.deepcopy(base)
+    pair = [dict(j.job(k, PIN), approved=k == kind) for k in ("graph", "bf16")]
+    local["jobs"][1:1] = pair
+    state["jobs"][pair[0]["id"]] = dict(status="done", last_exit=0, attempts=1)
+    monkeypatch.setattr(Path, "expanduser", lambda path: tmp_path / path.name)
+    (tmp_path / "DONE").touch()
+    stub = SimpleNamespace(validate_queue=q.validate_queue, read_json=lambda _: local,
+                           git_committed=lambda *_: (fault != "uncommitted", ""))
+    if fault == "pid":
+        local["guard_pid_files"].clear()
+    if fault == "memory":
+        local["resources"]["start_ram_floor_gb"] = 1
+    if fault == "deferred":
+        local["jobs"][-1]["approved"] = True
+    if fault == "unapproved":
+        pair[1 if kind == "bf16" else 0]["approved"] = False
+    if fault == "timeout":
+        pair[1]["timeout_s"] += 1
+    if fault == "both":
+        for row in pair:
+            row["approved"] = True
+    if fault == "order":
+        local["jobs"][1:3] = reversed(pair)
+    if fault == "stale":
+        pair[0]["command"][-1] = "d" * 64
+    if fault == "predecessor":
+        state["jobs"]["previous"]["status"] = "pending"
+    if fault == "other":
+        local["jobs"].append(dict(pair[0], id="unexpected"))
+    if fault == "old_attempt":
+        state["jobs"]["p15-62"] = dict(status="failed", attempts=1)
+    if fault == "none":
+        assert j.probe_queue(stub, base, j.job(kind, PIN), state) == local
+    else:
+        with pytest.raises(ValueError):
+            j.probe_queue(stub, base, j.job(kind, PIN), state)
+
+
+@pytest.mark.parametrize("fault", ["missing_done", "failed", "retried", "running", "false_exit"])
+def test_bf16_requires_finished_graph(monkeypatch, tmp_path, fault):
+    monkeypatch.setitem(q.validate_queue.__globals__, "IS_WIN", True)
+    base = dict(jobs=[dict(j.job("graph", "c" * 64), id="p15-62")])
+    graph = j.job("graph", PIN)
+    bf16 = j.job("bf16", PIN)
+    local = dict(jobs=[graph, dict(bf16, approved=True), *base["jobs"]])
+    earlier = dict(status="done", attempts=1, last_exit=0)
+    if fault == "retried":
+        earlier["attempts"] = 2
+    if fault == "false_exit":
+        earlier["last_exit"] = False
+    if fault in ("running", "failed"):
+        earlier["status"] = fault
+    monkeypatch.setattr(Path, "expanduser", lambda path: tmp_path / path.name)
+    if fault != "missing_done":
+        (tmp_path / "DONE").touch()
+    stub = SimpleNamespace(validate_queue=q.validate_queue, read_json=lambda _: local,
+                           git_committed=lambda *_: (True, ""))
+    with pytest.raises(ValueError):
+        j.probe_queue(stub, base, bf16, {"jobs": {graph["id"]: earlier}})
+
+
+@pytest.mark.parametrize("alternate", ["amd-graph-", "amd-bf16-"])
+def test_changed_pin_cannot_restart(monkeypatch, alternate):
+    monkeypatch.setitem(q.validate_queue.__globals__, "IS_WIN", True)
+    base = dict(jobs=[dict(j.job("graph", "c" * 64), id="p15-62")])
+    graph = j.job("graph", PIN)
+    local = dict(jobs=[dict(graph, approved=True), j.job("bf16", PIN), *base["jobs"]])
+    state = {"jobs": {alternate + "0" * 12: {"attempts": 1, "status": "failed"}}}
+    stub = SimpleNamespace(validate_queue=q.validate_queue, read_json=lambda _: local,
+                           git_committed=lambda *_: (True, ""))
+    with pytest.raises(ValueError):
+        j.probe_queue(stub, base, graph, state)
+
+
+def test_dispatch_binds_actual_queue_and_process(monkeypatch):
+    current = dict(supervisor_pid=12, supervisor_ident=22, run_dir="fixture")
+    config = dict(guard_pid_files=["prior.pid"], jobs=[j.job("graph", PIN)])
+    mock = SimpleNamespace(is_alive=lambda *_: True, proc_identity=lambda _: 15)
+    monkeypatch.setattr(j, "parent_pid", lambda _: 9)
+    proof = j.dispatch_receipt(mock, config, current, 9)
+    assert proof == j.dispatch_receipt(mock, config, current, 9)
+    assert proof != j.dispatch_receipt(mock, dict(config, guard_pid_files=[]), current, 9)
+    assert proof != j.dispatch_receipt(mock, config, dict(current, run_dir="other"), 9)
+    with pytest.raises(ValueError):
+        j.dispatch_receipt(mock, config, current, 10)

@@ -27,3 +27,14 @@ numerically accepted timings. Report the bf16 loss verdict, timing, peak
 allocation and failure stage if available. A clean synchronous bf16 result
 does not establish the origin of a historical error. Preserve negative
 results and require independent review before calling either item done.
+
+## December 30, 2026. Queue placement before either measurement
+
+The owner approved one graph run followed by one bf16 run ahead of the
+deferred stable-head job. Use the stock queue runner with its local
+`--queue` option and shared state. The local file must reproduce the
+published configuration with exactly these two insertions before the last,
+disabled job. Enable only the next approved probe. Require a successful
+graph exit and completion marker before bf16. The graph result cannot
+change the precision experiment. All resource guards, inputs, scoring
+criteria, caps, stop rules and prior job order stay unchanged.

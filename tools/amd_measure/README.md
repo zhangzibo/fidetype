@@ -19,9 +19,17 @@ rebuild it from the reviewed checkout and compare the entire job object.
 
 Wait for both CPU comparisons, the one-shot AMD check and independent
 verification of its result. Keep the existing queue unchanged during that
-handoff. Each proposed job needs its own approval. Use only the job object
-in the normal queue, preserving existing ordering and guards. A pending job
-ahead of it can still prevent dispatch. The smoke approval does not cover
+handoff. Each proposed job needs its own approval. Use the exact
+job objects in the shared runner's private configuration at
+`<bci-data>/derived/amd-measure/queue.json`, leaving the published queue
+unchanged. Copy every default field, inserting graph then bf16 immediately
+before the deferred stable-head job. Keep that job disabled. Enable only
+one approved probe per dispatch. Recheck the earlier receipt, reservations
+and free memory before enabling bf16. Use the controller's `dispatch` mode with the kind and reviewed pin.
+It calls the normal runner with the private queue file and shared state,
+holds the Windows launcher open and binds the receipt to the running
+supervisor and the queue the runner actually read. An earlier pending job can
+still prevent dispatch. The smoke approval does not cover
 these measurements.
 
 Only the foreground Windows queue supervisor may start a measurement.
