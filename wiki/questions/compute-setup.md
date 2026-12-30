@@ -3,7 +3,7 @@ title: Compute setup (GPU training on Windows with ROCm)
 type: question
 tags: [compute, rocm, gpu, latency, cpu-isolation, parallel]
 sources: []
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 # Compute setup: GPU training on Windows with ROCm
@@ -92,6 +92,17 @@ An earlier run in the same venv gave 14.30 ms (9.6 TFLOPS) fp32, 2.66 ms (51.7 T
 
 ### BatchNorm on Windows ROCm (2026-12-15)
 
+**2026-12-30. Hardware check passed.** The owner approved one fresh guarded
+check after the launcher repair. The queue ran the [smoke
+test](../../tools/env/gpu_smoke.py) at `77669fc1` on an AMD Radeon RX 7800 XT
+(`gfx1101`, 16 GiB), Windows, Python 3.12.16, PyTorch 2.9.1+rocm7.2.1,
+HIP 7.2.53211-158bd99533. With MIOpen disabled, the fp32 forward and
+backward checks passed for BatchNorm2d and for rank-2 and rank-3 BatchNorm1d.
+The process exited normally with code 0 at 11:52:19 PST, 42 seconds after
+dispatch. Independent review verified the receipts and the A1 and Toronto
+training wrappers. This result covers the fallback on this build.
+The earlier interrupted attempt produced no hardware result.
+
 **2026-12-24.** Both CPU comparisons finished, but the one-shot operator stopped before the hardware test. No GPU launch or GPU result was recorded. A later read-only check refused admission because other Python processes were present. The original stop message did not identify the failed check. Preserve the admission rules and the failed attempt.
 
 
@@ -114,9 +125,8 @@ not performed.
 
 The [synthetic CPU tests](../../tools/env/test_gpu_smoke.py) use NumPy and a
 stand-in backend. The November smoke results above predate this check.
-An approved hardware smoke on the target build remains pending. A pass
-would verify only the fallback. The probe never tries the failing MIOpen
-path and cannot establish whether a newer build fixes it.
+The probe never tries the failing MIOpen path and cannot establish whether
+a newer build fixes it.
 
 The [Toronto trainer](../../experiments/2026-11-11-emg-toronto/train.py)
 also disables MIOpen during training on Windows ROCm gfx1101 and restores
