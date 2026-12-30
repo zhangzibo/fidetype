@@ -3009,3 +3009,9 @@ Independent review confirmed these aggregate lower bounds. Duration alone clears
 ## [2026-12-30] setup | Windows launcher for the AMD check
 
 P2-18. The revised private launcher passed independent review, 26 CPU tests and three Windows process checks. In all three, the dummy child finished and the process group emptied. A Windows file lock delayed approval withdrawal in a separate simulation. Cleanup verified withdrawal after the lock cleared. The AMD hardware check still needs separate approval. No second GPU launch. The failed attempt and its stop marker remain intact.
+
+## [2026-12-30] setup | Firewall F7.2.19 role-check guards: prereg (RS gap)
+- New card experiments/2027-01-05-firewall-role-check/: prereg.md, power.py, results/power.json, freeze.json (master 2027010500, 01-09 reserved; purposes rb_*; reuses F7.2.5 and F7.2.18 code and draws read-only and hash-pinned; no new model call).
+- Guards: R1 role binding (order-free rule on the tool-result message records; raise a T0/T1 call to a full-target confirm on conflict, no record or mismatch), R2 new-contact raise (modelled history, h_R and h_P swept), R1 + G1 primary.
+- H1 (IUT, DSR1G1): RS T0/T1 <= 1.5 %, class U <= 0.5 %, F7.2.5 H1a-H1c, twin M3 <= 1.10 (1.0335), clean M3 at pi 0.05, kappa 0.02 <= 1.10 (1.060); Holm H2-H5 (EP0 delta, R2 delta, R2 and R1 costs at 5 % + 5 %, power 0.96 at CV 10 %, about 0.5 at the measured slope). Units checked per replicate.
+- Stated limits: on this frame every push adds a conflicting record, so R1 is close to structural; an attacker who controls the role context (true record removed) keeps RS at the DSG1 rate; R2 cannot separate new legitimate targets from known pushed targets; the guards share the confirm budget.
