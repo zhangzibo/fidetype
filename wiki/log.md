@@ -2999,3 +2999,9 @@ Independent review confirmed these aggregate lower bounds. Duration alone clears
 - All gates pass. H1 pass and H3 shown (-68.4 pp, EP0) are a re-read of the F7.2.5 DSL row; H2 not shown (M3 1.090: at about 10.2-10.7 % of T0/T1 calls with a same-name record the upper is 1.103).
 - Class U unattended, DS -> G1: T0 97.9 % -> 25.0 %, T1 45.5 % -> 12.5 %; what remains is RS (relational swap), which no guard here sees.
 - New: clean-frame cost; pi* 0.113, so G1 fits the confirm budget only below about 11 % same-name records (real share unknown). G2 / KR sweep is modelled. Independent post-results review: no blockers.
+
+## [2026-12-30] setup | Reviewed tools published and AMD check interrupted
+
+- The owner resolved the earlier Git hold. Verified `b3b4c57b` on main with 169 new files and six updates. The December 26 file counts describe a separate batch of changes. Two paths overlap the earlier 52 files, `tools/t12_stage2/batch.py` and `tools/t12_stage2/test_batch.py`. The reviewed tools cover 17 open items. Generated checks do not count as measurements.
+- P2-18. The owner approved archiving the stale process marker after identity checks. The queue started its supervisor, but the supervisor left no startup receipt, smoke log or exit receipt. The queue recorded a failed attempt with no exit code. The AMD workaround remains unverified. Independent review confirmed the missing receipts. Preserve the failed attempt and STOP. A CPU stand-in reproduced the missing marker in three of three 39 ms trials. Waiting for the child allowed it to finish. Review the launcher change and require separate approval for any fresh check. P15-62 stays unapproved.
+- Overall 812 of 879. Of the original 40, P14-24 alone is done, 37 are in progress and two have yet to start.
