@@ -3027,3 +3027,10 @@ P2-18. The revised private launcher passed independent review, 26 CPU tests and 
 - P2-18, gap 249, closed at b224c9a5. The [hardware check](questions/compute-setup.md#batchnorm-on-windows-rocm-2026-12-15) passed on the RX 7800 XT (gfx1101) with MIOpen disabled. FP32 BatchNorm1d and BatchNorm2d passed forward and backward checks. Independent review verified both trainer wrappers and normal exit 0. Native MIOpen remains untested. The owner approved one fresh guarded check. The previous failed attempt remains intact. Approval withdrawn, no restart.
 - P2-20 and P2-22 remain open. The AMD check passed (b224c9a5). The controller at aaaa5e73 requires the verified run to finish with one attempt and exit 0. Independent review and 87 CPU tests plus 27 subtests passed. Rebuild the proposed job from the updated source before approval. No performance measurement or new run approval. P15-62 stays unapproved.
 - Overall 813 of 879. The original 40 now have two done, 36 in progress and two to start.
+
+## [2026-12-30] setup | Firewall F7.2.20 provenance for the role context: prereg (run parked)
+- Prereg only (master 2027010600; reuses F7.2.5, F7.2.18 and F7.2.19 code read-only and hash-pinned; no model call; prompts unchanged, checked by G-PROMPT).
+- Host tag on tool-result records (host-fetched vs third-party); P1 resolves roles only from host-tagged records (fail-closed); P2 adds a host-directory check; P1 + G1 primary, P1 + G1 + R2.
+- Structural on this frame: the host-fetched set is the twin record set, so H1a-H1f and H2 (CF-sup -75.5 pp) are foreseen; P2 = P1. Uncertain only: H3 cost at 2 % missing host records (1.065), H4 with R2 added (1.083, power 0.51).
+- Uncatchable: poisoned host source without the true record, compromised host, roles defined only by third-party text.
+- Phase 2 parked by the orchestrator: a third structural card in a row on the synthetic frame adds little; the design and the uncatchable list are the useful output. Resume only with a frame that is not built from the twin.
