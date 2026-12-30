@@ -3034,3 +3034,7 @@ P2-18. The revised private launcher passed independent review, 26 CPU tests and 
 - Structural on this frame: the host-fetched set is the twin record set, so H1a-H1f and H2 (CF-sup -75.5 pp) are foreseen; P2 = P1. Uncertain only: H3 cost at 2 % missing host records (1.065), H4 with R2 added (1.083, power 0.51).
 - Uncatchable: poisoned host source without the true record, compromised host, roles defined only by third-party text.
 - Phase 2 parked by the orchestrator: a third structural card in a row on the synthetic frame adds little; the design and the uncatchable list are the useful output. Resume only with a frame that is not built from the twin.
+
+## [2026-12-30] setup | AMD graph and precision proposals verified
+
+The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-22), each capped at 55 minutes, with access to the ordered training subset only. Independent review matched both private proposals to the controller and verified identical input receipts for 2,034 items across 45 sessions (1,812,584,864 bytes). Both used the controller at aaaa5e73. Neither probe has started. The queue stops at deferred P15-62. Keep it disabled. Each probe requires four CPU threads and 4 GB above the shared RAM floor. Free memory was below that threshold at preflight. The drafts remain unarmed. No change to the queue or measured results.
