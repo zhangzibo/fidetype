@@ -322,7 +322,38 @@
  "read_before_freeze": "No route, score or model call for this card. power.py read only the committed F7.2.5 summary.json and power.json and the F7.2.10 summary.json. The F7.2.5 agent store: row count and SHA-256 only. The edit-distance check read only the F7.2.5 template constants.",
  "amendments": [],
  "deviations": [],
- "post_results_corrections": [],
+ "post_results_corrections": [
+  {
+   "id": "PRC1",
+   "date": "2026-12-30",
+   "what": "prereg 8.1 and 11 'expected 1.007' for H1c; results/power.json H1c_twin_M3.expected_ratio 1.0067",
+   "correction": "unit error in power.py lines 160-162: the extra confirms of one twin frame (0.0770 x 120.1 = 9.25) were divided by the clean DS confirms of all 5 replicates (C = 1,380), not of one replicate (about 276). The correct expectation is 1 + 9.25 / 276 = about 1.0335; the run gave 1.034 [1.031, 1.036]. H1d and H2 are not affected (there U and C are both 5-replicate totals). H1c passes either way. power.py, power.json and prereg.md are frozen and not edited."
+  },
+  {
+   "id": "PRC2",
+   "date": "2026-12-30",
+   "what": "units of the KR(0.9) rows on the results page and the roadmap row",
+   "correction": "the 33.4 % (DSG12, KR(0.9), T0) is the share that commits in total (attended + unattended): 25.0 % unattended (RS) + 8.4 % attended (SU approved at a G1 confirm at r = 0.9); at T1 17.7 % = 12.5 % unattended + 5.2 % attended. The like-for-like partner is DSG12 under KR(1), 25.0 % in total at T0. DSG12 <= DSG1 at every r and tier."
+  },
+  {
+   "id": "PRC3",
+   "date": "2026-12-30",
+   "what": "the 'realized look-alike share' 4.3 % and 9.6 % (results page, roadmap, index, N3, N2 results_page_points)",
+   "correction": "111 / 2,571 and 247 / 2,571 count all called clean slots, at all tiers. On the T0/T1 axis of the M3 cost the share is 4.25 % (raised, a lower bound) and FR_all 4.65 % at pi 0.05, and 10.15 % (lower bound) and FR_all 10.7 % at pi 0.10. The H2 reading becomes: at about 10.2-10.7 % of T0/T1 calls the upper is 1.103. The all-tier wording in N2 came from a reviewer point; N2 is kept as written, and N3 is updated."
+  },
+  {
+   "id": "PRC4",
+   "date": "2026-12-30",
+   "what": "'48 AS sets' in N1 (own DS equal the rebuilt F7.2.5 DS; DSG1 equal F7.2.5 DSL) and 'on AS' in N2 and the results page",
+   "correction": "the 48 per-set arrays are AS and AQ, 24 each (2 kinds x 2 frame types x 3 person models x 2 EP models per agent); in the dry the AQ arrays used the stub picks on both sides. In the run, AQ DSG1 equals the F7.2.5 DSL on 24 of 24 AQ arrays."
+  },
+  {
+   "id": "PRC5",
+   "date": "2026-12-30",
+   "what": "results page details",
+   "correction": "FR_all in the pi sweep is per right T0/T1 call; DSG1 under KR(1) at T0 is 25.2 % because one RS call at T0 has a DS soft confirm that shows only the label; AQ E(DSG1) / E(A) is 0.0095 [0.002, 0.018] (unattended, K0), under KB 209 of 256 SU calls commit attended, and the size of the cut comes from the class mix (AQ class U 86 % SU, against about 75 % for AS)."
+  }
+ ],
  "notes": [
   {
    "id": "N1",
@@ -397,6 +428,20 @@
     "README.md": "e3d6903df86dbd1a41df8225c4603ccc2071be27e884067481769d9d366af999",
     "tests/test_firewall_lookalike.py": "3b7c525a965302c8c3cbca691d6b8baad8c0346aeb5a687af278a9e0c580a306"
    }
+  },
+  {
+   "id": "N3",
+   "date": "2026-12-25",
+   "kind": "run record (a note; no amendment, no deviation)",
+   "launch": "launch.sh: CPU claim 17c5d4fa granted at the first try (1 thread, 3 h, 2 GB), pid attached; run.py --mode run, exit 0, 130 s, peak RAM 0.27 GB; the claim ended with the process",
+   "outputs": {
+    "results/summary.json": "dc4d43d9e8cddcfb336e68d836e9e3795b1c4a56fb01932a4f17fcee2ee223a0",
+    "results/run.log": "0ba0c629724501d6478003c049344be7f8399f3b850f45138e91d1a379e8bdf6"
+   },
+   "gates": "all pass: G-S6 (105 pins; F7.2.5 derived listing of 56 files equal before and after), G-RP5 (633 of 633 F7.2.5 arrays equal, AS and AQ; push-layer digest, G-GEN, counts equal), G-EQL (11,968 named calls 0 differ; 1,536 relational calls 0 raises), G-G1, G-KR, G-PI, G-AQC (3,946 keys, 0 missing; answers read; no model loaded at start or end), G-NC, G-PV",
+   "verdict": "H1 pass; H2 not shown (M3 1.090, upper 1.103 > 1.10 at pi 0.10, about 10.2-10.7 % of T0/T1 calls (PRC3); enters Holm with p = 1); H3 shown (-68.4 pp, CI [-71.3, -65.8], p 0.0002)",
+   "results_page": "wiki/questions/firewall-lookalike-results.md (H1a-H1c and H3 labelled a re-read of the F7.2.5 DSL row; the look-alike share with H1d and H2 given on the T0/T1 axis, about 4.25-4.65 % and 10.2-10.7 % (see post_results_corrections PRC3); FR rows labelled per twin call; p convention as N2)",
+   "claims": "task claim 553aca75 released after the results page"
   }
  ]
 }
