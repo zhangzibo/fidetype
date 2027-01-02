@@ -1,6 +1,35 @@
 # Full SpanishBCBL inventory for the frozen front end
 
-**Nine of 80 indexed blocks need additional evidence before sizing.**
+## Event counts, 2027-01-02
+
+The owner approved a local, read-only comparison of event records on the
+eight blocks where the schedule exceeds the index. The smaller cohort
+is part of this set. Do not add the two rows together.
+
+| Scope | Scheduled | Empty records without a trigger | Cached | Paired keys |
+|---|---:|---:|---:|---:|
+| All affected blocks | 528 | 15 | 513 | 21,848 |
+| Three in the personalization cohort | 198 | 5 | 193 | 7,837 |
+
+For each affected block, the original log bytes matched the local inventory
+digest. We compared the logged trial positions with the ordered cached
+segments and counted keys at each position. All 15 omitted positions
+had a fieldless MATLAB structure and no key trigger. The SDK pairs only
+the common prefix of press and trigger lists. These positions contribute
+zero paired keys. All retained positions, practice flags and per-position
+counts agreed. Independent review reproduced the totals.
+
+The [count diagnostic](event_counts.py) checks that a fieldless scalar has
+no triggers before treating it as empty in a temporary view. The original
+records and strict full-inventory verifier stay unchanged. This explains
+the count differences only. It does not establish signal alignment, key
+identity, custody or permission to fit a model. Keep the cohort fixed.
+The missing publication trace below is separate. No signal arrays, model
+outputs or training were needed.
+
+## Earlier header review
+
+**Nine of 80 indexed blocks needed additional evidence before sizing.**
 The [draft protocol](protocol.md) requires the full roster. Dropping the
 nine would change the comparison. This December 25 check used headers,
 inventory records and file sizes only. It read no signal arrays, trial

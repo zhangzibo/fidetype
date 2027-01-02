@@ -3060,3 +3060,13 @@ The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-
 
 - P2-20. The owner approved one five-minute generated [GRU diagnostic](../tools/amd_measure/recovery.md) only. Controller fc2e8047 passed independent review, 195 CPU tests and 44 subtests. Its separate private entry is disabled pending 16 GiB free at admission. No attempt, device result or permission to retry either benchmark.
 - The reviewed controller compares eager execution with two replays of a single capture on generated inputs. The queue keeps its original attempt counts and the precision probe stays blocked.
+
+## [2027-01-02] setup | Training split, event counts, transport draft and recovery
+
+- P1-05. Transport draft 224c07ca maps the local and loopback bindings to conformance cases. All 36 pinned gRPC checks passed without skips. Independent review passed. No formal filing or adoption.
+- P13-24. Recovery 4997f4a6 verified the 21,227-byte runner. The isolated runner and plan matched both Git trees. The two original temporary folders contained no recoverable files. The pin inventory and 155 previously reported checkpoints could not be reverified. No restart or rank verdict.
+- P17-06. Training split replay c1904d12 passed 83 generated CPU checks and independent review. The published split allows at most 105 profiles with setup and a later session. Needs verified public inputs, OS network isolation, measured costs and wrong-commit evidence.
+- P11-02. Count audit 12056175 explained all five omitted positions in the three affected cohort blocks. Each had an empty event structure and no key trigger. All 193 retained positions and their 7,837 paired keys matched by count and order. Missing preprocessing history, independent custody and measured comparisons remain open.
+- P19-10. Count audit 12056175 explained all 15 omitted positions across eight affected blocks. All 513 retained positions and 21,848 paired keys matched by count and order. Independent review confirmed the totals. No source admission, U1 or U2 result. One preprocessing trace remains missing.
+- P15-63. Scorer ac5bc82f exercised ten generated guard slots at 5% and 10% noise. All 50 CPU tests and 17 subtests passed. Independent review checked 180 failure cases. Historical guard identity, approved measured inputs, scoring and cards remain open.
+- P4-47 still lacks a source for the released CSV unit. Do not infer it from acquisition scale. The owner deferred both AMD measurements and the diagnostic. No roadmap closure.

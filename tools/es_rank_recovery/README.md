@@ -4,7 +4,19 @@
 confirmed termination of its owned job. The initiating guard is unresolved.
 A separate runner byte mismatch now blocks recovery.
 
-## Evidence
+## Recovery check, 2027-01-02
+
+With owner approval, we restored only the plan and runner outside the
+checkout. Both matched the registration and launch trees byte for byte.
+Independent review confirmed the match. The documented original supervisor
+and scratch locations contained no files. No matching Recycle Bin entries
+were found. We could not verify the pin inventory or the 155 checkpoints
+reported in the archived handoff. The reason the files are absent is
+unknown. Recover original evidence from a trusted backup before using
+the checks below. Never generate replacements or treat the source match
+as a completed run. No attempt was launched.
+
+## Earlier evidence
 
 - The attempt claim matches the pin inventory. The three Python wrapper
   digests match it. The worker start marker matches the admission handshake.

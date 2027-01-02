@@ -2,6 +2,17 @@
 
 Proposed protocol, 2026-12-24. Independent review is pending. No model has been fit or scored under this protocol.
 
+## Event count follow-up, 2027-01-02
+
+The [eight-block diagnostic](../ubm_meg/inventory.md) includes the three
+affected blocks in this fixed cohort. Five of 198 scheduled positions had
+an empty structure and no trigger. The remaining 193 positions agreed in
+order with the cached segments, and all per-position key counts matched
+(7,837 paired keys). Independent review reproduced the comparison.
+These three blocks still fail the original schedule equality check. Keep
+that check unchanged. The separate missing preprocessing trace, trusted
+source verification and release decision remain open. No model ran.
+
 ## Read-only preflight
 
 Run from the repository root in PowerShell with the SDK data root already configured. The tool accepts no input paths or training commands.

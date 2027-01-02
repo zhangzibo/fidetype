@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, ghost-layer, passive-bci, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -104,6 +104,8 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 ## P1. Spec to 1.0
 
 **P1-01 (2026-12-23).** The [RC5 review](../progress/rc5-scope.md) at 319c5a97 records 368 golden and 36 kit results per SDK. Local Rust binary provenance, deferred features and outside review still need evidence.
+
+**P1-05 (2027-01-02).** [Draft](../proposals/0015-transport-bindings.md). Transport draft 224c07ca maps the local and loopback bindings to conformance cases. All 36 pinned gRPC checks passed without skips. Independent review passed. No formal filing or adoption.
 
 **P1-05 (2026-12-23).** The [working transport proposal](transport-binding-proposal.md) and five collector trust cases at 2438db3f cover clean closure and interrupted gRPC delivery. All 36 CI-selected cases passed locally with pinned dependencies. The CI step rejects skipped checks. Formal adoption requires a separate proposal and maintainer review.
 
@@ -2762,6 +2764,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **P11-01** `done` (2026-11-19, emg2qwerty part; [results](../../experiments/2026-11-16-p11-01-emg-decoder/results.md)): our own causal CTC decoder, greedy, no LM, our 8-user split. Personalised test CER 15.09 % (mean over 8 users; S1 <= 20 % pass), generic 53.52 % (S2 pass), 8 of 8 users better (S3), time-shuffled 0.986 (C1), 2,445 / 2,445 NTS streams `trust-ready` (N1), median emission delay 70 ms (L1). Stretch S1+ (<= 11.28 %) **failed**. The licence-clean KT-sEMG + Toronto part of the title moves to the new item P11-06 (gap 86); nothing is dropped.
 
 #### P11-02 Cross-subject pretraining and per-user fine-tuning
+- **2027-01-02.** Count audit 12056175 explained all five omitted positions in the three affected cohort blocks. Each had an empty event structure and no key trigger. All 193 retained positions and their 7,837 paired keys matched by count and order. Missing preprocessing history, independent custody and measured comparisons remain open.
 - **2026-12-26 09:18 PST. Tools published in b3b4c57b.** The comparison checks independent plan pins for the four fixed targets. Shared source pools make the paired error differences and resampling descriptive only. Four provenance gaps remain.
 - **2026-12-24.** The [MEG preflight](../../tools/meg_personalization/cohort.md) at 424499f9 verified 315 inventory entries. Of 34 required blocks, 30 passed every metadata check. One missing preprocessing record and three trial-count mismatches prevent all four comparisons. Retain the fixed cohort and eight calibration sentences. Resolve provenance and obtain a trusted manifest before fitting.
 - **2026-12-24.** [Block comparison](../../tools/meg_personalization/blocks.md) at 48a93b8f. Validate MEG blocks against a declared roster before selecting keys. Compare frozen, fine-tuned and target-only models with known key times. 99 generated checks passed. Whole-block preprocessing limits trial independence. A trusted manifest and approved evaluation on recorded MEG typing sessions remain open.
@@ -3263,6 +3266,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** a written decision (pool small users, a minimum size, or a different test) with its reason; the control code follows it; results.md states it.
 
 #### P13-24 Full rank test for E-S and E-SL
+- **2027-01-02.** Recovery 4997f4a6 verified the 21,227-byte runner. The isolated runner and plan matched both Git trees. The two original temporary folders contained no recoverable files. The pin inventory and 155 previously reported checkpoints could not be reverified. No restart or rank verdict.
 - **2026-12-24.** [Recovery diagnosis](../../tools/es_rank_recovery/README.md) 65d363d2. The current runner differs from the pin by CRLF conversion. Its modification postdates attempt 002. The original SystemExit remains unexplained. Independent review passed 13 tests and 24 additional probes. Preserve the frozen checkout. Exact bytes, independent revalidation, exclusive CPU time and approval precede another attempt.
 - **2026-12-17 (R-102).** Attempt 002 ended at 16:32:01 PST with INCOMPLETE (SystemExit). Owned job termination was confirmed. The cause is unknown. No resource stop was logged. Independent validation confirmed all 155 S checkpoints (3,100 draws). No rank verdict. Keep all freezes. No restart during the preprint audit. Attempt 3 requires guard investigation, coordination for exclusive CPU use and separate approval.
 - **Gap:** 350 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
@@ -5335,6 +5339,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a pre-registered run with more than 5 seeds uses a fixed new-head start and a pre-stated "trained" rule; all R+ and I runs train (or are re-seeded under the stated rule); and H1 (E+ vs R+) and H4 (I vs R+) are reported with the plan controls; or numbers say why not.
 
 #### P15-63 Weaker noise-mix levels in the signal-check tracks
+- **2027-01-02.** Scorer ac5bc82f exercised ten generated guard slots at 5% and 10% noise. All 50 CPU tests and 17 subtests passed. Independent review checked 180 failure cases. Historical guard identity, approved measured inputs, scoring and cards remain open.
 - **2026-12-25.** Three historical records agree on the T12 archive digest. The [validation reader](../../tools/validation_noise/audit.md#t12-historical-archive) passed 42 generated checks and independent review. Feature headers yielded 480 T12 rows and 35,277 frames, plus 722 T15 rows and 162,111 frames. The T12 archive hash requires a whole-file read. Fixed0 still needs independent validation digests. Scoring and cards remain open.
 - **2026-12-24.** The [validation audit](../../tools/validation_noise/audit.md) at fc1b2bf1 passed 37 generated tests. Independent review froze 45 original M4-13 session archives for merge comparison. All 722 validation trials passed, 162,111 frames per track, 2,166 matrices across clean, 0.05 and 0.10 inputs. This checks merge and replay integrity only. No guard performance, held-out scoring or cards. Independent signal pins remain missing for M4-12 and the trust pool.
 - **2026-12-24.** [Validation frame check](../../tools/validation_noise/README.md) at 825aa906. The replay producer matched 5,772 expected score matrices across 1,924 generated trials. Review and 21 CPU tests passed. Independently pinned validation inputs, measured replay, scoring and new cards remain open.
@@ -5941,7 +5946,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P17-03** | Own data-collection protocol, consent form and data plan | P5-04, P14-36, P18-01 | in_progress |
 | **P17-04** | Ethics approval for our own data collection | P17-03, an ethics board | **externally blocked** |
 | **P17-05** | Volunteer recordings under our protocol; consented public dataset | P17-04, P18-03 or P4-06 | **externally blocked** |
-| **P17-06** | On-device learning: the F1 loop runs on the user's device | P15-02, P15-03, P15-13, P15-23, P15-24, P5-05 | todo |
+| **P17-06** | On-device learning: the F1 loop runs on the user's device | P15-02, P15-03, P15-13, P15-23, P15-24, P5-05 | in progress |
 | **P17-07** | Federated and self-supervised adaptation from daily use | P17-06, P18-04 | todo |
 | **P17-08** | Hosted hub and leaderboard service: build and staging (not published) | P13-03, P13-08, P13-10, P6-03 | parked |
 | **P17-09** | Hosted hub launch (user-owned) | P17-08, accounts and domain | **externally blocked** |
@@ -5985,6 +5990,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** at least 10 consented volunteers are recorded under the approved protocol. If the consent allows a release, a de-identified dataset with a data card and licence is ready, and the user publishes it. **`externally_blocked`** (ethics approval, volunteers, hardware).
 
 #### P17-06 On-device learning
+- **2027-01-02.** Training split replay c1904d12 passed 83 generated CPU checks and independent review. The published split allows at most 105 profiles with setup and a later session. Needs verified public inputs, OS network isolation, measured costs and wrong-commit evidence.
 - **2026-12-26 07:49 PST. Tools published in b3b4c57b.** Generated emg2qwerty sessions now feed disjoint key windows through the local update gate using known onsets and simulated corrections. Research only. Public split verification, OS network isolation, cost and wrong-commit evidence remain open.
 - **2026-12-23.** [Local decoder replay](../../tools/on_device_learning/decoder.md) at `22920be2` fits the SDK key decoder from corrections on segmented EMG windows. The update gate promoted one useful update and rejected the next harmful one in a generated example. Independent review and 17 generated tests passed, including a network-blocked CLI test. Known onsets are required. Public sessions, measured costs and evidence for the wrong-commit bound remain open.
 - **2026-12-23.** [Local feedback replay](../../tools/on_device_learning/README.md) at 83215139 adapts the guard with a fixed decoder. Generated checks cover acceptance, refusal, blocked network calls and the 600-second CPU budget. Review caught mutable evaluation counts and decoder identity drift. All 26 tests and re-review passed after fixes. Public-session decoder adaptation, applicable wrong-commit bounds and measured costs remain open.
@@ -6323,6 +6329,7 @@ Current depth and showcase queue, in order:
 - **Done when:** on real Gaddy recordings, recorded signal -> decoder -> guard -> text is measured end to end on the published split: WER, precision of committed words and the language-model-only share; or numbers say why not. One speaker only: no cross-person claim.
 
 #### P19-10 Frozen UBM front end on SpanishBCBL
+- **2027-01-02.** Count audit 12056175 explained all 15 omitted positions across eight affected blocks. All 513 retained positions and 21,848 paired keys matched by count and order. Independent review confirmed the totals. No source admission, U1 or U2 result. One preprocessing trace remains missing.
 - **2026-12-26 12:17 PST. Tools published in b3b4c57b.** The calculator projects U2 cost from U1 rates and GPU charges. Generated checks passed review. Nine provenance gaps still block sizing. Actual U1 measurements and GPU overhead are needed to assess capacity.
 - **2026-12-26 11:47 PST. Tools published in b3b4c57b.** Paired scoring checks complete coverage, input origins and the same selected source and validation history across all five budgets per person and arm. Generated checks passed review. Nine provenance gaps still block sizing.
 - **2026-12-26 11:16 PST. Tools published in b3b4c57b.** The optional observer links actual adaptation epochs, optimizer updates and decoder identities to the fit history. A skipped final update produced no trace. Nine source gaps, independent pin custody and approval remain open.
