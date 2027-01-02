@@ -3044,3 +3044,9 @@ The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-
 - Shape check only of the unread EMG-EPN-107 testing part for the training-group people (34 G-Force, 19 Myo). Lines are labelled "fresh repetitions, seen people, same session", not a fresh-device result.
 - PF (min(pooled, own) floors with admission-battery fallback) is primary; G1 group refit is the comparison; R3 and OWN are report arms. H1 cost; H2 and H3 safety, with per-person leak and a held-out battery. G-SUB is the Myo no-harm gate.
 - No fresh non-Myo device on the data disk fits. The Long-term 3DC read is pre-stated (prereg section 15) and externally blocked on IEEE access. Decision D-70 ratifies F7.2.17 A2.
+
+## [2027-01-01] setup | AMD graph interruption and host memory guard
+
+- P2-20. The guarded graph attempt at d1dc824b ended without an exit receipt, graph diagnostic, timing or completion marker. The final watchdog reading showed 0.01 GiB available host RAM. Windows restarted after a power watchdog failure. The cause is unconfirmed. No automatic retry. Independent review confirmed the missing evidence.
+- P2-22. The synchronous bf16 probe never started. Its prerequisite is a successful graph run with exit 0 and a completion marker. The interrupted attempt does not qualify. Both private queue entries are disabled.
+- Controller cceb549d checks host RAM on each worker poll and stops on a low, invalid or unreadable sample. Independent review and 144 CPU tests plus 27 subtests passed. No hardware retest. The 813 of 879 completion count is unchanged.

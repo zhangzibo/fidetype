@@ -1,5 +1,24 @@
 # AMD probe admission
 
+## Interrupted measurement and memory guard
+
+The December 30 graph run at `d1dc824b` produced no phase result or exit
+receipt. Host memory fell to 0.01 GiB available at the last recorded
+sample. The system restarted after a Windows power watchdog failure.
+Neither the failing operation nor a causal link is known. The precision
+probe stayed off. Keep both entries disabled and preserve the failed
+attempt. A source change does not authorize another run.
+
+The AMD controller now checks available physical RAM during every child
+poll (normally about 100 ms apart). It requires at least 8 GiB or 25% of
+physical RAM, whichever is larger. Higher configured start or watch floors
+still apply. One low or unreadable sample latches the stop for that run.
+The worker leaves its Windows Job context, which drains the child tree.
+The stock queue watchdog remains in place. Polling is not a hard memory
+cap and cannot guarantee recovery from an OS stall.
+
+## Preparing proposals
+
 See the [measurement plan](plan.md) and the [queue handbook](../gpu_queue/README.md).
 From the repository root, these commands only read training inputs and print
 unapproved job proposals. Each pass hashes the same subset in order, one
