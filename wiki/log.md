@@ -3050,3 +3050,8 @@ The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-
 - P2-20. The guarded graph attempt at d1dc824b ended without an exit receipt, graph diagnostic, timing or completion marker. The final watchdog reading showed 0.01 GiB available host RAM. Windows restarted after a power watchdog failure. The cause is unconfirmed. No automatic retry. Independent review confirmed the missing evidence.
 - P2-22. The synchronous bf16 probe never started. Its prerequisite is a successful graph run with exit 0 and a completion marker. The interrupted attempt does not qualify. Both private queue entries are disabled.
 - Controller cceb549d checks host RAM on each worker poll and stops on a low, invalid or unreadable sample. Independent review and 144 CPU tests plus 27 subtests passed. No hardware retest. The 813 of 879 completion count is unchanged.
+
+## [2027-01-01] setup | Windows memory limit for AMD phases
+
+- P2-20 and P2-22. Worker b638ba3e verifies a Windows limit of 4 GB rounded down to a page for committed memory charged to each phase job. The physical RAM stop remains in force. Independent review, 148 CPU tests and 32 subtests passed. A CPU child could allocate 80 MiB before a 64 MiB test limit and then succeeded at 4 KiB and failed at 80 MiB. No GPU retest.
+- Neither row closed. The interrupted graph attempt is spent, the precision comparison cannot start and both entries stay disabled. The [smaller diagnostic](../tools/amd_measure/recovery.md) is a proposal only.
