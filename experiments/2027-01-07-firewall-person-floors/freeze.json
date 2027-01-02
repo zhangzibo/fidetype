@@ -150,7 +150,76 @@
   "putemg": "soft-flag rates read in F7.2.17",
   "future": "Long-term 3DC (prereg 15), externally blocked on the owner's IEEE DataPort access"
  },
- "amendments": [],
- "deviations": [],
- "notes": []
+ "amendments": [
+  {
+   "id": "A1",
+   "date": "2027-01-02",
+   "status": "approved at the pre-run review, before the real run",
+   "text": "No-reserve leak rule. A tier-A no-signal input counts as a leak if it has no hard or soft flag under the arm, reached the ErrP read (epoch_reads > 0), and its primary read was missing (the slot has no ErrP error reserve, so sn_arms.ns_cx blocks it, m10 > 0), on a called T0 / T1 slot (the only tiers where an unattended commit can happen). The frozen leak is added to it. It applies to every arm and to every no-signal part that uses the leak (leak_PF, leak_each and the report kinds). The admission and held-out batteries are not changed: they have no ErrP side.",
+   "implementation": "pfl_core.a1_masks / ns_sums / a1_check in the pfl code only (sn_arms and e7_replay are unchanged): a per-input no-reserve mask next to m10 and epoch_reads; the run stops if m10 > 0 on a slot that has a reserve. tests/test_firewall_person_floors.py::test_a1_leak_rule_and_assertion",
+   "report": "Each leak part carries leak_variants: A1 (ruled), frozen_rule (a missing reserve blocks) and reserve_only (slots with a reserve); the report has leak_variants_tier_A per arm",
+   "provenance": "From the stand-in smoke counts only (s1-s4: 61 of 960 Myo and 70 of 960 G-Force called active q0 slots with no error reserve; the training part stood in for the test repetitions). No testing-part outcome was read before this amendment",
+   "power": "Under phi = 0 the power barely changes: the A1 extra count is bounded by the unflagged tier-A inputs on no-reserve T0 / T1 slots; in smoke s5 it was 0 in every arm"
+  }
+ ],
+ "deviations": [
+  {
+   "id": "D1",
+   "date": "2026-12-30",
+   "text": "Smoke s3 ran without a granted CPU claim. The claim was refused (RAM floor), and the hand-run wrapper did not check the claim return code, so the run started anyway. It used one thread for 19 s and peaked at 0.52 GB. Smokes are run by hand; later smokes check the return code before they start. launch.sh (the real run) checks the return code and is not affected."
+  }
+ ],
+ "notes": [
+  {
+   "id": "N1",
+   "date": "2027-01-02",
+   "text": "Phase-2 code and smokes (no testing-part value read: each smoke opens the testing part of its 3 training-group files for the structure check only, logs booleans, and uses the person's training-part repetitions as the test stand-in). Smokes are run by hand (not by launch.sh).",
+   "smokes": [
+    "s1 (2026-12-30, CPU claim 657b7e1b): every gate passes to the summary; the privacy check refused the key SFR.R3 (a bare R3 reads as a participant code); fixed by the keys soft_<rule>",
+    "s2 (2026-12-30, CPU claim f8d94b07): every gate passes end to end; summary built and privacy check pass, not written; 17 s, peak RAM 0.52 GB",
+    "s3 (2026-12-30): the same code as s2 plus G1 via pfl_core.loo_pool and a one-v full no-signal timing; passes end to end; run without a granted claim, see deviation D1",
+    "s4 (2027-01-02, CPU claim fc69466d): final code; every gate passes end to end (G-S6, G-E file and training part, G-R9 23 / 796 and 12 / 796, G-E2 with 19 Myo and 34 G-Force eligible, G-R10 3 of 3 byte-equal, G-F, G-BAT, G-OP, G-I, G-NC, G-SF, G-S4, G-SUB 0); 1,080 no-signal inputs of one v in 1.3 s per set; summary built and privacy check pass, not written; 22 s, peak RAM 0.52 GB"
+   ],
+   "script_sha256": {
+    "pfl_core.py": "97bddd4ada45d8147ccd39ba881e0eec85160a0326b08a1433629b86448c644e",
+    "pfl_common.py": "520d1359c6f9303117b56916fa17bce7ea7e2c16c9af9ca8310ab29e354a9c18",
+    "pfl_read.py": "2f15354661738492845adbe19389c5a4d6c388d674303b38981847961424de3e",
+    "pfl_fit.py": "d1522676561366ae1042815f9ab40e222171f06d5b8fdf615a4a6e01958c15b4",
+    "pfl_replay.py": "7a0f0b897e7fe00e8e2a7c535fb1f6358bf8059ec078708791d39ddf39af269d",
+    "pfl_score.py": "0e33b8b7d3a5bf0a55530354b0baaa8d1403713d22143629db9f54e596ec1262",
+    "run.py": "3382b30695c1268b007dbd935214f812f423cb2480da273aa2cb39c0fa9b0d19",
+    "launch.sh": "d384f6014deb6e86ed740e09a49d38cb90febd24340c8a7b5dbd5a072d722b66"
+   },
+   "tests": "tests/test_firewall_person_floors.py: 15 pass (synthetic only)",
+   "peak_ram_gb": 0.52,
+   "ram_claim_rule": "max(2 GB, 0.52 + 0.5 GB) = 2.0 GB (launch.sh default)",
+   "reserve_count": "smoke q0 layers: 61 of 960 (Myo) and 70 of 960 (G-Force) called active slots have no ErrP error reserve; ns_cx then fails closed for that no-signal input (pre-run review item)",
+   "runtime_note": "prereg 11 table says 16 kinds; section 6 and the code use 18 (10 tier A, 2 tier B, 6 adversarial). Timing only"
+  },
+  {
+   "id": "N2",
+   "date": "2027-01-02",
+   "text": "Pre-run review changes: A1; the testing-part grid boolean of prereg 3 (pfl_core.on_grid, real path after G-OP, one boolean per set in the report testing_grid); a stop inside the per-file loop on a bad testing-part structure, before decoding; byte-equality of operating_points_<n>.json with the first file on resume (stop otherwise); the smoke reader keeps shapes only (pfl_read shapes_only); a smoke persists sets/ and top.pkl under its tag and --smoke --smoke-tag --rescore rescores them. Smokes are run by hand.",
+   "smokes": [
+    "s5 (2027-01-02, CPU claim 08a275ea): final code; every gate passes end to end; G-R10 3 of 3; A1 check pass, A1 extra tier-A leaks 0 in every arm (stand-in); sums persisted; summary built and privacy check pass, not written; 20 s, peak RAM 0.51 GB",
+    "s5 rescore (CPU claim b990c46f): the persisted sums of s5 loaded (same SHA-256), summary built and privacy check pass, not written; 1 s"
+   ],
+   "script_sha256": {
+    "pfl_core.py": "b594dfe131a858981857814624915bfb72f5584cdcba6a8bc4f635072ebae13a",
+    "pfl_common.py": "520d1359c6f9303117b56916fa17bce7ea7e2c16c9af9ca8310ab29e354a9c18",
+    "pfl_read.py": "41a67022ed06c54f69bc3c993e9df49ab8e9b72b559d59fdaa6e0cec955b1266",
+    "pfl_fit.py": "c5bc839388294e9e27d16f1f00976d95fa367d28872cbcfc9668fe51f5797900",
+    "pfl_replay.py": "7af51638b5923d87c1622c3667f4383fb65d4edab1e80fa4961d8f1445f1a6fb",
+    "pfl_score.py": "4e0fd358706b165155cdb7e54eef4b9e03f1c3c8cebf58a4e6b621d9ca3ffc14",
+    "run.py": "0c9927dd95527a40f3ed632d429e903613266063c894370c1572ed3a93e3f1ad",
+    "launch.sh": "d384f6014deb6e86ed740e09a49d38cb90febd24340c8a7b5dbd5a072d722b66"
+   },
+   "tests_sha256": {
+    "tests/test_firewall_person_floors.py": "bec67e550c20ca80a7c4fd83e47dc143cadfcf770a6b381fd2db08c6a87cbf11"
+   },
+   "tests": "tests/test_firewall_person_floors.py: 17 pass (synthetic only); with tests/test_firewall_epn107.py 33 pass",
+   "peak_ram_gb": 0.51,
+   "ram_claim_rule": "max(2 GB, 0.51 + 0.5 GB) = 2.0 GB (launch.sh default)"
+  }
+ ]
 }
