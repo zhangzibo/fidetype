@@ -42,6 +42,32 @@ setup and two later sessions. There are at most 819 sessions after setup.
 These are counts from the split file alone. They do not establish chronology,
 window counts, source eligibility, a wrong-commit bound or adaptation quality.
 
+## Approved training-file check, 2027-01-02
+
+Research only, emg2qwerty, Sivakumar et al., CC BY-NC-SA 4.0.
+Select three training sessions on distinct dates from one profile. Among
+all such triples minimize the vector of absolute distances from the median
+training file size, sorted largest distance first. Break ties by group hash
+and then sorted names. This fixes the trio before reading any recording.
+
+All three files and the catalog matched their manifest sizes and SHA-256.
+The selected catalog rows reproduced all three training fingerprints.
+Substituting counts from the recordings reproduced none. Use the original
+catalog as the SDK does. The files contain 14,687 keystrokes versus 14,700
+in the catalog. Counts from the files cannot replace catalog metadata.
+
+Across 6,354,035 samples the time-gap check found no violations. The fixed
+greedy selector counted 7,807 nonoverlapping candidate windows before the
+session timing gate. One later session had two tied key-downs. The full
+roster fails. Never drop ties or silently remove the failed session.
+Setup and one later session passed timing with 5,119 windows combined.
+Independent verification reproduced the result.
+
+These counts do not establish window quality, a deployment claim or a
+wrong-commit bound. A smaller run would require its own approved roster,
+source and device checks, OS network isolation and resource limits.
+No training or predictions were performed.
+
 ## Local input
 
 Pipe UTF-8 JSON Lines to stdin. For a local input file outside the repository, set `$localFile` in PowerShell and use the following command. The schema uses ASCII keys and numeric arrays.

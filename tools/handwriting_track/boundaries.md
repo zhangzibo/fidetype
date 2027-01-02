@@ -5,6 +5,34 @@ Across 527 training cuts, six pairs touched the delay before a validation
 trial. Another 11 pairs touched an excluded trial's delay. No model was fit.
 Keep the [training preparation](README.md) blocked on these windows.
 
+## Writing-only verification, 2027-01-02
+
+The [writing-only draft](writing_only.md) passed the boundary check on
+the approved local archive. Its size and both published digests matched.
+All ten sentence MAT members matched their extracted copies and the ordered
+combined digest. This result applies only to unpadded writing windows.
+
+| Role | Trials | Writing bins of 10 ms |
+|---|---:|---:|
+| Training | 527 | 2,574,450 |
+| Validation | 62 | 281,466 |
+| Calibration | 124 | 275,552 |
+| Test | 254 | 658,277 |
+| Total | 967 | 3,789,745 |
+
+The verifier accounted for 1,000 positions. It retained the 33 exclusions
+as protected intervals. No selected cut intersected another trial's delay
+through sentence end. Reading compressed columns required passing through
+mixed contents, including excluded bins. Only selected cuts contributed to
+the four private checksums. Each cut had 192 channels and integral values
+in 0 to 255. Hash unpadded row-major uint8 bytes with SHA-256, concatenate
+the binary digests in split order per role and hash each concatenation again.
+
+Independent review covered the method and generated boundary checks. It
+did not repeat the archive read. These checks do not authenticate the
+text corpus, per-trial release or truth for a new fit. No model was run.
+Keep the original padded windows blocked.
+
 ## What overlapped
 
 Each count is a pair of different trials in the same session. At least one

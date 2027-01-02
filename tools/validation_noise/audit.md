@@ -85,6 +85,28 @@ An independent reviewer repeated the check. There was no prediction,
 held-out scoring or card publication. This result does not supply either
 T15 binding or verify the identities of historical guards.
 
+## Saved settings and original cards, 2027-01-02
+
+The approved read-only check covered the two tracked guards and eight
+local configurations. All ten IDs matched the successful entries at
+ce15bfa. The loader also checked the codec, offer gates and saved commit
+gate against the configured selection. Three grounding gates were active,
+one was off and six were absent. The separate single-test system was
+included. Independent verification reproduced the settings result.
+
+All 20 historical aggregate cards matched the pinned release. Both modes
+agreed on real counts and noise commit totals across 6,107 system-trial
+pairs per mode. The real track had 368 commits including 58 wrong.
+At 25%, 50% and 75% noise the historical totals were
+6, 0 and 0 commits respectively. These are repeated systems on shared
+trials. Do not pool the two modes or treat these as independent trials.
+
+No private outcome, signal or score cache was opened for this check.
+No decoder or grounding callback ran. The settings check cannot establish
+runtime parity or authorize scoring. The new 5% and 10% results still
+require the [admission checks](../../experiments/weaker-noise-controls/admission.md)
+and measured replay. Leave the historical cards unchanged.
+
 ## Completion criteria
 
 Require complete membership, matching provenance, all three byte-exact guard

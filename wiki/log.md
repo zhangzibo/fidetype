@@ -3084,3 +3084,11 @@ The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-
 - P19-10. MEG comparator 1c7623ba rejects even matching out-of-range samples. Generated checks only. One missing publication trace still requires independent evidence. No preprocessing, fitting or release change.
 
 The [KT count audit](../tools/transfer_tracks/kt-capacity.md) was independently reproduced. The [MEG review](../tools/meg_personalization/cohort.md) found a missing clamp check on identical inputs. The correction passed independent re-review. The KT source review passed. Both suites passed on CPU (243 tests and 17 subtests). Historical records did not supply the missing T15 session source bindings for P15-63. No new data access for that study. No roadmap closure.
+
+## [2027-01-02] setup | Handwriting, offline learning and noise inputs
+
+- [P14-12](../tools/handwriting_track/boundaries.md). The verified archive and ten MAT files yielded 967 writing-only cuts, zero protected overlaps and four private role checksums. The original padded cuts stay blocked. No new predictions. Coverage remains 81/254. Release evidence, resource approval, registration and retraining remain open.
+- [P17-06](../tools/on_device_learning/decoder.md). Three training sessions of one profile matched the manifest and catalog. One later session failed timing on two tied key-downs. Setup and one later session passed with 5,119 candidate windows combined. Keep the three-session replay blocked. A separate roster, OS isolation and a measured update are still needed.
+- [P15-63](../tools/validation_noise/audit.md). All ten saved guard configurations matched the historical IDs, including eight local files. The 20 original aggregate cards agreed with the pinned release. No new score or replay. Decoder provenance, runtime equivalence, authorization and measurement remain open.
+
+The owner authorized the three input checks. The handwriting verifier passed independent method review, including generated boundary checks. The reviewer did not reread the archive. Independent checks reproduced the session timing and guard identity findings. No training, inference, benchmark scoring or new task closure. The two deferred AMD benchmarks and their diagnostic remain off.
