@@ -121,9 +121,72 @@ def _read(channel, state):
     return channel[16:16 + n]
 
 
+TINY_STAGES = ("setup", "import", "device", "eager", "capture", "replay", "comparison")
+
+
+def _tiny_folder(manifest):
+    # Never take a path from the exchange. Only the isolated synthetic job
+    # may publish stage markers, under its single-use private directory.
+    root = Path.home() / "bci-data/derived/amd-tiny-v1"
+    _require(not root.is_symlink() and not root.is_junction())
+    _require((root / "manifest.sha256").read_bytes() == manifest.encode("ascii"))
+    folder = root / "worker"
+    _require(folder.is_dir() and not folder.is_symlink() and not folder.is_junction())
+    return folder
+
+
+def _tiny(request, remaining):
+    folder = _tiny_folder(request["manifest"])
+    completed = []
+
+    @contextmanager
+    def stage(name):
+        _require(name == TINY_STAGES[len(completed)] and _positive(remaining()))
+        _save(folder / (name + ".start"), name.encode("ascii"))
+        yield
+        _save(folder / (name + ".end"), name.encode("ascii"))
+        completed.append(name)
+        _require(_positive(remaining()))
+
+    with stage("setup"):
+        probe = _load(ROOT / "tools/amd_measure/tiny_gru.py")
+    _require(probe.run(stage) is True and tuple(completed) == TINY_STAGES)
+    return _encode(dict(request, status="complete"))
+
+
+def run_tiny(kind, out, manifest, seconds_left):
+    """One isolated generated diagnostic, never a graph benchmark receipt."""
+    _require(kind == "tiny" and re.fullmatch("[a-f0-9]{64}", manifest))
+    _require(all(os.environ.get(k) == "-1" for k in MASKS))
+    _require(all(os.environ.get(k) == "1" for k in THREADS))
+    job = _job(ROOT / ".venv/Scripts/python.exe")
+    folder = out / "worker"
+    folder.mkdir()
+    _require(folder == _tiny_folder(manifest))
+
+    def remaining():
+        value = seconds_left()
+        if not _positive(value):
+            raise Stopped
+        return value
+
+    request = dict(phase="tiny", manifest=manifest)
+    raw = _exchange(job, request, remaining)
+    _require(_decode(raw) == dict(request, status="complete"))
+    for name in TINY_STAGES:
+        for suffix in (".start", ".end"):
+            _require((folder / (name + suffix)).read_bytes() == name.encode("ascii"))
+    remaining()
+    _save(folder / "result.json", raw)
+    return True
+
+
 def _perform(request, remaining):
     phase, manifest = request["phase"], request["manifest"]
-    _require(phase in ("graph", "controls", "candidate") and re.fullmatch("[a-f0-9]{64}", manifest))
+    _require(re.fullmatch("[a-f0-9]{64}", manifest))
+    if phase == "tiny":
+        return _tiny(request, remaining)
+    _require(phase in ("graph", "controls", "candidate"))
     if phase == "graph":
         probe = _load(ROOT / "tools/hip_graph_probe/probe.py")
         report = probe.run_queued(lambda: remaining() > 0)

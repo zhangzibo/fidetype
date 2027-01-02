@@ -20,6 +20,8 @@ QUEUE = "tools/gpu_queue/queue.json"
 SUPERVISOR = "tools/gpu_queue/gpu_queue.py"
 SMOKE = "p2-18-30dec26a"  # Verified gfx1101 fallback, b224c9a5.
 LIMIT = 55 * 60
+TINY_ID = "amd-tiny-v1"
+TINY_LIMIT = 300
 KINDS = {"graph": "hip_graph_probe", "bf16": "bf16_probe"}
 COMMON = [
     "tools/amd_measure/" + name for name in ("plan.md", "job.py", "worker.py", "inputs.py")
@@ -44,20 +46,33 @@ def digest(obj):
 
 
 def sources(kind):
+    if kind == "tiny":
+        return [
+            "tools/amd_measure/" + name for name in ("recovery.md", "job.py", "worker.py", "tiny_gru.py")
+        ] + [
+            "experiments/2026-11-28-training-speed-bench/config.json",
+            "tools/hip_graph_probe/probe.py", QUEUE, SUPERVISOR, "tools/gpu_queue/windows_job.py",
+            "tools/gpu_queue/watchdog_resume.py", "tools/session/claims.py",
+        ]
     return COMMON + [f"tools/{KINDS[kind]}/{name}" for name in ("probe.py", "README.md")]
 
 
 def manifest(kind, snapshot):
     code = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in sources(kind)}
+    if kind == "tiny":
+        require(snapshot is None)
+        return digest(dict(recipe=TINY_ID, code=code, device="gfx1101",
+                           torch="2.9.1+rocm7.2.1", timeout=TINY_LIMIT))
     return digest(dict(recipe="amd-v1", kind=kind, code=code, train=snapshot, device="gfx1101",
                        torch="2.9.1+rocm7.2.1", timeout=LIMIT))
 
 
 def job(kind, pin):
     require(re.fullmatch("[0-9a-f]{64}", pin))
-    name = f"amd-{kind}-{pin[:12]}"
+    name = TINY_ID if kind == "tiny" else f"amd-{kind}-{pin[:12]}"
+    timeout = TINY_LIMIT if kind == "tiny" else LIMIT
     base = "~/bci-data/derived/" + name
-    return dict(id=name, approved=False, auto_restart=False, mode="foreground", timeout_s=LIMIT,
+    return dict(id=name, approved=False, auto_restart=False, mode="foreground", timeout_s=timeout,
                 command=[str(ROOT / ".venv/Scripts/python.exe"), "-I", "-B", "tools/amd_measure/job.py",
                          "supervised", kind, pin], cwd=".", log=base + ".log", pause_file=base + ".stop",
                 done_marker=base + "/DONE", output_dir=base, gate_files=sources(kind))
@@ -128,7 +143,7 @@ LOCAL_QUEUE = STATE.parent / "amd-measure" / "queue.json"
 
 
 def probe_queue(q, public, expected, state):
-    """Accept only the two owner-approved insertions before deferred P15-62."""
+    """Bind each dispatch to its exact insertion and all existing queue restrictions."""
     require(q.git_committed(ROOT, QUEUE)[0])
     jobs = public["jobs"]
     require(jobs[-1]["id"] == "p15-62" and jobs[-1]["approved"] is False)
@@ -144,6 +159,22 @@ def probe_queue(q, public, expected, state):
     for kind, row in zip(("graph", "bf16"), pair):
         proposal = job(kind, row["command"][-1])
         checked.append(dict(proposal, approved=proposal == expected))
+    if expected["id"] == TINY_ID:
+        # The private benchmark queue remains byte-for-byte untouched. Require
+        # both disabled entries and the original interruption, never a retry.
+        require(expected == job("tiny", manifest("tiny", None)))
+        require(digest(local) == digest(dict(public, jobs=jobs[:-1] + checked + jobs[-1:])))
+        graph, bf16 = (row["id"] for row in checked)
+        previous = state["jobs"].get(graph, {})
+        require(previous.get("status") == "failed" and previous["last_exit"] is None)
+        require(type(previous.get("attempts")) is int and previous["attempts"] == 1)
+        require(bf16 not in state["jobs"])
+        require(all(not k.startswith("amd-") or k in (graph, TINY_ID) for k in state["jobs"]))
+        diagnostic = q.read_json(queue_path(expected))
+        require(not q.validate_queue(diagnostic))
+        rows = jobs[:-1] + [dict(expected, approved=True)] + checked + jobs[-1:]
+        require(digest(diagnostic) == digest(dict(public, jobs=rows)))
+        return diagnostic
     require(sum(x["approved"] for x in checked) == 1)
     # Include every PID guard, resource, predecessor and unapproved successor.
     require(digest(local) == digest(dict(public, jobs=jobs[:-1] + checked + jobs[-1:])))
@@ -171,6 +202,28 @@ def dispatch_receipt(q, config, current, pid):
                 run=current["run_dir"], operator=pid, identity=identity)
 
 
+def queue_path(expected):
+    return LOCAL_QUEUE.with_name("tiny.json") if expected["id"] == TINY_ID else LOCAL_QUEUE
+
+
+def diagnostic_ram(q, cfg):
+    free, total = checked_ram(q.PROBE.ram_gb())  # GiB, unlike the decimal CPU claim
+    require(free >= max(16., q.ram_floor(cfg, total, "start"), q.ram_floor(cfg, total, "watch")))
+
+
+def reconcile_tiny(runner, original):
+    """Called under the tick lock. Watchdog samples can change during a run."""
+    runner.state = runner.load_state()
+    current = runner.state.get("current")
+    if current:
+        identity = ("id", "run_dir", "supervisor_pid", "supervisor_ident", "started")
+        require(original["id"] == TINY_ID and all(current[k] == original[k] for k in identity))
+        runner.check_current(act=True)
+    finished = runner.state["jobs"][TINY_ID]
+    require(finished["status"] == "done" and finished["attempts"] == 1)
+    require(type(finished["last_exit"]) is int and finished["last_exit"] == 0)
+
+
 def dispatch(q, expected):
     """Use the stock tick and keep its Windows launcher alive through supervised exit."""
     require(os.name == "nt" and Path.cwd() == ROOT)
@@ -179,6 +232,8 @@ def dispatch(q, expected):
     require(not receipt.exists() and not receipt.with_suffix(".dispatch.pending").exists())
     public = q.read_json(ROOT / QUEUE)
     require(not q.validate_queue(public))
+
+    tiny = expected["id"] == TINY_ID
 
     class OnlyExpected(q.Runner):
         def start(self, row):
@@ -191,11 +246,15 @@ def dispatch(q, expected):
             # Do not consume the attempt if memory is already below the claim threshold.
             free, total = checked_ram(runpy.run_path(str(ROOT / "tools/session/claims.py"))["ram_gb"]())
             require(free >= max(8., total * .25) + 4)
+            if tiny:
+                diagnostic_ram(q, self.res)
             super().start(row)
 
-    runner = OnlyExpected(LOCAL_QUEUE, STATE, probe=CheckedProbe(q.PROBE))
+    runner = OnlyExpected(queue_path(expected), STATE, probe=CheckedProbe(q.PROBE))
     require(not runner.state.get("current") and expected["id"] not in runner.state["jobs"])
     require(digest(runner.queue) == digest(probe_queue(q, public, expected, runner.state)))
+    if tiny:
+        diagnostic_ram(q, runner.res)
     require(runner.tick() == 0)
     cur = runner.state.get("current")
     require(cur and cur["id"] == expected["id"])
@@ -204,10 +263,19 @@ def dispatch(q, expected):
     with staged.open("x", encoding="utf-8") as f:
         json.dump(proof, f)
     staged.rename(receipt)
-    deadline = time.monotonic() + LIMIT + 45
+    deadline = time.monotonic() + expected["timeout_s"] + 45
     while q.is_alive(cur["supervisor_pid"], cur["supervisor_ident"]):
         require(time.monotonic() < deadline)
         time.sleep(0.5)
+    if tiny:
+        # Reconcile just this exit under the shared lock. Never advance to a
+        # following entry, including on a missing or unsuccessful receipt.
+        lock = STATE / "tick.lock"
+        require(q.take_lock(lock))
+        try:
+            reconcile_tiny(runner, cur)
+        finally:
+            lock.unlink(missing_ok=True)
     result = q.read_json(Path(cur["run_dir"]) / "exit.json")
     require(result["source"] == "process" and type(result["code"]) is int and result["code"] == 0)
     require(Path(expected["done_marker"]).expanduser().is_file())
@@ -305,10 +373,12 @@ def supervise(q, kind, pin, snapshot, run):
         if memory_stop:
             # Return immediately. The worker drains its Windows Job before we log.
             return 0.0
-        return max(0.0, LIMIT - 10 - (time.monotonic() - started))
+        return max(0.0, item["timeout_s"] - 10 - (time.monotonic() - started))
 
     require(remaining() > 0 and not out.exists())
     require(not q.check_start_resources(cfg, out.parent, CheckedProbe(q.PROBE), extra_dirs=[STATE]))
+    if kind == "tiny":
+        diagnostic_ram(q, cfg)
     reservation = claim("cpu", "--owner", "codex", "--threads", "4", "--hours", "1",
                         "--ram-gb", "4", "--pid", str(os.getpid()), "--note", item["id"])
     require(re.fullmatch("[a-f0-9]{8}", reservation))
@@ -317,6 +387,8 @@ def supervise(q, kind, pin, snapshot, run):
         out.mkdir()
         with (out / "manifest.sha256").open("x", encoding="ascii") as file:
             file.write(pin)
+        if kind == "tiny":
+            diagnostic_ram(q, cfg)
         if run(kind, out, pin, remaining) is not True:
             return 5
         require(remaining() > 0 and manifest(kind, snapshot()) == pin and remaining() > 0)
@@ -332,7 +404,7 @@ def supervise(q, kind, pin, snapshot, run):
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("mode", choices=("draft", "supervised", "dispatch"))
-    parser.add_argument("kind", choices=KINDS)
+    parser.add_argument("kind", choices=(*KINDS, "tiny"))
     parser.add_argument("pin", nargs="?")
     args = parser.parse_args()
     try:
@@ -342,7 +414,11 @@ def main():
         for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
             os.environ[key] = "1"
         sys.path.insert(0, str(HERE))
-        from inputs import snapshot
+        if args.kind == "tiny":
+            def snapshot():
+                return None
+        else:
+            from inputs import snapshot
         q = SimpleNamespace(**runpy.run_path(str(ROOT / SUPERVISOR)))
         if args.mode == "draft":
             require(args.pin is None)
@@ -353,7 +429,10 @@ def main():
             return 0
         if args.mode == "dispatch":
             return dispatch(q, job(args.kind, args.pin))
-        from worker import run
+        if args.kind == "tiny":
+            from worker import run_tiny as run
+        else:
+            from worker import run
         return supervise(q, args.kind, args.pin, snapshot, run)
     except Exception:
         print("AMD probe refused or incomplete. Check queue and reservation status.", file=sys.stderr)
