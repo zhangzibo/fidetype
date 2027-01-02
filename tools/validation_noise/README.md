@@ -42,3 +42,27 @@ Memory scales with roster metadata and one trial's workspace. The guard
 always withholds. Only empty internal references are used. Generated checks
 provide no measured validation evidence. Held-out replay, guard scoring and
 cards remain outside this tool.
+
+## Generated guard scoring
+
+With the CPU settings above, run the separate [scoring tests](test_score.py).
+
+```powershell
+.venv\Scripts\python.exe -I -B -m unittest discover -s tools/validation_noise -p test_score.py
+```
+
+[score_generated](score.py) builds its own validation inputs and references.
+The integration test supplies generated guard files, a two-word lexicon,
+decoder settings and a fluency table. It exercises all ten system slots,
+including M4-13 `@single`, through the experiment's guard factory, CPU word
+decoder, rescoring and grounding pipeline. The test checks the paired counts
+and commit transitions against the SDK decision logs.
+
+The frame probe checks the clean, 5% and 10% inputs during replay. The same
+draw supplies a generated 25% endpoint for the last descriptive transition.
+Both fluency modes use the same decisions. The [existing scorer](../../experiments/weaker-noise-controls/score_levels.py)
+returns per-level statistics in memory. Failed guards have no partial scores.
+The tests use temporary generated files and issue no cards. The fixture
+settings do not identify the historical guards. Measured scoring still needs
+the [registered admission checks](../../experiments/weaker-noise-controls/plan.md)
+and historical flags, including the 25% endpoint.

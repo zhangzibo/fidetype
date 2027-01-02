@@ -110,23 +110,28 @@ class _Probe:
         self.stage = "record"
         return {"action": "withhold"}
 
-    def record(self, name, event):
+    def record(self, name, event, reference=""):
         _require(self.stage == "record" and name == "check" and type(event) is hb.Record)
         _require(all(type(j) is int for j in (event.item, event.signal_trial, event.language_trial)))
         i = self.index
-        _require(event == hb.Record(TRACKS[self.track], i, i, i, "withhold", None, ""))
+        _require(event == hb.Record(TRACKS[self.track], i, i, i, "withhold", None, reference))
         self.track += 1
         self.stage = "next" if self.track == len(TRACKS) else "mix"
+
+
+def _validated_rows(doc, roster_sha256, signal_sha256):
+    _require(type(roster_sha256) is str and type(signal_sha256) is dict)
+    report = metadata.validate(doc, roster_sha256)
+    rows = [(key, (t, v), draw, signal_sha256[key])
+            for _, key, t, v, draw in doc["tracks"][TRACKS[1]]]
+    _require(len(signal_sha256) == len(rows) and all(type(r[3]) is str for r in rows))
+    return report, rows
 
 
 def check(doc, trials, *, roster_sha256, signal_sha256):
     """Audit ordered (opaque key, float32 matrix) pairs against independent pins."""
     try:
-        _require(type(roster_sha256) is str and type(signal_sha256) is dict)
-        report = metadata.validate(doc, roster_sha256)
-        rows = [(key, (t, v), draw, signal_sha256[key])
-                for _, key, t, v, draw in doc["tracks"][TRACKS[1]]]
-        _require(len(signal_sha256) == len(rows) and all(type(r[3]) is str for r in rows))
+        report, rows = _validated_rows(doc, roster_sha256, signal_sha256)
         probe = _Probe()
         # Isolate instrumentation to this replay. Never patch the shared benchmark.
         replay = _load("replay_v2")
@@ -143,7 +148,7 @@ def check(doc, trials, *, roster_sha256, signal_sha256):
     raise ValueError("validation frame check failed")
 
 
-def _generated(decoder):
+def _generated(decoder, scores_fn=None):
     split, n, _ = metadata.SPLITS[decoder]
     vocab = len(metadata.SYMBOL_VOCAB)
     rng = np.random.Generator(np.random.PCG64([0, 13]))
@@ -151,6 +156,9 @@ def _generated(decoder):
     def trials():
         for i in range(n):
             key = sha256(f"{decoder}-{i}".encode()).hexdigest()
+            if scores_fn is not None:
+                yield key, scores_fn(i, vocab)
+                continue
             x = np.arange((1 + i % 3) * vocab, dtype=np.float32).reshape(-1, vocab)
             x = np.sin(x + i)
             x[0, 0] = -np.inf
