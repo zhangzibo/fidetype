@@ -98,8 +98,9 @@ def test_supervision(tmp_path, monkeypatch, fault):
         output.mkdir()
     row = dict(j.job("bf16", PIN), output_dir=str(output), pause_file=str(stop))
     monkeypatch.setattr(j, "job", lambda *_: row)
-    monkeypatch.setattr(j, "admitted", lambda *_: {})
-    mock = SimpleNamespace(check_start_resources=lambda *a, **k: fault == "disk", PROBE=None)
+    monkeypatch.setattr(j, "admitted", lambda *_: q.DEFAULT_RESOURCES)
+    mock = SimpleNamespace(check_start_resources=lambda *a, **k: fault == "disk",
+                           PROBE=SimpleNamespace(ram_gb=lambda: (16, 32)), ram_floor=q.ram_floor)
     values = iter(["changed" if fault == "changed" else PIN, "drift" if fault == "drift" else PIN])
     monkeypatch.setattr(j, "manifest", lambda *_: next(values))
     calls = []
@@ -232,3 +233,71 @@ def test_dispatch_binds_actual_queue_and_process(monkeypatch):
     assert proof != j.dispatch_receipt(mock, config, dict(current, run_dir="other"), 9)
     with pytest.raises(ValueError):
         j.dispatch_receipt(mock, config, current, 10)
+
+
+@pytest.mark.parametrize("reading", [None, (), (float("nan"), 32), (12, float("inf")), (True, 32),
+                                      (-1, 32), (33, 32), (0, 0), (0.01, 31.16), (7.99, 32), (15, 64)])
+def test_refuse_missing_invalid_or_low_memory(reading):
+    stub = SimpleNamespace(PROBE=SimpleNamespace(ram_gb=lambda: reading), ram_floor=q.ram_floor)
+    assert j.memory_stop_reason(stub, q.DEFAULT_RESOURCES)
+
+
+def test_stricter_floor_and_inclusive_boundary():
+    stub = SimpleNamespace(PROBE=SimpleNamespace(ram_gb=lambda: (8, 32)), ram_floor=q.ram_floor)
+    assert j.memory_stop_reason(stub, q.DEFAULT_RESOURCES) is None
+    for field in ("start_ram_floor_gb", "watch_ram_floor_gb"):
+        assert j.memory_stop_reason(stub, dict(q.DEFAULT_RESOURCES, **{field: 9}))
+
+
+@pytest.mark.parametrize("kind", ["graph", "bf16"])
+@pytest.mark.parametrize("fault", ["low", "missing", "exception"])
+def test_one_bad_sample_latches_until_exit(tmp_path, monkeypatch, capsys, kind, fault):
+    output = tmp_path / "fresh"
+    item = dict(j.job(kind, PIN), output_dir=str(output), pause_file=str(tmp_path / "pause"))
+    monkeypatch.setattr(j, "job", lambda *_: item)
+    monkeypatch.setattr(j, "admitted", lambda *_: q.DEFAULT_RESOURCES)
+    monkeypatch.setattr(j, "manifest", lambda *_: PIN)
+    calls = []
+    monkeypatch.setattr(j, "claim", lambda op, *args: calls.append(op) or "1234abcd")
+    healthy = True
+
+    def memory():
+        if healthy:
+            return 16, 32
+        if fault == "exception":
+            raise OSError("private detail")
+        return None if fault == "missing" else (0.01, 31.16)
+
+    stub = SimpleNamespace(check_start_resources=lambda *_a, **_kw: [], ram_floor=q.ram_floor,
+                           PROBE=SimpleNamespace(ram_gb=memory))
+
+    def simulate(_kind, _out, _pin, left):
+        nonlocal healthy
+        assert left() > 0
+        healthy = False
+        assert left() == 0
+        healthy = True
+        assert left() == 0
+        return False
+
+    assert j.supervise(stub, kind, PIN, dict, simulate) == 5
+    assert calls == ["cpu", "release"]
+    assert not (output / "DONE").exists()
+    err = capsys.readouterr().err
+    assert "AMD probe stopped" in err and "private detail" not in err
+
+
+@pytest.mark.parametrize("bad", [(33, 32), (float("nan"), 32), (16, 0), None, (8, True)])
+def test_invalid_second_sample_blocks_actual_queue_gate(tmp_path, monkeypatch, bad):
+    output = tmp_path / "fresh"
+    item = dict(j.job("graph", PIN), output_dir=str(output), pause_file=str(tmp_path / "pause"))
+    monkeypatch.setattr(j, "job", lambda *_: item)
+    monkeypatch.setattr(j, "admitted", lambda *_: q.DEFAULT_RESOURCES)
+    values = iter([(16, 32), bad, (16, 32)])
+    fake = SimpleNamespace(disk_free_gb=lambda _: 1000, ram_gb=lambda: next(values))
+    monkeypatch.setattr(q, "PROBE", fake)
+    monkeypatch.setattr(j, "claim", lambda *_: pytest.fail("unexpected reservation"))
+    with pytest.raises(ValueError):
+        j.supervise(q, "graph", PIN, dict, lambda *_: pytest.fail("unexpected worker"))
+    assert not output.exists()
+    assert next(values) == (16, 32)

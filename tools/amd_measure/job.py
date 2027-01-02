@@ -3,6 +3,7 @@ import argparse
 import ctypes
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -188,11 +189,11 @@ def dispatch(q, expected):
             require(not any((STATE / "runs").glob("amd-" + row["command"][-2] + "-*")))
             require(not any(Path(row[k]).expanduser().exists() for k in ("output_dir", "log", "pause_file")))
             # Do not consume the attempt if memory is already below the claim threshold.
-            free, total = runpy.run_path(str(ROOT / "tools/session/claims.py"))["ram_gb"]()
+            free, total = checked_ram(runpy.run_path(str(ROOT / "tools/session/claims.py"))["ram_gb"]())
             require(free >= max(8., total * .25) + 4)
             super().start(row)
 
-    runner = OnlyExpected(LOCAL_QUEUE, STATE)
+    runner = OnlyExpected(LOCAL_QUEUE, STATE, probe=CheckedProbe(q.PROBE))
     require(not runner.state.get("current") and expected["id"] not in runner.state["jobs"])
     require(digest(runner.queue) == digest(probe_queue(q, public, expected, runner.state)))
     require(runner.tick() == 0)
@@ -251,6 +252,42 @@ def claim(*args):
     return result.stdout.strip()
 
 
+def checked_ram(reading):
+    free, total = reading
+    require(all(type(v) in (int, float) and math.isfinite(v) for v in (free, total)))
+    require(0 <= free <= total and total > 0)
+    return free, total
+
+
+class CheckedProbe:
+    """Pass the stock probe through with the same RAM validation at both start gates."""
+
+    def __init__(self, probe):
+        self.probe = probe
+
+    def disk_free_gb(self, path):
+        return self.probe.disk_free_gb(path)
+
+    def ram_gb(self):
+        try:
+            return checked_ram(self.probe.ram_gb())
+        except Exception:
+            # The stock admission check treats an unreadable sample as a refusal.
+            return None
+
+
+def memory_stop_reason(q, cfg):
+    """Check host headroom on each child poll, independently of the slow queue watchdog."""
+    try:
+        free, total = checked_ram(q.PROBE.ram_gb())
+        floor = max(8.0, total / 4, q.ram_floor(cfg, total, "start"), q.ram_floor(cfg, total, "watch"))
+        if free < floor:
+            return f"available host RAM {free:.2f} GiB below {floor:.2f} GiB"
+    except Exception:
+        return "RAM reading unavailable"
+    return None
+
+
 def supervise(q, kind, pin, snapshot, run):
     started = time.monotonic()
     item = job(kind, pin)
@@ -258,13 +295,20 @@ def supervise(q, kind, pin, snapshot, run):
     out = Path(item["output_dir"]).expanduser()
     stop = Path(item["pause_file"]).expanduser()
 
+    memory_stop = None
+
     def remaining():
-        if stop.exists() or (out / "stop").exists():
+        nonlocal memory_stop
+        if memory_stop or stop.exists() or (out / "stop").exists():
+            return 0.0
+        memory_stop = memory_stop_reason(q, cfg)
+        if memory_stop:
+            # Return immediately. The worker drains its Windows Job before we log.
             return 0.0
         return max(0.0, LIMIT - 10 - (time.monotonic() - started))
 
     require(remaining() > 0 and not out.exists())
-    require(not q.check_start_resources(cfg, out.parent, q.PROBE, extra_dirs=[STATE]))
+    require(not q.check_start_resources(cfg, out.parent, CheckedProbe(q.PROBE), extra_dirs=[STATE]))
     reservation = claim("cpu", "--owner", "codex", "--threads", "4", "--hours", "1",
                         "--ram-gb", "4", "--pid", str(os.getpid()), "--note", item["id"])
     require(re.fullmatch("[a-f0-9]{8}", reservation))
@@ -278,6 +322,8 @@ def supervise(q, kind, pin, snapshot, run):
         require(remaining() > 0 and manifest(kind, snapshot()) == pin and remaining() > 0)
     finally:
         claim("release", reservation, "--owner", "codex")
+        if memory_stop:
+            print(f"AMD probe stopped: {memory_stop}", file=sys.stderr, flush=True)
     require(remaining() > 0)
     (out / "DONE").touch(exist_ok=False)
     return 0
