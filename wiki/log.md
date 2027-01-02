@@ -3092,3 +3092,9 @@ The [KT count audit](../tools/transfer_tracks/kt-capacity.md) was independently 
 - [P15-63](../tools/validation_noise/audit.md). All ten saved guard configurations matched the historical IDs, including eight local files. The 20 original aggregate cards agreed with the pinned release. No new score or replay. Decoder provenance, runtime equivalence, authorization and measurement remain open.
 
 The owner authorized the three input checks. The handwriting verifier passed independent method review, including generated boundary checks. The reviewer did not reread the archive. Independent checks reproduced the session timing and guard identity findings. No training, inference, benchmark scoring or new task closure. The two deferred AMD benchmarks and their diagnostic remain off.
+
+## [2027-01-02] query | Firewall F7.2.21 results: loosen-only person floors
+- Ran F7.2.21 (exit 0, 323 s, 0.76 GB); summary.json f6aba3f2..., privacy pass.
+- H1, H2, H3 shown (Holm; fresh repetitions, seen people, same session; not a fresh-device result): G-Force M3 DS-PF/C10 1.073 (upper 1.091; DS 1.170); soft-flag share 17.2 % -> 4.2 %; 0 fallbacks; leak 0 / 47,970 per set (frozen rule); 0 lost flags in every person; G-SUB 0.
+- Post-results review: the A1 mask never fired (needs m10; the engine sets only epoch_reads); DS-PF is unaffected (no DS-PF input reached an ErrP read); the D10/C10 rows are frozen-rule values. PF vs group refit cannot be told apart on G-Force (no equivalence test). Battery power unknown (no soft-only count). D2: post-hoc OWN row. Open gaps: the A1 mask plus a real-engine test; a soft-only battery row.
+- Next: the fresh-device read on Long-term 3DC (externally blocked on the owner's IEEE access).

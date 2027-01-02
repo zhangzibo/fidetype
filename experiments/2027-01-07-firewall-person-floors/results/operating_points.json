@@ -1,0 +1,112 @@
+{
+ "card": "F7.2.21 operating points (training part only; before the testing part is opened)",
+ "sets": {
+  "gForce": {
+   "admission": {
+    "admitted": 34,
+    "battery_sub_violations": 0,
+    "eligible": 34,
+    "fallback_few_spans": 0,
+    "fallback_lost_flags": 0,
+    "g1_fallback": 0,
+    "spans_median": 50.0,
+    "spans_min": 45
+   },
+   "lambda_cells": {
+    "q0": {
+     "calibration_layer_sha256": "90863b1ccb0235762293f979f7a17baeaa3444179fd35a93917eb41ec026a884",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.0,
+     "lam1": 0.5889209410791705
+    },
+    "q1": {
+     "calibration_layer_sha256": "6e72cfcffc03293a9c8b30ff79e87f15687e9584e51b6d224c6d83f43f999599",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.6030017017490936,
+     "lam1": 0.7566951234533213
+    },
+    "q2": {
+     "calibration_layer_sha256": "8b5e57a952e90d0b83a42c41ea1576c32d7da29ff5a5cbde6928761a92d8747f",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.540358408583362,
+     "lam1": 0.7822406153528908
+    },
+    "q3": {
+     "calibration_layer_sha256": "c3d6dd68e9859335680377e0e866e27eb2fa080ed2ef47a31d2f821f4ef74d84",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.0,
+     "lam1": 0.7753314003726511
+    },
+    "q4": {
+     "calibration_layer_sha256": "2692722ee1703fd795caf11cb6692ca673d7bbf399477b9c85f960bec2d7a9b8",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.6184704141996991,
+     "lam1": 0.7067798476951165
+    }
+   },
+   "rules_sha256": "b7005fe9d31180e4946d29e902146e1d1ab2f34d6a210ae05f57d01cd340aa4b"
+  },
+  "myo": {
+   "admission": {
+    "admitted": 19,
+    "battery_sub_violations": 0,
+    "eligible": 19,
+    "fallback_few_spans": 0,
+    "fallback_lost_flags": 0,
+    "g1_fallback": 0,
+    "spans_median": 50.0,
+    "spans_min": 22
+   },
+   "lambda_cells": {
+    "q0": {
+     "calibration_layer_sha256": "457101eee4dbe556613873534271b2b84522c2a7631ea7ff503c79fe599eb898",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.4927178622035417,
+     "lam1": 0.6048351233549156
+    },
+    "q1": {
+     "calibration_layer_sha256": "2f8a720ec9c1f3241c262514304cde3a936d77c5c18d9024b86b64b6572d7c30",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.05520799765247601,
+     "lam1": 0.7032522108868449
+    },
+    "q2": {
+     "calibration_layer_sha256": "63091ed84d85305f732f237ceb07e66dd31822d537a14f7e117bbd4b3c8f38a5",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.0,
+     "lam1": 0.435511082426578
+    },
+    "q3": {
+     "calibration_layer_sha256": "2035df3f0d67094c6916d975b505d952349c83b91f52a32eefd2479287455083",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.1267201708271592,
+     "lam1": 0.7818039836839212
+    },
+    "q4": {
+     "calibration_layer_sha256": "331857e5abd5dbaacd2863cae4708f18b830b1af943e0dea8c0593143e1cc6ec",
+     "feasible_T0": true,
+     "feasible_T1": true,
+     "lam0": 0.04939286043658768,
+     "lam1": 0.7947113881659812
+    }
+   },
+   "rules_sha256": "64372898aa790dc897be997045d1865ee2876b07377ee6e53b9729cc2a36628a"
+  }
+ },
+ "stack": {
+  "M3b_q": 0.5,
+  "T_P": 0.26432815548346056,
+  "e_min": 0.42469933805255444,
+  "lambda_p": 0.1,
+  "tau_off_P": 5.102983461346966e-06
+ }
+}

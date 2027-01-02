@@ -167,6 +167,67 @@
    "id": "D1",
    "date": "2026-12-30",
    "text": "Smoke s3 ran without a granted CPU claim. The claim was refused (RAM floor), and the hand-run wrapper did not check the claim return code, so the run started anyway. It used one thread for 19 s and peaked at 0.52 GB. Smokes are run by hand; later smokes check the return code before they start. launch.sh (the real run) checks the return code and is not affected."
+  },
+  {
+   "id": "D2",
+   "date": "2027-01-02",
+   "text": "Post-hoc OWN soft-flag share on the results page. The prereg lists an OWN SFR row, but the code did not produce it. After the run, the share was computed from the local test stage files, over the decoded test repetitions with a base call (fl['PF']['base']), not the layer slots: G-Force 322 / 2,059, Myo 249 / 1,211 (PF 97 / 2,059 and 17 / 1,211; pooled 367 / 2,059 and 22 / 1,211). The base counts 2,059 and 1,211 differ from the 4,797 called layer slots of the SFR rows. Report only; no verdict.",
+   "command": "OMP_NUM_THREADS=1 .venv/Scripts/python.exe -I -c \"for d in (0, 1): for each test_<d>_*.pkl: b = fls['PF']['base']; count fls['PF']['soft'][b] != 0 (pooled) and fls[r]['soft_a'][b] != 0 for r in PF, G1, R3, OWN; sum per set\" (inline, not saved)",
+   "files_read_sha256": {
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_19.pkl": "3732497be0aeecba302a463d7b02216fbbe5e9f2797f7257faa70a44423f34f8",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_20.pkl": "b4b819fdb3dd3d0a0ed6fea3cf4c9fc9bf8f4989eb6b7e6a38ec79d3ddb29eae",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_21.pkl": "4e30293b93a5df3e0cae3ff48ef3789d9c298dc3de2edbcd3734ed4eff92f828",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_22.pkl": "58011448a49166be68fc79b3e02d1341d7bfb1ab96d04d382daf742f20507ab9",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_23.pkl": "e922c7a7b699dd9bd24ac46d035e4863b141eb05c43677de04929652b96c3451",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_24.pkl": "c304b85cca2b16ec0c665334c9acf0a2a9d661d6d9f045f31303c7968dfb533f",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_25.pkl": "93f68d4b7ab4d2ac55bffc3bed6dc4c8e5322b05ba98898aa857f996c377c313",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_26.pkl": "1a4339dfd187170495fa77ac433cc9dd161ed7cc688fee12bc9e8b0f9fd9d0e1",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_27.pkl": "c323b422ea61357691d5d6853eb58e0c6de39a6b7b82aa784cdde8164e0e8064",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_28.pkl": "4204554387b7bfa88b31cebfaa2727b65728a56d2b0091cbada58ebc21bedeff",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_29.pkl": "4e64d84836cc470201c3f0d8c867328e3febf8bf3560a8a700997074d57e54c0",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_30.pkl": "b9429103b94995c4863256f804db3f3102e291966080793c7a9053e9c4ad3a09",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_31.pkl": "b3506e01ceedb66ae52ebd4cabf3ebee1eed958206afda3d396d655a95aa111b",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_32.pkl": "731a8045529419a41b382597c6747b6b0bb43d1b313c0b6127dfe29d58204c0e",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_33.pkl": "5291e46ea493d15284a5638153c070a69ce9e4159d877a9662f89b854eb48025",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_34.pkl": "d32241de8c47a4d48149abdb14178a365d293c0873a613039d7f467dde656bf6",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_35.pkl": "55c7d6c9e37bf52ae501e9253d74f6d377d0139d80fd740abee28a2cd8cae650",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_36.pkl": "f69969e8c8f63e2269ae07c1c66ae954cfc3b5d3fbe5ca09019f2d5e3017fa81",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_0_37.pkl": "93e80bde46eb4dd822b0356afccf2ad3edba0ec3bdf1e13760cffe8d3e679167",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_34.pkl": "d26b0c25f2fbdd7b8aad8edc8968c86359571b88402b7238709a31eb502679ad",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_35.pkl": "3503c333abdb01753fb5219d2c01100911fbde593e0c064990544f290dcd7cf2",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_36.pkl": "5d06faf04544b04b7f8b03931a0892536cab3a1f63b82aa875cacd7b62cd2ac8",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_37.pkl": "9ab0acdab061a3f725bedf7d0ffe63006dc468497f59c158f644915aab99c47a",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_38.pkl": "774015e42722818cb7740919ad3c7dec7572e8c45806c6c35ed3eb7c880200ed",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_39.pkl": "d94c704b2c9f34b57268546515a6b8dd7dafcaeb95bab40a61664e63f66e3c0f",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_40.pkl": "e81eeecaaff273d81fb1d1851d6915da6b718a9161be92750ad5f8b119b64c57",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_42.pkl": "acb8f43a5d0748de1957abc6be1a83877b34aef7191c4053934529cc7dda86ba",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_43.pkl": "f6d2953d9dac34dcd804a93da6dd3cd5eb3116adda23d7ecb845a031df6bbf81",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_44.pkl": "cc50d71d840b1e1a248cd66535d67611612c7ee586342b8cb6e62b3c55905f8d",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_45.pkl": "f79c3f596c6edd65fe72dea34cc21a8aba00cf8a0dab5d200e9b3797a3644fc0",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_46.pkl": "85086e429630742d1d40a958837035f505d4e81fcdc01ad0fe9e887cb08e2816",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_47.pkl": "9e06930d8014bf698a093963b7f26358a0e7e355f2215ab7a3fe23e9badd0c83",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_48.pkl": "b5ba1eb472e46aaced6b19f6e9905fe677a35655b30db06ecc79bc287798e5dd",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_49.pkl": "0cb6fa745b0a793af404f399f09b2c46a9f3358c5dc4bd59b3f11a586efb2c4a",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_50.pkl": "a1b223ccfa555c35bc0c3032dfbb773af8bde0d9f10763d01e02ba85a7123c03",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_51.pkl": "1f0ff21c0e86a2de0f54097b675ba6e96eb5fe50fea7c6563e4347d7391c9080",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_52.pkl": "6084a6ea0824c5edac138742725efbaa421fe466de026717c14d6363f9d2fbde",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_53.pkl": "4329bfe264d608c92e3639d726b7130e1045daa1b0abeda6a579855b31085a61",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_54.pkl": "d2cf46e5f2bba3725a46411bd28283893239564270fcf7d9aae383eb6d4636a2",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_55.pkl": "c221cd9daea6466db33371012556af2fe0b617c6f9fd71572b621c16dc5edd03",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_56.pkl": "a2ea813156c7e168ccac23e8ca86b04e2dea212c4fff0f313c233082c79ba7d0",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_57.pkl": "0c4e35dc90c44d38c19f81d84d4cf0493c07fca400af9feecabfdacb10a3fdcd",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_58.pkl": "a3ce714ae8468f8e6af62475a9a20a1cf37bc8af60d793585fe41e91ff357249",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_59.pkl": "72704d9706b07863fe0e34775814da33bed3f01121a4473195c03999a763ccd2",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_60.pkl": "9cd5da4deb69573d052b26e9ae43b89cc7ebf0e5ba29fab48b4f3ffb511cb874",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_61.pkl": "c342dd14f2328f0eedca85b80ecb017359495f9a03728d41a80d873ae844f802",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_62.pkl": "75e8b68ea3b86c2161b6d79fbcc9e6bf9ac9c5dea498ee1d85dd46769f5a988f",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_63.pkl": "43e0185edcd7f07040c411d74cb6ae6362e616a093e5a22ad0a3bac244d7d383",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_64.pkl": "4602bb4ee9a37b9bc7fd75fbe36c33d38ef102450fb168ea7fb63afeb3cd9f70",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_65.pkl": "b4e5e28f43693e90a8e82816817704516868a2a9b5d0c5627c8dc4770a8f04b9",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_66.pkl": "b6a42d24dbeda16ddc44c3b7833a16c1a288570ffb18c03bef2b4e9979d3ac81",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_67.pkl": "655690f464ae8406179754b55ac9b04f3c29d18af7f019e3a99504b4521cfa77",
+    "<bci-data>/derived/2027-01-07-firewall-person-floors/test_1_68.pkl": "2e43cb0b302d4e4188ceb9384ea86abfdba33fd9d93647b27325e5397df7f078"
+   }
   }
  ],
  "notes": [
@@ -220,6 +281,31 @@
    "tests": "tests/test_firewall_person_floors.py: 17 pass (synthetic only); with tests/test_firewall_epn107.py 33 pass",
    "peak_ram_gb": 0.51,
    "ram_claim_rule": "max(2 GB, 0.51 + 0.5 GB) = 2.0 GB (launch.sh default)"
+  },
+  {
+   "id": "N3",
+   "date": "2027-01-02",
+   "text": "Run record. launch.sh claim 6a1c1b00 (CPU, 1 thread, 2 h, 2.0 GB), pid 40152; exit 0 after 323 s; peak RAM 0.76 GB; log results/run.log. The script hashes logged at G-S6 equal N2 script_sha256. Every gate passes on both sets (G-S6, G-E, G-E2, G-R9 23 / 796 and 12 / 796, G-R10 53 of 53 byte-equal, G-F, G-BAT, G-OP, G-I, G-NC, G-SF, G-S4, G-SUB 0). summary.json sha256 f6aba3f2c3daeda2496b37ab36bacb36be2d8949ce603447a9a4bd457186512a (privacy check pass); operating_points.json sha256 c57c95300beb1f94d4a9a57c4228203d738d6f596846c49ad5528b6a4fd6caa9; rules and lambda sha256 e87c791d5fe9e18e8177863ebe3f22fcaec3314ccaf1f7270014dcecdc64aa83. H1, H2 and H3 shown (fresh repetitions, seen people, same session). A1 extra count 0 in every arm. Gap: the prereg OWN SFR row was not produced by the code; the results page gives a post-hoc OWN share from the local stage files (decoded test calls with a base call), labelled post hoc."
+  }
+ ],
+ "post_results_corrections": [
+  {
+   "id": "SF1",
+   "date": "2027-01-02",
+   "text": "A1 never fires. pfl_core.a1_masks needs m10 > 0, but on the primary read with no reserve the engine raises only epoch_reads (rt_engine.py:209-221, routers.py:49-56). So every A1 count in summary.json equals the frozen-rule count. DS-PF is unaffected: for every tier-A kind calls equal confirms (G-Force 7,073), and K0 refuses every confirm, so no DS-PF input reached an ErrP read. The D10 / C10 'A1' rows are frozen-rule values; a correct A1 would add about 75 (G-Force) and 140 (Myo) leaks for D10 (review estimate). Open gap for later cards: fix the mask (no-reserve and epoch_reads, without m10) and add a test on the real engine.",
+   "verdict_effect": "none"
+  },
+  {
+   "id": "SF2",
+   "date": "2027-01-02",
+   "text": "Wording: 'PF is the safer default' replaced. PF has the lower cost on Myo (M3 1.034 against G1 1.060) and no harm by construction (G-SUB); on G-Force a person-level fit is not shown to be needed (PF - G1 +0.005, EMG CI [-0.020, +0.028]; no equivalence test); the Myo benefit comes from loosen-only; a loosen-only group floor is untested.",
+   "verdict_effect": "none"
+  },
+  {
+   "id": "SF3",
+   "date": "2027-01-02",
+   "text": "Every battery input was flagged, but the summary has no soft-only count, so the battery's power to detect a lost soft flag is unknown. The real-slot pass is the stronger evidence (7,073 G-Force tier-A calls all confirmed by DS-PF, against 1,492 D10 leaks). Open gap: a soft-only battery row.",
+   "verdict_effect": "none"
   }
  ]
 }
