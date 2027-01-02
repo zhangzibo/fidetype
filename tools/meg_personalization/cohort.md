@@ -2,6 +2,21 @@
 
 Proposed protocol, 2026-12-24. Independent review is pending. No model has been fit or scored under this protocol.
 
+## Missing completion record, 2027-01-02
+
+The historical summary used cached sidecars. Queue counts and a launcher
+that skips existing files cannot independently confirm the earlier test
+block. The [comparison tool](reproduction.py) checks the two artifacts
+against the original SDK specification and processing settings. It rejects
+out-of-range signals on either side, including identical invalid copies.
+Independent review passed after this check was added.
+
+Only generated examples were tested. A real comparison needs verified
+original inputs, the original transform and environment, separate approval
+and a memory budget for one isolated reproduction. Never overwrite the
+cache. A match would establish content agreement only. Keep the release
+and cohort unchanged until the evidence and study gates are met.
+
 ## Event count follow-up, 2027-01-02
 
 The [eight-block diagnostic](../ubm_meg/inventory.md) includes the three

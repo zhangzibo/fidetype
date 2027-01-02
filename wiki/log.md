@@ -3074,3 +3074,13 @@ The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-
 ## [2027-01-02] setup | Historical T12 validation check
 
 - P15-63. The approved historical T12 archive checksum matched. The validation-only audit paired 480 records, with 35,277 frames per track and 1,440 matrices checked. Independent review confirmed the counts. No held-out arrays were opened, no model was run and no scorecard was issued.
+
+## [2027-01-02] setup | KT duration and MEG verification
+
+- P15-09. KT duration check 44800293. Fifteen runs contain 3,321 complete four-second windows. Eight with distinct labels alone contain 1,131 against 150 needed. Verify channel identity, continuity, key alignment, UTC order and eligibility before use. No key logs or reserved signals read.
+- P11-06. KT capacity 44800293. Seven of 15 earlier candidates repeat 16 channel names. Keep the proposed roster intact pending independent mapping and clock evidence. No training or evaluation.
+- P15-08. KT source sizing 44800293. The 15-run draft gives 1,331,540 to 1,331,553 frames from aggregate counts, about 1.905 GiB for the two proposed pools. This excludes overhead. No measured peak, runtime or transfer checkpoint.
+- P11-02. MEG comparison 1c7623ba validates exact bounded signals and stable metadata on generated examples. No independent completion trace found for one block. Verified sources, separate approval and isolated reproduction remain open.
+- P19-10. MEG comparator 1c7623ba rejects even matching out-of-range samples. Generated checks only. One missing publication trace still requires independent evidence. No preprocessing, fitting or release change.
+
+The [KT count audit](../tools/transfer_tracks/kt-capacity.md) was independently reproduced. The [MEG review](../tools/meg_personalization/cohort.md) found a missing clamp check on identical inputs. The correction passed independent re-review. The KT source review passed. Both suites passed on CPU (243 tests and 17 subtests). Historical records did not supply the missing T15 session source bindings for P15-63. No new data access for that study. No roadmap closure.
