@@ -11,7 +11,8 @@ import pytest
 
 h5py = pytest.importorskip("h5py")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.on_device_learning import key_sessions as k
+from fidetype.benchmark import tracks
+from tools.on_device_learning import key_sessions as k, training_sessions as training
 
 d, sdk = k.d, k.sdk
 PLAN = k.Roster("toy-profile", ("toy-base", "toy-one", "toy-two"), (4, 3))
@@ -246,3 +247,73 @@ def test_fixed_suffix_or_no_result(private, monkeypatch, over_budget):
         with pytest.raises(ValueError):
             k.replay(PLAN, provide)
         assert len(reads) == d.FIT + d.CHECK + 3
+
+
+def test_registered_capacity():
+    assert training.capacity() == dict(training_sessions=927, profiles=108, setup_plus_one=105,
+                                       setup_plus_two=104, later_sessions=819)
+
+
+def test_changed_split_is_rejected(monkeypatch):
+    split = tracks.load_split(training.TRACK)
+    split["entries"][0]["fp"] = "0"*16
+    split["digest"] = tracks.entries_digest(split["entries"])
+    monkeypatch.setattr(tracks, "load_split", lambda _: split)
+    with pytest.raises(ValueError):
+        training.capacity()
+
+
+@pytest.mark.parametrize("issue", [None, "test", "val", "group", "size", "prompts", "keys",
+                                   "missing", "swapped", "provider"])
+def test_admit_before_training(private, monkeypatch, issue):
+    counts = [d.FIT, *(d.FIT + d.CHECK + n for n in PLAN.held)]
+    paths = [make(private, i, n) for i, n in enumerate(counts)]
+    meta = tuple(sdk.MetadataRow(PLAN.profile, name, 1., count+3, 0, "")
+                 for name, count in zip(PLAN.names, counts))
+    units = [tracks.LocalUnit("session", row.session, row.user,
+                             f"{p.stat().st_size}|{row.num_keystrokes}|0", "train")
+             for p, row in zip(paths, meta)]
+    units.append(tracks.LocalUnit("session", "other", PLAN.profile, "1|0|0", "test"))
+    if issue in ("test", "val"):
+        units[2] = replace(units[2], split=issue)
+    if issue == "group":
+        units[2] = replace(units[2], group="wrong")
+    if issue == "size":
+        units[0] = replace(units[0], payload="1|131|0")
+    if issue in ("keys", "prompts"):
+        field = "num_keystrokes" if issue == "keys" else "num_prompts"
+        meta = (replace(meta[0], **{field: 8}), *meta[1:])
+    if issue == "missing":
+        meta = meta[:-1]
+    if issue == "swapped":
+        meta = tuple(reversed(meta))
+    split = tracks.make_split(training.TRACK, units)
+    monkeypatch.setattr(tracks, "load_split", lambda _: split)
+    monkeypatch.setattr(training, "DIGEST", split["digest"])
+    opened, reads = [], []
+    original = sdk.Session.read_emg
+
+    def provider(day):
+        opened.append(sdk.Session(paths[day if issue != "provider" else 1]))
+        return opened[-1]
+
+    def observe(session, lo, hi):
+        reads.append(True)
+        return original(session, lo, hi)
+
+    monkeypatch.setattr(sdk.Session, "read_emg", observe)
+    if issue:
+        with pytest.raises(ValueError, match="^incomplete training session replay$") as exc:
+            training.replay_training(PLAN, meta, provider)
+        assert exc.value.__context__ is None
+        assert not reads
+        if issue in ("test", "val", "group", "missing", "swapped"):
+            assert not opened
+    else:
+        report = training.replay_training(PLAN, meta, provider)
+        assert report["status"] == "complete" and report["ledger_verified"]
+        assert report["split_version"] == "0.2" and report["split_role"] == "train"
+        assert report["research_only"] and report["split_check_cpu_s"] >= 0
+        assert len(opened) == 3 and len(reads) == sum(counts)
+        assert "toy-" not in json.dumps(report)
+    assert all(not s._f.id.valid for s in opened)

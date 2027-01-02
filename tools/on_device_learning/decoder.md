@@ -17,6 +17,31 @@ $dir = 'tools/on_device_learning'
 
 The [fixed-decoder replay](README.md) learns a guard from scored alternatives. This separate tool fits the SDK's shrinkage LDA key decoder on segmented EMG windows. It needs known key onsets and one corrected or reference key per window. It does no onset detection, sentence decoding, typing or model persistence.
 
+## Check training split membership before replay
+
+For the emg2qwerty research replay, use [replay_training](training_sessions.py)
+with the frozen roster, the matching SDK metadata rows as a tuple in roster
+order, and the same local session provider as in [key_sessions](key_sessions.py).
+Use one profile and only training sessions from the Fidetype 0.2 split.
+This is a local diagnostic with simulated corrections and known key onsets.
+It has no standing as a score on the upstream benchmark.
+
+The entire roster must match the published training entries and the profile
+before the provider opens a file. For each returned file the adapter checks
+its identity and matches the file size and metadata counts to the registered
+fingerprint before reading signal windows. The existing replay checks timing,
+window overlap and label roles. Supply independently verified immutable
+recordings and metadata. The split fingerprint does not authenticate file
+contents. Keep private inputs offline and use OS network isolation. The
+report lists split verification CPU seconds separately. The per-session
+clock includes the corresponding file checks.
+
+The published split contains 927 training sessions for 108 profiles. At most
+105 profiles can supply setup and one later session, and 104 can supply
+setup and two later sessions. There are at most 819 sessions after setup.
+These are counts from the split file alone. They do not establish chronology,
+window counts, source eligibility, a wrong-commit bound or adaptation quality.
+
 ## Local input
 
 Pipe UTF-8 JSON Lines to stdin. For a local input file outside the repository, set `$localFile` in PowerShell and use the following command. The schema uses ASCII keys and numeric arrays.
