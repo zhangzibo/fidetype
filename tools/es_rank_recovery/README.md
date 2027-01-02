@@ -32,7 +32,31 @@ A separate runner byte mismatch now blocks recovery.
   A clean Git diff can therefore coexist with a resume refusal. The current
   mismatch does not explain the earlier mid-stage interruption.
 
-## Read-only check
+## Recover the runner from local Git only
+
+The registration (`b9530874`) and launch (`b4bbb455`) both identify blob
+`086dc00a8ff9a7391110e65a8fa0a41eff7cce61` for the runner. Its 21,227
+bytes contain 473 LF and no CR. The raw SHA-256 is
+`c752e811e6502a47642f34e09ec7c0288dc82442276c6dcfc66395677bbfb205`.
+This is the Git digest. The earlier diagnosis links those LF bytes to the
+attempt pin. This check does not independently read the private inventory.
+
+From the repository root, with both commits available locally, run
+
+```powershell
+$env:HIP_VISIBLE_DEVICES='-1'; $env:CUDA_VISIBLE_DEVICES='-1'
+$env:OMP_NUM_THREADS='1'
+.venv\Scripts\python.exe -I -B tools/es_rank_recovery/test_recover_runner.py
+.venv\Scripts\python.exe -I -B tools/es_rank_recovery/recover_runner.py
+```
+
+[`recover()`](recover_runner.py) verifies both tree entries and returns the
+exact blob in memory after checking its raw SHA-256. It never reads the
+working runner, imports it or writes a copy. The command prints a summary
+only. Exit 0 means the Git bytes match, 1 means a mismatch and 2 means
+invalid usage or missing local evidence. All attempt gates below still apply.
+
+## Read-only check of private metadata
 
 From the checkout root use an isolated CPU shell. The first command after
 the masks uses only generated fixtures. The second checks the R-100 supervisor
