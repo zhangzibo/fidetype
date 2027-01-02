@@ -78,15 +78,31 @@ def _origin(clock, pin, count):
             or type(clock.windows) is not tuple or len(clock.windows) != count
             or not all(map(_pin, clock.windows)) or clock_digest(clock) != pin.clock_sha256):
         raise ValueError("unverified KT clock")
+    return _utc_origin(clock)
+
+
+def _start_us(start_local, offset_hours):
+    local = (start_local - datetime(1970, 1, 1)) // timedelta(microseconds=1)
+    return local - offset_hours * _HOUR
+
+
+def _utc_origin(clock):
     # Match the SDK's whole-hour search, requiring the entire event extent
     # inside the half-open recording. No floating-point epoch subtraction.
-    local = (clock.start_local - datetime(1970, 1, 1)) // timedelta(microseconds=1)
-    duration = pin.session.sample_count * _TICK
+    local = _start_us(clock.start_local, 0)
+    duration = clock.session.sample_count * _TICK
     offsets = [h for h in range(-12, 15)
                if local - h * _HOUR <= clock.first_us <= clock.last_us < local - h * _HOUR + duration]
     if offsets != [clock.offset_hours]:
         raise ValueError("ambiguous or inconsistent KT offset")
     return local - clock.offset_hours * _HOUR
+
+
+def _sample(time, origin, previous):
+    sample = (time - origin) // _TICK
+    if sample <= previous:
+        raise ValueError("misplaced or colliding KT events")
+    return sample
 
 
 def _block(span, clock, key, start, stop, origin):
@@ -101,8 +117,8 @@ def _block(span, clock, key, start, stop, origin):
                 or type(pair[1]) is not str or len(pair[1]) != 1
                 or not clock.first_us <= pair[0] <= clock.last_us):
             raise ValueError("invalid KT event")
-        sample = (pair[0] - origin) // _TICK
-        if not start <= sample < stop or (events and sample <= events[-1][0]):
+        sample = _sample(pair[0], origin, events[-1][0] if events else start - 1)
+        if sample >= stop:
             raise ValueError("misplaced or colliding KT events")
         events.append((sample, pair[1]))
     for time, pos in ((clock.first_us, 0), (clock.last_us, -1)):
