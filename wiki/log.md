@@ -3070,3 +3070,7 @@ The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-
 - P19-10. Count audit 12056175 explained all 15 omitted positions across eight affected blocks. All 513 retained positions and 21,848 paired keys matched by count and order. Independent review confirmed the totals. No source admission, U1 or U2 result. One preprocessing trace remains missing.
 - P15-63. Scorer ac5bc82f exercised ten generated guard slots at 5% and 10% noise. All 50 CPU tests and 17 subtests passed. Independent review checked 180 failure cases. Historical guard identity, approved measured inputs, scoring and cards remain open.
 - P4-47 still lacks a source for the released CSV unit. Do not infer it from acquisition scale. The owner deferred both AMD measurements and the diagnostic. No roadmap closure.
+
+## [2027-01-02] setup | Historical T12 validation check
+
+- P15-63. The approved historical T12 archive checksum matched. The validation-only audit paired 480 records, with 35,277 frames per track and 1,440 matrices checked. Independent review confirmed the counts. No held-out arrays were opened, no model was run and no scorecard was issued.

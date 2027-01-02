@@ -75,6 +75,16 @@ checkpoint, provenance, roster, order, draw and frame checks still apply.
 This establishes byte identity with the historical file. It cannot establish
 whether the original decoder was correct.
 
+## Historical validation result, 2027-01-02
+
+The owner authorized hashing the complete mixed container, including
+the raw bytes outside validation. The checksum matched the historical
+value. Only the 480 validation arrays were opened. The audit verified
+35,277 frames per track and 1,440 matrices across the three tracks.
+An independent reviewer repeated the check. There was no prediction,
+held-out scoring or card publication. This result does not supply either
+T15 binding or verify the identities of historical guards.
+
 ## Completion criteria
 
 Require complete membership, matching provenance, all three byte-exact guard
