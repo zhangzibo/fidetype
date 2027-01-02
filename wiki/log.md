@@ -3055,3 +3055,8 @@ The owner approved one graph probe (P2-20), then one synchronous bf16 probe (P2-
 
 - P2-20 and P2-22. Worker b638ba3e verifies a Windows limit of 4 GB rounded down to a page for committed memory charged to each phase job. The physical RAM stop remains in force. Independent review, 148 CPU tests and 32 subtests passed. A CPU child could allocate 80 MiB before a 64 MiB test limit and then succeeded at 4 KiB and failed at 80 MiB. No GPU retest.
 - Neither row closed. The interrupted graph attempt is spent, the precision comparison cannot start and both entries stay disabled. The [smaller diagnostic](../tools/amd_measure/recovery.md) is a proposal only.
+
+## [2027-01-01] setup | Small AMD graph diagnostic ready for admission
+
+- P2-20. The owner approved one five-minute generated [GRU diagnostic](../tools/amd_measure/recovery.md) only. Controller fc2e8047 passed independent review, 195 CPU tests and 44 subtests. Its separate private entry is disabled pending 16 GiB free at admission. No attempt, device result or permission to retry either benchmark.
+- The reviewed controller compares eager execution with two replays of a single capture on generated inputs. The queue keeps its original attempt counts and the precision probe stays blocked.

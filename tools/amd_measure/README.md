@@ -29,6 +29,27 @@ The [recovery proposal](recovery.md) describes a smaller diagnostic using
 generated inputs. It grants no permission to run. Keep the old proposals
 disabled. They refer to an earlier worker.
 
+## Generated recovery diagnostic
+
+Only the [small check](recovery.md) has separate approval for one attempt.
+The graph and precision jobs stay disabled. Use the isolated CPU Python
+with the CPU masks to run `tools/amd_measure/job.py draft tiny` for a fresh
+comparison with the private proposal. This reads no training inputs.
+Use the dedicated `tiny.json` next to the private benchmark queue.
+It copies that queue exactly, inserting one disabled diagnostic entry
+immediately before the failed graph job.
+
+Before admission, check host stability, the idle queue, the absence of
+a prior attempt and at least 16 GiB available RAM. Require all guards
+and match the entire proposal against the reviewed source. Enable only
+this entry for dispatch. Use `job.py dispatch tiny` with its manifest
+digest through the CPU interpreter. The controller checks the stock
+queue and process identities and runs the generated model under the
+Windows limit. Disable the entry after dispatch finishes. Preserve all
+receipts. Never reset or retry. Have an independent reviewer check the
+private stage markers, manifest, result, DONE and queue exit. Even a
+successful diagnostic leaves both original measurements open.
+
 ## Preparing proposals
 
 See the [measurement plan](plan.md) and the [queue handbook](../gpu_queue/README.md).
