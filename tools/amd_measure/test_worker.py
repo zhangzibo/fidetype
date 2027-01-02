@@ -262,6 +262,7 @@ class IsolationTests(unittest.TestCase):
         w._post(channel, b"I", w._encode({"phase": "graph", "manifest": PIN}))
 
         def reply(_):
+            limit.assert_called_once_with(job.return_value)
             self.assertEqual(channel[:1], b"?")
             self.assertTrue(all(env[k] == "-1" for k in w.MASKS))
             channel[8:16] = w.struct.pack("<d", 1.)
@@ -269,6 +270,7 @@ class IsolationTests(unittest.TestCase):
 
         with (patch.object(w, "os", NS(environ=env)), patch.object(w, "_job") as job,
               patch.object(w.mmap, "mmap") as mapped, patch.object(w.time, "sleep", reply),
+              patch.object(w, "_limit_commit") as limit,
               patch.object(w, "_perform", return_value=b"receipt")):
             mapped.return_value.__enter__.return_value = channel
             w._child()
@@ -277,6 +279,89 @@ class IsolationTests(unittest.TestCase):
         self.assertTrue(all(env[k] == "4" for k in w.THREADS))
         self.assertNotIn("ROCR_VISIBLE_DEVICES", env)
         self.assertEqual(w._read(channel, b"R"), b"receipt")
+
+    def test_failed_limit_never_requests_device_access(self):
+        env = {**dict.fromkeys(w.MASKS, "-1"), w.CHANNEL: "test"}
+        channel = bytearray(w.SIZE)
+        w._post(channel, b"I", w._encode({"phase": "graph", "manifest": PIN}))
+        with (patch.object(w, "os", NS(environ=env)), patch.object(w, "_job"),
+              patch.object(w.mmap, "mmap") as mapped, patch.object(w, "_perform") as perform,
+              patch.object(w, "_limit_commit", side_effect=OSError), self.assertRaises(OSError)):
+            mapped.return_value.__enter__.return_value = channel
+            w._child()
+        self.assertEqual(channel[:1], b"I")
+        self.assertTrue(all(env[k] == "-1" for k in w.MASKS))
+        perform.assert_not_called()
+
+
+class CommitLimitTests(unittest.TestCase):
+    def test_fixed_ceiling(self):
+        self.assertLessEqual(w.COMMIT_LIMIT, 4_000_000_000)
+        self.assertGreater(w.COMMIT_LIMIT, 4_000_000_000 - w.mmap.PAGESIZE)
+        self.assertEqual(w.COMMIT_LIMIT % w.mmap.PAGESIZE, 0)
+
+    def test_require_membership_and_exact_limit(self):
+        for fault in ("assign", "membership", "flags", "bytes", None):
+            with self.subTest(fault=fault):
+                job = Mock()
+                job.c.byref = lambda x: x
+                job.checked = lambda value: value
+                job.create_job.return_value = 5
+                job.ExtendedLimits.side_effect = lambda: NS(basic=NS(flags=0), memory_limits=[0]*4)
+
+                def assign(handle, current):
+                    if fault == "assign":
+                        raise OSError
+
+                def member(current, handle, flag):
+                    flag.value = fault != "membership"
+
+                def read(handle, info, limits, size, count):
+                    limits.basic.flags = 0 if fault == "flags" else 0x200
+                    limits.memory_limits[1] = w.COMMIT_LIMIT + (fault == "bytes")
+
+                job.api.side_effect = [lambda: 7, assign, member]
+                job.query_info.side_effect = read
+                if fault:
+                    with self.assertRaises(OSError if fault == "assign" else ValueError):
+                        w._limit_commit(job)
+                else:
+                    w._limit_commit(job)
+                job.close.assert_called_once_with(5)
+
+    @unittest.skipUnless(w.os.name == "nt", "Windows Job objects")
+    def test_windows_rejects_excess_commit_under_queue_launcher(self):
+        # Exercise the actual nested job, with a much smaller ceiling in a
+        # disposable CPU interpreter. Never touch the requested pages.
+        code = """
+import importlib.util
+from pathlib import Path
+import sys
+spec = importlib.util.spec_from_file_location("worker", "tools/amd_measure/worker.py")
+worker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(worker)
+job = worker._job(Path(sys.executable))
+worker.COMMIT_LIMIT = 64 << 20
+alloc = job.api("VirtualAlloc", job.ptr, job.ptr, job.size, job.w.DWORD, job.w.DWORD)
+free = job.api("VirtualFree", job.w.BOOL, job.ptr, job.size, job.w.DWORD)
+def allocate(size):
+    addr = alloc(None, size, 0x3000, 4)
+    if addr:
+        job.checked(free(addr, 0, 0x8000))
+    return bool(addr)
+if not allocate(80 << 20):
+    sys.exit(2)
+worker._limit_commit(job)
+if not allocate(4096) or allocate(80 << 20):
+    sys.exit(3)
+"""
+        job = w._load(w.ROOT / "tools/gpu_queue/windows_job.py")
+        command = [w.sys.executable, "-I", "-B", "-c", code]
+        with tempfile.TemporaryFile() as log, job.launch(command, str(w.ROOT), log) as proc:
+            self.assertEqual(job.wait(proc.process, 10000), 0)
+            result = proc.poll()
+            log.seek(0)
+            self.assertEqual(result, 0, log.read())
 
 
 class TransportTests(unittest.TestCase):

@@ -63,6 +63,37 @@ def _job(interpreter):
     return job
 
 
+# Upper bound on job-accounted commit per phase, rounded down to a page.
+# This does not cap driver allocations or replace physical RAM monitoring.
+COMMIT_LIMIT = (4_000_000_000 // mmap.PAGESIZE) * mmap.PAGESIZE
+JOB_MEMORY = 0x200  # JOB_OBJECT_LIMIT_JOB_MEMORY
+
+
+def _limit_commit(job):
+    # The existing outer Job owns kill-on-close and drains the entire tree.
+    # Nest a separate Job on the actual interpreter, including future children.
+    c, w = job.c, job.w
+    current = job.api("GetCurrentProcess", w.HANDLE)()
+    assign = job.api("AssignProcessToJobObject", w.BOOL, w.HANDLE, w.HANDLE)
+    contains = job.api("IsProcessInJob", w.BOOL, w.HANDLE, w.HANDLE, c.POINTER(w.BOOL))
+    handle = job.checked(job.create_job(None, None))
+    try:
+        limits = job.ExtendedLimits()
+        limits.basic.flags = JOB_MEMORY
+        limits.memory_limits[1] = COMMIT_LIMIT  # JobMemoryLimit, not ProcessMemoryLimit
+        job.checked(job.set_info(handle, 9, c.byref(limits), c.sizeof(limits)))
+        job.checked(assign(handle, current))
+        member = w.BOOL()
+        job.checked(contains(current, handle, c.byref(member)))
+        _require(member.value)
+        actual = job.ExtendedLimits()
+        job.checked(job.query_info(handle, 9, c.byref(actual), c.sizeof(actual), None))
+        _require(actual.basic.flags == JOB_MEMORY and actual.memory_limits[1] == COMMIT_LIMIT)
+    finally:
+        # No kill-on-close on this inner Job. Membership keeps its limits alive.
+        job.checked(job.close(handle))
+
+
 def _encode(value):
     return json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":")).encode("ascii")
 
@@ -143,7 +174,7 @@ def _perform(request, remaining):
 def _child():
     # Called only by the private interpreter bootstrap. No fall-through to a
     # device import without an initial request AND a live parent response.
-    _job(ROCM)
+    job = _job(ROCM)
     tag = os.environ.pop(CHANNEL)
     with mmap.mmap(-1, SIZE, tagname=tag) as channel:
         request = _decode(_read(channel, b"I"))
@@ -157,6 +188,7 @@ def _child():
             _require(math.isfinite(seconds) and seconds > 0)
             return seconds
 
+        _limit_commit(job)
         remaining()
         for key in ("ROCR_VISIBLE_DEVICES", "GPU_DEVICE_ORDINAL", "HSA_OVERRIDE_GFX_VERSION"):
             os.environ.pop(key, None)
